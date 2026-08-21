@@ -1,0 +1,208 @@
+# Oracle tests: the formatted cells must match gtsummary 2.5.1 on its own
+# trial data. See decisions/0004-testing-policy.md for what is and is not
+# compared. gtsummary's selectors are namespaced because ltsummary's mask
+# them while the package is attached.
+
+skip_if_not_installed("gtsummary", "2.5.1")
+gtrial <- gtsummary::trial
+
+expect_parity <- function(lt_tbl, gt_tbl) {
+  lt_df <- as.data.frame(lt_tbl, col_labels = FALSE)
+  gt_df <- as.data.frame(gt_tbl, col_labels = FALSE)
+  expect_equal(lt_df, gt_df, ignore_attr = TRUE)
+}
+g_summary <- function(...) suppressMessages(gtsummary::tbl_summary(...))
+l_summary <- function(...) suppressMessages(tbl_summary(...))
+half <- function(x) mean(x) / 2
+
+test_that("tbl_summary() defaults match gtsummary", {
+  expect_parity(l_summary(gtrial), g_summary(gtrial))
+  expect_parity(l_summary(gtrial, by = trt), g_summary(gtrial, by = trt))
+  expect_parity(l_summary(gtrial, by = grade), g_summary(gtrial, by = grade))
+})
+
+test_that("statistic, digits, label, type, value, and sort options match gtsummary", {
+  expect_parity(
+    l_summary(gtrial, by = trt, statistic = list(all_continuous() ~ "{mean} ({sd})", all_categorical() ~ "{n} / {N}")),
+    g_summary(gtrial, by = trt, statistic = list(gtsummary::all_continuous() ~ "{mean} ({sd})", gtsummary::all_categorical() ~ "{n} / {N}"))
+  )
+  expect_parity(
+    l_summary(gtrial, include = c(age, marker, grade), digits = list(age ~ c(1, 2), marker ~ list(median = 3), grade ~ c(0, 1))),
+    g_summary(gtrial, include = c(age, marker, grade), digits = list(age ~ c(1, 2), marker ~ list(median = 3), grade ~ c(0, 1)))
+  )
+  expect_parity(
+    l_summary(gtrial, include = c(age, grade), digits = list(age ~ label_style_sigfig(), grade ~ list(p = label_style_percent(digits = 1)))),
+    g_summary(gtrial, include = c(age, grade), digits = list(age ~ gtsummary::label_style_sigfig(), grade ~ list(p = gtsummary::label_style_percent(digits = 1))))
+  )
+  expect_parity(
+    l_summary(gtrial, include = c(age, marker), statistic = all_continuous() ~ "{half} | {p10} | {p90} | {N_miss} | {sum}"),
+    g_summary(gtrial, include = c(age, marker), statistic = gtsummary::all_continuous() ~ "{half} | {p10} | {p90} | {N_miss} | {sum}")
+  )
+  expect_parity(
+    l_summary(gtrial, include = c(age, grade, response), type = list(age ~ "categorical"), value = list(grade ~ "III", response ~ 0), label = list(age ~ "AGE", grade = "G")),
+    g_summary(gtrial, include = c(age, grade, response), type = list(age ~ "categorical"), value = list(grade ~ "III", response ~ 0), label = list(age ~ "AGE", grade = "G"))
+  )
+  expect_parity(
+    l_summary(gtrial, include = c(grade, stage), sort = all_categorical() ~ "frequency"),
+    g_summary(gtrial, include = c(grade, stage), sort = gtsummary::all_categorical() ~ "frequency")
+  )
+  expect_parity(
+    l_summary(gtrial, include = c(age, marker), type = all_continuous() ~ "continuous2",
+              statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min}, {max}", "{mean} ({sd})")),
+    g_summary(gtrial, include = c(age, marker), type = gtsummary::all_continuous() ~ "continuous2",
+              statistic = gtsummary::all_continuous() ~ c("{median} ({p25}, {p75})", "{min}, {max}", "{mean} ({sd})"))
+  )
+})
+
+test_that("percent and missing options match gtsummary", {
+  for (pct in c("column", "row", "cell")) {
+    expect_parity(
+      l_summary(gtrial, by = trt, percent = pct, include = c(grade, stage, response)),
+      g_summary(gtrial, by = trt, percent = pct, include = c(grade, stage, response))
+    )
+  }
+  for (miss in c("ifany", "no", "always")) {
+    expect_parity(
+      l_summary(gtrial, by = trt, missing = miss, missing_text = "Missing", missing_stat = "{N_miss} ({p_miss}%)"),
+      g_summary(gtrial, by = trt, missing = miss, missing_text = "Missing", missing_stat = "{N_miss} ({p_miss}%)")
+    )
+  }
+})
+
+test_that("unusual data match gtsummary", {
+  d <- gtrial
+  d$trt[1:3] <- NA
+  expect_parity(l_summary(d, by = trt, include = age), g_summary(d, by = trt, include = age))
+  d <- gtrial
+  d$grade <- factor(d$grade, levels = c("I", "II", "III", "IV"))
+  d$by3 <- ifelse(d$trt == "Drug A", 10, 2)
+  expect_parity(l_summary(d, by = by3, include = c(grade, age)), g_summary(d, by = by3, include = c(grade, age)))
+  d <- gtrial
+  d$allna <- NA_real_
+  d$lgl <- d$response == 1
+  expect_parity(l_summary(d, include = c(allna, lgl), by = trt), g_summary(d, include = c(allna, lgl), by = trt))
+  d <- data.frame(
+    flag = c(TRUE, FALSE, TRUE, NA), dt = as.Date("2024-01-01") + c(1, 5, 9, 30),
+    k = c(1L, 5L, 9L, 30L), ch = c("a", "null", "a", "b"), stringsAsFactors = FALSE
+  )
+  expect_parity(l_summary(d, type = list(k ~ "continuous")), g_summary(d, type = list(k ~ "continuous")))
+  expect_parity(l_summary(data.frame(x = c("yes", "No", "YES", "no")), include = x),
+                g_summary(data.frame(x = c("yes", "No", "YES", "no")), include = x))
+})
+
+test_that("add_overall(), add_n(), and add_stat_label() match gtsummary", {
+  lt_tbl <- l_summary(gtrial, by = trt, include = c(age, grade, response))
+  gt_tbl <- g_summary(gtrial, by = trt, include = c(age, grade, response))
+  expect_parity(add_overall(lt_tbl), gtsummary::add_overall(gt_tbl))
+  expect_parity(
+    add_overall(lt_tbl, last = TRUE, statistic = all_continuous() ~ "{mean}", digits = all_continuous() ~ 2),
+    gtsummary::add_overall(gt_tbl, last = TRUE, statistic = gtsummary::all_continuous() ~ "{mean}", digits = gtsummary::all_continuous() ~ 2)
+  )
+  expect_parity(add_n(lt_tbl), gtsummary::add_n(gt_tbl))
+  expect_parity(
+    add_n(lt_tbl, statistic = "{N_nonmiss} / {N_obs} ({p_miss}%)", last = TRUE),
+    gtsummary::add_n(gt_tbl, statistic = "{N_nonmiss} / {N_obs} ({p_miss}%)", last = TRUE)
+  )
+  expect_parity(add_stat_label(lt_tbl), gtsummary::add_stat_label(gt_tbl))
+  expect_parity(
+    add_stat_label(lt_tbl, location = "column", label = list(age ~ "Med (IQR)")),
+    gtsummary::add_stat_label(gt_tbl, location = "column", label = list(age ~ "Med (IQR)"))
+  )
+  expect_parity(
+    add_overall(lt_tbl) |> add_n() |> add_stat_label(),
+    gtsummary::add_overall(gt_tbl) |> gtsummary::add_n() |> gtsummary::add_stat_label()
+  )
+})
+
+test_that("add_p() p-values and footnotes match gtsummary", {
+  pvals <- function(tbl) {
+    b <- as.data.frame(tbl$table_body)
+    b$p.value[b$row_type == "label"]
+  }
+  last_footnote <- function(tbl) {
+    f <- tbl$table_styling$footnote_header$footnote
+    f[length(f)]
+  }
+  expect_p_parity <- function(lt_tbl, gt_tbl) {
+    expect_equal(pvals(lt_tbl), pvals(gt_tbl), tolerance = 1e-12)
+    expect_equal(last_footnote(lt_tbl), last_footnote(gt_tbl))
+    expect_parity(lt_tbl, gt_tbl)
+  }
+  lt_tbl <- l_summary(gtrial, by = trt, include = c(age, marker, grade, response))
+  gt_tbl <- g_summary(gtrial, by = trt, include = c(age, marker, grade, response))
+  expect_p_parity(suppressMessages(add_p(lt_tbl)), suppressMessages(gtsummary::add_p(gt_tbl)))
+  expect_p_parity(
+    suppressMessages(add_p(l_summary(gtrial, by = grade))),
+    suppressMessages(gtsummary::add_p(g_summary(gtrial, by = grade)))
+  )
+  expect_p_parity(
+    add_p(lt_tbl, test = list(age ~ "t.test", marker ~ "mood.test", grade ~ "fisher.test", response ~ "prop.test"),
+          test.args = age ~ list(var.equal = TRUE), pvalue_fun = label_style_pvalue(digits = 2)),
+    gtsummary::add_p(gt_tbl, test = list(age ~ "t.test", marker ~ "mood.test", grade ~ "fisher.test", response ~ "prop.test"),
+                     test.args = age ~ list(var.equal = TRUE), pvalue_fun = gtsummary::label_style_pvalue(digits = 2))
+  )
+  expect_p_parity(
+    add_p(lt_tbl, test = list(all_continuous() ~ "oneway.test", all_categorical() ~ "chisq.test")),
+    gtsummary::add_p(gt_tbl, test = list(gtsummary::all_continuous() ~ "oneway.test", gtsummary::all_categorical() ~ "chisq.test"))
+  )
+  my_test <- function(data, variable, by, ...) {
+    res <- stats::t.test(data[[variable]] ~ as.factor(data[[by]]))
+    data.frame(p.value = res$p.value, method = "My t-test")
+  }
+  expect_p_parity(
+    add_p(lt_tbl, include = c(age, marker), test = all_continuous() ~ my_test),
+    gtsummary::add_p(gt_tbl, include = c(age, marker), test = gtsummary::all_continuous() ~ my_test)
+  )
+  set.seed(3)
+  paired <- data.frame(
+    id = rep(1:40, 2), time = rep(c("pre", "post"), each = 40),
+    score = c(rnorm(40, 10), rnorm(40, 11)), resp = rbinom(80, 1, 0.4)
+  )
+  expect_p_parity(
+    add_p(l_summary(paired, by = time, include = c(score, resp)), group = id,
+          test = list(score ~ "paired.t.test", resp ~ "mcnemar.test")),
+    gtsummary::add_p(g_summary(paired, by = time, include = c(score, resp)), group = id,
+                     test = list(score ~ "paired.t.test", resp ~ "mcnemar.test"))
+  )
+  expect_p_parity(
+    add_p(l_summary(paired, by = time, include = score), group = id, test = score ~ "paired.wilcox.test"),
+    gtsummary::add_p(g_summary(paired, by = time, include = score), group = id, test = score ~ "paired.wilcox.test")
+  )
+})
+
+test_that("formatting helpers and inline_text() match gtsummary", {
+  lt_tbl <- l_summary(gtrial, by = trt, include = c(age, grade, response)) |> add_p() |> add_overall() |>
+    bold_labels() |> italicize_levels() |> bold_p(t = 0.8)
+  gt_tbl <- g_summary(gtrial, by = trt, include = c(age, grade, response)) |> gtsummary::add_p() |>
+    gtsummary::add_overall() |> gtsummary::bold_labels() |> gtsummary::italicize_levels() |> gtsummary::bold_p(t = 0.8)
+  expect_parity(lt_tbl, gt_tbl)
+  expect_equal(as.data.frame(lt_tbl), as.data.frame(gt_tbl), ignore_attr = TRUE)
+  expect_parity(
+    modify_column_hide(lt_tbl, stat_0) |> modify_fmt_fun(p.value = label_style_pvalue(digits = 3)),
+    gtsummary::modify_column_hide(gt_tbl, stat_0) |> gtsummary::modify_fmt_fun(p.value = gtsummary::label_style_pvalue(digits = 3))
+  )
+  expect_parity(remove_row_type(lt_tbl, type = "missing"), gtsummary::remove_row_type(gt_tbl, type = "missing"))
+
+  cases <- list(
+    list(variable = "age", column = "Drug A"),
+    list(variable = "grade", level = "II", column = "Drug B"),
+    list(variable = "grade", column = "p.value"),
+    list(variable = "age", column = "p.value", pvalue_fun = label_style_pvalue(digits = 3)),
+    list(variable = "age"),
+    list(variable = "age", column = "stat_0", pattern = "{median} [{p25}-{p75}]; n={N_nonmiss}"),
+    list(variable = "grade", level = "II", column = "Drug A", pattern = "{n} of {N} ({p}%)"),
+    list(variable = "response", column = "Drug A")
+  )
+  for (args in cases) {
+    expect_equal(
+      as.character(do.call(inline_text, c(list(lt_tbl), args))),
+      as.character(do.call(gtsummary::inline_text, c(list(gt_tbl), args)))
+    )
+  }
+  two_col <- l_summary(gtrial, by = trt, include = c(age, grade)) |> add_p()
+  two_col_gt <- g_summary(gtrial, by = trt, include = c(age, grade)) |> gtsummary::add_p()
+  expect_equal(
+    as.character(inline_text(two_col, variable = "age", pattern = "{stat_1} vs {stat_2}; {p.value}")),
+    as.character(gtsummary::inline_text(two_col_gt, variable = "age", pattern = "{stat_1} vs {stat_2}; {p.value}"))
+  )
+})

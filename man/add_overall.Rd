@@ -2,12 +2,9 @@
 % Please edit documentation in R/add_overall.R
 \name{add_overall}
 \alias{add_overall}
-\alias{add_overall.tbl_summary}
 \title{Add an overall column}
 \usage{
-add_overall(x, ...)
-
-\method{add_overall}{tbl_summary}(
+add_overall(
   x,
   last = FALSE,
   col_label = "**Overall**  \\nN = {style_number(N)}",
@@ -20,8 +17,6 @@ add_overall(x, ...)
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}} with a
 \code{by} variable.}
 
-\item{...}{Not used.}
-
 \item{last}{(\verb{scalar logical})\cr Whether to place the overall column last
 (\code{TRUE}) or first among the statistic columns (\code{FALSE}, the default).}
 
@@ -30,6 +25,8 @@ total number of observations.}
 
 \item{statistic, digits}{(\link[=syntax]{formula-list})\cr Overrides for the
 overall column only; see \code{\link[=tbl_summary]{tbl_summary()}}.}
+
+\item{...}{Not used.}
 }
 \value{
 An ltsummary object with a \code{stat_0} column.

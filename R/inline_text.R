@@ -30,20 +30,26 @@
 #' inline_text(tbl, variable = age, column = p.value)
 #' inline_text(tbl, variable = age, column = "Drug A", pattern = "{median} ({p25}-{p75})")
 #' inline_text(tbl, variable = grade, level = "I", pattern = "{stat_1} vs. {stat_2}, {p.value}")
-inline_text <- function(x, ...) {
+inline_text <- function(x,
+                        variable,
+                        column = NULL,
+                        level = NULL,
+                        pattern = NULL,
+                        pvalue_fun = label_style_pvalue(prepend_p = TRUE),
+                        ...) {
   check_ltsummary(x)
-  UseMethod("inline_text")
+  UseMethod("lts_inline_text")
 }
 
-#' @rdname inline_text
-#' @export
-inline_text.tbl_summary <- function(x,
-                                    variable,
-                                    column = NULL,
-                                    level = NULL,
-                                    pattern = NULL,
-                                    pvalue_fun = label_style_pvalue(prepend_p = TRUE),
-                                    ...) {
+#' @exportS3Method
+#' @noRd
+lts_inline_text.tbl_summary <- function(x,
+                                        variable,
+                                        column = NULL,
+                                        level = NULL,
+                                        pattern = NULL,
+                                        pvalue_fun = label_style_pvalue(prepend_p = TRUE),
+                                        ...) {
   env <- parent.frame()
   check_function(pvalue_fun)
   check_string(pattern, allow_null = TRUE)

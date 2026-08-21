@@ -22,14 +22,14 @@
 #'
 #' tbl_summary(trial, include = c(age, grade)) |>
 #'   add_stat_label(location = "column", label = list(age ~ "Median (IQR)"))
-add_stat_label <- function(x, ...) {
+add_stat_label <- function(x, location = c("row", "column"), label = NULL, ...) {
   check_ltsummary(x)
-  UseMethod("add_stat_label")
+  UseMethod("lts_add_stat_label")
 }
 
-#' @rdname add_stat_label
-#' @export
-add_stat_label.tbl_summary <- function(x, location = c("row", "column"), label = NULL, ...) {
+#' @exportS3Method
+#' @noRd
+lts_add_stat_label.tbl_summary <- function(x, location = c("row", "column"), label = NULL, ...) {
   if ("add_stat_label" %in% names(x$call_list)) {
     inform("`add_stat_label()` has previously been applied. Returning table unaltered.")
     return(x)

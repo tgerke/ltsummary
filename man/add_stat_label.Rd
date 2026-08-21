@@ -2,17 +2,12 @@
 % Please edit documentation in R/add_stat_label.R
 \name{add_stat_label}
 \alias{add_stat_label}
-\alias{add_stat_label.tbl_summary}
 \title{Add statistic labels}
 \usage{
-add_stat_label(x, ...)
-
-\method{add_stat_label}{tbl_summary}(x, location = c("row", "column"), label = NULL, ...)
+add_stat_label(x, location = c("row", "column"), label = NULL, ...)
 }
 \arguments{
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}}.}
-
-\item{...}{Not used.}
 
 \item{location}{(\code{string})\cr \code{"row"} (the default) appends the label to
 the variable label; \code{"column"} adds a \code{stat_label} column.}
@@ -20,6 +15,8 @@ the variable label; \code{"column"} adds a \code{stat_label} column.}
 \item{label}{(\link[=syntax]{formula-list})\cr Custom labels, e.g.
 \code{list(age ~ "Median (IQR)")}. For \code{"continuous2"} variables supply one
 label per statistic line.}
+
+\item{...}{Not used.}
 }
 \value{
 An ltsummary object.

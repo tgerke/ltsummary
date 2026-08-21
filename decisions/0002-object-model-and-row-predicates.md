@@ -17,3 +17,15 @@ Row selectors are stored as one-sided formulas. User-supplied `rows` are capture
 - Styling entries are append-only; nothing rewrites an earlier entry.
 - `remove_row_type()` and a future `tbl_stack()` do not invalidate stored selectors because they are predicates, not indices.
 - Objects that capture a user's environment serialize with that environment, exactly as gtsummary objects do.
+
+## Addendum (2026-08-21): S3 dispatch on the shared class name
+
+Because both packages give their objects the class `tbl_summary`, a method
+named `add_p.tbl_summary` in ltsummary is found by `gtsummary::add_p()` when
+ltsummary is attached (R looks along the search path before consulting the
+generic's own method registry), and the reverse happens for gtsummary's
+exported `inline_text.tbl_summary`. The public functions `add_p()`,
+`add_overall()`, `add_n()`, `add_stat_label()` and `inline_text()` therefore
+dispatch through internal generics with package-specific names
+(`UseMethod("lts_add_p")` and so on), whose methods are private. Neither
+package's generics can see the other's methods, whatever the attach order.

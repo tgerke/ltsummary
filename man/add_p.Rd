@@ -2,12 +2,9 @@
 % Please edit documentation in R/add_p.R
 \name{add_p}
 \alias{add_p}
-\alias{add_p.tbl_summary}
 \title{Add p-values}
 \usage{
-add_p(x, ...)
-
-\method{add_p}{tbl_summary}(
+add_p(
   x,
   test = NULL,
   pvalue_fun = label_style_pvalue(digits = 1),
@@ -21,8 +18,6 @@ add_p(x, ...)
 \arguments{
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}} with a
 \code{by} variable.}
-
-\item{...}{Not used.}
 
 \item{test}{(\link[=syntax]{formula-list})\cr Tests by variable, e.g.
 \code{list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test")}.
@@ -42,6 +37,8 @@ arguments passed to the test functions, e.g.
 
 \item{adj.vars}{Not supported; adjusted comparisons are not available in
 ltsummary.}
+
+\item{...}{Not used.}
 }
 \value{
 An ltsummary object with a \code{p.value} column.

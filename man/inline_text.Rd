@@ -2,12 +2,9 @@
 % Please edit documentation in R/inline_text.R
 \name{inline_text}
 \alias{inline_text}
-\alias{inline_text.tbl_summary}
 \title{Report statistics from a table in text}
 \usage{
-inline_text(x, ...)
-
-\method{inline_text}{tbl_summary}(
+inline_text(
   x,
   variable,
   column = NULL,
@@ -19,8 +16,6 @@ inline_text(x, ...)
 }
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
-
-\item{...}{Not used.}
 
 \item{variable}{(\link[=selectors]{selector})\cr A single variable of the table.}
 
@@ -38,6 +33,8 @@ the columns of the table row can be used, e.g. \code{"{stat_1} vs. {stat_2}"}.}
 
 \item{pvalue_fun}{(\code{function})\cr Function that formats p-values; by
 default \code{"p=0.12"} style.}
+
+\item{...}{Not used.}
 }
 \value{
 A string.

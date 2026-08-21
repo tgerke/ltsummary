@@ -36,21 +36,31 @@
 #'     test = list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test"),
 #'     pvalue_fun = label_style_pvalue(digits = 2)
 #'   )
-add_p <- function(x, ...) {
+add_p <- function(x,
+                  test = NULL,
+                  pvalue_fun = label_style_pvalue(digits = 1),
+                  group = NULL,
+                  include = everything(),
+                  test.args = NULL,
+                  adj.vars = NULL,
+                  ...) {
   check_ltsummary(x)
-  UseMethod("add_p")
+  UseMethod("lts_add_p")
 }
 
-#' @rdname add_p
-#' @export
-add_p.tbl_summary <- function(x,
-                              test = NULL,
-                              pvalue_fun = label_style_pvalue(digits = 1),
-                              group = NULL,
-                              include = everything(),
-                              test.args = NULL,
-                              adj.vars = NULL,
-                              ...) {
+# Dispatch goes through generics with package-specific names so that methods
+# for the shared "tbl_summary" class never collide with gtsummary's when both
+# packages are attached (decisions/0002).
+#' @exportS3Method
+#' @noRd
+lts_add_p.tbl_summary <- function(x,
+                                  test = NULL,
+                                  pvalue_fun = label_style_pvalue(digits = 1),
+                                  group = NULL,
+                                  include = everything(),
+                                  test.args = NULL,
+                                  adj.vars = NULL,
+                                  ...) {
   updated_call_list <- c(x$call_list, list(add_p = match.call()))
   env <- parent.frame()
   if (is.null(x$inputs$by)) {

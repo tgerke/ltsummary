@@ -2,12 +2,9 @@
 % Please edit documentation in R/add_n.R
 \name{add_n}
 \alias{add_n}
-\alias{add_n.tbl_summary}
 \title{Add a column with the number of observations}
 \usage{
-add_n(x, ...)
-
-\method{add_n}{tbl_summary}(
+add_n(
   x,
   statistic = "{N_nonmiss}",
   col_label = "**N**",
@@ -18,8 +15,6 @@ add_n(x, ...)
 }
 \arguments{
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}}.}
-
-\item{...}{Not used.}
 
 \item{statistic}{(\code{string})\cr Statistic to show, built from \code{{N_obs}},
 \code{{N_miss}}, \code{{N_nonmiss}}, \code{{p_miss}} and \code{{p_nonmiss}} (aliases \code{{N}},
@@ -32,6 +27,8 @@ the statistic.}
 
 \item{last}{(\verb{scalar logical})\cr Whether to place the column last (\code{TRUE})
 or after the label column (\code{FALSE}, the default).}
+
+\item{...}{Not used.}
 }
 \value{
 An ltsummary object with an \code{n} column.

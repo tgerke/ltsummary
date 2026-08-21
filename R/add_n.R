@@ -23,15 +23,16 @@
 #'
 #' tbl_summary(trial, include = c(age, grade)) |>
 #'   add_n(statistic = "{N_nonmiss} ({p_miss}% missing)", footnote = TRUE)
-add_n <- function(x, ...) {
+add_n <- function(x, statistic = "{N_nonmiss}", col_label = "**N**", footnote = FALSE,
+                  last = FALSE, ...) {
   check_ltsummary(x)
-  UseMethod("add_n")
+  UseMethod("lts_add_n")
 }
 
-#' @rdname add_n
-#' @export
-add_n.tbl_summary <- function(x, statistic = "{N_nonmiss}", col_label = "**N**", footnote = FALSE,
-                              last = FALSE, ...) {
+#' @exportS3Method
+#' @noRd
+lts_add_n.tbl_summary <- function(x, statistic = "{N_nonmiss}", col_label = "**N**", footnote = FALSE,
+                                  last = FALSE, ...) {
   updated_call_list <- c(x$call_list, list(add_n = match.call()))
   check_string(statistic)
   check_string(col_label)

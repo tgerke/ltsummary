@@ -555,3 +555,14 @@ relocate_column <- function(body, column, after = NULL, before = NULL) {
   pos <- if (!is.null(after)) match(after, cols) else match(before, cols) - 1L
   body[append(cols, column, after = pos)]
 }
+
+# Internal generics behind the public functions that dispatch on the
+# "tbl_summary" class (decisions/0002, addendum). UseMethod() looks for a
+# function with the generic's name to decide which namespace holds the
+# methods, so these must exist even though the public functions call
+# UseMethod() themselves.
+lts_add_p <- function(x, ...) UseMethod("lts_add_p")
+lts_add_overall <- function(x, ...) UseMethod("lts_add_overall")
+lts_add_n <- function(x, ...) UseMethod("lts_add_n")
+lts_add_stat_label <- function(x, ...) UseMethod("lts_add_stat_label")
+lts_inline_text <- function(x, ...) UseMethod("lts_inline_text")

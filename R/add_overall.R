@@ -24,15 +24,16 @@
 #'
 #' tbl_summary(trial, by = trt, include = c(age, grade)) |>
 #'   add_overall(last = TRUE, col_label = "**All patients**  \nN = {N}")
-add_overall <- function(x, ...) {
+add_overall <- function(x, last = FALSE, col_label = "**Overall**  \nN = {style_number(N)}",
+                        statistic = NULL, digits = NULL, ...) {
   check_ltsummary(x)
-  UseMethod("add_overall")
+  UseMethod("lts_add_overall")
 }
 
-#' @rdname add_overall
-#' @export
-add_overall.tbl_summary <- function(x, last = FALSE, col_label = "**Overall**  \nN = {style_number(N)}",
-                                    statistic = NULL, digits = NULL, ...) {
+#' @exportS3Method
+#' @noRd
+lts_add_overall.tbl_summary <- function(x, last = FALSE, col_label = "**Overall**  \nN = {style_number(N)}",
+                                        statistic = NULL, digits = NULL, ...) {
   updated_call_list <- c(x$call_list, list(add_overall = match.call()))
   check_scalar_logical(last)
   check_string(col_label)
