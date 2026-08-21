@@ -1,3 +1,11 @@
+# ltsummary (development version)
+
+* Documentation rewritten to the depth of gtsummary's: every reference page has argument sections where they help (`tbl_summary()`, `add_p()`, `modify_table_styling()`, `tests`) and numbered examples that render as tables, the reference index follows gtsummary's grouping, and six articles were added: the `tbl_summary()` and `inline_text()` tutorials, the modifier functions walkthrough, the FAQ and gallery, ltsummary with Quarto and R Markdown, and the definition of an ltsummary object.
+* Column selections combine positive and negative elements the way tidyselect does, e.g. `include = c(age:grade, -marker)` and `statistic = c(everything(), -grade) ~ "{n}"`.
+* `add_stat_label(label = variable ~ NA_character_)` blanks the statistic label, as in gtsummary.
+* `print()` writes the table into the document when called while knitting, so `print(tbl)` in a loop with `results = "asis"` works.
+* `as_lt()` renders a single row of spanning headers, the most lt can show; `modify_spanning_header(level = 2)` stores the header and says so. See `decisions/0009-single-spanner-row.md`.
+
 # ltsummary 0.1.0
 
 First release. Descriptive summary tables with the interface of gtsummary 2.5.1, computed in base R and rendered with lt.
