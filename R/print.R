@@ -54,15 +54,19 @@ record_print.ltsummary <- function(x, ...) {
   xfun::record_print(as_lt(x), ...)
 }
 
-# pkgdown calls print() on the visible value of each example; returning the
-# HTML lets the table show in the reference pages. Found by S3 dispatch on the
-# search path, as gtsummary does, so pkgdown need not be declared.
+# pkgdown passes the visible value of each example through pkgdown_print();
+# returning the HTML lets the table show in the reference pages.
 #' @rdname print.ltsummary
 #' @param visible (`scalar logical`)\cr Whether the value was visible.
-#' @export
+#' @exportS3Method pkgdown::pkgdown_print
 pkgdown_print.ltsummary <- function(x, visible = TRUE) {
   if (!visible) {
     return(invisible())
   }
-  structure(as.character(format(as_lt(x))), html = TRUE, class = c("html", "character"))
+  # pkgdown places example output inside <pre><code>; reset what it inherits
+  html <- paste0(
+    '<div style="font-family: var(--bs-body-font-family, sans-serif); white-space: normal; line-height: normal;">',
+    format(as_lt(x)), "</div>"
+  )
+  structure(html, html = TRUE, class = c("html", "character"))
 }

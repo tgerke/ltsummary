@@ -1,3 +1,58 @@
 url: https://tgerke.github.io/ltsummary/
 template:
   bootstrap: 5
+
+reference:
+- title: Table builders
+  contents:
+  - tbl_summary
+- title: Add statistics
+  contents:
+  - add_overall
+  - add_n
+  - add_p
+  - add_stat_label
+  - tests
+- title: Modify and format
+  contents:
+  - modify_header
+  - modify_footnote
+  - modify_abbreviation
+  - modify_caption
+  - modify_column
+  - bold_italicize
+  - remove_row_type
+- title: Style helpers
+  contents:
+  - starts_with("style_")
+  - label_style
+- title: Selecting variables
+  contents:
+  - selectors
+  - syntax
+- title: Output
+  contents:
+  - as_lt
+  - print.ltsummary
+  - as.data.frame.ltsummary
+  - inline_text
+- title: Building blocks
+  contents:
+  - as_ltsummary
+  - modify_table_body
+  - modify_table_styling
+  - assign_summary_type
+  - assign_summary_digits
+- title: Data
+  contents:
+  - trial
+
+articles:
+- title: Get started
+  navbar: ~
+  contents:
+  - ltsummary
+- title: Coming from gtsummary
+  navbar: ~
+  contents:
+  - articles/migrating-from-gtsummary

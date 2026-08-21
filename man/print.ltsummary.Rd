@@ -16,7 +16,7 @@
 
 \method{record_print}{ltsummary}(x, ...)
 
-pkgdown_print.ltsummary(x, visible = TRUE)
+\method{pkgdown_print}{ltsummary}(x, visible = TRUE)
 }
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
