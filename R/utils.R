@@ -13,8 +13,14 @@ round5 <- function(x, digits = 0) {
 # through here so a translation table can be added without touching callers.
 translate_string <- function(x) x
 
-abort <- function(..., call. = FALSE) {
-  stop(paste0(...), call. = call.)
+# Package errors carry a class so wrappers can tell them apart from errors
+# raised by user code evaluated on their behalf.
+abort <- function(...) {
+  cond <- structure(
+    class = c("ltsummary_error", "error", "condition"),
+    list(message = paste0(...), call = NULL)
+  )
+  stop(cond)
 }
 
 inform <- function(...) {

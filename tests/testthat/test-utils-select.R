@@ -1,0 +1,107 @@
+nms <- names(trial)
+meta <- data.frame(
+  name = nms,
+  var_type = c("categorical", "continuous", "continuous", "categorical", "categorical",
+               "dichotomous", "dichotomous", "continuous"),
+  stringsAsFactors = FALSE
+)
+sel <- function(expr, ...) eval_select(substitute(expr), nms, env = parent.frame(), ...)
+
+test_that("eval_select() handles names, strings, positions, and combinations", {
+  expect_equal(sel(age), "age")
+  expect_equal(sel("age"), "age")
+  expect_equal(sel(2), "age")
+  expect_equal(sel(c(grade, age)), c("grade", "age"))
+  expect_equal(sel(c("grade", age, 3)), c("grade", "age", "marker"))
+  expect_equal(sel(age:stage), c("age", "marker", "stage"))
+  expect_equal(sel(c(age, grade, age)), c("age", "grade"))
+  expect_equal(sel(NULL), character())
+  expect_equal(sel(character()), character())
+})
+
+test_that("eval_select() supports negative selections", {
+  expect_equal(sel(-trt), setdiff(nms, "trt"))
+  expect_equal(sel(-c(trt, ttdeath, death, response)), c("age", "marker", "stage", "grade"))
+  expect_equal(sel(c(-trt, -age)), setdiff(nms, c("trt", "age")))
+  expect_snapshot(sel(c(age, -trt)), error = TRUE)
+})
+
+test_that("eval_select() resolves external vectors and variables", {
+  v <- "trt"
+  vars <- c("age", "grade")
+  expect_equal(eval_select(quote(v), nms, env = environment()), "trt")
+  expect_equal(eval_select(quote(vars), nms, env = environment()), c("age", "grade"))
+  expect_equal(eval_select(quote(all_of(vars)), nms, env = environment()), c("age", "grade"))
+  expect_equal(eval_select(quote(any_of(c("age", "nope"))), nms, env = environment()), "age")
+  expect_equal(eval_select(vars, nms), c("age", "grade"))
+  expect_equal(eval_select(c(age = 2L, 5L), nms), c("age", "grade"))
+})
+
+test_that("column names take precedence over variables in the calling environment", {
+  age <- "trt"
+  expect_equal(eval_select(quote(age), nms, env = environment()), "age")
+})
+
+test_that("eval_select() supports the tidyselect-style helpers", {
+  expect_equal(sel(everything()), nms)
+  expect_equal(sel(last_col()), "ttdeath")
+  expect_equal(sel(last_col(1)), "death")
+  expect_equal(sel(starts_with("t")), c("trt", "ttdeath"))
+  expect_equal(sel(starts_with("T", ignore.case = FALSE)), character())
+  expect_equal(sel(ends_with("e")), c("age", "stage", "grade", "response"))
+  expect_equal(sel(contains("ea")), c("death", "ttdeath"))
+  expect_equal(sel(matches("^(age|grade)$")), c("age", "grade"))
+  expect_equal(sel(c(starts_with("mark"), "age")), c("marker", "age"))
+  expect_equal(sel(where(is.factor), data = trial), c("stage", "grade"))
+  expect_equal(sel(where(is.numeric), data = trial), c("age", "marker", "response", "death", "ttdeath"))
+})
+
+test_that("eval_select() resolves the all_*() selectors against metadata", {
+  expect_equal(sel(all_continuous(), meta = meta), c("age", "marker", "ttdeath"))
+  expect_equal(sel(all_categorical(), meta = meta), c("trt", "stage", "grade", "response", "death"))
+  expect_equal(sel(all_categorical(dichotomous = FALSE), meta = meta), c("trt", "stage", "grade"))
+  expect_equal(sel(all_dichotomous(), meta = meta), c("response", "death"))
+  expect_equal(sel(all_continuous2(), meta = meta), character())
+  expect_equal(sel(c(all_dichotomous(), "age"), meta = meta), c("response", "death", "age"))
+  expect_equal(sel(-all_continuous(), meta = meta), c("trt", "stage", "grade", "response", "death"))
+  selector <- all_continuous()
+  expect_equal(eval_select(selector, nms, meta = meta), c("age", "marker", "ttdeath"))
+  expect_equal(eval_select(quote(selector), nms, env = environment(), meta = meta), c("age", "marker", "ttdeath"))
+})
+
+test_that("all_stat_cols() and all_tests() select table columns", {
+  cols <- c("variable", "label", "stat_0", "stat_1", "stat_2", "stat_1_1", "p.value")
+  expect_equal(eval_select(quote(all_stat_cols()), cols), c("stat_0", "stat_1", "stat_2", "stat_1_1"))
+  expect_equal(eval_select(quote(all_stat_cols(FALSE)), cols), c("stat_1", "stat_2", "stat_1_1"))
+  meta_tests <- data.frame(name = c("age", "grade"), test_name = c("t.test", "chisq.test"))
+  expect_equal(eval_select(quote(all_tests("t.test")), c("age", "grade"), meta = meta_tests), "age")
+  expect_equal(eval_select(quote(all_tests(c("t.test", "chisq.test"))), c("age", "grade"), meta = meta_tests), c("age", "grade"))
+})
+
+test_that("selectors print and validate their arguments", {
+  expect_snapshot(print(all_continuous()))
+  expect_snapshot(all_continuous(continuous2 = NA), error = TRUE)
+  expect_snapshot(all_tests(1), error = TRUE)
+})
+
+test_that("eval_select() errors are informative", {
+  expect_snapshot(sel(nope), error = TRUE)
+  expect_snapshot(sel(c(age, "nope", "also")), error = TRUE)
+  expect_snapshot(sel(all_continuous()), error = TRUE)
+  expect_snapshot(eval_select(quote(all_tests("t.test")), nms, meta = meta), error = TRUE)
+  expect_snapshot(sel(!age), error = TRUE)
+  expect_snapshot(sel(age & grade), error = TRUE)
+  expect_snapshot(sel(where(is.numeric)), error = TRUE)
+  expect_snapshot(sel(20), error = TRUE)
+  expect_snapshot(sel(mean), error = TRUE)
+  expect_snapshot(sel(c(TRUE, FALSE)), error = TRUE)
+  expect_snapshot(eval_select(quote(all_of(c("age", "nope"))), nms), error = TRUE)
+  expect_snapshot(eval_select(quote(stop("boom")), nms, arg = "include"), error = TRUE)
+})
+
+test_that("a column named like a helper does not break the helper", {
+  cols <- c("c", "everything", "x")
+  expect_equal(eval_select(quote(c(c, x)), cols), c("c", "x"))
+  expect_equal(eval_select(quote(everything()), cols), cols)
+  expect_equal(eval_select(quote(everything), cols), "everything")
+})
