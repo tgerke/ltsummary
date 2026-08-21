@@ -8,7 +8,7 @@ gtsummary code runs after changing the
 becomes
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md). This
 article shows the same table built with both packages, lists what is not
-yet implemented, and explains the few places where behaviour differs.
+yet implemented, and explains the few places where behavior differs.
 
 ``` r
 
@@ -48,10 +48,9 @@ bold text:
 ``` r
 
 identical(as.data.frame(lt_tbl), as.data.frame(gt_tbl))
-#> [1] FALSE
+#> [1] TRUE
 all.equal(lt_tbl$table_body$p.value, unname(gt_tbl$table_body$p.value))
-#> [1] "Modes: numeric, logical"              
-#> [2] "target is numeric, current is logical"
+#> [1] TRUE
 ```
 
 And the rendered tables look alike. ltsummary:
@@ -90,12 +89,12 @@ mirrored.
 | [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) | same |
 | [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md), [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md), [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md) and the `remove_footnote_*()` functions | same |
 | [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md), [`remove_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md) | same, plus a character vector of abbreviations and `prefix`, `sep1`, `sep2` arguments (from gtsummary’s development version) |
-| [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md), [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md), [`remove_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md) | same |
-| [`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`modify_column_unhide()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`modify_column_alignment()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`remove_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_column.md), [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_column.md) | same |
-| [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`modify_bold()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`modify_italic()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`remove_bold()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md), [`remove_italic()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md) | same |
+| [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md), [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md), [`remove_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md) | same |
+| [`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md), [`modify_column_unhide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md), [`modify_column_alignment()`](https://tgerke.github.io/ltsummary/reference/modify_column_alignment.md), [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_indent.md), [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md), [`remove_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md), [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md), [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md), [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md) | same |
+| [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md), [`modify_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`modify_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`remove_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`remove_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md) | same |
 | [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md) | same |
 | [`style_number()`](https://tgerke.github.io/ltsummary/reference/style_number.md), [`style_percent()`](https://tgerke.github.io/ltsummary/reference/style_percent.md), [`style_pvalue()`](https://tgerke.github.io/ltsummary/reference/style_pvalue.md), [`style_sigfig()`](https://tgerke.github.io/ltsummary/reference/style_sigfig.md), [`style_ratio()`](https://tgerke.github.io/ltsummary/reference/style_ratio.md) and the `label_style_*()` factories | same |
-| [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/selectors.md), [`all_continuous2()`](https://tgerke.github.io/ltsummary/reference/selectors.md), [`all_categorical()`](https://tgerke.github.io/ltsummary/reference/selectors.md), [`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/selectors.md), [`all_stat_cols()`](https://tgerke.github.io/ltsummary/reference/selectors.md), [`all_tests()`](https://tgerke.github.io/ltsummary/reference/selectors.md) | same |
+| [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_continuous2()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_categorical()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_stat_cols()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_tests()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md) | same |
 | [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) | same |
 | [`as_gt()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html) | [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) |
 | [`as_tibble()`](https://tibble.tidyverse.org/reference/as_tibble.html), [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) | [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) |
@@ -127,14 +126,21 @@ and the survey functions, the ARD-based `tbl_ard_*()` builders,
 and
 [`as_kable_extra()`](https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html).
 
-## Where behaviour differs
+## Where behavior differs
 
 **Rendering.** lt builds the HTML table in the browser from a JSON
 specification with a 10 KB JavaScript file. The table reflows and styles
 with CSS, and hovering a formatted cell shows the unrounded value. There
 is no LaTeX or RTF output;
 [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes
-static HTML, PDF or PNG files through a headless browser.
+static HTML, PDF or PNG files through a headless browser, and Quarto can
+turn lt’s static HTML into Word and PDF tables. The [Quarto and R
+Markdown article](https://tgerke.github.io/ltsummary/articles/quarto.md)
+covers each output format.
+
+**Spanning headers.** The current lt release renders a single row of
+spanning headers. `modify_spanning_header(level = 2)` is accepted and
+stored, with a message, but only level 1 is shown.
 
 **Markdown.** gtsummary passes header and footnote text through gt’s
 markdown renderer. ltsummary converts a subset: `**bold**`, `_italic_`
@@ -145,8 +151,9 @@ verbatim.
 
 **Column selection.** gtsummary uses tidyselect. ltsummary implements
 the common forms in base R: bare names, strings,
-[`c()`](https://rdrr.io/r/base/c.html), `-` for exclusion, ranges,
-character vectors held in a variable, the `all_*()` selectors and
+[`c()`](https://rdrr.io/r/base/c.html) including mixed selections such
+as `c(age:grade, -marker)`, `-` for exclusion, ranges, character vectors
+held in a variable, the `all_*()` selectors and
 [`everything()`](https://tidyselect.r-lib.org/reference/everything.html),
 [`all_of()`](https://tidyselect.r-lib.org/reference/all_of.html),
 [`any_of()`](https://tidyselect.r-lib.org/reference/all_of.html),

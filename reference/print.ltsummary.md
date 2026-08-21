@@ -2,10 +2,18 @@
 
 Printing an ltsummary object converts it with
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) and
-prints the resulting lt table, which opens in the viewer in an
-interactive session and renders as HTML in knitr, R Markdown, Quarto and
-litedown documents. The `"data.frame"` engine prints the formatted data
-frame instead, which is useful in the console.
+prints the lt table: in an interactive session it opens in the viewer,
+and in knitr, R Markdown, Quarto and litedown documents it renders as
+HTML. The methods for
+[`knitr::knit_print()`](https://rdrr.io/pkg/knitr/man/knit_print.html),
+[`xfun::record_print()`](https://rdrr.io/pkg/xfun/man/record_print.html)
+(litedown) and
+[`pkgdown::pkgdown_print()`](https://pkgdown.r-lib.org/reference/pkgdown_print.html)
+are registered when those packages are loaded.
+
+The `"data.frame"` print engine prints the formatted data frame from
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) instead,
+which is useful in the console and in plain text output.
 
 ## Usage
 
@@ -36,8 +44,8 @@ pkgdown_print(x, visible = TRUE)
 - print_engine:
 
   (`string`)  
-  `"lt"` (the default) or `"data.frame"`. The default can be set with
-  `options(ltsummary.print_engine = )`.
+  `"lt"` (the default) or `"data.frame"`. The default can be changed
+  with `options(ltsummary.print_engine = "data.frame")`.
 
 - ...:
 
@@ -63,27 +71,41 @@ table as a character string.
 
 ## See also
 
+The [Quarto and R Markdown
+article](https://tgerke.github.io/ltsummary/articles/quarto.html) for
+output formats.
+
 Other output:
 [`as.data.frame.ltsummary()`](https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.md),
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md),
-[`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md),
-[`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md),
-[`modify_table_body()`](https://tgerke.github.io/ltsummary/reference/modify_table_body.md),
-[`modify_table_styling()`](https://tgerke.github.io/ltsummary/reference/modify_table_styling.md)
+[`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
 
 ## Examples
 
 ``` r
-tbl <- tbl_summary(trial, include = c(age, grade))
+tbl <- trial |>
+  tbl_summary(by = trt, include = c(age, grade))
+
+# Example 1 ----------------------------------
+# in the console, or when no browser is at hand
 print(tbl, print_engine = "data.frame")
-#>  **Characteristic** **N = 200**
-#>                 Age 60 (53, 68)
-#>             Unknown          11
-#>               Grade        <NA>
-#>                   I    62 (31%)
-#>                  II    83 (42%)
-#>                 III    55 (28%)
+#>  **Characteristic** **Drug A**  \nN = 95 **Drug B**  \nN = 105
+#>                 Age          59 (51, 66)           62 (54, 71)
+#>             Unknown                    4                     7
+#>               Grade                 <NA>                  <NA>
+#>                   I             25 (26%)              37 (35%)
+#>                  II             40 (42%)              43 (41%)
+#>                 III             30 (32%)              25 (24%)
+
+# Example 2 ----------------------------------
+# the HTML behind the rendered table
+substr(format(tbl), 1, 60)
+#> <style>
+#> th, td{ padding: 5px; }
+#> .lt-wrap { overflow-x: auto;
 # \donttest{
+# Example 3 ----------------------------------
+# the default: open the table in the viewer
 tbl
 
 
@@ -152,14 +174,16 @@ th, td{ padding: 5px; }
 {
   "data": {
     "label": ["Age", "Unknown", "Grade", "I", "II", "III"],
-    "stat_0": ["60 (53, 68)", "11", "", "62 (31%)", "83 (42%)", "55 (28%)"]
+    "stat_1": ["59 (51, 66)", "4", "", "25 (26%)", "40 (42%)", "30 (32%)"],
+    "stat_2": ["62 (54, 71)", "7", "", "37 (35%)", "43 (41%)", "25 (24%)"]
   },
   "ops": [
     {
       "type": "label",
       "labels": {
         "label": ["<strong>Characteristic</strong>"],
-        "stat_0": ["<strong>N = 200</strong>"]
+        "stat_1": ["<strong>Drug A</strong><br>N = 95"],
+        "stat_2": ["<strong>Drug B</strong><br>N = 105"]
       }
     },
     {
@@ -169,7 +193,7 @@ th, td{ padding: 5px; }
     },
     {
       "type": "align",
-      "columns": ["stat_0"],
+      "columns": ["stat_1", "stat_2"],
       "align": "center"
     },
     {
@@ -185,7 +209,7 @@ th, td{ padding: 5px; }
       "text": ["Median (Q1, Q3); n (%)"],
       "location": {
         "type": "column_labels",
-        "columns": ["stat_0"]
+        "columns": ["stat_1", "stat_2"]
       }
     }
   ]

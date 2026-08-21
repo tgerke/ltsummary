@@ -84,10 +84,19 @@ Other style helpers:
 ## Examples
 
 ``` r
-style_number(c(0.5, 2.5, 1234.5678, NA))
-#> [1] "1"     "3"     "1,235" NA     
-style_number(c(0.05, 0.15), digits = 1)
-#> [1] "0.1" "0.2"
+c(0.111, 12.3, 1234.5678, -0.5, NA) |> style_number(digits = 1)
+#> [1] "0.1"     "12.3"    "1,234.6" "-0.5"    NA       
+c(0.111, 12.3) |> style_number(digits = c(1, 0))
+#> [1] "0.1" "12" 
+
+# half away from zero, unlike round()
+style_number(c(0.5, 1.5, 2.5))
+#> [1] "1" "2" "3"
+round(c(0.5, 1.5, 2.5))
+#> [1] 0 2 2
+
 style_number(0.123, digits = 1, scale = 100, suffix = "%")
 #> [1] "12.3%"
+style_number(1234.5, decimal.mark = ",")
+#> [1] "1 235"
 ```

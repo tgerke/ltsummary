@@ -1,9 +1,13 @@
-# Report statistics from a table in text
+# Report statistics from summary tables inline
 
-Extracts a single formatted cell, or a custom combination of statistics,
-from a table for use in the prose of a report, e.g. with inline R code
-in Quarto:
-`` `r inline_text(tbl, variable = "age", column = "Drug A")` ``.
+Extracts and returns statistics from a
+[`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+table for inline reporting in a Quarto or R Markdown document, so the
+sentence "The median age was
+`` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
+updates with the data. See the [inline_text()
+tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
+for detailed examples.
 
 ## Usage
 
@@ -23,20 +27,22 @@ inline_text(
 
 - x:
 
-  (`ltsummary`)  
-  An ltsummary object.
+  (`tbl_summary`)  
+  A table created with
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md).
 
 - variable:
 
-  ([selector](https://tgerke.github.io/ltsummary/reference/selectors.md))  
+  ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
   A single variable of the table.
 
 - column:
 
-  ([selector](https://tgerke.github.io/ltsummary/reference/selectors.md))  
-  The column to report: a column of `x$table_body` such as `stat_1` or
-  `p.value`, or for tables with a `by` variable one of its levels, e.g.
-  `"Drug A"`. Defaults to the overall column `stat_0` when it exists.
+  ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
+  The column of `x$table_body` to return, e.g. `stat_1` or `p.value`.
+  The level of the `by` variable can be passed instead of the column
+  name, e.g. `"Drug A"`. Defaults to the overall column `stat_0` when
+  the table has one.
 
 - level:
 
@@ -46,15 +52,18 @@ inline_text(
 - pattern:
 
   (`string`)  
-  Template with statistic names in braces. With `column`, the statistics
-  computed for that cell can be used, e.g. `"{median} ({p25}, {p75})"`
-  or `"{n} / {N} ({p}%)"`; without `column`, the columns of the table
-  row can be used, e.g. `"{stat_1} vs. {stat_2}"`.
+  A glue-style pattern with statistic names in curly braces. With
+  `column`, the statistics computed for that cell are available, e.g.
+  `"{median} ({p25}, {p75})"` or `"{n}/{N} ({p}%)"`. Without `column`,
+  the columns of the table row are available instead, e.g.
+  `"{stat_1} vs. {stat_2} ({p.value})"`.
 
 - pvalue_fun:
 
   (`function`)  
-  Function that formats p-values; by default `"p=0.12"` style.
+  Function that formats p-values. Default is
+  `label_style_pvalue(prepend_p = TRUE)`, which gives `"p=0.12"` and
+  `"p<0.001"`.
 
 - ...:
 
@@ -69,24 +78,33 @@ A string.
 Other output:
 [`as.data.frame.ltsummary()`](https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.md),
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md),
-[`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md),
-[`modify_table_body()`](https://tgerke.github.io/ltsummary/reference/modify_table_body.md),
-[`modify_table_styling()`](https://tgerke.github.io/ltsummary/reference/modify_table_styling.md),
 [`print.ltsummary()`](https://tgerke.github.io/ltsummary/reference/print.ltsummary.md)
 
 ## Examples
 
 ``` r
-tbl <- tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p()
+t1 <- trial |>
+  tbl_summary(by = trt, include = c(age, grade)) |>
+  add_p()
 
-inline_text(tbl, variable = age, column = "Drug A")
+# Example 1 ----------------------------------
+# a cell of the table, by level of `by` or by column name
+inline_text(t1, variable = age, column = "Drug A")
 #> [1] "59 (51, 66)"
-inline_text(tbl, variable = grade, level = "II", column = "Drug B")
-#> [1] "43 (41%)"
-inline_text(tbl, variable = age, column = p.value)
-#> [1] "p=0.043"
-inline_text(tbl, variable = age, column = "Drug A", pattern = "{median} ({p25}-{p75})")
-#> [1] "59 (51-66)"
-inline_text(tbl, variable = grade, level = "I", pattern = "{stat_1} vs. {stat_2}, {p.value}")
-#> [1] "25 (26%) vs. 37 (35%), NA"
+inline_text(t1, variable = grade, level = "I", column = stat_2)
+#> [1] "37 (35%)"
+inline_text(t1, variable = grade, column = "p.value")
+#> [1] "p=0.3"
+
+# Example 2 ----------------------------------
+# a pattern of the statistics behind a cell
+inline_text(t1, variable = grade, level = "I", column = "Drug A", pattern = "{n}/{N} ({p}%)")
+#> [1] "25/95 (26%)"
+inline_text(t1, variable = age, column = "Drug B", pattern = "median {median} (IQR {p25} to {p75})")
+#> [1] "median 62 (IQR 54 to 71)"
+
+# Example 3 ----------------------------------
+# a pattern of the columns of a row
+inline_text(t1, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
+#> [1] "59 (51, 66) vs. 62 (54, 71) (p=0.043)"
 ```

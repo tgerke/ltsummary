@@ -79,12 +79,12 @@ with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
 the `modify_*()` family for headers, spanning headers, footnotes,
 abbreviations, captions, source notes, column visibility, alignment,
 indentation, merging and formatting;
-[`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md),
-[`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md),
-[`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md),
-[`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+[`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+[`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+[`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+[`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
 and
-[`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md);
+[`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md);
 [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md);
 the `style_*()` formatters;
 [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md);
@@ -110,7 +110,7 @@ Function names, arguments, defaults and output strings follow gtsummary
   `text_interpret = "html"` for anything else.
 - Column selection uses a base R implementation of the common tidyselect
   forms (`c(age, grade)`, `-trt`, `starts_with("a")`,
-  [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/selectors.md))
+  [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md))
   rather than tidyselect itself.
 - Themes are not implemented yet. Decimal and big marks can be set with
   `options(ltsummary.decimal.mark = ",")`.

@@ -15,7 +15,7 @@ library(ltsummary)
 ```
 
 The package ships `trial`, a simulated data set of 200 patients with the
-same columns as gtsummary’s example data: treatment arm, age, a tumour
+same columns as gtsummary’s example data: treatment arm, age, a tumor
 marker, stage, grade, response and survival time.
 
 ``` r
@@ -33,7 +33,7 @@ head(trial)
 ## A first table
 
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
-summarises every column it is given. Continuous variables get the median
+summarizes every column it is given. Continuous variables get the median
 and quartiles, categorical variables get counts and percentages, and
 variables coded 0/1, TRUE/FALSE or yes/no are shown on one line. Column
 labels come from the `label` attribute of the data when there is one.
@@ -56,10 +56,10 @@ tbl_summary(trial, by = trt, include = c(age, marker, grade, response))
 Most arguments accept a formula list: the left-hand side selects
 variables and the right-hand side gives the value. Variables can be
 selected by name, with a character vector, or with
-[`all_continuous()`](https://tgerke.github.io/ltsummary/reference/selectors.md),
-[`all_categorical()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
+[`all_continuous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md),
+[`all_categorical()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
 and
-[`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/selectors.md).
+[`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md).
 
 ``` r
 
@@ -90,8 +90,8 @@ such as `list(mean = 1, sd = 2)`. Functions such as
 [`label_style_sigfig()`](https://tgerke.github.io/ltsummary/reference/label_style.md)
 are accepted too.
 
-`type` changes how a variable is summarised. The usual reason is to show
-every level of a 0/1 variable, or to summarise a numeric variable with
+`type` changes how a variable is summarized. The usual reason is to show
+every level of a 0/1 variable, or to summarize a numeric variable with
 few distinct values as continuous.
 
 ``` r
@@ -189,13 +189,13 @@ prints the column names and the values available to each header, which
 is the quickest way to see what `{n}` and `{level}` will resolve to.
 
 Cells can be formatted after the fact with
-[`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_column.md),
+[`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md),
 missing values replaced with
-[`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_column.md),
+[`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md),
 columns hidden with
-[`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+[`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md)
 or merged with
-[`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column.md),
+[`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md),
 and rows removed with
 [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md).
 
@@ -287,3 +287,15 @@ as.data.frame(tbl)[1:4, 1:4]
 #> 3    0.72 (0.39, 1.19)
 #> 4                    8
 ```
+
+## Further reading
+
+The [tbl_summary()
+tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
+goes through every argument with an example, the [modifier functions
+article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
+covers the formatting functions one by one, the [FAQ and
+gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
+collects recipes, and the [Quarto and R Markdown
+article](https://tgerke.github.io/ltsummary/articles/quarto.html)
+explains the output formats.

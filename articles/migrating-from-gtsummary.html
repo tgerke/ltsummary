@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,14 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+<li><a class="dropdown-item" href="../articles/tbl_summary.html">tbl_summary() tutorial</a></li>
+    <li><a class="dropdown-item" href="../articles/inline_text.html">inline_text() tutorial</a></li>
+    <li><a class="dropdown-item" href="../articles/modify-functions.html">Modifier functions</a></li>
+    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ + gallery</a></li>
+    <li><a class="dropdown-item" href="../articles/quarto.html">ltsummary + Quarto/R Markdown</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+    <li><a class="dropdown-item" href="../articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -71,7 +78,7 @@ names, the same argument names and defaults, the same output strings.
 Most gtsummary code runs after changing the <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code> call,
 and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html" class="external-link">as_gt()</a></code> becomes <code><a href="../reference/as_lt.html">as_lt()</a></code>. This article
 shows the same table built with both packages, lists what is not yet
-implemented, and explains the few places where behaviour differs.</p>
+implemented, and explains the few places where behavior differs.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tgerke/ltsummary" class="external-link">ltsummary</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ddsjoberg/gtsummary" class="external-link">gtsummary</a></span><span class="op">)</span></span></code></pre></div>
@@ -88,7 +95,7 @@ package or the other.</p>
 <span>  <span class="fu">ltsummary</span><span class="fu">::</span><span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span>, <span class="va">response</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ltsummary</span><span class="fu">::</span><span class="fu"><a href="../reference/add_overall.html">add_overall</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ltsummary</span><span class="fu">::</span><span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ltsummary</span><span class="fu">::</span><span class="fu"><a href="../reference/bold_italicize.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu">ltsummary</span><span class="fu">::</span><span class="fu"><a href="../reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">gt_tbl</span> <span class="op">&lt;-</span> <span class="va">trial</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">gtsummary</span><span class="fu">::</span><span class="fu"><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_summary.html" class="external-link">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span>, <span class="va">response</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -99,10 +106,9 @@ package or the other.</p>
 <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> adds for bold text:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">lt_tbl</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">gt_tbl</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">lt_tbl</span><span class="op">$</span><span class="va">table_body</span><span class="op">$</span><span class="va">p.value</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">gt_tbl</span><span class="op">$</span><span class="va">table_body</span><span class="op">$</span><span class="va">p.value</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Modes: numeric, logical"              </span></span>
-<span><span class="co">#&gt; [2] "target is numeric, current is logical"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>And the rendered tables look alike. ltsummary:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lt_tbl</span></span></code></pre></div>
@@ -1282,7 +1288,9 @@ N = 98</span><span class="gt_footnote_marks" style="white-space:nowrap;font-styl
 <span class="gt_from_md"><strong>Drug B</strong><br>
 N = 102</span><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
 </th>
-      <th class="gt_col_heading gt_columns_bottom_border gt_center" rowspan="1" colspan="1" scope="col" id="p.value"><span class="gt_from_md"><strong>p-value</strong></span></th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_center" rowspan="1" colspan="1" scope="col" id="p.value">
+<span class="gt_from_md"><strong>p-value</strong></span><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>2</sup></span>
+</th>
     </tr></thead>
 <tbody class="gt_table_body">
 <tr>
@@ -1290,7 +1298,7 @@ N = 102</span><span class="gt_footnote_marks" style="white-space:nowrap;font-sty
 <td headers="stat_0" class="gt_row gt_center">47 (38, 57)</td>
 <td headers="stat_1" class="gt_row gt_center">46 (37, 60)</td>
 <td headers="stat_2" class="gt_row gt_center">48 (39, 56)</td>
-<td headers="p.value" class="gt_row gt_center"><br></td>
+<td headers="p.value" class="gt_row gt_center">0.7</td>
 </tr>
 <tr>
 <td headers="label" class="gt_row gt_left">    Unknown</td>
@@ -1304,7 +1312,7 @@ N = 102</span><span class="gt_footnote_marks" style="white-space:nowrap;font-sty
 <td headers="stat_0" class="gt_row gt_center"><br></td>
 <td headers="stat_1" class="gt_row gt_center"><br></td>
 <td headers="stat_2" class="gt_row gt_center"><br></td>
-<td headers="p.value" class="gt_row gt_center"><br></td>
+<td headers="p.value" class="gt_row gt_center">0.9</td>
 </tr>
 <tr>
 <td headers="label" class="gt_row gt_left">    I</td>
@@ -1332,7 +1340,7 @@ N = 102</span><span class="gt_footnote_marks" style="white-space:nowrap;font-sty
 <td headers="stat_0" class="gt_row gt_center">61 (32%)</td>
 <td headers="stat_1" class="gt_row gt_center">28 (29%)</td>
 <td headers="stat_2" class="gt_row gt_center">33 (34%)</td>
-<td headers="p.value" class="gt_row gt_center"><br></td>
+<td headers="p.value" class="gt_row gt_center">0.5</td>
 </tr>
 <tr>
 <td headers="label" class="gt_row gt_left">    Unknown</td>
@@ -1342,11 +1350,18 @@ N = 102</span><span class="gt_footnote_marks" style="white-space:nowrap;font-sty
 <td headers="p.value" class="gt_row gt_center"><br></td>
 </tr>
 </tbody>
-<tfoot><tr class="gt_footnotes">
+<tfoot>
+<tr class="gt_footnotes">
 <td class="gt_footnote" colspan="5">
 <span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> <span class="gt_from_md">Median (Q1, Q3); n (%)</span>
 </td>
-    </tr></tfoot>
+    </tr>
+<tr class="gt_footnotes">
+<td class="gt_footnote" colspan="5">
+<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>2</sup></span> <span class="gt_from_md">Wilcoxon rank sum test; Pearson’s Chi-squared test</span>
+</td>
+    </tr>
+</tfoot>
 </table>
 </div>
 <p>The test suite checks this agreement for every argument of
@@ -1408,29 +1423,29 @@ mirrored.</p>
 </tr>
 <tr class="even">
 <td>
-<code><a href="../reference/modify_caption.html">modify_caption()</a></code>, <code><a href="../reference/modify_caption.html">modify_source_note()</a></code>,
-<code><a href="../reference/modify_caption.html">remove_source_note()</a></code>
+<code><a href="../reference/modify_caption.html">modify_caption()</a></code>, <code><a href="../reference/modify_source_note.html">modify_source_note()</a></code>,
+<code><a href="../reference/modify_source_note.html">remove_source_note()</a></code>
 </td>
 <td>same</td>
 </tr>
 <tr class="odd">
 <td>
-<code><a href="../reference/modify_column.html">modify_column_hide()</a></code>,
-<code><a href="../reference/modify_column.html">modify_column_unhide()</a></code>,
-<code><a href="../reference/modify_column.html">modify_column_alignment()</a></code>, <code><a href="../reference/modify_column.html">modify_indent()</a></code>,
-<code><a href="../reference/modify_column.html">modify_column_merge()</a></code>, <code><a href="../reference/modify_column.html">remove_column_merge()</a></code>,
-<code><a href="../reference/modify_column.html">modify_fmt_fun()</a></code>, <code><a href="../reference/modify_column.html">modify_post_fmt_fun()</a></code>,
-<code><a href="../reference/modify_column.html">modify_missing_symbol()</a></code>
+<code><a href="../reference/modify_column_hide.html">modify_column_hide()</a></code>,
+<code><a href="../reference/modify_column_hide.html">modify_column_unhide()</a></code>,
+<code><a href="../reference/modify_column_alignment.html">modify_column_alignment()</a></code>, <code><a href="../reference/modify_indent.html">modify_indent()</a></code>,
+<code><a href="../reference/modify_column_merge.html">modify_column_merge()</a></code>, <code><a href="../reference/modify_column_merge.html">remove_column_merge()</a></code>,
+<code><a href="../reference/modify_fmt_fun.html">modify_fmt_fun()</a></code>, <code><a href="../reference/modify_post_fmt_fun.html">modify_post_fmt_fun()</a></code>,
+<code><a href="../reference/modify_missing_symbol.html">modify_missing_symbol()</a></code>
 </td>
 <td>same</td>
 </tr>
 <tr class="even">
 <td>
-<code><a href="../reference/bold_italicize.html">bold_labels()</a></code>, <code><a href="../reference/bold_italicize.html">bold_levels()</a></code>,
-<code><a href="../reference/bold_italicize.html">italicize_labels()</a></code>, <code><a href="../reference/bold_italicize.html">italicize_levels()</a></code>,
-<code><a href="../reference/bold_italicize.html">bold_p()</a></code>, <code><a href="../reference/bold_italicize.html">modify_bold()</a></code>,
-<code><a href="../reference/bold_italicize.html">modify_italic()</a></code>, <code><a href="../reference/bold_italicize.html">remove_bold()</a></code>,
-<code><a href="../reference/bold_italicize.html">remove_italic()</a></code>
+<code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="../reference/bold_italicize_labels_levels.html">bold_levels()</a></code>,
+<code><a href="../reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="../reference/bold_italicize_labels_levels.html">italicize_levels()</a></code>,
+<code><a href="../reference/bold_p.html">bold_p()</a></code>, <code><a href="../reference/modify_bold_italic.html">modify_bold()</a></code>,
+<code><a href="../reference/modify_bold_italic.html">modify_italic()</a></code>, <code><a href="../reference/modify_bold_italic.html">remove_bold()</a></code>,
+<code><a href="../reference/modify_bold_italic.html">remove_italic()</a></code>
 </td>
 <td>same</td>
 </tr>
@@ -1448,9 +1463,9 @@ factories</td>
 </tr>
 <tr class="odd">
 <td>
-<code><a href="../reference/selectors.html">all_continuous()</a></code>, <code><a href="../reference/selectors.html">all_continuous2()</a></code>,
-<code><a href="../reference/selectors.html">all_categorical()</a></code>, <code><a href="../reference/selectors.html">all_dichotomous()</a></code>,
-<code><a href="../reference/selectors.html">all_stat_cols()</a></code>, <code><a href="../reference/selectors.html">all_tests()</a></code>
+<code><a href="../reference/select_helpers.html">all_continuous()</a></code>, <code><a href="../reference/select_helpers.html">all_continuous2()</a></code>,
+<code><a href="../reference/select_helpers.html">all_categorical()</a></code>, <code><a href="../reference/select_helpers.html">all_dichotomous()</a></code>,
+<code><a href="../reference/select_helpers.html">all_stat_cols()</a></code>, <code><a href="../reference/select_helpers.html">all_tests()</a></code>
 </td>
 <td>same</td>
 </tr>
@@ -1497,14 +1512,20 @@ the ARD-based <code>tbl_ard_*()</code> builders,
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code> and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code>.</p>
 </div>
 <div class="section level2">
-<h2 id="where-behaviour-differs">Where behaviour differs<a class="anchor" aria-label="anchor" href="#where-behaviour-differs"></a>
+<h2 id="where-behavior-differs">Where behavior differs<a class="anchor" aria-label="anchor" href="#where-behavior-differs"></a>
 </h2>
 <p><strong>Rendering.</strong> lt builds the HTML table in the browser
 from a JSON specification with a 10 KB JavaScript file. The table
 reflows and styles with CSS, and hovering a formatted cell shows the
 unrounded value. There is no LaTeX or RTF output;
 <code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> writes static HTML, PDF or PNG files
-through a headless browser.</p>
+through a headless browser, and Quarto can turn lt’s static HTML into
+Word and PDF tables. The <a href="quarto.html">Quarto and R Markdown
+article</a> covers each output format.</p>
+<p><strong>Spanning headers.</strong> The current lt release renders a
+single row of spanning headers.
+<code>modify_spanning_header(level = 2)</code> is accepted and stored,
+with a message, but only level 1 is shown.</p>
 <p><strong>Markdown.</strong> gtsummary passes header and footnote text
 through gt’s markdown renderer. ltsummary converts a subset:
 <code>**bold**</code>, <code>_italic_</code> or <code>*italic*</code>,
@@ -1514,12 +1535,14 @@ subset. For links, code or anything else, pass HTML and set
 <code>text_interpret = "none"</code> shows the text verbatim.</p>
 <p><strong>Column selection.</strong> gtsummary uses tidyselect.
 ltsummary implements the common forms in base R: bare names, strings,
-<code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code>, <code>-</code> for exclusion, ranges, character
-vectors held in a variable, the <code>all_*()</code> selectors and
-<code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">any_of()</a></code>,
-<code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">ends_with()</a></code>,
-<code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">contains()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">matches()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/where.html" class="external-link">where()</a></code>
-and <code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">last_col()</a></code>. Boolean operators (<code>!</code>,
+<code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> including mixed selections such as
+<code>c(age:grade, -marker)</code>, <code>-</code> for exclusion,
+ranges, character vectors held in a variable, the <code>all_*()</code>
+selectors and <code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of()</a></code>,
+<code><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">any_of()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with()</a></code>,
+<code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">ends_with()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">contains()</a></code>,
+<code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">matches()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/where.html" class="external-link">where()</a></code> and
+<code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">last_col()</a></code>. Boolean operators (<code>!</code>,
 <code>&amp;</code>, <code>|</code>) are not supported.</p>
 <p><strong>Themes and languages.</strong>
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">set_gtsummary_theme()</a></code> and <code>theme_gtsummary_*()</code>

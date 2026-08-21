@@ -1,6 +1,6 @@
 # Assign default summary types
 
-Determines how each variable is summarised: `"continuous"` (one line of
+Determines how each variable is summarized: `"continuous"` (one line of
 statistics), `"continuous2"` (one line per statistic), `"categorical"`
 (one line per level) or `"dichotomous"` (one line showing a single
 level). The rules follow gtsummary: a user-specified `type` wins; a
@@ -63,7 +63,11 @@ Other summary engine:
 ## Examples
 
 ``` r
-assign_summary_type(trial, c("age", "grade", "response"), value = list())
+assign_summary_type(
+  data = trial,
+  variables = c("age", "grade", "response"),
+  value = NULL
+)
 #> $age
 #> [1] "continuous"
 #> 
@@ -72,5 +76,15 @@ assign_summary_type(trial, c("age", "grade", "response"), value = list())
 #> 
 #> $response
 #> [1] "dichotomous"
+#> 
+
+# a numeric variable with few distinct values is categorical by default
+assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL)
+#> $x
+#> [1] "categorical"
+#> 
+assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL, cat_threshold = 3L)
+#> $x
+#> [1] "continuous"
 #> 
 ```

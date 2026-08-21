@@ -1,9 +1,12 @@
 # Style ratios
 
-Formats ratios such as odds and hazard ratios: values below 1 get
-`digits` significant figures and values of 1 or more get one extra, so
-that `0.123` becomes `"0.12"`, `1.005` becomes `"1.01"` and `12.3`
-becomes `"12.3"`.
+When reporting ratios, such as a relative risk or an odds ratio, the
+rounding should be similar on each side of the number 1: an odds ratio
+of 0.95 with a confidence interval of 0.70 to 1.24 is best shown with
+two decimal places throughout. `style_ratio()` uses `digits` significant
+figures for numbers below 1 and `digits + 1` for numbers of 1 and
+larger, so that `0.123` becomes `"0.12"`, `1.005` becomes `"1.01"` and
+`12.3` becomes `"12.3"`.
 
 ## Usage
 
@@ -74,6 +77,8 @@ Other style helpers:
 ## Examples
 
 ``` r
-style_ratio(c(0.1234, 0.995, 1.005, 9.95, 10.5, 123.4))
-#> [1] "0.12" "1.00" "1.01" "9.95" "10.5" "123" 
+c(0.123, 0.9, 1.1234, 12.345, 101.234, -0.123, -0.9, -1.1234, -12.345, -101.234) |>
+  style_ratio()
+#>  [1] "0.12"  "0.90"  "1.12"  "12.3"  "101"   "-0.12" "-0.90" "-1.12" "-12.3"
+#> [10] "-101" 
 ```

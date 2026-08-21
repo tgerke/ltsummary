@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,7 +19,14 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tbl_summary.html">tbl_summary() tutorial</a></li>
+    <li><a class="dropdown-item" href="../articles/inline_text.html">inline_text() tutorial</a></li>
+    <li><a class="dropdown-item" href="../articles/modify-functions.html">Modifier functions</a></li>
+    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ + gallery</a></li>
+    <li><a class="dropdown-item" href="../articles/quarto.html">ltsummary + Quarto/R Markdown</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+    <li><a class="dropdown-item" href="../articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -38,6 +45,17 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="ltsummary-development-version">ltsummary (development version)<a class="anchor" aria-label="anchor" href="#ltsummary-development-version"></a></h2>
+<ul><li>Documentation rewritten to the depth of gtsummary’s: every reference page has argument sections where they help (<code><a href="../reference/tbl_summary.html">tbl_summary()</a></code>, <code><a href="../reference/add_p.html">add_p()</a></code>, <code><a href="../reference/modify_table_styling.html">modify_table_styling()</a></code>, <code>tests</code>) and numbered examples that render as tables, the reference index follows gtsummary’s grouping, and six articles were added: the <code><a href="../reference/tbl_summary.html">tbl_summary()</a></code> and <code><a href="../reference/inline_text.html">inline_text()</a></code> tutorials, the modifier functions walkthrough, the FAQ and gallery, ltsummary with Quarto and R Markdown, and the definition of an ltsummary object.</li>
+<li>Column selections combine positive and negative elements the way tidyselect does, e.g. <code>include = c(age:grade, -marker)</code> and <code>statistic = c(everything(), -grade) ~ "{n}"</code>.</li>
+<li>
+<code>add_stat_label(label = variable ~ NA_character_)</code> blanks the statistic label, as in gtsummary.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> writes the table into the document when called while knitting, so <code>print(tbl)</code> in a loop with <code>results = "asis"</code> works.</li>
+<li>
+<code><a href="../reference/as_lt.html">as_lt()</a></code> renders a single row of spanning headers, the most lt can show; <code>modify_spanning_header(level = 2)</code> stores the header and says so. See <code>decisions/0009-single-spanner-row.md</code>.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="ltsummary-010">ltsummary 0.1.0<a class="anchor" aria-label="anchor" href="#ltsummary-010"></a></h2>
 <p>First release. Descriptive summary tables with the interface of gtsummary 2.5.1, computed in base R and rendered with lt.</p>
 <ul><li>
@@ -45,7 +63,7 @@
 <li>
 <code><a href="../reference/add_overall.html">add_overall()</a></code>, <code><a href="../reference/add_n.html">add_n()</a></code>, <code><a href="../reference/add_p.html">add_p()</a></code> with twelve tests from the stats package and support for custom test functions, and <code><a href="../reference/add_stat_label.html">add_stat_label()</a></code>.</li>
 <li>
-<code><a href="../reference/modify_header.html">modify_header()</a></code>, <code><a href="../reference/modify_header.html">modify_spanning_header()</a></code>, <code><a href="../reference/modify_header.html">remove_spanning_header()</a></code>, <code><a href="../reference/modify_header.html">show_header_names()</a></code>; <code><a href="../reference/modify_footnote.html">modify_footnote_header()</a></code>, <code><a href="../reference/modify_footnote.html">modify_footnote_body()</a></code>, <code><a href="../reference/modify_footnote.html">modify_footnote_spanning_header()</a></code> and their <code>remove_*()</code> counterparts; <code><a href="../reference/modify_abbreviation.html">modify_abbreviation()</a></code> (vectorised, with <code>prefix</code>, <code>sep1</code> and <code>sep2</code>) and <code><a href="../reference/modify_abbreviation.html">remove_abbreviation()</a></code>; <code><a href="../reference/modify_caption.html">modify_caption()</a></code>, <code><a href="../reference/modify_caption.html">modify_source_note()</a></code> and <code><a href="../reference/modify_caption.html">remove_source_note()</a></code>; <code><a href="../reference/modify_column.html">modify_column_hide()</a></code>, <code><a href="../reference/modify_column.html">modify_column_unhide()</a></code>, <code><a href="../reference/modify_column.html">modify_column_alignment()</a></code>, <code><a href="../reference/modify_column.html">modify_indent()</a></code>, <code><a href="../reference/modify_column.html">modify_column_merge()</a></code>, <code><a href="../reference/modify_column.html">remove_column_merge()</a></code>, <code><a href="../reference/modify_column.html">modify_fmt_fun()</a></code>, <code><a href="../reference/modify_column.html">modify_post_fmt_fun()</a></code> and <code><a href="../reference/modify_column.html">modify_missing_symbol()</a></code>; <code><a href="../reference/bold_italicize.html">bold_labels()</a></code>, <code><a href="../reference/bold_italicize.html">bold_levels()</a></code>, <code><a href="../reference/bold_italicize.html">italicize_labels()</a></code>, <code><a href="../reference/bold_italicize.html">italicize_levels()</a></code>, <code><a href="../reference/bold_italicize.html">bold_p()</a></code>, <code><a href="../reference/bold_italicize.html">modify_bold()</a></code>, <code><a href="../reference/bold_italicize.html">modify_italic()</a></code>, <code><a href="../reference/bold_italicize.html">remove_bold()</a></code> and <code><a href="../reference/bold_italicize.html">remove_italic()</a></code>; <code><a href="../reference/remove_row_type.html">remove_row_type()</a></code>.</li>
+<code><a href="../reference/modify_header.html">modify_header()</a></code>, <code><a href="../reference/modify_header.html">modify_spanning_header()</a></code>, <code><a href="../reference/modify_header.html">remove_spanning_header()</a></code>, <code><a href="../reference/modify_header.html">show_header_names()</a></code>; <code><a href="../reference/modify_footnote.html">modify_footnote_header()</a></code>, <code><a href="../reference/modify_footnote.html">modify_footnote_body()</a></code>, <code><a href="../reference/modify_footnote.html">modify_footnote_spanning_header()</a></code> and their <code>remove_*()</code> counterparts; <code><a href="../reference/modify_abbreviation.html">modify_abbreviation()</a></code> (vectorised, with <code>prefix</code>, <code>sep1</code> and <code>sep2</code>) and <code><a href="../reference/modify_abbreviation.html">remove_abbreviation()</a></code>; <code><a href="../reference/modify_caption.html">modify_caption()</a></code>, <code><a href="../reference/modify_source_note.html">modify_source_note()</a></code> and <code><a href="../reference/modify_source_note.html">remove_source_note()</a></code>; <code><a href="../reference/modify_column_hide.html">modify_column_hide()</a></code>, <code><a href="../reference/modify_column_hide.html">modify_column_unhide()</a></code>, <code><a href="../reference/modify_column_alignment.html">modify_column_alignment()</a></code>, <code><a href="../reference/modify_indent.html">modify_indent()</a></code>, <code><a href="../reference/modify_column_merge.html">modify_column_merge()</a></code>, <code><a href="../reference/modify_column_merge.html">remove_column_merge()</a></code>, <code><a href="../reference/modify_fmt_fun.html">modify_fmt_fun()</a></code>, <code><a href="../reference/modify_post_fmt_fun.html">modify_post_fmt_fun()</a></code> and <code><a href="../reference/modify_missing_symbol.html">modify_missing_symbol()</a></code>; <code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="../reference/bold_italicize_labels_levels.html">bold_levels()</a></code>, <code><a href="../reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="../reference/bold_italicize_labels_levels.html">italicize_levels()</a></code>, <code><a href="../reference/bold_p.html">bold_p()</a></code>, <code><a href="../reference/modify_bold_italic.html">modify_bold()</a></code>, <code><a href="../reference/modify_bold_italic.html">modify_italic()</a></code>, <code><a href="../reference/modify_bold_italic.html">remove_bold()</a></code> and <code><a href="../reference/modify_bold_italic.html">remove_italic()</a></code>; <code><a href="../reference/remove_row_type.html">remove_row_type()</a></code>.</li>
 <li>
 <code><a href="../reference/style_number.html">style_number()</a></code>, <code><a href="../reference/style_percent.html">style_percent()</a></code>, <code><a href="../reference/style_pvalue.html">style_pvalue()</a></code>, <code><a href="../reference/style_sigfig.html">style_sigfig()</a></code>, <code><a href="../reference/style_ratio.html">style_ratio()</a></code> and the <code>label_style_*()</code> factories.</li>
 <li>
@@ -57,7 +75,8 @@
 <li>The simulated <code>trial</code> data set, with the same columns and labels as gtsummary’s.</li>
 <li>Formatted output is checked against gtsummary 2.5.1 in the test suite when gtsummary is installed.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

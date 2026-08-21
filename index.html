@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,14 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+<li><a class="dropdown-item" href="articles/tbl_summary.html">tbl_summary() tutorial</a></li>
+    <li><a class="dropdown-item" href="articles/inline_text.html">inline_text() tutorial</a></li>
+    <li><a class="dropdown-item" href="articles/modify-functions.html">Modifier functions</a></li>
+    <li><a class="dropdown-item" href="articles/gallery.html">FAQ + gallery</a></li>
+    <li><a class="dropdown-item" href="articles/quarto.html">ltsummary + Quarto/R Markdown</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+    <li><a class="dropdown-item" href="articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -77,7 +84,7 @@
 <span>  <span class="fu"><a href="reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">marker</span>, <span class="va">grade</span>, <span class="va">response</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/add_overall.html">add_overall</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="reference/bold_italicize.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/modify_caption.html">modify_caption</a></span><span class="op">(</span><span class="st">"**Table 1. Patient characteristics**"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-table.png" alt="" width="100%"></p>
 <p>In a knitr, Quarto or litedown document the table is rendered directly; the image above is for GitHub, which does not run JavaScript. The object behind the table is a data frame of formatted cells plus a list of styling instructions, so any cell can be pulled into the text of a report:</p>
@@ -97,7 +104,7 @@
 <div class="section level2">
 <h2 id="what-is-implemented">What is implemented<a class="anchor" aria-label="anchor" href="#what-is-implemented"></a>
 </h2>
-<p>Version 0.1 covers descriptive tables: <code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments; <code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>; the <code>modify_*()</code> family for headers, spanning headers, footnotes, abbreviations, captions, source notes, column visibility, alignment, indentation, merging and formatting; <code><a href="reference/bold_italicize.html">bold_labels()</a></code>, <code><a href="reference/bold_italicize.html">bold_levels()</a></code>, <code><a href="reference/bold_italicize.html">italicize_labels()</a></code>, <code><a href="reference/bold_italicize.html">italicize_levels()</a></code> and <code><a href="reference/bold_italicize.html">bold_p()</a></code>; <code><a href="reference/remove_row_type.html">remove_row_type()</a></code>; the <code>style_*()</code> formatters; <code><a href="reference/inline_text.html">inline_text()</a></code>; and <code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</p>
+<p>Version 0.1 covers descriptive tables: <code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments; <code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>; the <code>modify_*()</code> family for headers, spanning headers, footnotes, abbreviations, captions, source notes, column visibility, alignment, indentation, merging and formatting; <code><a href="reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">bold_levels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_levels()</a></code> and <code><a href="reference/bold_p.html">bold_p()</a></code>; <code><a href="reference/remove_row_type.html">remove_row_type()</a></code>; the <code>style_*()</code> formatters; <code><a href="reference/inline_text.html">inline_text()</a></code>; and <code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</p>
 <p>Regression tables (<code>tbl_regression()</code>, <code>tbl_uvregression()</code>), cross tables, survival tables and the stack/merge/strata functions are planned for later releases, in that order.</p>
 </div>
 <div class="section level2">
@@ -108,7 +115,7 @@
 <li>
 <code><a href="reference/as_lt.html">as_lt()</a></code> replaces <code>as_gt()</code>, and there are no converters for flextable, huxtable or kable.</li>
 <li>Header and footnote text supports a markdown subset (<code>**bold**</code>, <code>_italic_</code>, line breaks) instead of full markdown. Pass HTML with <code>text_interpret = "html"</code> for anything else.</li>
-<li>Column selection uses a base R implementation of the common tidyselect forms (<code>c(age, grade)</code>, <code>-trt</code>, <code>starts_with("a")</code>, <code><a href="reference/selectors.html">all_continuous()</a></code>) rather than tidyselect itself.</li>
+<li>Column selection uses a base R implementation of the common tidyselect forms (<code>c(age, grade)</code>, <code>-trt</code>, <code>starts_with("a")</code>, <code><a href="reference/select_helpers.html">all_continuous()</a></code>) rather than tidyselect itself.</li>
 <li>Themes are not implemented yet. Decimal and big marks can be set with <code>options(ltsummary.decimal.mark = ",")</code>.</li>
 </ul>
 </div>
@@ -152,6 +159,8 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
+<li><a href="https://github.com/tgerke/ltsummary/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/tgerke/ltsummary/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://tgerke.github.io/ltsummary/"><img src="https://github.com/tgerke/ltsummary/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 </ul>
 </div>
