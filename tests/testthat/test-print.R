@@ -9,6 +9,15 @@ test_that("print() renders through lt and returns the object invisibly", {
   expect_snapshot(print(x, print_engine = "gt"), error = TRUE)
 })
 
+test_that("print() writes the HTML into the document while knitting", {
+  skip_if_not_installed("knitr")
+  x <- tbl_summary(trial, include = c(age, grade))
+  withr::local_options(knitr.in.progress = TRUE, viewer = function(url, ...) stop("viewer opened"))
+  out <- capture.output(res <- print(x))
+  expect_identical(res, x)
+  expect_match(paste(out, collapse = "\n"), "window.LT", fixed = TRUE)
+})
+
 test_that("format() returns the HTML", {
   x <- tbl_summary(trial, include = age)
   html <- format(x, assets = FALSE)
