@@ -1,0 +1,263 @@
+# ltsummary
+
+ltsummary builds the summary tables that clinical and epidemiological
+papers open with: descriptive statistics by treatment arm, with
+p-values, overall columns and footnotes. It follows the interface of
+[gtsummary](https://www.danieldsjoberg.com/gtsummary/), so
+`tbl_summary(trial, by = trt) |> add_p() |> bold_labels()` works the way
+you expect, and it renders the result with
+[lt](https://github.com/yihui/lt), Yihui Xie’s lightweight grammar of
+tables.
+
+The point is the footprint. Installing ltsummary pulls in two packages
+beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it
+renders through gt, which needs sass, V8 and htmlwidgets. Every
+statistic in ltsummary is computed in base R, and the formatted output
+is checked against gtsummary 2.5.1 in the test suite.
+
+## Installation
+
+``` r
+
+# install.packages("pak")
+pak::pak("tgerke/ltsummary")
+```
+
+## Example
+
+``` r
+
+library(ltsummary)
+
+tbl <- trial |>
+  tbl_summary(by = trt, include = c(age, marker, grade, response)) |>
+  add_overall() |>
+  add_p() |>
+  bold_labels() |>
+  modify_caption("**Table 1. Patient characteristics**")
+```
+
+![](reference/figures/README-table.png)
+
+In a knitr, Quarto or litedown document the table is rendered directly;
+the image above is for GitHub, which does not run JavaScript. The object
+behind the table is a data frame of formatted cells plus a list of
+styling instructions, so any cell can be pulled into the text of a
+report:
+
+``` r
+
+inline_text(tbl, variable = age, column = "Drug A")
+#> [1] "59 (51, 66)"
+inline_text(tbl, variable = grade, level = "II", column = "Drug B")
+#> [1] "43 (41%)"
+inline_text(tbl, variable = age, column = p.value)
+#> [1] "p=0.043"
+```
+
+[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
+returns the lt object itself, so the lt verbs keep working after the
+ltsummary ones:
+
+``` r
+
+as_lt(tbl) |>
+  lt::lt_width("70%") |>
+  lt::lt_export("table1.pdf")
+```
+
+## What is implemented
+
+Version 0.1 covers descriptive tables:
+[`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
+`missing`, `sort`, `percent` and `include` arguments;
+[`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
+[`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
+[`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md);
+the `modify_*()` family for headers, spanning headers, footnotes,
+abbreviations, captions, source notes, column visibility, alignment,
+indentation, merging and formatting;
+[`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md),
+[`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md),
+[`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md),
+[`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+and
+[`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md);
+[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md);
+the `style_*()` formatters;
+[`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md);
+and [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
+with print, knitr and data frame methods.
+
+Regression tables (`tbl_regression()`, `tbl_uvregression()`), cross
+tables, survival tables and the stack/merge/strata functions are planned
+for later releases, in that order.
+
+## Differences from gtsummary
+
+Function names, arguments, defaults and output strings follow gtsummary
+2.5.1. Functions that gtsummary has deprecated
+([`modify_footnote()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
+`modify_column_indent()`, `tbl_split()`) are not mirrored. Beyond that:
+
+- [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
+  replaces `as_gt()`, and there are no converters for flextable,
+  huxtable or kable.
+- Header and footnote text supports a markdown subset (`**bold**`,
+  `_italic_`, line breaks) instead of full markdown. Pass HTML with
+  `text_interpret = "html"` for anything else.
+- Column selection uses a base R implementation of the common tidyselect
+  forms (`c(age, grade)`, `-trt`, `starts_with("a")`,
+  [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/selectors.md))
+  rather than tidyselect itself.
+- Themes are not implemented yet. Decimal and big marks can be set with
+  `options(ltsummary.decimal.mark = ",")`.
+
+## Design notes
+
+Decisions that are not obvious from the code (why base R, how the object
+model mirrors gtsummary, the testing policy, which gtsummary version is
+the reference) are recorded in
+[`decisions/`](https://tgerke.github.io/ltsummary/decisions/).
+
+# Package index
+
+## Table builders
+
+- [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+  : Summary table
+
+## Add statistics
+
+- [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)
+  : Add an overall column
+- [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) :
+  Add a column with the number of observations
+- [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) :
+  Add p-values
+- [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md)
+  : Add statistic labels
+- [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md) :
+  Tests available in add_p()
+
+## Modify and format
+
+- [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
+  [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
+  [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
+  [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
+  : Modify column headers and spanning headers
+- [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+  [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+  [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+  [`remove_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+  [`remove_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+  [`remove_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+  : Modify footnotes
+- [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md)
+  [`remove_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md)
+  : Modify abbreviations
+- [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md)
+  [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md)
+  [`remove_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md)
+  : Modify the caption and source notes
+- [`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`modify_column_unhide()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`modify_column_alignment()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`remove_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
+  : Modify columns
+- [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`modify_bold()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`modify_italic()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`remove_bold()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`remove_italic()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md)
+  : Bold and italicize text
+- [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md)
+  : Remove rows
+
+## Style helpers
+
+- [`style_number()`](https://tgerke.github.io/ltsummary/reference/style_number.md)
+  : Style numbers
+- [`style_percent()`](https://tgerke.github.io/ltsummary/reference/style_percent.md)
+  : Style percentages
+- [`style_pvalue()`](https://tgerke.github.io/ltsummary/reference/style_pvalue.md)
+  : Style p-values
+- [`style_ratio()`](https://tgerke.github.io/ltsummary/reference/style_ratio.md)
+  : Style ratios
+- [`style_sigfig()`](https://tgerke.github.io/ltsummary/reference/style_sigfig.md)
+  : Style with significant figures
+- [`label_style_number()`](https://tgerke.github.io/ltsummary/reference/label_style.md)
+  [`label_style_percent()`](https://tgerke.github.io/ltsummary/reference/label_style.md)
+  [`label_style_pvalue()`](https://tgerke.github.io/ltsummary/reference/label_style.md)
+  [`label_style_sigfig()`](https://tgerke.github.io/ltsummary/reference/label_style.md)
+  [`label_style_ratio()`](https://tgerke.github.io/ltsummary/reference/label_style.md)
+  : Formatting function factories
+
+## Selecting variables
+
+- [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
+  [`all_continuous2()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
+  [`all_categorical()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
+  [`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
+  [`all_stat_cols()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
+  [`all_tests()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
+  : Select variables by summary type
+- [`syntax`](https://tgerke.github.io/ltsummary/reference/syntax.md) :
+  Formula-list syntax
+
+## Output
+
+- [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) :
+  Convert an ltsummary table to an lt table
+- [`print(`*`<ltsummary>`*`)`](https://tgerke.github.io/ltsummary/reference/print.ltsummary.md)
+  [`format(`*`<ltsummary>`*`)`](https://tgerke.github.io/ltsummary/reference/print.ltsummary.md)
+  [`knit_print(`*`<ltsummary>`*`)`](https://tgerke.github.io/ltsummary/reference/print.ltsummary.md)
+  [`record_print(`*`<ltsummary>`*`)`](https://tgerke.github.io/ltsummary/reference/print.ltsummary.md)
+  [`pkgdown_print(`*`<ltsummary>`*`)`](https://tgerke.github.io/ltsummary/reference/print.ltsummary.md)
+  : Print and render ltsummary tables
+- [`as.data.frame(`*`<ltsummary>`*`)`](https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.md)
+  : Convert an ltsummary table to a data frame
+- [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  : Report statistics from a table in text
+
+## Building blocks
+
+- [`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md)
+  : Create an ltsummary object from a data frame
+- [`modify_table_body()`](https://tgerke.github.io/ltsummary/reference/modify_table_body.md)
+  : Modify the table body
+- [`modify_table_styling()`](https://tgerke.github.io/ltsummary/reference/modify_table_styling.md)
+  : Modify table styling
+- [`assign_summary_type()`](https://tgerke.github.io/ltsummary/reference/assign_summary_type.md)
+  : Assign default summary types
+- [`assign_summary_digits()`](https://tgerke.github.io/ltsummary/reference/assign_summary_digits.md)
+  : Assign default formatting functions for summary statistics
+
+## Data
+
+- [`trial`](https://tgerke.github.io/ltsummary/reference/trial.md) :
+  Simulated clinical trial data
+
+# Articles
+
+### Get started
+
+- [Getting started with
+  ltsummary](https://tgerke.github.io/ltsummary/articles/ltsummary.md):
+
+### Coming from gtsummary
+
+- [Migrating from
+  gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md):
