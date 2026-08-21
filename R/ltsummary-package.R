@@ -4,3 +4,6 @@
 ## usethis namespace: start
 ## usethis namespace: end
 NULL
+
+#' @importFrom utils head tail
+NULL

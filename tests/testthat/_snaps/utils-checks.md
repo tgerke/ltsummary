@@ -94,3 +94,19 @@
       Error:
       ! The `x` argument must be an object created by a table function such as `tbl_summary()`, not <data.frame>.
 
+# arg_match() behaves like match.arg() with a clearer message
+
+    Code
+      arg_match("c", c("a", "b"), arg = "percent")
+    Condition
+      Error:
+      ! The `percent` argument must be one of "a", "b".
+
+---
+
+    Code
+      arg_match(c("a", "b"), c("a", "b", "c"), arg = "percent")
+    Condition
+      Error:
+      ! The `percent` argument must be one of "a", "b", "c".
+

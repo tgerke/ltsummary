@@ -52,4 +52,8 @@ tbl_summary(
   statistic = list(all_continuous() ~ "{mean} ({sd})", all_categorical() ~ "{n}")
 )
 }
+\seealso{
+Other selectors:
+\code{\link{syntax}}
+}
 \concept{selectors}

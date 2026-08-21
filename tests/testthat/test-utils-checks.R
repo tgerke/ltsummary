@@ -26,3 +26,10 @@ test_that("validators name the argument in their messages", {
   expect_snapshot(check_function("mean", arg = "pvalue_fun"), error = TRUE)
   expect_snapshot(check_ltsummary(mtcars, arg = "x"), error = TRUE)
 })
+
+test_that("arg_match() behaves like match.arg() with a clearer message", {
+  expect_equal(arg_match(c("a", "b"), c("a", "b")), "a")
+  expect_equal(arg_match("b", c("a", "b")), "b")
+  expect_snapshot(arg_match("c", c("a", "b"), arg = "percent"), error = TRUE)
+  expect_snapshot(arg_match(c("a", "b"), c("a", "b", "c"), arg = "percent"), error = TRUE)
+})

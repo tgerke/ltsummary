@@ -73,6 +73,22 @@ check_scalar_integerish <- function(x, arg = NULL, min = -Inf, allow_null = FALS
   invisible(x)
 }
 
+# match.arg() with a message that names the argument. As with match.arg(),
+# the full vector of choices (the usual default) selects the first choice.
+arg_match <- function(x, choices, arg = NULL) {
+  arg <- arg_name(arg, deparse1(substitute(x)))
+  if (identical(x, choices)) {
+    return(choices[1])
+  }
+  if (!is.character(x) || length(x) != 1L || is.na(x) || !x %in% choices) {
+    abort(
+      "The `", arg, "` argument must be one of ",
+      paste0("\"", choices, "\"", collapse = ", "), "."
+    )
+  }
+  x
+}
+
 check_function <- function(x, arg = NULL, allow_null = FALSE) {
   arg <- arg_name(arg, deparse1(substitute(x)))
   if (allow_null && is.null(x)) {

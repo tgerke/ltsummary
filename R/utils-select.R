@@ -224,3 +224,10 @@ abort_missing_columns <- function(missing, names, arg) {
     paste0("\"", shown, "\"", collapse = ", "), "."
   )
 }
+
+# Defaults such as `include = everything()` are captured unevaluated and
+# resolved inside eval_select(); this stub exists so the default is a real
+# function for R CMD check and gives a useful error if called directly.
+everything <- function() {
+  abort("`everything()` must be used inside an argument that selects columns.")
+}
