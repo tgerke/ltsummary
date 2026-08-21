@@ -8,7 +8,7 @@
 #' `pkgdown::pkgdown_print()` are registered when those packages are loaded.
 #'
 #' The `"data.frame"` print engine prints the formatted data frame from
-#' [as.data.frame()] instead, which is useful in the console and in plain
+#' [as.data.frame.ltsummary()] instead, which is useful in the console and in plain
 #' text output.
 #'
 #' @param x (`ltsummary`)\cr An ltsummary object.

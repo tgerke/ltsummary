@@ -21,17 +21,37 @@ you expect, and it renders the result with
 tables.
 
 The point is the footprint. Installing ltsummary pulls in two packages
-beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it
+beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it
 renders through gt, which needs sass, V8 and htmlwidgets. Every
 statistic in ltsummary is computed in base R, and the formatted output
-is checked against gtsummary 2.5.1 in the test suite.
+is checked against gtsummary 2.5.1 in the test suite whenever gtsummary
+and broom are installed.
+
+ltsummary is an independent re-implementation of the interface designed
+by Daniel D. Sjoberg and the gtsummary authors. Function names,
+arguments, defaults and output strings follow gtsummary deliberately,
+and so do the wording of the reference pages and the structure of the
+articles, so that gtsummary’s documentation applies here too. ltsummary
+is not affiliated with or endorsed by the gtsummary project.
 
 ## Installation
+
+ltsummary is not on CRAN yet. Install it from GitHub with pak or
+remotes; R 4.1 or later is required, because every example uses the
+native pipe.
 
 ``` r
 # install.packages("pak")
 pak::pak("tgerke/ltsummary")
+
+# or
+# install.packages("remotes")
+remotes::install_github("tgerke/ltsummary")
 ```
+
+The package is marked experimental because functions are still being
+added. The functions that exist mirror gtsummary 2.5.1, and their
+signatures are not expected to move.
 
 ## Example
 
@@ -74,20 +94,24 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.1 covers descriptive tables: `tbl_summary()` with the `by`,
-`label`, `statistic`, `digits`, `type`, `value`, `missing`, `sort`,
-`percent` and `include` arguments; `add_overall()`, `add_n()`, `add_p()`
-and `add_stat_label()`; the `modify_*()` family for headers, spanning
-headers, footnotes, abbreviations, captions, source notes, column
-visibility, alignment, indentation, merging and formatting;
-`bold_labels()`, `bold_levels()`, `italicize_labels()`,
-`italicize_levels()` and `bold_p()`; `remove_row_type()`; the
-`style_*()` formatters; `inline_text()`; and `as_lt()` with print, knitr
-and data frame methods.
+Version 0.1 covers descriptive tables:
 
-Regression tables (`tbl_regression()`, `tbl_uvregression()`), cross
-tables, survival tables and the stack/merge/strata functions are planned
-for later releases, in that order.
+- `tbl_summary()` with the `by`, `label`, `statistic`, `digits`, `type`,
+  `value`, `missing`, `missing_text`, `missing_stat`, `sort`, `percent`
+  and `include` arguments;
+- `add_overall()`, `add_n()`, `add_p()` and `add_stat_label()`;
+- the `modify_*()` family for headers, spanning headers, footnotes,
+  abbreviations, captions, source notes, column visibility, alignment,
+  indentation, merging and formatting;
+- `bold_labels()`, `bold_levels()`, `italicize_labels()`,
+  `italicize_levels()` and `bold_p()`, and `remove_row_type()`;
+- the `style_*()` formatters and `inline_text()`;
+- `as_lt()` with print, knitr and data frame methods.
+
+Regression tables, cross tables, survival tables and the
+stack/merge/strata functions come in later releases; the [migration
+article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
+lists the order.
 
 ## Differences from gtsummary
 
@@ -103,11 +127,14 @@ Function names, arguments, defaults and output strings follow gtsummary
 - Column selection uses a base R implementation of the common tidyselect
   forms (`c(age, grade)`, `-trt`, `starts_with("a")`,
   `all_continuous()`) rather than tidyselect itself.
-- Themes are not implemented yet. Decimal and big marks can be set with
-  `options(ltsummary.decimal.mark = ",")`.
+- Themes are not implemented yet. A few defaults, such as the decimal
+  mark, can be set with options; the [tbl_summary()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
+  lists them.
 
 ## Design notes
 
 Decisions that are not obvious from the code (why base R, how the object
 model mirrors gtsummary, the testing policy, which gtsummary version is
-the reference) are recorded in [`decisions/`](decisions/).
+the reference) are recorded in
+[`decisions/`](https://github.com/tgerke/ltsummary/tree/main/decisions).

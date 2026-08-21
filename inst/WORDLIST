@@ -1,7 +1,7 @@
 ANCOVA
 ARD
-CMD
 chemotherapies
+CMD
 coxph
 de
 flextable
@@ -27,6 +27,7 @@ McNemar's
 mL
 namespaced
 ng
+pak
 Pandoc
 pkgdown
 README
@@ -35,6 +36,7 @@ renderer
 responder
 roadmap
 RTF
+Sjoberg
 stylesheet
 tbl
 th
@@ -47,5 +49,4 @@ Welch
 Welch's
 xfun
 Xie's
-Xie’s
 Yihui

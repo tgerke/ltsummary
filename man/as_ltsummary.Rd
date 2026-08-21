@@ -26,7 +26,7 @@ and labelled with its \code{label} attribute or its name, and a column named
 }
 \examples{
 # Example 1 ----------------------------------
-mtcars[1:3, 1:3] |>
+data.frame(label = c("Age", "Grade"), stat_0 = c("47 (38, 57)", "62 (31\%)")) |>
   as_ltsummary()
 
 # Example 2 ----------------------------------

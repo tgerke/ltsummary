@@ -11,6 +11,8 @@ knitr::opts_chunk$set(
 
 ## Introduction
 
+This article follows gtsummary's article of the same name.
+
 A reproducible report quotes its tables in the text, and the numbers in the text must match the numbers in the table. `inline_text()` returns a formatted statistic from an ltsummary table as a string, so a sentence written with inline R code in a Quarto or R Markdown document updates when the data change.
 
 ## Setup

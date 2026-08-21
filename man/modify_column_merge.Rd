@@ -37,7 +37,7 @@ to see the column names.
 \enumerate{
 \item Calling this function only records the instruction to merge. The
 merging happens when the table is printed or converted with \code{\link[=as_lt]{as_lt()}}
-or \code{\link[=as.data.frame]{as.data.frame()}}, after the formatting functions have been applied
+or \code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}}, after the formatting functions have been applied
 to each column, so \code{\link[=modify_fmt_fun]{modify_fmt_fun()}} still works on the individual
 columns.
 \item \code{remove_column_merge()} undoes merges recorded with

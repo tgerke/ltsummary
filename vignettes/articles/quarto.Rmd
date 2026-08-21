@@ -1,5 +1,5 @@
 ---
-title: "ltsummary + Quarto/R Markdown"
+title: "Quarto and R Markdown"
 ---
 
 ```{r, include = FALSE}

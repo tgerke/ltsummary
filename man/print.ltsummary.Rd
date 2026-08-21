@@ -44,7 +44,7 @@ for \code{knitr::knit_print()}, \code{xfun::record_print()} (litedown) and
 \code{pkgdown::pkgdown_print()} are registered when those packages are loaded.
 
 The \code{"data.frame"} print engine prints the formatted data frame from
-\code{\link[=as.data.frame]{as.data.frame()}} instead, which is useful in the console and in plain
+\code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}} instead, which is useful in the console and in plain
 text output.
 }
 \examples{

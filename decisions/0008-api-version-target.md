@@ -18,3 +18,7 @@ Three features from gtsummary's unreleased development version are adopted early
 
 - When a new gtsummary release changes a default, the change is adopted here in a minor release and noted in NEWS with the gtsummary version it follows.
 - The parity oracle pin in `Suggests` moves with this decision (see 0004).
+
+## Addendum (2026-08-21): attribution
+
+The reference pages and articles follow gtsummary's wording and structure on purpose, so that gtsummary's documentation describes ltsummary's behaviour too. gtsummary is MIT-licensed (copyright gtsummary authors); its notice is reproduced in `LICENSE.md`, the gtsummary authors are listed as copyright holders in `DESCRIPTION`, and the README states that ltsummary is an independent re-implementation with no affiliation. Articles that follow a gtsummary article say so in their first line.

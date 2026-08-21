@@ -2,6 +2,13 @@ url: https://tgerke.github.io/ltsummary/
 template:
   bootstrap: 5
 
+# reference pages renamed after 0.1.0; the deploy keeps old files on gh-pages
+redirects:
+  - ["reference/bold_italicize.html", "reference/bold_italicize_labels_levels.html"]
+  - ["reference/modify_column.html", "reference/modify_column_hide.html"]
+  - ["reference/selectors.html", "reference/select_helpers.html"]
+  - ["reference/modify_footnote.html", "reference/modify_footnote_header.html"]
+
 navbar:
   structure:
     left: [intro, reference, articles, news]
@@ -16,9 +23,9 @@ navbar:
         href: articles/inline_text.html
       - text: "Modifier functions"
         href: articles/modify-functions.html
-      - text: "FAQ + gallery"
+      - text: "FAQ and gallery"
         href: articles/gallery.html
-      - text: "ltsummary + Quarto/R Markdown"
+      - text: "Quarto and R Markdown"
         href: articles/quarto.html
       - text: -------
       - text: "Migrating from gtsummary"
@@ -46,7 +53,7 @@ reference:
 - title: Style summary tables
   contents:
   - modify_header
-  - modify_footnote
+  - modify_footnote_header
   - modify_source_note
   - modify_abbreviation
   - modify_caption

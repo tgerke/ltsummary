@@ -37,7 +37,8 @@ rules follow gtsummary: a user-specified \code{type} wins; a variable with a
 \code{value} is dichotomous; logicals, \code{0/1} numerics and two-level
 yes/no variables are dichotomous; factors and characters are categorical;
 numeric, date and time variables with fewer than \code{cat_threshold} distinct
-values are categorical and otherwise continuous.
+values are categorical and otherwise continuous. Continuous variables get
+the type \code{"continuous"} unless \code{options(ltsummary.default_con_type = "continuous2")} is set.
 }
 \examples{
 assign_summary_type(

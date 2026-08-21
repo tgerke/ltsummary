@@ -1,8 +1,11 @@
 Package: ltsummary
 Title: Presentation-Ready Summary Tables Rendered with 'lt'
 Version: 0.1.0.9000
-Authors@R: 
-    person("Travis", "Gerke", , "travisgerke@gmail.com", role = c("aut", "cre", "cph"))
+Authors@R: c(
+    person("Travis", "Gerke", , "travisgerke@gmail.com", role = c("aut", "cre", "cph")),
+    person("gtsummary authors", role = "cph",
+           comment = "interface and documentation that ltsummary follows")
+  )
 Description: Builds presentation-ready tables of descriptive statistics
     for clinical and epidemiological research, following the interface of
     'gtsummary' while computing everything in base R. Tables are rendered

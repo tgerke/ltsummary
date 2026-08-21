@@ -71,7 +71,7 @@ Other modify and format:
 \code{\link{bold_italicize_labels_levels}},
 \code{\link[=bold_p]{bold_p()}},
 \code{\link[=modify_caption]{modify_caption()}},
-\code{\link{modify_footnote}},
+\code{\link[=modify_footnote_header]{modify_footnote_header()}},
 \code{\link[=modify_header]{modify_header()}},
 \code{\link[=modify_source_note]{modify_source_note()}},
 \code{\link[=remove_row_type]{remove_row_type()}}

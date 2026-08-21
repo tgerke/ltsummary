@@ -14,7 +14,7 @@ Three tiers, in order of authority:
 2. Snapshots of `table_body` (`snap_body()`), the primary contract for every builder and modifier. A body snapshot must never change because of an lt upgrade.
 3. A small number of lt-spec snapshots (`snap_lt()`, the JSON emitted by `format(as_lt(x), assets = FALSE)`), one per styling feature. These may change when lt changes and are reviewed and re-accepted deliberately.
 
-Parity tests in `test-parity-gtsummary.R` compare `as.data.frame()` output and numeric p-values against gtsummary on `gtsummary::trial` across a configuration matrix. They skip unless gtsummary >= 2.5.1 is installed. Header markdown, footnote wording and styling internals are not compared.
+Parity tests in `test-parity-gtsummary.R` compare `as.data.frame()` output and numeric p-values against gtsummary on `gtsummary::trial` across a configuration matrix. They skip unless gtsummary >= 2.5.1 and broom are installed (gtsummary's `add_p()` computes through cardx, which needs broom). Header markdown, footnote wording and styling internals are not compared.
 
 The oracle version is pinned in `Suggests` (`gtsummary (>= 2.5.1)`). When gtsummary releases, re-run the parity suite before bumping the pin.
 

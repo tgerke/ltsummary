@@ -68,7 +68,7 @@
 #' # a spanning header over the arms only, and the total N in the caption
 #' tbl |>
 #'   add_overall() |>
-#'   modify_spanning_header(c(stat_1, stat_2) ~ "**Randomised arm**") |>
+#'   modify_spanning_header(c(stat_1, stat_2) ~ "**Randomized arm**") |>
 #'   modify_caption("**Table 1. Patient characteristics (N = {N})**")
 NULL
 

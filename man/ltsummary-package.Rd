@@ -39,5 +39,10 @@ Authors:
   \item Travis Gerke \email{travisgerke@gmail.com} [copyright holder]
 }
 
+Other contributors:
+\itemize{
+  \item gtsummary authors (interface and documentation that ltsummary follows) [copyright holder]
+}
+
 }
 \keyword{internal}

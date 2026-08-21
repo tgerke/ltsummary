@@ -50,7 +50,7 @@ gtsummary:
 gt_tbl
 ```
 
-The test suite checks this agreement for every argument of `tbl_summary()`, the `add_*()` functions, the `style_*()` formatters and `inline_text()` whenever gtsummary is installed, so differences are treated as bugs unless a change in gtsummary is deliberate.
+The test suite checks this agreement over a matrix of `tbl_summary()` settings, the `add_*()` functions, the `style_*()` formatters and `inline_text()` whenever gtsummary and broom are installed, so differences are treated as bugs unless a change in gtsummary is deliberate.
 
 ## What carries over
 
@@ -89,7 +89,7 @@ Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard
 
 **Column selection.** gtsummary uses tidyselect. ltsummary implements the common forms in base R: bare names, strings, `c()` including mixed selections such as `c(age:grade, -marker)`, `-` for exclusion, ranges, character vectors held in a variable, the `all_*()` selectors and `everything()`, `all_of()`, `any_of()`, `starts_with()`, `ends_with()`, `contains()`, `matches()`, `where()` and `last_col()`. Boolean operators (`!`, `&`, `|`) are not supported.
 
-**Themes and languages.** `set_gtsummary_theme()` and `theme_gtsummary_*()` have no counterpart yet. The big mark, decimal mark and categorical threshold can be set with `options(ltsummary.big.mark = , ltsummary.decimal.mark = , ltsummary.cat_threshold = )`.
+**Themes and languages.** `set_gtsummary_theme()` and `theme_gtsummary_*()` have no counterpart yet. A few defaults can be set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`, `ltsummary.cat_threshold`, `ltsummary.default_con_type`, `ltsummary.print_engine`); the [tbl_summary() tutorial](tbl_summary.html#options) lists them.
 
 **Adjusted comparisons.** `add_p(adj.vars =)` is not supported, and neither are the tests that need extra packages (`lme4`, `emmeans`, `ancova`). The twelve built-in tests all come from the stats package; see `?tests`.
 

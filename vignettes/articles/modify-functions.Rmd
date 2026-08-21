@@ -210,7 +210,7 @@ x |>
 
 Three kinds of notes appear under a table, each with its own functions.
 
-- [Footnotes](../reference/modify_footnote.html) carry a marker in the table, and the marker appears again next to the note below the table: a standard footnote.
+- [Footnotes](../reference/modify_footnote_header.html) carry a marker in the table, and the marker appears again next to the note below the table: a standard footnote.
 - [Source notes](../reference/modify_source_note.html) are footnotes without a marker.
 - [Abbreviations](../reference/modify_abbreviation.html) are a special source note: every abbreviation that appears in a table is collected into one note at the bottom of the table.
 

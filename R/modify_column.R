@@ -118,7 +118,7 @@ modify_indent <- function(x, columns, rows = NULL, indent = 4L) {
 #' @section Details:
 #' 1. Calling this function only records the instruction to merge. The
 #'    merging happens when the table is printed or converted with [as_lt()]
-#'    or [as.data.frame()], after the formatting functions have been applied
+#'    or [as.data.frame.ltsummary()], after the formatting functions have been applied
 #'    to each column, so [modify_fmt_fun()] still works on the individual
 #'    columns.
 #' 2. `remove_column_merge()` undoes merges recorded with

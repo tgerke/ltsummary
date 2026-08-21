@@ -12,6 +12,8 @@ knitr::opts_chunk$set(
 
 ## Introduction
 
+This article follows gtsummary's article of the same name.
+
 `tbl_summary()` calculates descriptive statistics for continuous, categorical and dichotomous variables and presents them in a summary table ready for publication, the kind that opens a clinical paper as Table 1.
 
 This tutorial walks through `tbl_summary()` and the functions that add to and modify the table it returns. If you have used gtsummary, everything here will look familiar: the function names, arguments and defaults are the same, and the [migration article](migrating-from-gtsummary.html) lists the few places where the two packages differ.
@@ -189,7 +191,7 @@ trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
   add_n() |>
   as_lt() |>
-  lt::lt_note("This data is simulated") |>
+  lt::lt_note("Data are simulated") |>
   lt::lt_width("70%")
 ```
 
@@ -261,7 +263,7 @@ The lt functions are called in the order they appear, beginning with `lt::lt()`.
 ```{r as_lt2}
 tbl_summary(trial, by = trt, include = c(age, grade)) |>
   as_lt(include = -lt_align) |>
-  lt::lt_note("This data is simulated")
+  lt::lt_note("Data are simulated")
 ```
 
 The [object definition article](ltsummary-definition.html) describes both components in detail.

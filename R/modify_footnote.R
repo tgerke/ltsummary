@@ -31,7 +31,7 @@
 #'
 #' @return An ltsummary object.
 #' @family modify and format
-#' @name modify_footnote
+#' @name modify_footnote_header
 #' @seealso [modify_source_note()] and [modify_abbreviation()] for notes
 #'   without a marker; the
 #'   [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
@@ -53,7 +53,7 @@
 #' tbl
 #'
 #' # Example 2 ----------------------------------
-#' # remove all footnotes
+#' # remove the two footnotes again
 #' tbl |>
 #'   remove_footnote_header(columns = all_stat_cols()) |>
 #'   remove_footnote_body(columns = label, rows = variable == "grade" & row_type == "label")
@@ -63,10 +63,10 @@
 #' trial |>
 #'   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
 #'   modify_spanning_header(all_stat_cols() ~ "**Treatment Received**") |>
-#'   modify_footnote_spanning_header("Randomised 1:1, N = {N}", columns = all_stat_cols())
+#'   modify_footnote_spanning_header("Randomized 1:1, N = {N}", columns = all_stat_cols())
 NULL
 
-#' @rdname modify_footnote
+#' @rdname modify_footnote_header
 #' @export
 modify_footnote_header <- function(x, footnote, columns, replace = TRUE,
                                    text_interpret = c("md", "html", "none")) {
@@ -85,7 +85,7 @@ modify_footnote_header <- function(x, footnote, columns, replace = TRUE,
   add_call(x, "modify_footnote_header", match.call())
 }
 
-#' @rdname modify_footnote
+#' @rdname modify_footnote_header
 #' @export
 modify_footnote_body <- function(x, footnote, columns, rows, replace = TRUE,
                                  text_interpret = c("md", "html", "none")) {
@@ -107,7 +107,7 @@ modify_footnote_body <- function(x, footnote, columns, rows, replace = TRUE,
   add_call(x, "modify_footnote_body", match.call())
 }
 
-#' @rdname modify_footnote
+#' @rdname modify_footnote_header
 #' @export
 modify_footnote_spanning_header <- function(x, footnote, columns, level = 1L, replace = TRUE,
                                             text_interpret = c("md", "html", "none")) {
@@ -127,7 +127,7 @@ modify_footnote_spanning_header <- function(x, footnote, columns, level = 1L, re
   add_call(x, "modify_footnote_spanning_header", match.call())
 }
 
-#' @rdname modify_footnote
+#' @rdname modify_footnote_header
 #' @export
 remove_footnote_header <- function(x, columns = everything()) {
   check_ltsummary(x)
@@ -140,7 +140,7 @@ remove_footnote_header <- function(x, columns = everything()) {
   add_call(x, "remove_footnote_header", match.call())
 }
 
-#' @rdname modify_footnote
+#' @rdname modify_footnote_header
 #' @export
 remove_footnote_body <- function(x, columns = everything(), rows = TRUE) {
   check_ltsummary(x)
@@ -156,7 +156,7 @@ remove_footnote_body <- function(x, columns = everything(), rows = TRUE) {
   add_call(x, "remove_footnote_body", match.call())
 }
 
-#' @rdname modify_footnote
+#' @rdname modify_footnote_header
 #' @export
 remove_footnote_spanning_header <- function(x, columns = everything(), level = 1L) {
   check_ltsummary(x)

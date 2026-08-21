@@ -98,7 +98,7 @@ tbl |>
 # a spanning header over the arms only, and the total N in the caption
 tbl |>
   add_overall() |>
-  modify_spanning_header(c(stat_1, stat_2) ~ "**Randomised arm**") |>
+  modify_spanning_header(c(stat_1, stat_2) ~ "**Randomized arm**") |>
   modify_caption("**Table 1. Patient characteristics (N = {N})**")
 }
 \seealso{
@@ -107,7 +107,7 @@ Other modify and format:
 \code{\link[=bold_p]{bold_p()}},
 \code{\link[=modify_abbreviation]{modify_abbreviation()}},
 \code{\link[=modify_caption]{modify_caption()}},
-\code{\link{modify_footnote}},
+\code{\link[=modify_footnote_header]{modify_footnote_header()}},
 \code{\link[=modify_source_note]{modify_source_note()}},
 \code{\link[=remove_row_type]{remove_row_type()}}
 }
