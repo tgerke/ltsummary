@@ -36,8 +36,16 @@ test_that("modify_spanning_header() and remove_spanning_header() record spanners
   expect_equal(f$spanning_header$column, "stat_1")
   z <- modify_spanning_header(x, stat_1 ~ NA)
   expect_equal(finalize_styling(z)$spanning_header$column, "stat_2")
-  lvl2 <- modify_spanning_header(x, all_stat_cols() ~ "Top", level = 2L)
+  expect_message(
+    lvl2 <- modify_spanning_header(x, all_stat_cols() ~ "Top", level = 2L),
+    "single row of spanning headers"
+  )
   expect_equal(finalize_styling(lvl2)$spanning_header$level, c(1L, 1L, 2L, 2L))
+  # lt 0.3 renders one spanner row: only level 1 reaches lt
+  spanners <- as_lt(lvl2, return_calls = TRUE)
+  spanners <- spanners[grepl("^lt_spanner", names(spanners))]
+  expect_length(spanners, 1L)
+  expect_equal(as.character(spanners[[1]]$label), "<strong>Treatment</strong>")
   expect_snapshot(modify_spanning_header(tbl, stat_1 ~ "x", level = 0), error = TRUE)
   expect_snapshot(remove_spanning_header(tbl, level = 1.5), error = TRUE)
 })

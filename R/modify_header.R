@@ -1,43 +1,75 @@
 #' Modify column headers and spanning headers
 #'
-#' `modify_header()` sets the text shown above one or more columns and makes
-#' the columns visible. `modify_spanning_header()` adds a header that spans
-#' several columns, and `remove_spanning_header()` removes one.
-#' `show_header_names()` prints the column names of the table together with
-#' the values that can be inserted into headers.
+#' @description
+#' These functions change the headers of a table.
+#' - `modify_header()` updates column headers and makes the columns visible
+#' - `modify_spanning_header()` adds or updates a header spanning several
+#'   columns
+#' - `remove_spanning_header()` removes a spanning header
+#' - `show_header_names()` prints the column names of the table and the
+#'   values that can be inserted into their headers
+#'
+#' The functions refer to columns by the names of `x$table_body`. Run
+#' `show_header_names()` to print them.
+#'
+#' @param x (`ltsummary`)\cr An ltsummary object.
+#' @param ... ([formula-list][syntax])\cr The new headers.
+#'   `modify_*(colname = "new header")` updates a single column, and a formula
+#'   selects columns, e.g. `modify_*(all_stat_cols() ~ "**{level}**")`. A
+#'   named list is also accepted: `modify_header(x, list(label = "Variable"))`.
+#' @param text_interpret (`string`)\cr How the text is interpreted: `"md"`
+#'   (the default; the markdown subset `**bold**`, `_italic_` and line
+#'   breaks), `"html"` (raw HTML) or `"none"` (shown verbatim).
+#' @param level (`integer`)\cr The level of the spanning header; `1` (the
+#'   default) is closest to the column headers. The current lt release
+#'   renders a single row of spanning headers, so only level 1 is shown;
+#'   higher levels are stored for future use.
+#' @param columns ([selector][select_helpers])\cr Columns from which to remove
+#'   spanning headers.
+#' @param show_hidden (`scalar logical`)\cr Whether to print the hidden
+#'   columns as well. Default is `FALSE`.
 #'
 #' @section Dynamic values:
-#' Header text can reference statistics of each column in curly braces:
-#' `{N}` (total number of observations), `{n}` (number in the column's `by`
-#' level), `{p}` (proportion in the level) and `{level}` (the level label).
-#' Functions from this package can be used too, e.g.
-#' `"**{level}**, N = {style_number(n)} ({style_percent(p)}%)"`. Run
-#' `show_header_names()` to see which values a table provides.
+#' Header and spanning-header text can include the number of observations as
+#' `{N}`. When the table has a `by` variable, the stratifying columns
+#' additionally provide `{level}`, `{n}` and `{p}`: the level label, the number
+#' of observations in that level and its proportion.
 #'
-#' @inheritParams modify_table_body
-#' @param ... ([formula-list][syntax])\cr Header text by column, e.g.
-#'   `label = "**Variable**"` or `all_stat_cols() ~ "**{level}**"`.
-#' @param text_interpret (`string`)\cr How the text is interpreted: `"md"`
-#'   (markdown subset: `**bold**`, `_italic_`, line breaks), `"html"` or
-#'   `"none"`.
-#' @param level (`integer`)\cr Level of the spanning header; `1` is closest
-#'   to the column headers.
-#' @param columns ([selector][selectors])\cr Columns to remove the spanning
-#'   header from.
-#' @param show_hidden (`scalar logical`)\cr Whether to list hidden columns as
-#'   well.
+#' The syntax follows glue, so expressions can be used as well, e.g.
+#' `all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}%)"`. The
+#' functions of this package, such as `style_number()` and `style_percent()`,
+#' are available inside the braces.
 #'
-#' @return An ltsummary object. `show_header_names()` returns `x` invisibly.
+#' @return An ltsummary object. `show_header_names()` returns `x` invisibly
+#'   after printing.
 #' @family modify and format
 #' @name modify_header
 #' @examples
-#' tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+#' # create summary table
+#' tbl <- trial |>
+#'   tbl_summary(by = trt, missing = "no", include = c(age, grade, trt)) |>
+#'   add_p()
 #'
-#' tbl |>
-#'   modify_header(label = "**Variable**", all_stat_cols() ~ "**{level}** (n = {n})") |>
-#'   modify_spanning_header(all_stat_cols() ~ "**Chemotherapy Treatment**")
-#'
+#' # print the column names that can be modified
 #' show_header_names(tbl)
+#'
+#' # Example 1 ----------------------------------
+#' # updating column headers
+#' tbl |>
+#'   modify_header(label = "**Variable**", p.value = "**P**")
+#'
+#' # Example 2 ----------------------------------
+#' # updating headers with the group counts, and adding a spanning header
+#' tbl |>
+#'   modify_header(all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}%)") |>
+#'   modify_spanning_header(all_stat_cols() ~ "**Treatment Received**")
+#'
+#' # Example 3 ----------------------------------
+#' # a spanning header over the arms only, and the total N in the caption
+#' tbl |>
+#'   add_overall() |>
+#'   modify_spanning_header(c(stat_1, stat_2) ~ "**Randomised arm**") |>
+#'   modify_caption("**Table 1. Patient characteristics (N = {N})**")
 NULL
 
 #' @rdname modify_header
@@ -60,6 +92,12 @@ modify_spanning_header <- function(x, ..., text_interpret = c("md", "html", "non
   check_ltsummary(x)
   text_interpret <- arg_match(text_interpret, c("md", "html", "none"))
   check_scalar_integerish(level, min = 1)
+  if (level > 1) {
+    inform(
+      "lt renders a single row of spanning headers, so only level 1 is shown; ",
+      "the level ", level, " header is kept in `x$table_styling$spanning_header`."
+    )
+  }
   x <- update_table_styling(x)
   dots <- resolve_header_dots(x, list(...), parent.frame(), allow_na = TRUE)
   dots <- evaluate_header_glue(x, dots)

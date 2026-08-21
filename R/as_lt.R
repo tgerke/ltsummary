@@ -1,34 +1,55 @@
 #' Convert an ltsummary table to an lt table
 #'
-#' Translates the table body and every styling instruction (header labels,
-#' spanning headers, footnotes, source notes, bold and italic text,
-#' indentation, missing-value symbols, merged columns) into `lt` function
-#' calls. The result is an `lt_tbl` object, so further `lt::lt_*()` functions
-#' can be piped onto it, for example `lt::lt_width()` or `lt::lt_export()`.
-#' This is the function behind the print method.
+#' @description
+#' Converts an ltsummary object to an `"lt_tbl"` object, that is, a table
+#' created with `lt::lt()`. The function runs in the background when a table
+#' is printed or knit. Call it yourself to add the formatting available in
+#' the [lt package](https://github.com/yihui/lt): the result accepts any
+#' `lt::lt_*()` function, for example `lt::lt_width()` to set the table width
+#' or `lt::lt_export()` to save the table as HTML, PDF or PNG.
+#'
+#' The conversion translates the table body and every styling instruction
+#' (header labels, spanning headers, footnotes, source notes, abbreviations,
+#' bold and italic text, indentation, missing-value symbols, merged columns)
+#' into a sequence of lt calls. `as_lt(return_calls = TRUE)` returns that
+#' sequence, and `include` drops calls from it.
 #'
 #' @param x (`ltsummary`)\cr An ltsummary object.
-#' @param include ([selector][selectors])\cr Names of the lt calls to include,
-#'   e.g. `c("lt", "lt_label")`. The `"lt"` call is always included. Run
-#'   `names(as_lt(x, return_calls = TRUE))` to see the available names.
+#' @param include ([selector][select_helpers])\cr The lt calls to include,
+#'   selected by name, e.g. `include = -lt_align` to keep lt's default
+#'   alignment. The `"lt"` call is always included. Run
+#'   `names(as_lt(x, return_calls = TRUE))` to see the names. Default is
+#'   `everything()`.
 #' @param return_calls (`scalar logical`)\cr When `TRUE`, the list of
-#'   unevaluated lt calls is returned instead of the table.
-#' @param css (`character`)\cr Optional stylesheet paths or URLs passed to
-#'   `lt::lt_css()`.
+#'   unevaluated lt calls is returned instead of the table. Default is
+#'   `FALSE`.
+#' @param css (`character`)\cr Optional paths or URLs of stylesheets, passed
+#'   to `lt::lt_css()`.
 #' @param ... Not used.
 #'
 #' @return An `lt_tbl` object, or a named list of calls when
 #'   `return_calls = TRUE`.
 #' @family output
+#' @seealso The
+#'   [Quarto and R Markdown article](https://tgerke.github.io/ltsummary/articles/quarto.html)
+#'   for output formats and saving tables.
 #' @export
 #' @examples
-#' tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+#' # Example 1 ----------------------------------
+#' tbl <- trial |>
+#'   tbl_summary(by = trt, include = c(age, grade, response))
 #' as_lt(tbl)
 #'
-#' # keep customising with lt
-#' as_lt(tbl) |> lt::lt_width("60%")
+#' # Example 2 ----------------------------------
+#' # keep customizing with lt functions
+#' as_lt(tbl) |>
+#'   lt::lt_width("60%") |>
+#'   lt::lt_note("Data are simulated")
 #'
+#' # Example 3 ----------------------------------
+#' # the lt calls behind the table, and dropping one of them
 #' names(as_lt(tbl, return_calls = TRUE))
+#' as_lt(tbl, include = -lt_align)
 as_lt <- function(x, include = everything(), return_calls = FALSE, css = NULL, ...) {
   check_ltsummary(x)
   check_scalar_logical(return_calls)
@@ -83,12 +104,12 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL) {
     lt_call("lt_align", columns = columns[header$align == al], align = al)
   })
 
+  # lt 0.3 renders one row of spanners, so only the lowest level is emitted;
+  # higher levels stay in table_styling for when lt stacks them
   sh <- styling$spanning_header
   if (nrow(sh)) {
-    calls[["lt_spanner"]] <- unlist(lapply(sort(unique(sh$level)), function(lvl) {
-      sub <- sh[sh$level == lvl, , drop = FALSE]
-      spanner_runs(sub, columns, text)
-    }), recursive = FALSE)
+    sh <- sh[sh$level == min(sh$level), , drop = FALSE]
+    calls[["lt_spanner"]] <- spanner_runs(sh, columns, text)
   }
 
   if (!is.null(styling$caption)) {
@@ -271,24 +292,36 @@ flatten_table_body <- function(x, styling = finalize_styling(x), markdown_format
 
 #' Convert an ltsummary table to a data frame
 #'
-#' Returns the formatted table as a plain data frame: formatting functions,
-#' merged columns and hidden columns are applied, bold and italic cells are
-#' wrapped in markdown markers (`__bold__`, `_italic_`), and the column names
-#' are the header labels, as `gtsummary::as_tibble()` does.
+#' Returns the formatted table as a plain data frame, the counterpart of
+#' `gtsummary::as_tibble()`. Formatting functions, merged columns and hidden
+#' columns are applied; bold and italic cells are wrapped in markdown markers
+#' (`__bold__`, `_italic_`); and the column names are the header labels.
 #'
 #' @inheritParams as_lt
 #' @param col_labels (`scalar logical`)\cr Whether to name the columns with
-#'   their header labels (`TRUE`) or keep the `table_body` column names.
+#'   their header labels. Default is `TRUE`; `FALSE` keeps the column names of
+#'   `x$table_body`.
 #' @param fmt_missing (`scalar logical`)\cr Whether to replace missing values
-#'   with the symbols set by [modify_missing_symbol()].
+#'   with the symbols set by [modify_missing_symbol()]. Default is `FALSE`,
+#'   which leaves them `NA`.
 #' @param row.names,optional Not used.
 #'
 #' @return A data frame.
 #' @family output
 #' @export
 #' @examples
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
-#'   as.data.frame()
+#' tbl <- trial |>
+#'   tbl_summary(by = trt, include = c(age, grade, response)) |>
+#'   bold_labels()
+#'
+#' # Example 1 ----------------------------------
+#' as.data.frame(tbl)
+#'
+#' # Example 2 ----------------------------------
+#' # without the header labels, and with the missing-value symbols
+#' tbl |>
+#'   modify_missing_symbol("n/a", columns = all_stat_cols(), rows = row_type == "label") |>
+#'   as.data.frame(col_labels = FALSE, fmt_missing = TRUE)
 as.data.frame.ltsummary <- function(x, row.names = NULL, optional = FALSE, ...,
                                     col_labels = TRUE, fmt_missing = FALSE) {
   check_scalar_logical(col_labels)
