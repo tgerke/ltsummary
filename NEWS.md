@@ -1,3 +1,3 @@
-# ltsummary (development version)
+# ltsummary 0.0.0.9000
 
 * Package scaffolding.
