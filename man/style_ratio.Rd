@@ -38,12 +38,17 @@ interchangeably.}
 A character vector the same length as \code{x}.
 }
 \description{
-Formats ratios such as odds and hazard ratios: values below 1 get \code{digits}
-significant figures and values of 1 or more get one extra, so that \code{0.123}
-becomes \code{"0.12"}, \code{1.005} becomes \code{"1.01"} and \code{12.3} becomes \code{"12.3"}.
+When reporting ratios, such as a relative risk or an odds ratio, the
+rounding should be similar on each side of the number 1: an odds ratio of
+0.95 with a confidence interval of 0.70 to 1.24 is best shown with two
+decimal places throughout. \code{style_ratio()} uses \code{digits} significant
+figures for numbers below 1 and \code{digits + 1} for numbers of 1 and larger,
+so that \code{0.123} becomes \code{"0.12"}, \code{1.005} becomes \code{"1.01"} and \code{12.3}
+becomes \code{"12.3"}.
 }
 \examples{
-style_ratio(c(0.1234, 0.995, 1.005, 9.95, 10.5, 123.4))
+c(0.123, 0.9, 1.1234, 12.345, 101.234, -0.123, -0.9, -1.1234, -12.345, -101.234) |>
+  style_ratio()
 }
 \seealso{
 Other style helpers:

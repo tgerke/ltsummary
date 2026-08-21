@@ -24,88 +24,192 @@ tbl_summary(
 \arguments{
 \item{data}{(\code{data.frame})\cr A data frame.}
 
-\item{by}{(\link[=selectors]{selector})\cr A single column to split the table
-by. Rows with a missing \code{by} value are dropped with a message.}
+\item{by}{(\link[=select_helpers]{selector})\cr A single column of \code{data}. The
+statistics are stratified by its levels, one column per level. Rows with
+a missing \code{by} value are dropped with a message. Default is \code{NULL}.}
 
 \item{label}{(\link[=syntax]{formula-list})\cr Variable labels, e.g.
-\code{list(age ~ "Age, years")}. Defaults to the \code{label} attribute of the
-column, or the column name.}
+\code{list(age = "Age, years")}. The default for each variable is its \code{label}
+attribute, \code{attr(., "label")}, or the column name when there is none.}
 
-\item{statistic}{(\link[=syntax]{formula-list})\cr Statistics to display, as
-strings with the statistic names in curly braces. Continuous variables
-may use \code{{mean}}, \code{{sd}}, \code{{var}}, \code{{median}}, \code{{min}}, \code{{max}}, \code{{sum}},
-any percentile \code{{p0}} to \code{{p100}}, and the name of any function of one
-argument; categorical variables may use \code{{n}}, \code{{N}} and \code{{p}}. All
-variables may use \code{{N_obs}}, \code{{N_miss}}, \code{{N_nonmiss}}, \code{{p_miss}} and
-\code{{p_nonmiss}}. A \code{"continuous2"} variable takes a vector of strings, one
-per line.}
+\item{statistic}{(\link[=syntax]{formula-list})\cr The statistics shown for each
+variable, as strings with statistic names in curly braces. The default is
+\code{list(all_continuous() ~ "{median} ({p25}, {p75})", all_categorical() ~ "{n} ({p}\%)")}.
+See the section below.}
 
-\item{digits}{(\link[=syntax]{formula-list})\cr Number of decimal places, or
-formatting functions, for the statistics of a variable: a single value
-applied to every statistic, a vector recycled over the statistics in the
-order they appear, or a named list such as \code{list(mean = 1, sd = 2)}. See
-\code{\link[=assign_summary_digits]{assign_summary_digits()}} for the defaults.}
+\item{digits}{(\link[=syntax]{formula-list})\cr How the statistics are rounded:
+integers or formatting functions. When not specified, the defaults come
+from \code{\link[=assign_summary_digits]{assign_summary_digits()}}. See the section below.}
 
-\item{type}{(\link[=syntax]{formula-list})\cr Summary type: \code{"continuous"},
-\code{"continuous2"}, \code{"categorical"} or \code{"dichotomous"}. See
-\code{\link[=assign_summary_type]{assign_summary_type()}} for the defaults.}
+\item{type}{(\link[=syntax]{formula-list})\cr The summary type, one of
+\code{c("continuous", "continuous2", "categorical", "dichotomous")}. When not
+specified, the default comes from \code{\link[=assign_summary_type]{assign_summary_type()}}. See the
+section below.}
 
-\item{value}{(\link[=syntax]{formula-list})\cr For dichotomous variables, the
-level to display, e.g. \code{list(grade ~ "III")}.}
+\item{value}{(\link[=syntax]{formula-list})\cr The level of a variable to show on
+a single row, e.g. \code{list(grade = "III")}. Selectors such as
+\code{all_dichotomous()} cannot be used here. Default is \code{NULL}. See the
+section below.}
 
-\item{missing}{(\code{string} or \link[=syntax]{formula-list})\cr Whether to add a row
-counting missing values: \code{"ifany"} (the default), \code{"no"} or \code{"always"}.
-A formula list sets the behaviour per variable.}
+\item{missing, missing_text, missing_stat}{How missing values are presented:
+\itemize{
+\item \code{missing}: one of \code{c("ifany", "no", "always")}, or a
+\link[=syntax]{formula-list} giving one of them per variable.
+\item \code{missing_text}: the label of the missing-value row. Default is
+\code{"Unknown"}.
+\item \code{missing_stat}: the statistic shown on the missing-value row. Default is
+\code{"{N_miss}"}; \code{N_obs}, \code{N_nonmiss}, \code{p_miss} and \code{p_nonmiss} are also
+available.
+}}
 
-\item{missing_text}{(\code{string})\cr Label of the missing-value row.}
+\item{sort}{(\link[=syntax]{formula-list})\cr The order of the levels of
+categorical variables: \code{"alphanumeric"} (the order of the factor levels)
+or \code{"frequency"} (most frequent first). Default is
+\code{all_categorical(FALSE) ~ "alphanumeric"}.}
 
-\item{missing_stat}{(\code{string})\cr Statistic shown in the missing-value row,
-using \code{{N_obs}}, \code{{N_miss}}, \code{{N_nonmiss}}, \code{{p_miss}} or \code{{p_nonmiss}}.}
+\item{percent}{(\code{string})\cr The denominator of the percentages of
+categorical variables: \code{"column"} (the default), \code{"row"} or \code{"cell"}.}
 
-\item{sort}{(\link[=syntax]{formula-list})\cr Order of the levels of categorical
-variables: \code{"alphanumeric"} (the order of the factor levels) or
-\code{"frequency"} (most frequent first).}
-
-\item{percent}{(\code{string})\cr Denominator of the percentages of categorical
-variables: \code{"column"} (the default), \code{"row"} or \code{"cell"}.}
-
-\item{include}{(\link[=selectors]{selector})\cr Variables to summarise. Defaults
-to every column; the \code{by} variable is never summarised.}
+\item{include}{(\link[=select_helpers]{selector})\cr Variables to include in the
+table. Default is \code{everything()}; the \code{by} variable is never summarized.}
 }
 \value{
-An object of class \code{c("tbl_summary", "ltsummary")}.
+A table of class \code{c("tbl_summary", "ltsummary")}.
 }
 \description{
-Builds a table of descriptive statistics for the variables in a data frame,
-optionally split by the levels of a \code{by} variable. Continuous variables are
-summarised with the median and quartiles, categorical variables with counts
-and percentages, and dichotomous variables on a single line. Every default
-can be changed per variable with the formula-list syntax shown in the
-examples. The interface follows \code{gtsummary::tbl_summary()}.
+\code{tbl_summary()} calculates descriptive statistics for continuous,
+categorical and dichotomous variables and presents them in a
+publication-ready table, the kind that opens a clinical paper as Table 1.
+The interface is that of \code{gtsummary::tbl_summary()}, so the
+\href{https://tgerke.github.io/ltsummary/articles/tbl_summary.html}{tbl_summary() tutorial}
+and the \href{https://tgerke.github.io/ltsummary/articles/gallery.html}{FAQ and gallery}
+cover the same ground as gtsummary's.
 }
+\section{statistic argument}{
+
+The \code{statistic} argument specifies the statistics presented in the table.
+\code{statistic = list(age ~ "{mean} ({sd})")} reports the mean and standard
+deviation of age; \code{statistic = list(all_continuous() ~ "{mean} ({sd})")}
+reports them for every continuous variable.
+
+A name between curly braces is a statistic, and the formatted value of that
+statistic replaces it in the table.
+
+For categorical variables the available statistics are \code{{n}} (frequency),
+\code{{N}} (denominator) and \code{{p}} (percentage).
+
+For continuous variables the built-in statistics are \code{{median}}, \code{{mean}},
+\code{{sd}}, \code{{var}}, \code{{min}}, \code{{max}} and \code{{sum}}, plus \verb{\{p##\}} for any
+percentile, where \verb{##} is an integer from 0 to 100; for example \code{{p25}} is
+\code{quantile(x, probs = 0.25, type = 2)}. Beyond these, \strong{the name of any
+function of one argument may be used}, for example \code{"{IQR}"} or
+\code{"{my_trimmed_mean}"}. The function is called on the non-missing values.
+
+When the summary type is \code{"continuous2"}, pass a vector of statistics. Each
+element of the vector becomes a row of the table.
+
+For both categorical and continuous variables, the number and proportion of
+missing and non-missing observations can be displayed:
+\itemize{
+\item \code{{N_obs}} total number of observations
+\item \code{{N_miss}} number of missing observations
+\item \code{{N_nonmiss}} number of non-missing observations
+\item \code{{p_miss}} percentage of observations missing
+\item \code{{p_nonmiss}} percentage of observations not missing
+}
+}
+
+\section{digits argument}{
+
+The \code{digits} argument specifies the number of decimal places, or the
+formatting function, for each statistic.
+
+The value for a variable can be a single integer, a vector of integers, a
+function, or a list of functions. A single integer or function is recycled
+over the statistics in the order they appear. For the statistic
+\code{"{mean} ({sd})"}, the values \code{1}, \code{c(1, 1)}, \code{label_style_number(digits = 1)}
+and \code{list(label_style_number(digits = 1), label_style_number(digits = 1))}
+are equivalent.
+
+A named list changes the formatting of single statistics and leaves the
+defaults of the others in place, e.g. \code{list(sd = label_style_number(digits = 1))}.
+
+Integers passed for percentages (\code{p}, \code{p_miss}, \code{p_nonmiss}) are applied
+after scaling to 0-100, so \code{digits = list(grade ~ c(0, 1))} shows whole
+counts with percentages to one decimal place, such as \code{"83 (41.5\%)"}.
+}
+
+\section{type and value arguments}{
+
+There are four summary types. Use the \code{type} argument to change the
+default.
+\itemize{
+\item \code{"continuous"} summaries are shown on a \emph{single row}. Most numeric
+variables default to this type.
+\item \code{"continuous2"} summaries are shown on \emph{two or more rows}, one per
+statistic.
+\item \code{"categorical"} summaries are \emph{multi-line}, one row per level. Character
+variables, factors and numeric variables with fewer than 10 distinct
+values default to this type. To summarize such a numeric variable as
+continuous, use \code{type = list(varname ~ "continuous")}.
+\item \code{"dichotomous"} variables are categorical variables shown on a \emph{single
+row} rather than one row per level. Variables coded \code{TRUE}/\code{FALSE},
+\code{0}/\code{1} or \code{yes}/\code{no} are assumed to be dichotomous, and the \code{TRUE}, \code{1}
+and \code{yes} rows are shown. For any other variable the value to show must be
+given in the \code{value} argument, e.g. \code{value = list(varname ~ "level to show")}.
+}
+}
+
 \examples{
-tbl_summary(trial, include = c(age, grade, response))
+# Example 1 ----------------------------------
+# the default table: labels from the data, variable types detected
+trial |>
+  tbl_summary(include = c(age, grade, response))
 
-tbl_summary(
-  trial,
-  by = trt,
-  include = c(age, marker, grade, response),
-  statistic = list(all_continuous() ~ "{mean} ({sd})", all_categorical() ~ "{n} / {N} ({p}\%)"),
-  digits = list(age ~ 1),
-  label = list(grade ~ "Tumor Grade"),
-  missing = "no"
-)
+# Example 2 ----------------------------------
+# stratified by treatment, with custom statistics, digits and a label
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, grade, response),
+    label = list(age = "Patient Age"),
+    statistic = list(all_continuous() ~ "{mean} ({sd})"),
+    digits = list(age = c(0, 1))
+  )
 
-# one line per statistic
-tbl_summary(
-  trial,
-  include = c(age, marker),
-  type = all_continuous() ~ "continuous2",
-  statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min}, {max}")
-)
+# Example 3 ----------------------------------
+# continuous variables on several lines, without the missing row
+trial |>
+  tbl_summary(
+    include = c(age, marker),
+    type = all_continuous() ~ "continuous2",
+    statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min}, {max}"),
+    missing = "no"
+  )
+
+# Example 4 ----------------------------------
+# row percentages, levels sorted by frequency, and a dichotomous level
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(stage, grade),
+    percent = "row",
+    sort = stage ~ "frequency",
+    value = grade ~ "III",
+    label = grade ~ "Grade III"
+  )
 }
 \seealso{
-\code{\link[=add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}}, \code{\link[=add_n]{add_n()}}, \code{\link[=modify_header]{modify_header()}},
-\code{\link[=bold_labels]{bold_labels()}}, \code{\link[=as_lt]{as_lt()}}
+The
+\href{https://tgerke.github.io/ltsummary/articles/tbl_summary.html}{tbl_summary() tutorial}
+and the \href{https://tgerke.github.io/ltsummary/articles/gallery.html}{FAQ and gallery}
+for worked examples.
+
+\link[=syntax]{Formula-list and selector syntax}, used throughout the
+package.
+
+\code{\link[=add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}}, \code{\link[=add_n]{add_n()}}, \code{\link[=add_stat_label]{add_stat_label()}} to add
+columns, and \code{\link[=modify_header]{modify_header()}}, \code{\link[=bold_labels]{bold_labels()}} and friends to change the
+appearance.
 }
 \concept{table builders}

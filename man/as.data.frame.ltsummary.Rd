@@ -21,31 +21,40 @@
 \item{...}{Not used.}
 
 \item{col_labels}{(\verb{scalar logical})\cr Whether to name the columns with
-their header labels (\code{TRUE}) or keep the \code{table_body} column names.}
+their header labels. Default is \code{TRUE}; \code{FALSE} keeps the column names of
+\code{x$table_body}.}
 
 \item{fmt_missing}{(\verb{scalar logical})\cr Whether to replace missing values
-with the symbols set by \code{\link[=modify_missing_symbol]{modify_missing_symbol()}}.}
+with the symbols set by \code{\link[=modify_missing_symbol]{modify_missing_symbol()}}. Default is \code{FALSE},
+which leaves them \code{NA}.}
 }
 \value{
 A data frame.
 }
 \description{
-Returns the formatted table as a plain data frame: formatting functions,
-merged columns and hidden columns are applied, bold and italic cells are
-wrapped in markdown markers (\verb{__bold__}, \verb{_italic_}), and the column names
-are the header labels, as \code{gtsummary::as_tibble()} does.
+Returns the formatted table as a plain data frame, the counterpart of
+\code{gtsummary::as_tibble()}. Formatting functions, merged columns and hidden
+columns are applied; bold and italic cells are wrapped in markdown markers
+(\verb{__bold__}, \verb{_italic_}); and the column names are the header labels.
 }
 \examples{
-tbl_summary(trial, by = trt, include = c(age, grade)) |>
-  as.data.frame()
+tbl <- trial |>
+  tbl_summary(by = trt, include = c(age, grade, response)) |>
+  bold_labels()
+
+# Example 1 ----------------------------------
+as.data.frame(tbl)
+
+# Example 2 ----------------------------------
+# without the header labels, and with the missing-value symbols
+tbl |>
+  modify_missing_symbol("n/a", columns = all_stat_cols(), rows = row_type == "label") |>
+  as.data.frame(col_labels = FALSE, fmt_missing = TRUE)
 }
 \seealso{
 Other output:
 \code{\link[=as_lt]{as_lt()}},
-\code{\link[=as_ltsummary]{as_ltsummary()}},
 \code{\link[=inline_text]{inline_text()}},
-\code{\link[=modify_table_body]{modify_table_body()}},
-\code{\link[=modify_table_styling]{modify_table_styling()}},
 \code{\link[=print.ltsummary]{print.ltsummary()}}
 }
 \concept{output}

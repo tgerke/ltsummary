@@ -1,51 +1,56 @@
-#' Bold and italicize text
+#' Bold or italicize labels and levels
 #'
-#' `bold_labels()` and `italicize_labels()` format the variable labels,
-#' `bold_levels()` and `italicize_levels()` format the level and missing-value
-#' rows, and `bold_p()` formats p-values below a threshold. `modify_bold()`
-#' and `modify_italic()` format any cells; `remove_bold()` and
-#' `remove_italic()` undo the formatting.
+#' Bold or italicize the variable labels or the variable levels of a table.
+#' `bold_labels()` and `italicize_labels()` format the rows with
+#' `row_type == "label"`; `bold_levels()` and `italicize_levels()` format
+#' every other row of the first visible column, which includes the level and
+#' missing-value rows of a `tbl_summary` table.
 #'
-#' @inheritParams modify_table_body
-#' @inheritParams modify_column
-#' @param t (`scalar numeric`)\cr P-values at or below this threshold are
-#'   bolded.
-#' @param q (`scalar logical`)\cr Whether to bold the `q.value` column instead
-#'   of `p.value`.
+#' @param x (`ltsummary`)\cr An ltsummary object.
 #'
-#' @return An ltsummary object.
+#' @return An ltsummary object of the same class as `x`.
+#' @name bold_italicize_labels_levels
 #' @family modify and format
-#' @name bold_italicize
+#' @seealso [bold_p()] for p-values, [modify_bold()] and [modify_italic()]
+#'   for arbitrary cells.
 #' @examples
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
-#'   add_p() |>
+#' # Example 1 ----------------------------------
+#' trial |>
+#'   tbl_summary(include = c(trt, age, response)) |>
 #'   bold_labels() |>
-#'   italicize_levels() |>
-#'   bold_p(t = 0.5)
+#'   italicize_levels()
+#'
+#' # Example 2 ----------------------------------
+#' # formatting combines
+#' trial |>
+#'   tbl_summary(by = trt, include = grade) |>
+#'   bold_labels() |>
+#'   italicize_labels() |>
+#'   bold_levels()
 NULL
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 bold_labels <- function(x) {
   check_ltsummary(x)
   UseMethod("bold_labels")
 }
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 bold_levels <- function(x) {
   check_ltsummary(x)
   UseMethod("bold_levels")
 }
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 italicize_labels <- function(x) {
   check_ltsummary(x)
   UseMethod("italicize_labels")
 }
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 italicize_levels <- function(x) {
   check_ltsummary(x)
@@ -64,25 +69,25 @@ format_row_type <- function(x, rows_expr, text_format, fun_name, call) {
   add_call(x, fun_name, call)
 }
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 bold_labels.ltsummary <- function(x) {
   format_row_type(x, quote(row_type == "label"), "bold", "bold_labels", match.call())
 }
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 bold_levels.ltsummary <- function(x) {
   format_row_type(x, quote(row_type != "label"), "bold", "bold_levels", match.call())
 }
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 italicize_labels.ltsummary <- function(x) {
   format_row_type(x, quote(row_type == "label"), "italic", "italicize_labels", match.call())
 }
 
-#' @rdname bold_italicize
+#' @rdname bold_italicize_labels_levels
 #' @export
 italicize_levels.ltsummary <- function(x) {
   format_row_type(x, quote(row_type != "label"), "italic", "italicize_levels", match.call())
@@ -99,7 +104,36 @@ modify_text_format <- function(x, columns_expr, rows_expr, env, text_format, und
   add_call(x, fun_name, call)
 }
 
-#' @rdname bold_italicize
+#' Modify bold and italic
+#'
+#' Add or remove bold and italic styling in the cells of a table. The
+#' `remove_*()` functions remove all bold or italic styling by default;
+#' pass `columns` and `rows` to limit them.
+#'
+#' @inheritParams modify_table_styling
+#' @inheritSection modify_table_styling rows argument
+#'
+#' @return An ltsummary object.
+#' @name modify_bold_italic
+#' @family advanced modifiers
+#' @examples
+#' # Example 1 ----------------------------------
+#' tbl <- trial |>
+#'   tbl_summary(include = grade) |>
+#'   modify_bold(columns = label, rows = row_type == "label") |>
+#'   modify_italic(columns = label, rows = row_type == "level")
+#' tbl
+#'
+#' # Example 2 ----------------------------------
+#' tbl |>
+#'   remove_bold(columns = label, rows = row_type == "label") |>
+#'   remove_italic(columns = label, rows = row_type == "level")
+#'
+#' # Example 3 ----------------------------------
+#' # bold the cells of one arm in the rows of one variable
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade)) |>
+#'   modify_bold(columns = stat_2, rows = variable == "grade")
 #' @export
 modify_bold <- function(x, columns, rows) {
   if (missing(rows)) abort("The `rows` argument is required; use `rows = TRUE` for every row.")
@@ -107,7 +141,7 @@ modify_bold <- function(x, columns, rows) {
                      "modify_bold", match.call())
 }
 
-#' @rdname bold_italicize
+#' @rdname modify_bold_italic
 #' @export
 modify_italic <- function(x, columns, rows) {
   if (missing(rows)) abort("The `rows` argument is required; use `rows = TRUE` for every row.")
@@ -115,21 +149,40 @@ modify_italic <- function(x, columns, rows) {
                      "modify_italic", match.call())
 }
 
-#' @rdname bold_italicize
+#' @rdname modify_bold_italic
 #' @export
 remove_bold <- function(x, columns = everything(), rows = TRUE) {
   modify_text_format(x, substitute(columns), substitute(rows), parent.frame(), "bold", TRUE,
                      "remove_bold", match.call())
 }
 
-#' @rdname bold_italicize
+#' @rdname modify_bold_italic
 #' @export
 remove_italic <- function(x, columns = everything(), rows = TRUE) {
   modify_text_format(x, substitute(columns), substitute(rows), parent.frame(), "italic", TRUE,
                      "remove_italic", match.call())
 }
 
-#' @rdname bold_italicize
+#' Bold significant p-values
+#'
+#' Bold the p-values at or below a threshold, e.g. `<0.05`, in a table with
+#' a `p.value` column.
+#'
+#' @param x (`ltsummary`)\cr An ltsummary object with a `p.value` column,
+#'   e.g. after [add_p()].
+#' @param t (`scalar numeric`)\cr Threshold; p-values at or below it are
+#'   shown in bold. Default is `0.05`.
+#' @param q (`scalar logical`)\cr When `TRUE`, bold the `q.value` column
+#'   instead of `p.value`. Default is `FALSE`.
+#'
+#' @return An ltsummary object.
+#' @family modify and format
+#' @examples
+#' # Example 1 ----------------------------------
+#' trial |>
+#'   tbl_summary(by = trt, include = c(response, marker, age), missing = "no") |>
+#'   add_p() |>
+#'   bold_p(t = 0.1)
 #' @export
 bold_p <- function(x, t = 0.05, q = FALSE) {
   check_ltsummary(x)

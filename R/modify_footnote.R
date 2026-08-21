@@ -1,34 +1,69 @@
 #' Modify footnotes
 #'
-#' Add or remove footnotes on column headers, body cells, or spanning headers.
-#' Footnotes are numbered in the order they appear in the table. By default a
-#' new footnote replaces any footnote already attached to the same location;
-#' use `replace = FALSE` to add a second one.
+#' @description
+#' Add or remove the numbered footnotes of a table.
+#' - `modify_footnote_header()` and `remove_footnote_header()` work on column
+#'   headers
+#' - `modify_footnote_body()` and `remove_footnote_body()` work on cells of the
+#'   table body, including the variable labels
+#' - `modify_footnote_spanning_header()` and
+#'   `remove_footnote_spanning_header()` work on spanning headers
 #'
-#' @inheritParams modify_table_body
+#' Footnotes are numbered in the order they appear in the table, from top left
+#' to bottom right, and a footnote that appears in several places is listed
+#' once. By default a new footnote replaces any footnote already attached to
+#' the same location; pass `replace = FALSE` to keep the existing ones.
+#'
 #' @inheritParams modify_header
-#' @param footnote (`string`)\cr Footnote text. The header statistics `{N}`,
-#'   `{n}`, `{p}` and `{level}` of the column can be inserted in braces.
-#' @param columns ([selector][selectors])\cr Columns to attach the footnote
-#'   to.
-#' @param rows (predicate)\cr Expression selecting rows of `x$table_body`,
-#'   e.g. `variable == "age"`. For `remove_footnote_body()` the default
-#'   `TRUE` selects every row.
+#' @param footnote (`string`)\cr The footnote text. The dynamic values of the
+#'   column, `{N}`, `{n}`, `{p}` and `{level}`, can be used as in
+#'   [modify_header()].
+#' @param columns ([selector][select_helpers])\cr Columns to attach the
+#'   footnote to. For `modify_footnote_spanning_header()`, the spanning header
+#'   covering the first selected column is used.
+#' @param rows (predicate `expression`)\cr Expression selecting rows of
+#'   `x$table_body`, e.g. `variable == "grade" & row_type == "label"`. The
+#'   `remove_footnote_body()` default `TRUE` selects every row.
 #' @param replace (`scalar logical`)\cr Whether the footnote replaces existing
-#'   footnotes at the same location.
-#' @param level (`integer`)\cr Level of the spanning header.
+#'   footnotes at the same location (`TRUE`, the default) or is added to them.
+#' @param level (`integer`)\cr The level of the spanning header.
+#' @inheritSection modify_table_styling rows argument
 #'
 #' @return An ltsummary object.
 #' @family modify and format
 #' @name modify_footnote
+#' @seealso [modify_source_note()] and [modify_abbreviation()] for notes
+#'   without a marker; the
+#'   [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
+#'   compares footnotes, source notes and abbreviations.
 #' @examples
-#' tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+#' # Example 1 ----------------------------------
+#' tbl <- trial |>
+#'   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+#'   modify_footnote_header(
+#'     footnote = "All but four subjects received both treatments in a crossover design",
+#'     columns = all_stat_cols(),
+#'     replace = FALSE
+#'   ) |>
+#'   modify_footnote_body(
+#'     footnote = "Tumor grade was assessed _before_ treatment began",
+#'     columns = "label",
+#'     rows = variable == "grade" & row_type == "label"
+#'   )
+#' tbl
 #'
+#' # Example 2 ----------------------------------
+#' # remove all footnotes
 #' tbl |>
-#'   modify_footnote_header("Statistics shown as median (IQR) or n (%)", columns = all_stat_cols()) |>
-#'   modify_footnote_body("Age is rounded to whole years", columns = label, rows = variable == "age")
+#'   remove_footnote_header(columns = all_stat_cols()) |>
+#'   remove_footnote_body(columns = label, rows = variable == "grade" & row_type == "label")
 #'
-#' tbl |> remove_footnote_header(columns = all_stat_cols())
+#' # Example 3 ----------------------------------
+#' # a footnote on a spanning header, with the total N filled in
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+#'   modify_spanning_header(all_stat_cols() ~ "**Treatment Received**") |>
+#'   modify_footnote_spanning_header("Randomised 1:1, N = {N}", columns = all_stat_cols())
 NULL
 
 #' @rdname modify_footnote

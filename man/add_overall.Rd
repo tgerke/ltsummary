@@ -2,7 +2,7 @@
 % Please edit documentation in R/add_overall.R
 \name{add_overall}
 \alias{add_overall}
-\title{Add an overall column}
+\title{Add overall column}
 \usage{
 add_overall(
   x,
@@ -17,32 +17,60 @@ add_overall(
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}} with a
 \code{by} variable.}
 
-\item{last}{(\verb{scalar logical})\cr Whether to place the overall column last
-(\code{TRUE}) or first among the statistic columns (\code{FALSE}, the default).}
+\item{last}{(\verb{scalar logical})\cr Whether to display the overall column
+last in the table. Default is \code{FALSE}, which displays it first.}
 
-\item{col_label}{(\code{string})\cr Header of the new column; \code{{N}} is the
-total number of observations.}
+\item{col_label}{(\code{string})\cr The column header. Default is
+\code{"**Overall**  \\nN = {style_number(N)}"}, where \code{{N}} is the total
+number of observations.}
 
-\item{statistic, digits}{(\link[=syntax]{formula-list})\cr Overrides for the
-overall column only; see \code{\link[=tbl_summary]{tbl_summary()}}.}
+\item{statistic}{(\link[=syntax]{formula-list})\cr Overrides the \code{statistic}
+argument of the original \code{tbl_summary()} call for the overall column
+only. Default is \code{NULL}.}
+
+\item{digits}{(\link[=syntax]{formula-list})\cr Overrides the \code{digits} argument
+of the original \code{tbl_summary()} call for the overall column only. Default
+is \code{NULL}.}
 
 \item{...}{Not used.}
 }
 \value{
-An ltsummary object with a \code{stat_0} column.
+A table of class \code{c("tbl_summary", "ltsummary")} with a \code{stat_0}
+column.
 }
 \description{
-Adds a column summarising every observation regardless of the \code{by} level
-to a table built with \code{tbl_summary(by =)}. The column uses the same
-statistics and digits as the rest of the table unless \code{statistic} or
-\code{digits} are supplied.
+Adds a column with overall summary statistics to a table created by
+\code{tbl_summary(by =)}, summarizing every observation regardless of its \code{by}
+level. The column uses the statistics and digits of the rest of the table
+unless \code{statistic} or \code{digits} say otherwise.
 }
 \examples{
-tbl_summary(trial, by = trt, include = c(age, grade)) |>
+# Example 1 ----------------------------------
+trial |>
+  tbl_summary(include = c(age, grade), by = trt) |>
   add_overall()
 
-tbl_summary(trial, by = trt, include = c(age, grade)) |>
-  add_overall(last = TRUE, col_label = "**All patients**  \nN = {N}")
+# Example 2 ----------------------------------
+# different statistics in the overall column, placed last
+trial |>
+  tbl_summary(
+    include = grade,
+    by = trt,
+    percent = "row",
+    statistic = ~"{p}\%",
+    digits = ~1
+  ) |>
+  add_overall(
+    last = TRUE,
+    statistic = ~"{p}\% (n={n})",
+    digits = ~c(1, 0)
+  )
+
+# Example 3 ----------------------------------
+# a custom header for the overall column
+trial |>
+  tbl_summary(include = c(age, response), by = trt) |>
+  add_overall(col_label = "**All patients**  \nN = {N}")
 }
 \seealso{
 Other add statistics:

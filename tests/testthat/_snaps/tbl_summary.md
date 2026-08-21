@@ -125,7 +125,7 @@
       tbl_summary(trial, include = grade, type = grade ~ "continuous")
     Condition
       Error:
-      ! Variable "grade" is class <factor> and cannot be summarised as continuous. Use `type = list(grade ~ "categorical")` or convert it to numeric.
+      ! Variable "grade" is class <factor> and cannot be summarized as continuous. Use `type = list(grade ~ "categorical")` or convert it to numeric.
 
 ---
 

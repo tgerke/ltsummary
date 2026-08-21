@@ -1,46 +1,29 @@
-#' Modify columns
-#'
-#' Hide or show columns, change their alignment, indent cells, merge columns
-#' into one, and change how cells and missing values are formatted.
-#'
-#' @inheritParams modify_table_body
-#' @param columns ([selector][selectors])\cr Columns of `x$table_body`.
-#' @param rows (predicate)\cr Expression selecting rows of `x$table_body`,
-#'   e.g. `row_type == "level"`. `NULL` (or `TRUE`) selects every row.
-#' @param align (`string`)\cr `"left"`, `"right"` or `"center"`.
-#' @param indent (`integer`)\cr Number of spaces of indentation; `0` removes
-#'   indentation.
-#' @param pattern (`string`)\cr Merge pattern with column names in braces,
-#'   e.g. `"{estimate} ({conf.low}, {conf.high})"`. The merged result is shown
-#'   in the first column of the pattern and the others are hidden.
-#' @param ... ([formula-list][syntax])\cr For `modify_fmt_fun()`, formatting
-#'   functions by column, e.g. `p.value = label_style_pvalue(digits = 2)`.
-#' @param fmt_fun (`function`)\cr Function applied to the already formatted
-#'   cell text, e.g. `toupper`.
-#' @param symbol (`string`)\cr Text shown in place of missing values.
-#'
-#' @return An ltsummary object.
-#' @family modify and format
-#' @name modify_column
-#' @examples
-#' tbl <- tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p()
-#'
-#' tbl |>
-#'   modify_column_hide(stat_2) |>
-#'   modify_column_alignment(all_stat_cols(), "right") |>
-#'   modify_fmt_fun(p.value = label_style_pvalue(digits = 3)) |>
-#'   modify_missing_symbol("---", columns = all_stat_cols(), rows = row_type == "label")
-#'
-#' tbl |>
-#'   modify_column_unhide(statistic) |>
-#'   modify_column_merge("{statistic} (p = {p.value})", rows = !is.na(statistic))
-NULL
-
 select_header_columns <- function(x, expr, env, arg = "columns") {
   eval_select(expr, x$table_styling$header$column, env = env, meta = table_meta(x), arg = arg)
 }
 
-#' @rdname modify_column
+#' Modify hidden columns
+#'
+#' Hide or unhide columns of a table. Run `show_header_names(x, show_hidden = TRUE)`
+#' to list the columns, including the hidden ones, that can be shown.
+#'
+#' @inheritParams modify_table_styling
+#'
+#' @return An ltsummary object.
+#' @name modify_column_hide
+#' @family advanced modifiers
+#' @examples
+#' tbl <- trial |>
+#'   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+#'   add_p()
+#'
+#' # Example 1 ----------------------------------
+#' # show the test statistic that add_p() stored, and hide the second arm
+#' tbl |>
+#'   modify_column_unhide(columns = statistic) |>
+#'   modify_fmt_fun(statistic = label_style_sigfig(digits = 3)) |>
+#'   modify_header(statistic = "**Statistic**") |>
+#'   modify_column_hide(columns = stat_2)
 #' @export
 modify_column_hide <- function(x, columns) {
   check_ltsummary(x)
@@ -50,7 +33,7 @@ modify_column_hide <- function(x, columns) {
   add_call(x, "modify_column_hide", match.call())
 }
 
-#' @rdname modify_column
+#' @rdname modify_column_hide
 #' @export
 modify_column_unhide <- function(x, columns) {
   check_ltsummary(x)
@@ -60,7 +43,20 @@ modify_column_unhide <- function(x, columns) {
   add_call(x, "modify_column_unhide", match.call())
 }
 
-#' @rdname modify_column
+#' Modify column alignment
+#'
+#' Update the alignment of columns in a table. The label column is
+#' left-aligned by default and every other column is centered.
+#'
+#' @inheritParams modify_table_styling
+#'
+#' @return An ltsummary object.
+#' @family advanced modifiers
+#' @examples
+#' # Example 1 ----------------------------------
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade)) |>
+#'   modify_column_alignment(columns = all_stat_cols(), align = "right")
 #' @export
 modify_column_alignment <- function(x, columns, align = c("left", "right", "center")) {
   check_ltsummary(x)
@@ -71,7 +67,30 @@ modify_column_alignment <- function(x, columns, align = c("left", "right", "cent
   add_call(x, "modify_column_alignment", match.call())
 }
 
-#' @rdname modify_column
+#' Modify column indentation
+#'
+#' Add, increase or reduce the indentation of cells. By default the level and
+#' missing-value rows of the label column are indented by 4 spaces.
+#'
+#' @inheritParams modify_table_styling
+#' @param indent (`integer`)\cr Number of spaces of indentation. Default is
+#'   `4L`; `0L` removes indentation.
+#' @inheritSection modify_table_styling rows argument
+#'
+#' @return An ltsummary object.
+#' @family advanced modifiers
+#' @examples
+#' # Example 1 ----------------------------------
+#' # remove the indentation of the levels
+#' trial |>
+#'   tbl_summary(include = grade) |>
+#'   modify_indent(columns = label, indent = 0L)
+#'
+#' # Example 2 ----------------------------------
+#' # indent the levels further
+#' trial |>
+#'   tbl_summary(include = grade) |>
+#'   modify_indent(columns = label, rows = row_type != "label", indent = 8L)
 #' @export
 modify_indent <- function(x, columns, rows = NULL, indent = 4L) {
   check_ltsummary(x)
@@ -84,7 +103,49 @@ modify_indent <- function(x, columns, rows = NULL, indent = 4L) {
   add_call(x, "modify_indent", match.call())
 }
 
-#' @rdname modify_column
+#' Modify column merging
+#'
+#' Merge two or more columns of a table into one. Run `show_header_names()`
+#' to see the column names.
+#'
+#' @inheritParams modify_table_styling
+#' @param pattern (`string`)\cr A pattern with column names of `x$table_body`
+#'   in curly braces, e.g. `"{conf.low}, {conf.high}"` to build a confidence
+#'   interval. The merged text is shown in the first column named in the
+#'   pattern; the other columns are hidden.
+#' @inheritSection modify_table_styling rows argument
+#'
+#' @section Details:
+#' 1. Calling this function only records the instruction to merge. The
+#'    merging happens when the table is printed or converted with [as_lt()]
+#'    or [as.data.frame()], after the formatting functions have been applied
+#'    to each column, so [modify_fmt_fun()] still works on the individual
+#'    columns.
+#' 2. `remove_column_merge()` undoes merges recorded with
+#'    `modify_column_merge()`. It also undoes merges made by the package, for
+#'    example the `"{label}, {stat_label}"` merge of
+#'    [add_stat_label()].
+#'
+#' @return An ltsummary object.
+#' @name modify_column_merge
+#' @family advanced modifiers
+#' @examples
+#' # Example 1 ----------------------------------
+#' # show the test statistic next to the p-value
+#' trial |>
+#'   tbl_summary(by = trt, missing = "no", include = c(age, marker)) |>
+#'   add_p(all_continuous() ~ "t.test", pvalue_fun = label_style_pvalue(prepend_p = TRUE)) |>
+#'   modify_fmt_fun(statistic ~ label_style_sigfig()) |>
+#'   modify_column_merge(pattern = "t = {statistic}; {p.value}") |>
+#'   modify_header(statistic = "**t-test**")
+#'
+#' # Example 2 ----------------------------------
+#' # merge only in some rows
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+#'   add_p() |>
+#'   modify_column_merge(pattern = "{stat_1} / {stat_2}", rows = row_type == "level") |>
+#'   modify_header(stat_1 = "**Drug A / Drug B**")
 #' @export
 modify_column_merge <- function(x, pattern, rows = NULL) {
   check_ltsummary(x)
@@ -107,7 +168,7 @@ modify_column_merge <- function(x, pattern, rows = NULL) {
   add_call(x, "modify_column_merge", match.call())
 }
 
-#' @rdname modify_column
+#' @rdname modify_column_merge
 #' @export
 remove_column_merge <- function(x, columns = everything()) {
   check_ltsummary(x)
@@ -124,7 +185,39 @@ remove_column_merge <- function(x, columns = everything()) {
   x
 }
 
-#' @rdname modify_column
+#' Modify formatting functions
+#'
+#' Update the functions that format the numeric columns of `x$table_body`,
+#' such as `p.value` after [add_p()] or a column added with
+#' [modify_table_body()]. The statistic columns of a `tbl_summary` table
+#' (`stat_0`, `stat_1`, ...) are already character, so their formatting is set
+#' in `tbl_summary(digits =)` instead.
+#'
+#' @inheritParams modify_table_styling
+#' @param ... ([formula-list][syntax])\cr Formatting functions by column.
+#'   `modify_fmt_fun(colname = <function>)` updates a single column, and a
+#'   formula selects columns, e.g.
+#'   `modify_fmt_fun(c(estimate, conf.low, conf.high) ~ label_style_sigfig())`.
+#'   Run `show_header_names()` to see the column names.
+#' @inheritSection modify_table_styling rows argument
+#'
+#' @return An ltsummary object.
+#' @family advanced modifiers
+#' @examples
+#' # Example 1 ----------------------------------
+#' # show p-values to 3 decimal places
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+#'   add_p() |>
+#'   modify_fmt_fun(p.value = label_style_pvalue(digits = 3))
+#'
+#' # Example 2 ----------------------------------
+#' # different formatting in different rows: the function can be called repeatedly
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, marker, grade), missing = "no") |>
+#'   add_p() |>
+#'   modify_fmt_fun(p.value = label_style_pvalue(digits = 2), rows = variable == "grade") |>
+#'   modify_fmt_fun(p.value = label_style_pvalue(digits = 3), rows = variable != "grade")
 #' @export
 modify_fmt_fun <- function(x, ..., rows = NULL) {
   check_ltsummary(x)
@@ -140,7 +233,38 @@ modify_fmt_fun <- function(x, ..., rows = NULL) {
   add_call(x, "modify_fmt_fun", match.call())
 }
 
-#' @rdname modify_column
+#' Modify post formatting
+#'
+#' Apply a function to the cell text after the formatting functions have run.
+#' The function receives the formatted character values of the selected cells
+#' and returns replacements, which makes it the place for text substitutions.
+#'
+#' @inheritParams modify_table_styling
+#' @param fmt_fun (`function`)\cr A function applied to the formatted text of
+#'   the selected columns and rows.
+#' @inheritSection modify_table_styling rows argument
+#'
+#' @return An ltsummary object.
+#' @family advanced modifiers
+#' @examples
+#' # Example 1 ----------------------------------
+#' # show empty categories as "0" instead of "0 (0%)"
+#' data.frame(x = FALSE) |>
+#'   tbl_summary(type = x ~ "categorical") |>
+#'   modify_post_fmt_fun(
+#'     fmt_fun = function(x) ifelse(x == "0 (0%)", "0", x),
+#'     columns = all_stat_cols()
+#'   )
+#'
+#' # Example 2 ----------------------------------
+#' # a different separator between the quartiles
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, marker)) |>
+#'   modify_post_fmt_fun(
+#'     fmt_fun = function(x) sub(", ", " to ", x, fixed = TRUE),
+#'     columns = all_stat_cols(),
+#'     rows = var_type == "continuous"
+#'   )
 #' @export
 modify_post_fmt_fun <- function(x, fmt_fun, columns, rows = TRUE) {
   check_ltsummary(x)
@@ -155,7 +279,27 @@ modify_post_fmt_fun <- function(x, fmt_fun, columns, rows = TRUE) {
   add_call(x, "modify_post_fmt_fun", match.call())
 }
 
-#' @rdname modify_column
+#' Modify missing substitution
+#'
+#' Specify how missing values are shown in the printed table. By default, a
+#' blank cell is printed for every `NA`.
+#'
+#' @inheritParams modify_table_styling
+#' @param symbol (`string`)\cr Text shown in place of missing values.
+#' @inheritSection modify_table_styling rows argument
+#'
+#' @return An ltsummary object.
+#' @family advanced modifiers
+#' @examples
+#' # Example 1 ----------------------------------
+#' # show a dash in the empty cells of the variable label rows
+#' trial |>
+#'   tbl_summary(by = trt, include = c(grade, stage), missing = "no") |>
+#'   modify_missing_symbol(
+#'     symbol = "\u2014",
+#'     columns = all_stat_cols(),
+#'     rows = row_type == "label"
+#'   )
 #' @export
 modify_missing_symbol <- function(x, symbol, columns, rows) {
   check_ltsummary(x)

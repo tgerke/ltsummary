@@ -22,7 +22,7 @@
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
 \item{print_engine}{(\code{string})\cr \code{"lt"} (the default) or \code{"data.frame"}.
-The default can be set with \code{options(ltsummary.print_engine = )}.}
+The default can be changed with \code{options(ltsummary.print_engine = "data.frame")}.}
 
 \item{...}{Passed to the underlying print method.}
 
@@ -37,26 +37,41 @@ see \code{?lt::lt} for details.}
 \code{format()} returns the HTML of the table as a character string.
 }
 \description{
-Printing an ltsummary object converts it with \code{\link[=as_lt]{as_lt()}} and prints the
-resulting lt table, which opens in the viewer in an interactive session and
-renders as HTML in knitr, R Markdown, Quarto and litedown documents. The
-\code{"data.frame"} engine prints the formatted data frame instead, which is
-useful in the console.
+Printing an ltsummary object converts it with \code{\link[=as_lt]{as_lt()}} and prints the lt
+table: in an interactive session it opens in the viewer, and in knitr, R
+Markdown, Quarto and litedown documents it renders as HTML. The methods
+for \code{knitr::knit_print()}, \code{xfun::record_print()} (litedown) and
+\code{pkgdown::pkgdown_print()} are registered when those packages are loaded.
+
+The \code{"data.frame"} print engine prints the formatted data frame from
+\code{\link[=as.data.frame]{as.data.frame()}} instead, which is useful in the console and in plain
+text output.
 }
 \examples{
-tbl <- tbl_summary(trial, include = c(age, grade))
+tbl <- trial |>
+  tbl_summary(by = trt, include = c(age, grade))
+
+# Example 1 ----------------------------------
+# in the console, or when no browser is at hand
 print(tbl, print_engine = "data.frame")
+
+# Example 2 ----------------------------------
+# the HTML behind the rendered table
+substr(format(tbl), 1, 60)
 \donttest{
+# Example 3 ----------------------------------
+# the default: open the table in the viewer
 tbl
 }
 }
 \seealso{
+The
+\href{https://tgerke.github.io/ltsummary/articles/quarto.html}{Quarto and R Markdown article}
+for output formats.
+
 Other output:
 \code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
 \code{\link[=as_lt]{as_lt()}},
-\code{\link[=as_ltsummary]{as_ltsummary()}},
-\code{\link[=inline_text]{inline_text()}},
-\code{\link[=modify_table_body]{modify_table_body()}},
-\code{\link[=modify_table_styling]{modify_table_styling()}}
+\code{\link[=inline_text]{inline_text()}}
 }
 \concept{output}

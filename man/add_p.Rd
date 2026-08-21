@@ -19,49 +19,104 @@ add_p(
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}} with a
 \code{by} variable.}
 
-\item{test}{(\link[=syntax]{formula-list})\cr Tests by variable, e.g.
-\code{list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test")}.
-See \link{tests}.}
+\item{test}{(\link[=syntax]{formula-list})\cr The statistical test for each
+variable, e.g. \code{list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test")}.
+See the section below for the defaults and \link[=tests]{?tests} for the
+available tests and how to write your own.}
 
-\item{pvalue_fun}{(\code{function})\cr Function that formats the p-values.}
+\item{pvalue_fun}{(\code{function})\cr Function that rounds and formats the
+p-values. Default is \code{label_style_pvalue()}. The function takes a numeric
+vector and returns a character vector, e.g.
+\code{pvalue_fun = label_style_pvalue(digits = 2)}.}
 
-\item{group}{(\link[=selectors]{selector})\cr Column identifying paired
-observations, required by the paired tests.}
+\item{group}{(\link[=select_helpers]{selector})\cr Column identifying the pairs or
+groups of correlated observations, used by the paired tests. Default is
+\code{NULL}. See \link{tests} for the methods that use it.}
 
-\item{include}{(\link[=selectors]{selector})\cr Variables to compute a p-value
-for.}
+\item{include}{(\link[=select_helpers]{selector})\cr Variables to compute a
+p-value for. Default is \code{everything()}.}
 
-\item{test.args}{(\link[=syntax]{formula-list})\cr Named lists of extra
-arguments passed to the test functions, e.g.
-\code{list(all_tests("fisher.test") ~ list(simulate.p.value = TRUE))}.}
+\item{test.args}{(\link[=syntax]{formula-list})\cr Additional arguments passed to
+the tests, as a named list per variable. To assume equal variances in
+every t-test, use \code{test.args = all_tests("t.test") ~ list(var.equal = TRUE)}.}
 
-\item{adj.vars}{Not supported; adjusted comparisons are not available in
-ltsummary.}
+\item{adj.vars}{Not supported. Adjusted comparisons (ANCOVA) are not
+available in ltsummary; passing a value is an error.}
 
 \item{...}{Not used.}
 }
 \value{
-An ltsummary object with a \code{p.value} column.
+A table of class \code{c("tbl_summary", "ltsummary")} with a \code{p.value}
+column. The full test results (\code{statistic}, \code{parameter}, \code{estimate},
+\code{conf.low}, \code{conf.high}) are stored as hidden columns.
 }
 \description{
-Adds a column of p-values comparing the \code{by} groups. By default
-continuous variables are compared with the Wilcoxon rank sum test (two
-groups) or the Kruskal-Wallis test (more groups), and categorical variables
-with Pearson's chi-squared test, or Fisher's exact test when any expected
-cell count is below 5. See \link{tests} for the built-in tests and how to
-supply your own.
+Adds a column of p-values to a table created by \code{\link[=tbl_summary]{tbl_summary()}}, comparing
+each variable across the levels of the \code{by} variable.
 }
+\section{test argument}{
+
+See \link[=tests]{?tests} for the available tests, pseudo-code showing exactly
+how each p-value is computed, and the interface for custom test functions.
+
+The default test depends on the summary type of the variable and on the
+number of levels of the \code{by} variable:
+\itemize{
+\item \code{"wilcox.test"} for continuous variables when \code{by} has two levels.
+\item \code{"kruskal.test"} for continuous variables when \code{by} has more than two
+levels.
+\item \code{"chisq.test.no.correct"} for categorical and dichotomous variables when
+every expected cell count is 5 or more, and \code{"fisher.test"} when any
+expected cell count is below 5.
+}
+
+There is no default for paired data. When \code{group} is specified, name the
+test for every variable, e.g. \code{test = everything() ~ "paired.t.test"}.
+
+The test used for each variable is recorded in the \code{test_name} column of
+\code{x$table_body}, and the method names appear in the footnote of the
+p-value column.
+}
+
 \examples{
-tbl_summary(trial, by = trt, include = c(age, grade, response)) |>
+# Example 1 ----------------------------------
+# the default tests: Wilcoxon rank sum for age, chi-squared or Fisher for grade
+trial |>
+  tbl_summary(by = trt, include = c(age, grade)) |>
   add_p()
 
-tbl_summary(trial, by = trt, include = c(age, grade)) |>
+# Example 2 ----------------------------------
+# choose the tests and pass arguments to them
+trial |>
+  tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
   add_p(
-    test = list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test"),
+    # perform t-test for all variables
+    test = everything() ~ "t.test",
+    # assume equal variance in the t-test
+    test.args = all_tests("t.test") ~ list(var.equal = TRUE),
     pvalue_fun = label_style_pvalue(digits = 2)
   )
+
+# Example 3 ----------------------------------
+# more than two groups: Kruskal-Wallis and chi-squared by default
+trial |>
+  tbl_summary(by = grade, include = c(age, response), missing = "no") |>
+  add_p()
+
+# Example 4 ----------------------------------
+# a custom test: a function returning a list with a p-value and a method
+welch_anova <- function(data, variable, by, ...) {
+  res <- oneway.test(data[[variable]] ~ as.factor(data[[by]]))
+  list(p.value = res$p.value, method = "Welch's ANOVA")
+}
+trial |>
+  tbl_summary(by = grade, include = c(age, marker), missing = "no") |>
+  add_p(test = all_continuous() ~ welch_anova)
 }
 \seealso{
+\link{tests} for the test registry and custom tests, \code{\link[=bold_p]{bold_p()}} to
+highlight small p-values, and \code{\link[=all_tests]{all_tests()}} to select variables by test.
+
 Other add statistics:
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},

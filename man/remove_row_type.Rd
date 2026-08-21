@@ -14,36 +14,52 @@ remove_row_type(
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
-\item{variables}{(\link[=selectors]{selector})\cr Variables to remove rows from.}
+\item{variables}{(\link[=select_helpers]{selector})\cr Variables to remove rows
+from. Default is \code{everything()}.}
 
-\item{type}{(\code{string})\cr Type of row to remove: \code{"header"} (the label row
-of categorical and \code{continuous2} variables), \code{"reference"} (reference
-rows of regression tables), \code{"missing"}, \code{"level"} or \code{"all"}.}
+\item{type}{(\code{string})\cr The type of row to remove, one of
+\code{c("header", "reference", "missing", "level", "all")}. The header row is
+the variable label row of categorical and \code{"continuous2"} variables;
+reference rows belong to regression tables.}
 
-\item{level_value}{(\code{string})\cr With \code{type = "level"}, only levels with
-this label are removed.}
+\item{level_value}{(\code{string})\cr With \code{type = "level"}, the \emph{character}
+value of the level to remove. When \code{NULL}, all levels are removed.}
 }
 \value{
 An ltsummary object.
 }
 \description{
-Removes header, reference, missing-value or level rows for the selected
-variables.
+Removes the header, reference, missing-value or level rows of the selected
+variables from a table.
 }
 \examples{
-tbl_summary(trial, include = c(age, grade)) |>
-  remove_row_type(age, type = "missing")
+# Example 1 ----------------------------------
+# drop the label row of a categorical variable whose levels speak for themselves
+trial$age60 <- ifelse(trial$age < 60, "<60", "60+")
+trial |>
+  tbl_summary(by = trt, missing = "no", include = c(trt, age, age60)) |>
+  remove_row_type(age60, type = "header")
 
-tbl_summary(trial, include = response, type = response ~ "categorical") |>
+# Example 2 ----------------------------------
+# drop the missing-value rows
+trial |>
+  tbl_summary(include = c(age, marker, response)) |>
+  remove_row_type(type = "missing")
+
+# Example 3 ----------------------------------
+# drop one level
+trial |>
+  tbl_summary(include = response, type = response ~ "categorical") |>
   remove_row_type(response, type = "level", level_value = "0")
 }
 \seealso{
 Other modify and format:
-\code{\link{bold_italicize}},
+\code{\link{bold_italicize_labels_levels}},
+\code{\link[=bold_p]{bold_p()}},
 \code{\link[=modify_abbreviation]{modify_abbreviation()}},
 \code{\link[=modify_caption]{modify_caption()}},
-\code{\link{modify_column}},
 \code{\link{modify_footnote}},
-\code{\link[=modify_header]{modify_header()}}
+\code{\link[=modify_header]{modify_header()}},
+\code{\link[=modify_source_note]{modify_source_note()}}
 }
 \concept{modify and format}

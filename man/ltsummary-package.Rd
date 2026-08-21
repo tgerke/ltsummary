@@ -6,7 +6,21 @@
 \alias{ltsummary-package}
 \title{ltsummary: Presentation-Ready Summary Tables Rendered with 'lt'}
 \description{
-Builds presentation-ready tables of descriptive statistics for clinical and epidemiological research, following the interface of 'gtsummary' while computing everything in base R. Tables are rendered with 'lt', a lightweight grammar of tables whose small JavaScript runtime builds the HTML in the browser, so they display in 'knitr', 'Quarto' and 'litedown' documents and can be exported to static HTML, PDF and PNG.
+ltsummary builds presentation-ready summary tables with the interface of
+gtsummary, computed in base R and rendered with the lt package.
+
+Start with \code{\link[=tbl_summary]{tbl_summary()}} and add to it with \code{\link[=add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}},
+\code{\link[=add_n]{add_n()}} and \code{\link[=add_stat_label]{add_stat_label()}}. Change the appearance with
+\code{\link[=modify_header]{modify_header()}}, \code{\link[=modify_footnote_header]{modify_footnote_header()}}, \code{\link[=bold_labels]{bold_labels()}} and the
+other \verb{modify_*()} functions, quote results in text with \code{\link[=inline_text]{inline_text()}},
+and hand the table to lt with \code{\link[=as_lt]{as_lt()}}.
+
+The \href{https://tgerke.github.io/ltsummary/articles/tbl_summary.html}{tbl_summary() tutorial}
+walks through a complete table, and the
+\href{https://tgerke.github.io/ltsummary/articles/gallery.html}{FAQ and gallery}
+collects recipes. Users of gtsummary will find the
+\href{https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html}{migration article}
+lists what carries over unchanged.
 }
 \seealso{
 Useful links:

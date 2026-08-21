@@ -23,58 +23,92 @@ show_header_names(x, show_hidden = FALSE)
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
-\item{...}{(\link[=syntax]{formula-list})\cr Header text by column, e.g.
-\code{label = "**Variable**"} or \code{all_stat_cols() ~ "**{level}**"}.}
+\item{...}{(\link[=syntax]{formula-list})\cr The new headers.
+\code{modify_*(colname = "new header")} updates a single column, and a formula
+selects columns, e.g. \code{modify_*(all_stat_cols() ~ "**{level}**")}. A
+named list is also accepted: \code{modify_header(x, list(label = "Variable"))}.}
 
 \item{text_interpret}{(\code{string})\cr How the text is interpreted: \code{"md"}
-(markdown subset: \verb{**bold**}, \verb{_italic_}, line breaks), \code{"html"} or
-\code{"none"}.}
+(the default; the markdown subset \verb{**bold**}, \verb{_italic_} and line
+breaks), \code{"html"} (raw HTML) or \code{"none"} (shown verbatim).}
 
-\item{level}{(\code{integer})\cr Level of the spanning header; \code{1} is closest
-to the column headers.}
+\item{level}{(\code{integer})\cr The level of the spanning header; \code{1} (the
+default) is closest to the column headers. The current lt release
+renders a single row of spanning headers, so only level 1 is shown;
+higher levels are stored for future use.}
 
-\item{columns}{(\link[=selectors]{selector})\cr Columns to remove the spanning
-header from.}
+\item{columns}{(\link[=select_helpers]{selector})\cr Columns from which to remove
+spanning headers.}
 
-\item{show_hidden}{(\verb{scalar logical})\cr Whether to list hidden columns as
-well.}
+\item{show_hidden}{(\verb{scalar logical})\cr Whether to print the hidden
+columns as well. Default is \code{FALSE}.}
 }
 \value{
-An ltsummary object. \code{show_header_names()} returns \code{x} invisibly.
+An ltsummary object. \code{show_header_names()} returns \code{x} invisibly
+after printing.
 }
 \description{
-\code{modify_header()} sets the text shown above one or more columns and makes
-the columns visible. \code{modify_spanning_header()} adds a header that spans
-several columns, and \code{remove_spanning_header()} removes one.
-\code{show_header_names()} prints the column names of the table together with
-the values that can be inserted into headers.
+These functions change the headers of a table.
+\itemize{
+\item \code{modify_header()} updates column headers and makes the columns visible
+\item \code{modify_spanning_header()} adds or updates a header spanning several
+columns
+\item \code{remove_spanning_header()} removes a spanning header
+\item \code{show_header_names()} prints the column names of the table and the
+values that can be inserted into their headers
+}
+
+The functions refer to columns by the names of \code{x$table_body}. Run
+\code{show_header_names()} to print them.
 }
 \section{Dynamic values}{
 
-Header text can reference statistics of each column in curly braces:
-\code{{N}} (total number of observations), \code{{n}} (number in the column's \code{by}
-level), \code{{p}} (proportion in the level) and \code{{level}} (the level label).
-Functions from this package can be used too, e.g.
-\code{"**{level}**, N = {style_number(n)} ({style_percent(p)}\%)"}. Run
-\code{show_header_names()} to see which values a table provides.
+Header and spanning-header text can include the number of observations as
+\code{{N}}. When the table has a \code{by} variable, the stratifying columns
+additionally provide \code{{level}}, \code{{n}} and \code{{p}}: the level label, the number
+of observations in that level and its proportion.
+
+The syntax follows glue, so expressions can be used as well, e.g.
+\code{all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}\%)"}. The
+functions of this package, such as \code{style_number()} and \code{style_percent()},
+are available inside the braces.
 }
 
 \examples{
-tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+# create summary table
+tbl <- trial |>
+  tbl_summary(by = trt, missing = "no", include = c(age, grade, trt)) |>
+  add_p()
 
-tbl |>
-  modify_header(label = "**Variable**", all_stat_cols() ~ "**{level}** (n = {n})") |>
-  modify_spanning_header(all_stat_cols() ~ "**Chemotherapy Treatment**")
-
+# print the column names that can be modified
 show_header_names(tbl)
+
+# Example 1 ----------------------------------
+# updating column headers
+tbl |>
+  modify_header(label = "**Variable**", p.value = "**P**")
+
+# Example 2 ----------------------------------
+# updating headers with the group counts, and adding a spanning header
+tbl |>
+  modify_header(all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}\%)") |>
+  modify_spanning_header(all_stat_cols() ~ "**Treatment Received**")
+
+# Example 3 ----------------------------------
+# a spanning header over the arms only, and the total N in the caption
+tbl |>
+  add_overall() |>
+  modify_spanning_header(c(stat_1, stat_2) ~ "**Randomised arm**") |>
+  modify_caption("**Table 1. Patient characteristics (N = {N})**")
 }
 \seealso{
 Other modify and format:
-\code{\link{bold_italicize}},
+\code{\link{bold_italicize_labels_levels}},
+\code{\link[=bold_p]{bold_p()}},
 \code{\link[=modify_abbreviation]{modify_abbreviation()}},
 \code{\link[=modify_caption]{modify_caption()}},
-\code{\link{modify_column}},
 \code{\link{modify_footnote}},
+\code{\link[=modify_source_note]{modify_source_note()}},
 \code{\link[=remove_row_type]{remove_row_type()}}
 }
 \concept{modify and format}

@@ -2,15 +2,15 @@
 % Please edit documentation in R/ltsummary-object.R
 \name{modify_table_body}
 \alias{modify_table_body}
-\title{Modify the table body}
+\title{Modify table body}
 \usage{
 modify_table_body(x, fun, ...)
 }
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
-\item{fun}{(\code{function})\cr A function whose first argument is the table
-body data frame and which returns a data frame.}
+\item{fun}{(\code{function})\cr A function whose first argument is the
+\code{table_body} data frame and which returns a data frame.}
 
 \item{...}{Additional arguments passed to \code{fun}.}
 }
@@ -18,21 +18,34 @@ body data frame and which returns a data frame.}
 An ltsummary object.
 }
 \description{
-Applies a function to \code{x$table_body} and keeps the styling instructions in
-sync: styling for columns that disappear is dropped and new columns are
-added hidden. Use it to add, remove or transform columns and rows directly.
+For advanced manipulation of a table. Applies a function to
+\code{x$table_body}, the data frame that is printed as the table, and keeps the
+styling instructions in sync: styling for columns that disappear is
+dropped, and new columns are added hidden. To show a new column, give it a
+header with \code{\link[=modify_header]{modify_header()}} or call \code{\link[=modify_column_unhide]{modify_column_unhide()}}.
 }
 \examples{
-tbl_summary(trial, include = c(age, grade)) |>
-  modify_table_body(function(body) body[body$row_type != "missing", ])
+# Example 1 ----------------------------------
+# add a column with the difference in median age, formatted and shown
+medians <- tapply(trial$age, trial$trt, median, na.rm = TRUE)
+trial |>
+  tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
+  modify_table_body(function(body) {
+    body$diff <- ifelse(body$variable == "age", medians[["Drug B"]] - medians[["Drug A"]], NA)
+    body
+  }) |>
+  modify_header(diff = "**Difference in medians**") |>
+  modify_fmt_fun(diff = label_style_number(digits = 1))
+
+# Example 2 ----------------------------------
+# reorder the rows: the missing row first
+trial |>
+  tbl_summary(include = age) |>
+  modify_table_body(function(body) body[c(2, 1), ])
 }
 \seealso{
-Other output:
-\code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
-\code{\link[=as_lt]{as_lt()}},
+Other building blocks:
 \code{\link[=as_ltsummary]{as_ltsummary()}},
-\code{\link[=inline_text]{inline_text()}},
-\code{\link[=modify_table_styling]{modify_table_styling()}},
-\code{\link[=print.ltsummary]{print.ltsummary()}}
+\code{\link[=modify_table_styling]{modify_table_styling()}}
 }
-\concept{output}
+\concept{building blocks}

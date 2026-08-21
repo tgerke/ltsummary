@@ -2,7 +2,7 @@
 % Please edit documentation in R/inline_text.R
 \name{inline_text}
 \alias{inline_text}
-\title{Report statistics from a table in text}
+\title{Report statistics from summary tables inline}
 \usage{
 inline_text(
   x,
@@ -15,24 +15,27 @@ inline_text(
 )
 }
 \arguments{
-\item{x}{(\code{ltsummary})\cr An ltsummary object.}
+\item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}}.}
 
-\item{variable}{(\link[=selectors]{selector})\cr A single variable of the table.}
+\item{variable}{(\link[=select_helpers]{selector})\cr A single variable of the
+table.}
 
-\item{column}{(\link[=selectors]{selector})\cr The column to report: a column of
-\code{x$table_body} such as \code{stat_1} or \code{p.value}, or for tables with a \code{by}
-variable one of its levels, e.g. \code{"Drug A"}. Defaults to the overall
-column \code{stat_0} when it exists.}
+\item{column}{(\link[=select_helpers]{selector})\cr The column of \code{x$table_body}
+to return, e.g. \code{stat_1} or \code{p.value}. The level of the \code{by} variable can
+be passed instead of the column name, e.g. \code{"Drug A"}. Defaults to the
+overall column \code{stat_0} when the table has one.}
 
 \item{level}{(\code{string})\cr For categorical variables, the level to report.}
 
-\item{pattern}{(\code{string})\cr Template with statistic names in braces. With
-\code{column}, the statistics computed for that cell can be used, e.g.
-\code{"{median} ({p25}, {p75})"} or \code{"{n} / {N} ({p}\%)"}; without \code{column},
-the columns of the table row can be used, e.g. \code{"{stat_1} vs. {stat_2}"}.}
+\item{pattern}{(\code{string})\cr A glue-style pattern with statistic names in
+curly braces. With \code{column}, the statistics computed for that cell are
+available, e.g. \code{"{median} ({p25}, {p75})"} or \code{"{n}/{N} ({p}\%)"}.
+Without \code{column}, the columns of the table row are available instead,
+e.g. \code{"{stat_1} vs. {stat_2} ({p.value})"}.}
 
-\item{pvalue_fun}{(\code{function})\cr Function that formats p-values; by
-default \code{"p=0.12"} style.}
+\item{pvalue_fun}{(\code{function})\cr Function that formats p-values. Default is
+\code{label_style_pvalue(prepend_p = TRUE)}, which gives \code{"p=0.12"} and
+\code{"p<0.001"}.}
 
 \item{...}{Not used.}
 }
@@ -40,26 +43,37 @@ default \code{"p=0.12"} style.}
 A string.
 }
 \description{
-Extracts a single formatted cell, or a custom combination of statistics,
-from a table for use in the prose of a report, e.g. with inline R code in
-Quarto: \code{`r inline_text(tbl, variable = "age", column = "Drug A")`}.
+Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}} table for inline
+reporting in a Quarto or R Markdown document, so the sentence "The median
+age was \code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
+updates with the data. See the
+\href{https://tgerke.github.io/ltsummary/articles/inline_text.html}{inline_text() tutorial}
+for detailed examples.
 }
 \examples{
-tbl <- tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p()
+t1 <- trial |>
+  tbl_summary(by = trt, include = c(age, grade)) |>
+  add_p()
 
-inline_text(tbl, variable = age, column = "Drug A")
-inline_text(tbl, variable = grade, level = "II", column = "Drug B")
-inline_text(tbl, variable = age, column = p.value)
-inline_text(tbl, variable = age, column = "Drug A", pattern = "{median} ({p25}-{p75})")
-inline_text(tbl, variable = grade, level = "I", pattern = "{stat_1} vs. {stat_2}, {p.value}")
+# Example 1 ----------------------------------
+# a cell of the table, by level of `by` or by column name
+inline_text(t1, variable = age, column = "Drug A")
+inline_text(t1, variable = grade, level = "I", column = stat_2)
+inline_text(t1, variable = grade, column = "p.value")
+
+# Example 2 ----------------------------------
+# a pattern of the statistics behind a cell
+inline_text(t1, variable = grade, level = "I", column = "Drug A", pattern = "{n}/{N} ({p}\%)")
+inline_text(t1, variable = age, column = "Drug B", pattern = "median {median} (IQR {p25} to {p75})")
+
+# Example 3 ----------------------------------
+# a pattern of the columns of a row
+inline_text(t1, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
 }
 \seealso{
 Other output:
 \code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
 \code{\link[=as_lt]{as_lt()}},
-\code{\link[=as_ltsummary]{as_ltsummary()}},
-\code{\link[=modify_table_body]{modify_table_body()}},
-\code{\link[=modify_table_styling]{modify_table_styling()}},
 \code{\link[=print.ltsummary]{print.ltsummary()}}
 }
 \concept{output}

@@ -1,40 +1,123 @@
 #' Tests available in add_p()
 #'
-#' The `test` argument of [add_p()] accepts the name of a built-in test, the
-#' name of a function, or a function. Built-in tests, all from the `stats`
-#' package:
+#' @description
+#' The tests below are available in [add_p()], by name. They all come from the
+#' stats package, so nothing beyond base R is needed to run them. Tests listed
+#' with `...` accept additional arguments through `add_p(test.args =)`; for
+#' example, to compute a p-value from `t.test()` assuming equal variances, use
+#' `tbl_summary(trial, by = trt) |> add_p(age ~ "t.test", test.args = age ~ list(var.equal = TRUE))`.
 #'
-#' | Name | Description | Variable types |
-#' |---|---|---|
-#' | `"t.test"` | Welch two-sample t-test | continuous, two `by` levels |
-#' | `"paired.t.test"` | Paired t-test (needs `group`) | continuous, two `by` levels |
-#' | `"oneway.test"` | One-way ANOVA not assuming equal variances | continuous |
-#' | `"kruskal.test"` | Kruskal-Wallis rank sum test | continuous |
-#' | `"wilcox.test"` | Wilcoxon rank sum test | continuous, two `by` levels |
-#' | `"paired.wilcox.test"` | Wilcoxon signed rank test (needs `group`) | continuous, two `by` levels |
-#' | `"mood.test"` | Mood two-sample test of scale | continuous, two `by` levels |
-#' | `"chisq.test"` | Pearson's chi-squared test with continuity correction | categorical |
-#' | `"chisq.test.no.correct"` | Pearson's chi-squared test without correction | categorical |
-#' | `"fisher.test"` | Fisher's exact test | categorical |
-#' | `"prop.test"` | Two-sample test for equality of proportions | dichotomous, two `by` levels |
-#' | `"mcnemar.test"` | McNemar's test (needs `group`) | categorical, two `by` levels |
+#' The `test` argument of `add_p()` also accepts the name of a function in
+#' your session, or a function itself; see the section on custom functions.
 #'
-#' @section Custom tests:
-#' A custom test is a function with arguments `data`, `variable`, `by` and
-#' `...` that returns a data frame or list with an element `p.value` and,
-#' optionally, `method` (used in the footnote), `estimate`, `std.error`,
-#' `parameter`, `statistic`, `conf.low` and `conf.high`. For example:
+#' @section `tbl_summary() |> add_p()`:
+#'
+#' | **alias** | **description** | **pseudo-code** | **details** |
+#' |---|---|---|---|
+#' | `"t.test"` | t-test | `t.test(variable ~ as.factor(by), data = data, conf.level = 0.95, ...)` | `by` must have two levels. Welch's test unless `var.equal = TRUE` is passed in `test.args`. |
+#' | `"paired.t.test"` | Paired t-test | `t.test(x = variable in by level 1, y = variable in by level 2, paired = TRUE, conf.level = 0.95, ...)` | Observations are paired on `group`. |
+#' | `"oneway.test"` | One-way ANOVA | `oneway.test(variable ~ as.factor(by), data = data, ...)` | Welch's ANOVA unless `var.equal = TRUE` is passed in `test.args`. |
+#' | `"kruskal.test"` | Kruskal-Wallis test | `kruskal.test(data[[variable]], as.factor(data[[by]]), ...)` | |
+#' | `"wilcox.test"` | Wilcoxon rank sum test | `wilcox.test(as.numeric(variable) ~ as.factor(by), data = data, conf.int = TRUE, conf.level = 0.95, ...)` | `by` must have two levels. |
+#' | `"paired.wilcox.test"` | Paired Wilcoxon rank sum test | `wilcox.test(x = variable in by level 1, y = variable in by level 2, paired = TRUE, conf.int = TRUE, conf.level = 0.95, ...)` | Observations are paired on `group`. |
+#' | `"mood.test"` | Mood two-sample test of scale | `mood.test(variable ~ as.factor(by), data = data, ...)` | `by` must have two levels. |
+#' | `"chisq.test"` | chi-square test of independence | `chisq.test(x = data[[variable]], y = data[[by]], ...)` | With Yates' continuity correction for 2 x 2 tables. |
+#' | `"chisq.test.no.correct"` | chi-square test of independence | `chisq.test(x = data[[variable]], y = data[[by]], correct = FALSE, ...)` | |
+#' | `"fisher.test"` | Fisher's exact test | `fisher.test(x = data[[variable]], y = data[[by]], conf.level = 0.95, ...)` | For large tables pass `test.args = list(simulate.p.value = TRUE)`. |
+#' | `"prop.test"` | Test for equality of proportions | `prop.test(x = successes by level, n = observations by level, conf.level = 0.95, ...)` | Dichotomous variables only; `by` must have two levels. |
+#' | `"mcnemar.test"` | McNemar's test | `mcnemar.test(x = table(variable in by level 1, variable in by level 2), ...)` | Observations are paired on `group`. |
+#'
+#' The method names reported in the footnote are R's, with three shortened:
+#' `"Wilcoxon rank sum test"`, `"Pearson's Chi-squared test"` and
+#' `"Fisher's exact test"`.
+#'
+#' @section Custom functions:
+#'
+#' To report a p-value from a test that is not listed, write a function. It
+#' returns a one-row data frame, or a list of scalars, with a column named
+#' `"p.value"` and optionally `"method"` (shown in the footnote),
+#' `"estimate"`, `"statistic"`, `"std.error"`, `"parameter"`, `"conf.low"` and
+#' `"conf.high"`. This is the shape of `broom::tidy()` applied to an `htest`
+#' object, so a function ending in `broom::tidy()` works as is.
+#'
+#' Example calculating a p-value from a t-test assuming a common variance
+#' between groups.
 #'
 #' ```r
-#' my_ttest <- function(data, variable, by, ...) {
-#'   res <- t.test(data[[variable]] ~ as.factor(data[[by]]))
-#'   list(p.value = res$p.value, method = "Student's t-test")
+#' ttest_common_variance <- function(data, variable, by, ...) {
+#'   res <- t.test(data[[variable]] ~ as.factor(data[[by]]), var.equal = TRUE)
+#'   list(p.value = res$p.value, method = "t-test with equal variances")
 #' }
-#' tbl_summary(trial, by = trt, include = age) |> add_p(test = age ~ my_ttest)
+#'
+#' trial |>
+#'   tbl_summary(by = trt, include = age) |>
+#'   add_p(test = age ~ "ttest_common_variance")
 #' ```
+#'
+#' The function can be passed by name, as above, or as the function object,
+#' `add_p(test = age ~ ttest_common_variance)`.
+#'
+#' ### Function arguments
+#'
+#' The custom function is called with the arguments
+#' `fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =)`.
+#' A function that accepts `...` receives all of them; otherwise only the
+#' arguments it declares are passed, so `function(data, variable, by)` is
+#' enough for most tests. Include `...` to stay compatible with arguments
+#' added in the future.
+#'
+#' | **argument** | **value** |
+#' |---|---|
+#' | `data=` | The data frame passed to `tbl_summary()`, without rows with a missing `by` value |
+#' | `variable=` | String, the variable name |
+#' | `by=` | String, the `by` variable name |
+#' | `group=` | String, the `add_p(group =)` variable name, or `NULL` |
+#' | `type=` | String, the summary type of the variable |
+#' | `value=` | The level shown for a dichotomous variable, or `NULL` |
+#' | `test.args=` | The list given for the variable in `add_p(test.args =)`, or an empty list |
+#' | `conf.level=` | Confidence level, `0.95` |
+#' | `tbl=` | The `tbl_summary` object |
+#'
+#' Warnings and errors raised by a test are collected, reported once after all
+#' tests have run, and the p-value is left `NA`.
 #'
 #' @name tests
 #' @family add statistics
+#' @seealso [add_p()], [all_tests()]
+#' @examples
+#' # Example 1 ----------------------------------
+#' # pass arguments to a built-in test
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
+#'   add_p(test = everything() ~ "t.test", test.args = all_tests("t.test") ~ list(var.equal = TRUE))
+#'
+#' # Example 2 ----------------------------------
+#' # paired tests: `group` identifies the pairs, here a made-up patient id, and
+#' # the data must hold complete pairs, one row per treatment per patient
+#' trial_paired <- trial[c("trt", "marker", "response")]
+#' trial_paired$id <- ave(seq_len(nrow(trial_paired)), trial_paired$trt, FUN = seq_along)
+#' trial_paired <- trial_paired[complete.cases(trial_paired), ]
+#' trial_paired <- trial_paired[trial_paired$id %in% names(which(table(trial_paired$id) == 2)), ]
+#'
+#' trial_paired |>
+#'   tbl_summary(
+#'     by = trt,
+#'     include = c(marker, response),
+#'     label = list(marker = "Marker Level (ng/mL)", response = "Tumor Response"),
+#'     missing = "no"
+#'   ) |>
+#'   add_p(test = list(marker ~ "paired.wilcox.test", response ~ "mcnemar.test"), group = id)
+#'
+#' # Example 3 ----------------------------------
+#' # a custom test function
+#' ttest_common_variance <- function(data, variable, by, ...) {
+#'   res <- t.test(data[[variable]] ~ as.factor(data[[by]]), var.equal = TRUE)
+#'   list(p.value = res$p.value, method = "t-test with equal variances")
+#' }
+#'
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
+#'   add_p(test = all_continuous() ~ ttest_common_variance)
 NULL
 
 # Uniform interface: every test takes the data, the variable and `by`

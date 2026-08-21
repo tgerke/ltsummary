@@ -1,4 +1,20 @@
 #' @keywords internal
+#' @description
+#' ltsummary builds presentation-ready summary tables with the interface of
+#' gtsummary, computed in base R and rendered with the lt package.
+#'
+#' Start with [tbl_summary()] and add to it with [add_p()], [add_overall()],
+#' [add_n()] and [add_stat_label()]. Change the appearance with
+#' [modify_header()], [modify_footnote_header()], [bold_labels()] and the
+#' other `modify_*()` functions, quote results in text with [inline_text()],
+#' and hand the table to lt with [as_lt()].
+#'
+#' The [tbl_summary() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
+#' walks through a complete table, and the
+#' [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
+#' collects recipes. Users of gtsummary will find the
+#' [migration article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
+#' lists what carries over unchanged.
 "_PACKAGE"
 
 ## usethis namespace: start

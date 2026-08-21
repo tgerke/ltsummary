@@ -2,7 +2,7 @@
 % Please edit documentation in R/add_n.R
 \name{add_n}
 \alias{add_n}
-\title{Add a column with the number of observations}
+\title{Add column with N}
 \usage{
 add_n(
   x,
@@ -16,33 +16,56 @@ add_n(
 \arguments{
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}}.}
 
-\item{statistic}{(\code{string})\cr Statistic to show, built from \code{{N_obs}},
-\code{{N_miss}}, \code{{N_nonmiss}}, \code{{p_miss}} and \code{{p_nonmiss}} (aliases \code{{N}},
-\code{{n_miss}}, \code{{n}} and \code{{p}} are accepted).}
+\item{statistic}{(\code{string})\cr The statistic to report. Default is the
+number of non-missing observations for each variable,
+\code{statistic = "{N_nonmiss}"}. The available statistics are:
+\itemize{
+\item \code{"{N_obs}"} total number of observations,
+\item \code{"{N_nonmiss}"} number of non-missing observations,
+\item \code{"{N_miss}"} number of missing observations,
+\item \code{"{p_nonmiss}"} percent non-missing data,
+\item \code{"{p_miss}"} percent missing data.
+}
 
-\item{col_label}{(\code{string})\cr Header of the new column.}
+Several statistics may be combined, e.g.
+\code{statistic = "{N_nonmiss} / {N_obs} ({p_nonmiss}\%)"}. The short forms
+\code{{N}}, \code{{n}}, \code{{n_miss}} and \code{{p}} are accepted for \code{N_obs}, \code{N_nonmiss},
+\code{N_miss} and \code{p_nonmiss}.}
 
-\item{footnote}{(\verb{scalar logical})\cr Whether to add a footnote describing
-the statistic.}
+\item{col_label}{(\code{string})\cr The column header. Default is \code{"**N**"}.}
 
-\item{last}{(\verb{scalar logical})\cr Whether to place the column last (\code{TRUE})
-or after the label column (\code{FALSE}, the default).}
+\item{footnote}{(\verb{scalar logical})\cr Whether to add a footnote naming the
+statistics shown. Default is \code{FALSE}.}
+
+\item{last}{(\verb{scalar logical})\cr Whether to place the N column last in the
+table. Default is \code{FALSE}, which places it after the label column.}
 
 \item{...}{Not used.}
 }
 \value{
-An ltsummary object with an \code{n} column.
+A table of class \code{c("tbl_summary", "ltsummary")} with an \code{n}
+column.
 }
 \description{
-Adds a column with the number of non-missing observations for each
-variable (across all \code{by} levels).
+For each variable in a \code{tbl_summary} table, \code{add_n()} adds a column with
+the total number of non-missing (or missing) observations.
 }
 \examples{
-tbl_summary(trial, by = trt, include = c(age, grade)) |>
+# Example 1 ----------------------------------
+trial |>
+  tbl_summary(by = trt, include = c(age, grade, response)) |>
   add_n()
 
-tbl_summary(trial, include = c(age, grade)) |>
-  add_n(statistic = "{N_nonmiss} ({p_miss}\% missing)", footnote = TRUE)
+# Example 2 ----------------------------------
+# show the number missing as well, with a footnote, as the last column
+trial |>
+  tbl_summary(include = c(age, marker, response), missing = "no") |>
+  add_n(
+    statistic = "{N_nonmiss} / {N_obs} ({p_miss}\% missing)",
+    col_label = "**N (missing)**",
+    footnote = TRUE,
+    last = TRUE
+  )
 }
 \seealso{
 Other add statistics:

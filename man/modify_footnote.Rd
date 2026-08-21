@@ -45,50 +45,104 @@ remove_footnote_spanning_header(x, columns = everything(), level = 1L)
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
-\item{footnote}{(\code{string})\cr Footnote text. The header statistics \code{{N}},
-\code{{n}}, \code{{p}} and \code{{level}} of the column can be inserted in braces.}
+\item{footnote}{(\code{string})\cr The footnote text. The dynamic values of the
+column, \code{{N}}, \code{{n}}, \code{{p}} and \code{{level}}, can be used as in
+\code{\link[=modify_header]{modify_header()}}.}
 
-\item{columns}{(\link[=selectors]{selector})\cr Columns to attach the footnote
-to.}
+\item{columns}{(\link[=select_helpers]{selector})\cr Columns to attach the
+footnote to. For \code{modify_footnote_spanning_header()}, the spanning header
+covering the first selected column is used.}
 
 \item{replace}{(\verb{scalar logical})\cr Whether the footnote replaces existing
-footnotes at the same location.}
+footnotes at the same location (\code{TRUE}, the default) or is added to them.}
 
 \item{text_interpret}{(\code{string})\cr How the text is interpreted: \code{"md"}
-(markdown subset: \verb{**bold**}, \verb{_italic_}, line breaks), \code{"html"} or
-\code{"none"}.}
+(the default; the markdown subset \verb{**bold**}, \verb{_italic_} and line
+breaks), \code{"html"} (raw HTML) or \code{"none"} (shown verbatim).}
 
-\item{rows}{(predicate)\cr Expression selecting rows of \code{x$table_body},
-e.g. \code{variable == "age"}. For \code{remove_footnote_body()} the default
-\code{TRUE} selects every row.}
+\item{rows}{(predicate \code{expression})\cr Expression selecting rows of
+\code{x$table_body}, e.g. \code{variable == "grade" & row_type == "label"}. The
+\code{remove_footnote_body()} default \code{TRUE} selects every row.}
 
-\item{level}{(\code{integer})\cr Level of the spanning header.}
+\item{level}{(\code{integer})\cr The level of the spanning header.}
 }
 \value{
 An ltsummary object.
 }
 \description{
-Add or remove footnotes on column headers, body cells, or spanning headers.
-Footnotes are numbered in the order they appear in the table. By default a
-new footnote replaces any footnote already attached to the same location;
-use \code{replace = FALSE} to add a second one.
+Add or remove the numbered footnotes of a table.
+\itemize{
+\item \code{modify_footnote_header()} and \code{remove_footnote_header()} work on column
+headers
+\item \code{modify_footnote_body()} and \code{remove_footnote_body()} work on cells of the
+table body, including the variable labels
+\item \code{modify_footnote_spanning_header()} and
+\code{remove_footnote_spanning_header()} work on spanning headers
 }
+
+Footnotes are numbered in the order they appear in the table, from top left
+to bottom right, and a footnote that appears in several places is listed
+once. By default a new footnote replaces any footnote already attached to
+the same location; pass \code{replace = FALSE} to keep the existing ones.
+}
+\section{rows argument}{
+
+The \code{rows} argument is a predicate expression that selects the rows the
+styling applies to. It is evaluated in \code{x$table_body}, so its column names
+are available as variables, and it must give a logical vector. To style
+the rows of the age variable pass \code{rows = variable == "age"}; to style the
+variable label rows pass \code{rows = row_type == "label"}. A logical vector,
+a vector of row numbers or a function of \code{table_body} are also accepted.
+
+Objects from the calling environment can be used in the expression, e.g.
+\code{rows = variable == vars[1]}, as long as they do not share a name with a
+column of \code{x$table_body}. The expression is stored, not its result, and
+resolved when the table is printed, so it survives later changes to the
+table such as \code{\link[=remove_row_type]{remove_row_type()}}.
+}
+
 \examples{
-tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+# Example 1 ----------------------------------
+tbl <- trial |>
+  tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+  modify_footnote_header(
+    footnote = "All but four subjects received both treatments in a crossover design",
+    columns = all_stat_cols(),
+    replace = FALSE
+  ) |>
+  modify_footnote_body(
+    footnote = "Tumor grade was assessed _before_ treatment began",
+    columns = "label",
+    rows = variable == "grade" & row_type == "label"
+  )
+tbl
 
+# Example 2 ----------------------------------
+# remove all footnotes
 tbl |>
-  modify_footnote_header("Statistics shown as median (IQR) or n (\%)", columns = all_stat_cols()) |>
-  modify_footnote_body("Age is rounded to whole years", columns = label, rows = variable == "age")
+  remove_footnote_header(columns = all_stat_cols()) |>
+  remove_footnote_body(columns = label, rows = variable == "grade" & row_type == "label")
 
-tbl |> remove_footnote_header(columns = all_stat_cols())
+# Example 3 ----------------------------------
+# a footnote on a spanning header, with the total N filled in
+trial |>
+  tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+  modify_spanning_header(all_stat_cols() ~ "**Treatment Received**") |>
+  modify_footnote_spanning_header("Randomised 1:1, N = {N}", columns = all_stat_cols())
 }
 \seealso{
+\code{\link[=modify_source_note]{modify_source_note()}} and \code{\link[=modify_abbreviation]{modify_abbreviation()}} for notes
+without a marker; the
+\href{https://tgerke.github.io/ltsummary/articles/modify-functions.html}{modifier functions article}
+compares footnotes, source notes and abbreviations.
+
 Other modify and format:
-\code{\link{bold_italicize}},
+\code{\link{bold_italicize_labels_levels}},
+\code{\link[=bold_p]{bold_p()}},
 \code{\link[=modify_abbreviation]{modify_abbreviation()}},
 \code{\link[=modify_caption]{modify_caption()}},
-\code{\link{modify_column}},
 \code{\link[=modify_header]{modify_header()}},
+\code{\link[=modify_source_note]{modify_source_note()}},
 \code{\link[=remove_row_type]{remove_row_type()}}
 }
 \concept{modify and format}

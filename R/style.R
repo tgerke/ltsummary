@@ -26,9 +26,15 @@
 #' @family style helpers
 #' @export
 #' @examples
-#' style_number(c(0.5, 2.5, 1234.5678, NA))
-#' style_number(c(0.05, 0.15), digits = 1)
+#' c(0.111, 12.3, 1234.5678, -0.5, NA) |> style_number(digits = 1)
+#' c(0.111, 12.3) |> style_number(digits = c(1, 0))
+#'
+#' # half away from zero, unlike round()
+#' style_number(c(0.5, 1.5, 2.5))
+#' round(c(0.5, 1.5, 2.5))
+#'
 #' style_number(0.123, digits = 1, scale = 100, suffix = "%")
+#' style_number(1234.5, decimal.mark = ",")
 style_number <- function(x,
                          digits = 0,
                          big.mark = ifelse(decimal.mark == ",", " ", ","),
@@ -112,8 +118,9 @@ fast_format <- function(x, digits, big.mark = ",", decimal.mark = ".") {
 #' @family style helpers
 #' @export
 #' @examples
-#' style_percent(c(0, 0.0001, 0.004, 0.0149, 0.099, 0.1, 0.995, NA))
-#' style_percent(0.125, digits = 1, suffix = "%")
+#' percent_vals <- c(-1, 0, 0.0001, 0.005, 0.01, 0.10, 0.45356, 0.99, 1.45)
+#' style_percent(percent_vals)
+#' style_percent(percent_vals, suffix = "%", digits = 1)
 style_percent <- function(x,
                           digits = 0,
                           big.mark = ifelse(decimal.mark == ",", " ", ","),
@@ -166,9 +173,13 @@ style_percent <- function(x,
 #' @family style helpers
 #' @export
 #' @examples
-#' style_pvalue(c(0.0001, 0.0099, 0.049, 0.123, 0.15, 0.95))
-#' style_pvalue(c(0.0001, 0.049, 0.95), prepend_p = TRUE)
-#' style_pvalue(0.994, digits = 2)
+#' pvals <- c(
+#'   1.5, 1, 0.999, 0.5, 0.25, 0.2, 0.197, 0.12, 0.10, 0.0999, 0.06,
+#'   0.03, 0.002, 0.001, 0.00099, 0.0002, 0.00002, -1
+#' )
+#' style_pvalue(pvals)
+#' style_pvalue(pvals, digits = 2, prepend_p = TRUE)
+#' style_pvalue(pvals, digits = 3)
 style_pvalue <- function(x,
                          digits = 1,
                          prepend_p = FALSE,
@@ -216,11 +227,21 @@ style_pvalue <- function(x,
   ret
 }
 
-#' Style with significant figures
+#' Style significant figure-like rounding
 #'
-#' Rounds each value to `digits` significant figures and formats it, so that
-#' `0.123` becomes `"0.12"`, `1.23` becomes `"1.2"` and `12.3` becomes `"12"`.
-#' Values with more integer digits than `digits` are shown without decimals.
+#' Converts a numeric vector into strings rounded to a significant-figure-like
+#' number of digits. Scientific notation is avoided, and additional
+#' significant figures may be displayed for large numbers: with 2 significant
+#' figures requested, 123 is displayed as `"123"` rather than `"120"` or
+#' `"1.2e2"`.
+#'
+#' @section Details:
+#' - Scientific notation output is avoided.
+#' - If 2 significant figures are requested, the number is rounded to no more
+#'   than 2 decimal places: a number is rounded to 2 decimal places when
+#'   `abs(x) < 1`, to 1 decimal place when `abs(x) >= 1 & abs(x) < 10`, and
+#'   to the nearest integer when `abs(x) >= 10`.
+#' - Additional significant figures may be displayed for large numbers.
 #'
 #' @inheritParams style_number
 #' @param digits (`integer`)\cr Number of significant figures.
@@ -228,8 +249,10 @@ style_pvalue <- function(x,
 #' @family style helpers
 #' @export
 #' @examples
-#' style_sigfig(c(0.12345, 1.2345, 12.345, 1234.5))
-#' style_sigfig(c(0.9949, 1.005), digits = 3)
+#' c(0.123, 0.9, 1.1234, 12.345, -0.123, -0.9, -1.1234, -132.345, NA, -0.001) |>
+#'   style_sigfig()
+#' c(0.9949, 0.995, 1.005, 12.345) |>
+#'   style_sigfig(digits = 3)
 style_sigfig <- function(x,
                          digits = 2,
                          scale = 1,
@@ -264,9 +287,13 @@ style_sigfig <- function(x,
 
 #' Style ratios
 #'
-#' Formats ratios such as odds and hazard ratios: values below 1 get `digits`
-#' significant figures and values of 1 or more get one extra, so that `0.123`
-#' becomes `"0.12"`, `1.005` becomes `"1.01"` and `12.3` becomes `"12.3"`.
+#' When reporting ratios, such as a relative risk or an odds ratio, the
+#' rounding should be similar on each side of the number 1: an odds ratio of
+#' 0.95 with a confidence interval of 0.70 to 1.24 is best shown with two
+#' decimal places throughout. `style_ratio()` uses `digits` significant
+#' figures for numbers below 1 and `digits + 1` for numbers of 1 and larger,
+#' so that `0.123` becomes `"0.12"`, `1.005` becomes `"1.01"` and `12.3`
+#' becomes `"12.3"`.
 #'
 #' @inheritParams style_number
 #' @param digits (`integer`)\cr Number of significant figures for values below
@@ -275,7 +302,8 @@ style_sigfig <- function(x,
 #' @family style helpers
 #' @export
 #' @examples
-#' style_ratio(c(0.1234, 0.995, 1.005, 9.95, 10.5, 123.4))
+#' c(0.123, 0.9, 1.1234, 12.345, 101.234, -0.123, -0.9, -1.1234, -12.345, -101.234) |>
+#'   style_ratio()
 style_ratio <- function(x,
                         digits = 2,
                         big.mark = ifelse(decimal.mark == ",", " ", ","),
@@ -308,12 +336,12 @@ style_ratio <- function(x,
   ret
 }
 
-#' Formatting function factories
+#' Style functions
 #'
-#' Each `label_style_*()` function returns a function of one argument that
-#' calls the matching `style_*()` function with the supplied settings. Use them
-#' wherever an argument expects a formatting function, such as
-#' `tbl_summary(digits =)` or `add_p(pvalue_fun =)`.
+#' Similar to the `style_*()` family of functions, but these return a
+#' `style_*()` **function** rather than performing the styling. Use them
+#' wherever an argument expects a formatting function: `tbl_summary(digits =)`,
+#' `add_p(pvalue_fun =)`, `modify_fmt_fun()` and `inline_text(pvalue_fun =)`.
 #'
 #' @inheritParams style_number
 #' @inheritParams style_pvalue
@@ -322,10 +350,20 @@ style_ratio <- function(x,
 #' @family style helpers
 #' @name label_style
 #' @examples
-#' fmt <- label_style_number(digits = 1)
-#' fmt(c(1.25, 10.35))
+#' my_style <- label_style_number(digits = 1)
+#' my_style(3.14)
 #'
-#' label_style_pvalue(digits = 2, prepend_p = TRUE)(0.0234)
+#' # Example 1 ----------------------------------
+#' # formatting functions as `digits` and `pvalue_fun`
+#' trial |>
+#'   tbl_summary(
+#'     by = trt,
+#'     include = c(age, marker),
+#'     statistic = all_continuous() ~ "{mean} ({sd})",
+#'     digits = list(age = label_style_number(digits = 1), marker = label_style_sigfig(digits = 3)),
+#'     missing = "no"
+#'   ) |>
+#'   add_p(test = everything() ~ "t.test", pvalue_fun = label_style_pvalue(digits = 3))
 NULL
 
 #' @rdname label_style

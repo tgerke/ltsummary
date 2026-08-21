@@ -51,9 +51,15 @@ zero (\code{0.5} becomes \code{1}), the big mark is inserted for absolute values
 decimal mark is a comma the default big mark is a thin space.
 }
 \examples{
-style_number(c(0.5, 2.5, 1234.5678, NA))
-style_number(c(0.05, 0.15), digits = 1)
+c(0.111, 12.3, 1234.5678, -0.5, NA) |> style_number(digits = 1)
+c(0.111, 12.3) |> style_number(digits = c(1, 0))
+
+# half away from zero, unlike round()
+style_number(c(0.5, 1.5, 2.5))
+round(c(0.5, 1.5, 2.5))
+
 style_number(0.123, digits = 1, scale = 100, suffix = "\%")
+style_number(1234.5, decimal.mark = ",")
 }
 \seealso{
 Other style helpers:

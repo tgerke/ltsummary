@@ -1,26 +1,20 @@
-#' Modify the caption and source notes
+#' Modify table caption
 #'
-#' The caption is shown as the table title. Source notes are unnumbered notes
-#' below the table.
+#' The caption is shown as the title above the table. `{N}` in the text is
+#' replaced by the number of observations.
 #'
-#' @inheritParams modify_table_body
+#' @param x (`ltsummary`)\cr An ltsummary object.
+#' @param caption (`string`)\cr The caption text. `{N}` is replaced by the
+#'   number of observations in the table.
 #' @inheritParams modify_header
-#' @param caption (`string`)\cr Caption text; `{N}` is replaced by the number
-#'   of observations.
-#' @param source_note (`string`)\cr Source note text.
-#' @param source_note_id (`integer`)\cr Ids of the source notes to remove, in
-#'   the order they were added. `NULL` removes all of them.
 #'
 #' @return An ltsummary object.
 #' @family modify and format
-#' @name modify_caption
 #' @examples
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
-#'   modify_caption("**Table 1. Patient characteristics (N = {N})**") |>
-#'   modify_source_note("Data are simulated.")
-NULL
-
-#' @rdname modify_caption
+#' # Example 1 ----------------------------------
+#' trial |>
+#'   tbl_summary(by = trt, include = c(marker, stage)) |>
+#'   modify_caption(caption = "**Baseline Characteristics** N = {N}")
 #' @export
 modify_caption <- function(x, caption, text_interpret = c("md", "html", "none")) {
   check_ltsummary(x)
@@ -34,7 +28,35 @@ modify_caption <- function(x, caption, text_interpret = c("md", "html", "none"))
   add_call(x, "modify_caption", match.call())
 }
 
-#' @rdname modify_caption
+#' Modify source note
+#'
+#' @description
+#' Add and remove source notes. Source notes are like footnotes, except that
+#' they are not linked to a cell in the table and carry no marker. They are
+#' printed below the footnotes, after the abbreviations note.
+#'
+#' @param x (`ltsummary`)\cr An ltsummary object.
+#' @param source_note (`string`)\cr A string to add as a source note.
+#' @param source_note_id (`integer`)\cr The ids of the source notes to
+#'   remove. Source notes are numbered in the order they were added. Default
+#'   is `NULL`, which removes all source notes.
+#' @inheritParams modify_header
+#'
+#' @return An ltsummary object.
+#' @name modify_source_note
+#' @family modify and format
+#' @seealso [modify_footnote_header()] for numbered footnotes and
+#'   [modify_abbreviation()] for the abbreviations note; the
+#'   [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
+#'   compares the three.
+#' @examples
+#' # Example 1 ----------------------------------
+#' tbl <- tbl_summary(trial, include = c(marker, grade), missing = "no") |>
+#'   modify_source_note("Results as of June 26, 2015")
+#' tbl
+#'
+#' # Example 2 ----------------------------------
+#' remove_source_note(tbl, source_note_id = 1)
 #' @export
 modify_source_note <- function(x, source_note, text_interpret = c("md", "html", "none")) {
   check_ltsummary(x)
@@ -47,7 +69,7 @@ modify_source_note <- function(x, source_note, text_interpret = c("md", "html", 
   add_call(x, "modify_source_note", match.call())
 }
 
-#' @rdname modify_caption
+#' @rdname modify_source_note
 #' @export
 remove_source_note <- function(x, source_note_id = NULL) {
   check_ltsummary(x)

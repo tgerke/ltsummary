@@ -30,7 +30,7 @@ can be set with \code{options(ltsummary.cat_threshold = )}.}
 A named list of summary types.
 }
 \description{
-Determines how each variable is summarised: \code{"continuous"} (one line of
+Determines how each variable is summarized: \code{"continuous"} (one line of
 statistics), \code{"continuous2"} (one line per statistic), \code{"categorical"} (one
 line per level) or \code{"dichotomous"} (one line showing a single level). The
 rules follow gtsummary: a user-specified \code{type} wins; a variable with a
@@ -40,7 +40,15 @@ numeric, date and time variables with fewer than \code{cat_threshold} distinct
 values are categorical and otherwise continuous.
 }
 \examples{
-assign_summary_type(trial, c("age", "grade", "response"), value = list())
+assign_summary_type(
+  data = trial,
+  variables = c("age", "grade", "response"),
+  value = NULL
+)
+
+# a numeric variable with few distinct values is categorical by default
+assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL)
+assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL, cat_threshold = 3L)
 }
 \seealso{
 Other summary engine:

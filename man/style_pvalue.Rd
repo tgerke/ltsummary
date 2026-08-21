@@ -43,9 +43,13 @@ Formats p-values the way most journals expect: values above \code{0.9} (for
 and the number of decimals in between shrinks as the p-value grows.
 }
 \examples{
-style_pvalue(c(0.0001, 0.0099, 0.049, 0.123, 0.15, 0.95))
-style_pvalue(c(0.0001, 0.049, 0.95), prepend_p = TRUE)
-style_pvalue(0.994, digits = 2)
+pvals <- c(
+  1.5, 1, 0.999, 0.5, 0.25, 0.2, 0.197, 0.12, 0.10, 0.0999, 0.06,
+  0.03, 0.002, 0.001, 0.00099, 0.0002, 0.00002, -1
+)
+style_pvalue(pvals)
+style_pvalue(pvals, digits = 2, prepend_p = TRUE)
+style_pvalue(pvals, digits = 3)
 }
 \seealso{
 Other style helpers:

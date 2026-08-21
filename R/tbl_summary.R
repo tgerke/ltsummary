@@ -1,75 +1,168 @@
 #' Summary table
 #'
-#' Builds a table of descriptive statistics for the variables in a data frame,
-#' optionally split by the levels of a `by` variable. Continuous variables are
-#' summarised with the median and quartiles, categorical variables with counts
-#' and percentages, and dichotomous variables on a single line. Every default
-#' can be changed per variable with the formula-list syntax shown in the
-#' examples. The interface follows `gtsummary::tbl_summary()`.
+#' `tbl_summary()` calculates descriptive statistics for continuous,
+#' categorical and dichotomous variables and presents them in a
+#' publication-ready table, the kind that opens a clinical paper as Table 1.
+#' The interface is that of `gtsummary::tbl_summary()`, so the
+#' [tbl_summary() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
+#' and the [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
+#' cover the same ground as gtsummary's.
 #'
 #' @param data (`data.frame`)\cr A data frame.
-#' @param by ([selector][selectors])\cr A single column to split the table
-#'   by. Rows with a missing `by` value are dropped with a message.
+#' @param by ([selector][select_helpers])\cr A single column of `data`. The
+#'   statistics are stratified by its levels, one column per level. Rows with
+#'   a missing `by` value are dropped with a message. Default is `NULL`.
 #' @param label ([formula-list][syntax])\cr Variable labels, e.g.
-#'   `list(age ~ "Age, years")`. Defaults to the `label` attribute of the
-#'   column, or the column name.
-#' @param statistic ([formula-list][syntax])\cr Statistics to display, as
-#'   strings with the statistic names in curly braces. Continuous variables
-#'   may use `{mean}`, `{sd}`, `{var}`, `{median}`, `{min}`, `{max}`, `{sum}`,
-#'   any percentile `{p0}` to `{p100}`, and the name of any function of one
-#'   argument; categorical variables may use `{n}`, `{N}` and `{p}`. All
-#'   variables may use `{N_obs}`, `{N_miss}`, `{N_nonmiss}`, `{p_miss}` and
-#'   `{p_nonmiss}`. A `"continuous2"` variable takes a vector of strings, one
-#'   per line.
-#' @param digits ([formula-list][syntax])\cr Number of decimal places, or
-#'   formatting functions, for the statistics of a variable: a single value
-#'   applied to every statistic, a vector recycled over the statistics in the
-#'   order they appear, or a named list such as `list(mean = 1, sd = 2)`. See
-#'   [assign_summary_digits()] for the defaults.
-#' @param type ([formula-list][syntax])\cr Summary type: `"continuous"`,
-#'   `"continuous2"`, `"categorical"` or `"dichotomous"`. See
-#'   [assign_summary_type()] for the defaults.
-#' @param value ([formula-list][syntax])\cr For dichotomous variables, the
-#'   level to display, e.g. `list(grade ~ "III")`.
-#' @param missing (`string` or [formula-list][syntax])\cr Whether to add a row
-#'   counting missing values: `"ifany"` (the default), `"no"` or `"always"`.
-#'   A formula list sets the behaviour per variable.
-#' @param missing_text (`string`)\cr Label of the missing-value row.
-#' @param missing_stat (`string`)\cr Statistic shown in the missing-value row,
-#'   using `{N_obs}`, `{N_miss}`, `{N_nonmiss}`, `{p_miss}` or `{p_nonmiss}`.
-#' @param sort ([formula-list][syntax])\cr Order of the levels of categorical
-#'   variables: `"alphanumeric"` (the order of the factor levels) or
-#'   `"frequency"` (most frequent first).
-#' @param percent (`string`)\cr Denominator of the percentages of categorical
-#'   variables: `"column"` (the default), `"row"` or `"cell"`.
-#' @param include ([selector][selectors])\cr Variables to summarise. Defaults
-#'   to every column; the `by` variable is never summarised.
+#'   `list(age = "Age, years")`. The default for each variable is its `label`
+#'   attribute, `attr(., "label")`, or the column name when there is none.
+#' @param statistic ([formula-list][syntax])\cr The statistics shown for each
+#'   variable, as strings with statistic names in curly braces. The default is
+#'   `list(all_continuous() ~ "{median} ({p25}, {p75})", all_categorical() ~ "{n} ({p}%)")`.
+#'   See the section below.
+#' @param digits ([formula-list][syntax])\cr How the statistics are rounded:
+#'   integers or formatting functions. When not specified, the defaults come
+#'   from [assign_summary_digits()]. See the section below.
+#' @param type ([formula-list][syntax])\cr The summary type, one of
+#'   `c("continuous", "continuous2", "categorical", "dichotomous")`. When not
+#'   specified, the default comes from [assign_summary_type()]. See the
+#'   section below.
+#' @param value ([formula-list][syntax])\cr The level of a variable to show on
+#'   a single row, e.g. `list(grade = "III")`. Selectors such as
+#'   `all_dichotomous()` cannot be used here. Default is `NULL`. See the
+#'   section below.
+#' @param missing,missing_text,missing_stat
+#'   How missing values are presented:
+#'   - `missing`: one of `c("ifany", "no", "always")`, or a
+#'     [formula-list][syntax] giving one of them per variable.
+#'   - `missing_text`: the label of the missing-value row. Default is
+#'     `"Unknown"`.
+#'   - `missing_stat`: the statistic shown on the missing-value row. Default is
+#'     `"{N_miss}"`; `N_obs`, `N_nonmiss`, `p_miss` and `p_nonmiss` are also
+#'     available.
+#' @param sort ([formula-list][syntax])\cr The order of the levels of
+#'   categorical variables: `"alphanumeric"` (the order of the factor levels)
+#'   or `"frequency"` (most frequent first). Default is
+#'   `all_categorical(FALSE) ~ "alphanumeric"`.
+#' @param percent (`string`)\cr The denominator of the percentages of
+#'   categorical variables: `"column"` (the default), `"row"` or `"cell"`.
+#' @param include ([selector][select_helpers])\cr Variables to include in the
+#'   table. Default is `everything()`; the `by` variable is never summarized.
 #'
-#' @return An object of class `c("tbl_summary", "ltsummary")`.
+#' @section statistic argument:
+#' The `statistic` argument specifies the statistics presented in the table.
+#' `statistic = list(age ~ "{mean} ({sd})")` reports the mean and standard
+#' deviation of age; `statistic = list(all_continuous() ~ "{mean} ({sd})")`
+#' reports them for every continuous variable.
+#'
+#' A name between curly braces is a statistic, and the formatted value of that
+#' statistic replaces it in the table.
+#'
+#' For categorical variables the available statistics are `{n}` (frequency),
+#' `{N}` (denominator) and `{p}` (percentage).
+#'
+#' For continuous variables the built-in statistics are `{median}`, `{mean}`,
+#' `{sd}`, `{var}`, `{min}`, `{max}` and `{sum}`, plus `{p##}` for any
+#' percentile, where `##` is an integer from 0 to 100; for example `{p25}` is
+#' `quantile(x, probs = 0.25, type = 2)`. Beyond these, **the name of any
+#' function of one argument may be used**, for example `"{IQR}"` or
+#' `"{my_trimmed_mean}"`. The function is called on the non-missing values.
+#'
+#' When the summary type is `"continuous2"`, pass a vector of statistics. Each
+#' element of the vector becomes a row of the table.
+#'
+#' For both categorical and continuous variables, the number and proportion of
+#' missing and non-missing observations can be displayed:
+#' - `{N_obs}` total number of observations
+#' - `{N_miss}` number of missing observations
+#' - `{N_nonmiss}` number of non-missing observations
+#' - `{p_miss}` percentage of observations missing
+#' - `{p_nonmiss}` percentage of observations not missing
+#'
+#' @section digits argument:
+#' The `digits` argument specifies the number of decimal places, or the
+#' formatting function, for each statistic.
+#'
+#' The value for a variable can be a single integer, a vector of integers, a
+#' function, or a list of functions. A single integer or function is recycled
+#' over the statistics in the order they appear. For the statistic
+#' `"{mean} ({sd})"`, the values `1`, `c(1, 1)`, `label_style_number(digits = 1)`
+#' and `list(label_style_number(digits = 1), label_style_number(digits = 1))`
+#' are equivalent.
+#'
+#' A named list changes the formatting of single statistics and leaves the
+#' defaults of the others in place, e.g. `list(sd = label_style_number(digits = 1))`.
+#'
+#' Integers passed for percentages (`p`, `p_miss`, `p_nonmiss`) are applied
+#' after scaling to 0-100, so `digits = list(grade ~ c(0, 1))` shows whole
+#' counts with percentages to one decimal place, such as `"83 (41.5%)"`.
+#'
+#' @section type and value arguments:
+#' There are four summary types. Use the `type` argument to change the
+#' default.
+#' - `"continuous"` summaries are shown on a *single row*. Most numeric
+#'   variables default to this type.
+#' - `"continuous2"` summaries are shown on *two or more rows*, one per
+#'   statistic.
+#' - `"categorical"` summaries are *multi-line*, one row per level. Character
+#'   variables, factors and numeric variables with fewer than 10 distinct
+#'   values default to this type. To summarize such a numeric variable as
+#'   continuous, use `type = list(varname ~ "continuous")`.
+#' - `"dichotomous"` variables are categorical variables shown on a *single
+#'   row* rather than one row per level. Variables coded `TRUE`/`FALSE`,
+#'   `0`/`1` or `yes`/`no` are assumed to be dichotomous, and the `TRUE`, `1`
+#'   and `yes` rows are shown. For any other variable the value to show must be
+#'   given in the `value` argument, e.g. `value = list(varname ~ "level to show")`.
+#'
+#' @return A table of class `c("tbl_summary", "ltsummary")`.
 #' @family table builders
-#' @seealso [add_p()], [add_overall()], [add_n()], [modify_header()],
-#'   [bold_labels()], [as_lt()]
+#' @seealso The
+#'   [tbl_summary() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
+#'   and the [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
+#'   for worked examples.
+#' @seealso [Formula-list and selector syntax][syntax], used throughout the
+#'   package.
+#' @seealso [add_p()], [add_overall()], [add_n()], [add_stat_label()] to add
+#'   columns, and [modify_header()], [bold_labels()] and friends to change the
+#'   appearance.
 #' @export
 #' @examples
-#' tbl_summary(trial, include = c(age, grade, response))
+#' # Example 1 ----------------------------------
+#' # the default table: labels from the data, variable types detected
+#' trial |>
+#'   tbl_summary(include = c(age, grade, response))
 #'
-#' tbl_summary(
-#'   trial,
-#'   by = trt,
-#'   include = c(age, marker, grade, response),
-#'   statistic = list(all_continuous() ~ "{mean} ({sd})", all_categorical() ~ "{n} / {N} ({p}%)"),
-#'   digits = list(age ~ 1),
-#'   label = list(grade ~ "Tumor Grade"),
-#'   missing = "no"
-#' )
+#' # Example 2 ----------------------------------
+#' # stratified by treatment, with custom statistics, digits and a label
+#' trial |>
+#'   tbl_summary(
+#'     by = trt,
+#'     include = c(age, grade, response),
+#'     label = list(age = "Patient Age"),
+#'     statistic = list(all_continuous() ~ "{mean} ({sd})"),
+#'     digits = list(age = c(0, 1))
+#'   )
 #'
-#' # one line per statistic
-#' tbl_summary(
-#'   trial,
-#'   include = c(age, marker),
-#'   type = all_continuous() ~ "continuous2",
-#'   statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min}, {max}")
-#' )
+#' # Example 3 ----------------------------------
+#' # continuous variables on several lines, without the missing row
+#' trial |>
+#'   tbl_summary(
+#'     include = c(age, marker),
+#'     type = all_continuous() ~ "continuous2",
+#'     statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min}, {max}"),
+#'     missing = "no"
+#'   )
+#'
+#' # Example 4 ----------------------------------
+#' # row percentages, levels sorted by frequency, and a dichotomous level
+#' trial |>
+#'   tbl_summary(
+#'     by = trt,
+#'     include = c(stage, grade),
+#'     percent = "row",
+#'     sort = stage ~ "frequency",
+#'     value = grade ~ "III",
+#'     label = grade ~ "Grade III"
+#'   )
 tbl_summary <- function(data,
                         by = NULL,
                         label = NULL,
@@ -273,7 +366,7 @@ check_continuous_classes <- function(data, type) {
     if (type[[v]] %in% c("continuous", "continuous2") && !all(is.na(x)) &&
         !(is.numeric(x) || inherits(x, c("difftime", "Date", "POSIXt")))) {
       abort(
-        "Variable \"", v, "\" is class <", class(x)[1], "> and cannot be summarised as ",
+        "Variable \"", v, "\" is class <", class(x)[1], "> and cannot be summarized as ",
         type[[v]], ". Use `type = list(", v, " ~ \"categorical\")` or convert it to numeric."
       )
     }

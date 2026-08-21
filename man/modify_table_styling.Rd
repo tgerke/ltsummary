@@ -26,72 +26,117 @@ modify_table_styling(
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
-\item{columns}{(\link[=selectors]{selector})\cr Columns of \code{x$table_body} to
-style.}
+\item{columns}{(\link[=select_helpers]{selector})\cr Columns of \code{x$table_body}.}
 
-\item{rows}{(predicate)\cr Expression selecting rows of \code{x$table_body},
-e.g. \code{row_type == "label"}. \code{NULL} selects every row (or, for footnotes,
-places the footnote in the column header).}
+\item{rows}{(predicate \code{expression})\cr Expression selecting rows of
+\code{x$table_body}, e.g. \code{row_type == "label"}. Used for footnotes,
+formatting functions, missing symbols, indentation and text formatting.
+Default is \code{NULL}, which selects every row (or, for a footnote, places
+it in the column header). See the section below.}
 
-\item{label}{(\code{character})\cr Column header labels, recycled over
+\item{label}{(\code{character})\cr Column header label(s), recycled over
 \code{columns}.}
 
-\item{spanning_header}{(\code{string})\cr Spanning header text.}
+\item{spanning_header}{(\code{string})\cr Text of a spanning header.}
 
 \item{hide}{(\verb{scalar logical})\cr Whether to hide the columns.}
 
 \item{footnote}{(\code{string})\cr Footnote text.}
 
-\item{footnote_abbrev}{(\code{string})\cr Abbreviation, e.g.
+\item{footnote_abbrev}{(\code{string})\cr An abbreviation definition, e.g.
 \code{"CI = Confidence Interval"}.}
 
-\item{align}{(\code{string})\cr One of \code{"left"}, \code{"right"}, \code{"center"}.}
+\item{align}{(\code{string})\cr Column alignment, one of
+\code{c("left", "right", "center")}.}
 
-\item{missing_symbol}{(\code{string})\cr Text shown for missing cells.}
+\item{missing_symbol}{(\code{string})\cr Text shown for missing values.}
 
-\item{fmt_fun}{(\code{function})\cr Function that formats the selected cells.}
+\item{fmt_fun}{(\code{function})\cr Function that formats the values in the
+selected columns and rows.}
 
-\item{text_format}{(\code{string})\cr \code{"bold"} or \code{"italic"}.}
-
-\item{undo_text_format}{(\verb{scalar logical})\cr Whether \code{text_format} removes
-the formatting instead of adding it.}
+\item{text_format, undo_text_format}{(\code{string}, \verb{scalar logical})\cr
+\code{text_format} is \code{"bold"} or \code{"italic"}; \code{undo_text_format = TRUE}
+removes the formatting instead of adding it.}
 
 \item{indent}{(\code{integer})\cr Number of spaces of indentation.}
 
 \item{text_interpret}{(\code{string})\cr How \code{label}, \code{spanning_header},
-\code{footnote} and \code{footnote_abbrev} are interpreted: \code{"md"} (markdown subset:
-\verb{**bold**}, \verb{_italic_}, line breaks), \code{"html"} (raw HTML) or \code{"none"}.}
+\code{footnote} and \code{footnote_abbrev} are interpreted: \code{"md"} (the default;
+the markdown subset \verb{**bold**}, \verb{_italic_} and line breaks), \code{"html"}
+(raw HTML) or \code{"none"} (verbatim).}
 
-\item{cols_merge_pattern}{(\code{string})\cr Pattern such as
-\code{"{estimate} ({conf.low}, {conf.high})"} merging other columns into the
-first column named in the pattern, which must be the column passed in
-\code{columns}. The other columns are hidden.}
+\item{cols_merge_pattern}{(\code{string})\cr Glue-style pattern merging columns
+of \code{x$table_body}, e.g. \code{"{conf.low}, {conf.high}"}. The first column
+named in the pattern must be the single column passed in \code{columns}; the
+other columns are hidden.}
 }
 \value{
 An ltsummary object.
 }
 \description{
-Low-level function behind the \verb{modify_*()} helpers. It records styling
-instructions for one or more columns: header labels, spanning headers,
-visibility, footnotes, alignment, missing-value symbols, formatting
-functions, bold/italic formatting, indentation and column merging. Most
-users will call the higher-level helpers instead.
+\strong{This function is for developers.} It does little checking of its
+arguments, by design. Most users should reach for the functions built on
+it: \code{\link[=modify_header]{modify_header()}}, \code{\link[=modify_spanning_header]{modify_spanning_header()}}, \code{\link[=modify_column_hide]{modify_column_hide()}},
+\code{\link[=modify_column_unhide]{modify_column_unhide()}}, \code{\link[=modify_footnote_header]{modify_footnote_header()}},
+\code{\link[=modify_footnote_body]{modify_footnote_body()}}, \code{\link[=modify_abbreviation]{modify_abbreviation()}},
+\code{\link[=modify_column_alignment]{modify_column_alignment()}}, \code{\link[=modify_fmt_fun]{modify_fmt_fun()}}, \code{\link[=modify_indent]{modify_indent()}},
+\code{\link[=modify_column_merge]{modify_column_merge()}}, \code{\link[=modify_missing_symbol]{modify_missing_symbol()}}, \code{\link[=modify_bold]{modify_bold()}} and
+\code{\link[=modify_italic]{modify_italic()}}.
+
+\code{modify_table_styling()} records styling instructions for one or more
+columns by appending to the data frames of \code{x$table_styling}. The
+\href{https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html}{object definition article}
+describes them.
 }
+\section{rows argument}{
+
+The \code{rows} argument is a predicate expression that selects the rows the
+styling applies to. It is evaluated in \code{x$table_body}, so its column names
+are available as variables, and it must give a logical vector. To style
+the rows of the age variable pass \code{rows = variable == "age"}; to style the
+variable label rows pass \code{rows = row_type == "label"}. A logical vector,
+a vector of row numbers or a function of \code{table_body} are also accepted.
+
+Objects from the calling environment can be used in the expression, e.g.
+\code{rows = variable == vars[1]}, as long as they do not share a name with a
+column of \code{x$table_body}. The expression is stored, not its result, and
+resolved when the table is printed, so it survives later changes to the
+table such as \code{\link[=remove_row_type]{remove_row_type()}}.
+}
+
+\section{cols_merge_pattern argument}{
+
+Merging replaces the first column of the pattern with the merged text
+after the formatting functions of every column have been applied, so a
+numeric column becomes character once merged. The merge is recorded and
+carried out at print time.
+}
+
 \examples{
-tbl_summary(trial, include = c(age, grade), by = trt) |>
+# Example 1 ----------------------------------
+# bold the label rows of the statistic columns
+trial |>
+  tbl_summary(include = c(age, grade), by = trt) |>
   modify_table_styling(
     columns = all_stat_cols(),
     rows = row_type == "label",
     text_format = "bold"
   )
+
+# Example 2 ----------------------------------
+# a header, an abbreviation and a footnote in one call
+trial |>
+  tbl_summary(include = age, by = trt) |>
+  modify_table_styling(
+    columns = all_stat_cols(),
+    label = c("**A**", "**B**"),
+    footnote = "Median (IQR)",
+    footnote_abbrev = "IQR = Interquartile Range"
+  )
 }
 \seealso{
-Other output:
-\code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
-\code{\link[=as_lt]{as_lt()}},
+Other building blocks:
 \code{\link[=as_ltsummary]{as_ltsummary()}},
-\code{\link[=inline_text]{inline_text()}},
-\code{\link[=modify_table_body]{modify_table_body()}},
-\code{\link[=print.ltsummary]{print.ltsummary()}}
+\code{\link[=modify_table_body]{modify_table_body()}}
 }
-\concept{output}
+\concept{building blocks}

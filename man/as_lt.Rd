@@ -9,15 +9,18 @@ as_lt(x, include = everything(), return_calls = FALSE, css = NULL, ...)
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
-\item{include}{(\link[=selectors]{selector})\cr Names of the lt calls to include,
-e.g. \code{c("lt", "lt_label")}. The \code{"lt"} call is always included. Run
-\code{names(as_lt(x, return_calls = TRUE))} to see the available names.}
+\item{include}{(\link[=select_helpers]{selector})\cr The lt calls to include,
+selected by name, e.g. \code{include = -lt_align} to keep lt's default
+alignment. The \code{"lt"} call is always included. Run
+\code{names(as_lt(x, return_calls = TRUE))} to see the names. Default is
+\code{everything()}.}
 
 \item{return_calls}{(\verb{scalar logical})\cr When \code{TRUE}, the list of
-unevaluated lt calls is returned instead of the table.}
+unevaluated lt calls is returned instead of the table. Default is
+\code{FALSE}.}
 
-\item{css}{(\code{character})\cr Optional stylesheet paths or URLs passed to
-\code{lt::lt_css()}.}
+\item{css}{(\code{character})\cr Optional paths or URLs of stylesheets, passed
+to \code{lt::lt_css()}.}
 
 \item{...}{Not used.}
 }
@@ -26,29 +29,44 @@ An \code{lt_tbl} object, or a named list of calls when
 \code{return_calls = TRUE}.
 }
 \description{
-Translates the table body and every styling instruction (header labels,
-spanning headers, footnotes, source notes, bold and italic text,
-indentation, missing-value symbols, merged columns) into \code{lt} function
-calls. The result is an \code{lt_tbl} object, so further \verb{lt::lt_*()} functions
-can be piped onto it, for example \code{lt::lt_width()} or \code{lt::lt_export()}.
-This is the function behind the print method.
+Converts an ltsummary object to an \code{"lt_tbl"} object, that is, a table
+created with \code{lt::lt()}. The function runs in the background when a table
+is printed or knit. Call it yourself to add the formatting available in
+the \href{https://github.com/yihui/lt}{lt package}: the result accepts any
+\verb{lt::lt_*()} function, for example \code{lt::lt_width()} to set the table width
+or \code{lt::lt_export()} to save the table as HTML, PDF or PNG.
+
+The conversion translates the table body and every styling instruction
+(header labels, spanning headers, footnotes, source notes, abbreviations,
+bold and italic text, indentation, missing-value symbols, merged columns)
+into a sequence of lt calls. \code{as_lt(return_calls = TRUE)} returns that
+sequence, and \code{include} drops calls from it.
 }
 \examples{
-tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+# Example 1 ----------------------------------
+tbl <- trial |>
+  tbl_summary(by = trt, include = c(age, grade, response))
 as_lt(tbl)
 
-# keep customising with lt
-as_lt(tbl) |> lt::lt_width("60\%")
+# Example 2 ----------------------------------
+# keep customizing with lt functions
+as_lt(tbl) |>
+  lt::lt_width("60\%") |>
+  lt::lt_note("Data are simulated")
 
+# Example 3 ----------------------------------
+# the lt calls behind the table, and dropping one of them
 names(as_lt(tbl, return_calls = TRUE))
+as_lt(tbl, include = -lt_align)
 }
 \seealso{
+The
+\href{https://tgerke.github.io/ltsummary/articles/quarto.html}{Quarto and R Markdown article}
+for output formats and saving tables.
+
 Other output:
 \code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
-\code{\link[=as_ltsummary]{as_ltsummary()}},
 \code{\link[=inline_text]{inline_text()}},
-\code{\link[=modify_table_body]{modify_table_body()}},
-\code{\link[=modify_table_styling]{modify_table_styling()}},
 \code{\link[=print.ltsummary]{print.ltsummary()}}
 }
 \concept{output}

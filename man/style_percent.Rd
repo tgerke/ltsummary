@@ -43,8 +43,9 @@ and above get \code{digits} decimal places, values below 10\% get one more, and
 values too small to show are displayed as e.g. \code{"<0.1"}.
 }
 \examples{
-style_percent(c(0, 0.0001, 0.004, 0.0149, 0.099, 0.1, 0.995, NA))
-style_percent(0.125, digits = 1, suffix = "\%")
+percent_vals <- c(-1, 0, 0.0001, 0.005, 0.01, 0.10, 0.45356, 0.99, 1.45)
+style_percent(percent_vals)
+style_percent(percent_vals, suffix = "\%", digits = 1)
 }
 \seealso{
 Other style helpers:

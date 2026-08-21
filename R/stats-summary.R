@@ -1,6 +1,6 @@
 #' Assign default summary types
 #'
-#' Determines how each variable is summarised: `"continuous"` (one line of
+#' Determines how each variable is summarized: `"continuous"` (one line of
 #' statistics), `"continuous2"` (one line per statistic), `"categorical"` (one
 #' line per level) or `"dichotomous"` (one line showing a single level). The
 #' rules follow gtsummary: a user-specified `type` wins; a variable with a
@@ -22,7 +22,15 @@
 #' @family summary engine
 #' @export
 #' @examples
-#' assign_summary_type(trial, c("age", "grade", "response"), value = list())
+#' assign_summary_type(
+#'   data = trial,
+#'   variables = c("age", "grade", "response"),
+#'   value = NULL
+#' )
+#'
+#' # a numeric variable with few distinct values is categorical by default
+#' assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL)
+#' assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL, cat_threshold = 3L)
 assign_summary_type <- function(data, variables, value, type = NULL,
                                 cat_threshold = getOption("ltsummary.cat_threshold", 10L)) {
   check_data_frame(data)
@@ -98,7 +106,7 @@ assign_default_values <- function(data, variables, value, type) {
     }
     if (is.null(value[[variable]])) {
       abort(
-        "Variable \"", variable, "\" is summarised as dichotomous but no `value` could be ",
+        "Variable \"", variable, "\" is summarized as dichotomous but no `value` could be ",
         "determined. Specify the level to show, e.g. `value = list(", variable, " ~ \"",
         as.character(observed[1]), "\")`."
       )

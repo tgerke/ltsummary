@@ -4,43 +4,127 @@
 \alias{tests}
 \title{Tests available in add_p()}
 \description{
-The \code{test} argument of \code{\link[=add_p]{add_p()}} accepts the name of a built-in test, the
-name of a function, or a function. Built-in tests, all from the \code{stats}
-package:
-}
-\details{
-\tabular{lll}{
-   Name \tab Description \tab Variable types \cr
-   \code{"t.test"} \tab Welch two-sample t-test \tab continuous, two \code{by} levels \cr
-   \code{"paired.t.test"} \tab Paired t-test (needs \code{group}) \tab continuous, two \code{by} levels \cr
-   \code{"oneway.test"} \tab One-way ANOVA not assuming equal variances \tab continuous \cr
-   \code{"kruskal.test"} \tab Kruskal-Wallis rank sum test \tab continuous \cr
-   \code{"wilcox.test"} \tab Wilcoxon rank sum test \tab continuous, two \code{by} levels \cr
-   \code{"paired.wilcox.test"} \tab Wilcoxon signed rank test (needs \code{group}) \tab continuous, two \code{by} levels \cr
-   \code{"mood.test"} \tab Mood two-sample test of scale \tab continuous, two \code{by} levels \cr
-   \code{"chisq.test"} \tab Pearson's chi-squared test with continuity correction \tab categorical \cr
-   \code{"chisq.test.no.correct"} \tab Pearson's chi-squared test without correction \tab categorical \cr
-   \code{"fisher.test"} \tab Fisher's exact test \tab categorical \cr
-   \code{"prop.test"} \tab Two-sample test for equality of proportions \tab dichotomous, two \code{by} levels \cr
-   \code{"mcnemar.test"} \tab McNemar's test (needs \code{group}) \tab categorical, two \code{by} levels \cr
-}
-}
-\section{Custom tests}{
+The tests below are available in \code{\link[=add_p]{add_p()}}, by name. They all come from the
+stats package, so nothing beyond base R is needed to run them. Tests listed
+with \code{...} accept additional arguments through \code{add_p(test.args =)}; for
+example, to compute a p-value from \code{t.test()} assuming equal variances, use
+\code{tbl_summary(trial, by = trt) |> add_p(age ~ "t.test", test.args = age ~ list(var.equal = TRUE))}.
 
-A custom test is a function with arguments \code{data}, \code{variable}, \code{by} and
-\code{...} that returns a data frame or list with an element \code{p.value} and,
-optionally, \code{method} (used in the footnote), \code{estimate}, \code{std.error},
-\code{parameter}, \code{statistic}, \code{conf.low} and \code{conf.high}. For example:
+The \code{test} argument of \code{add_p()} also accepts the name of a function in
+your session, or a function itself; see the section on custom functions.
+}
+\section{\code{tbl_summary() |> add_p()}}{
+\tabular{llll}{
+   \strong{alias} \tab \strong{description} \tab \strong{pseudo-code} \tab \strong{details} \cr
+   \code{"t.test"} \tab t-test \tab \code{t.test(variable ~ as.factor(by), data = data, conf.level = 0.95, ...)} \tab \code{by} must have two levels. Welch's test unless \code{var.equal = TRUE} is passed in \code{test.args}. \cr
+   \code{"paired.t.test"} \tab Paired t-test \tab \verb{t.test(x = variable in by level 1, y = variable in by level 2, paired = TRUE, conf.level = 0.95, ...)} \tab Observations are paired on \code{group}. \cr
+   \code{"oneway.test"} \tab One-way ANOVA \tab \code{oneway.test(variable ~ as.factor(by), data = data, ...)} \tab Welch's ANOVA unless \code{var.equal = TRUE} is passed in \code{test.args}. \cr
+   \code{"kruskal.test"} \tab Kruskal-Wallis test \tab \code{kruskal.test(data[[variable]], as.factor(data[[by]]), ...)} \tab  \cr
+   \code{"wilcox.test"} \tab Wilcoxon rank sum test \tab \code{wilcox.test(as.numeric(variable) ~ as.factor(by), data = data, conf.int = TRUE, conf.level = 0.95, ...)} \tab \code{by} must have two levels. \cr
+   \code{"paired.wilcox.test"} \tab Paired Wilcoxon rank sum test \tab \verb{wilcox.test(x = variable in by level 1, y = variable in by level 2, paired = TRUE, conf.int = TRUE, conf.level = 0.95, ...)} \tab Observations are paired on \code{group}. \cr
+   \code{"mood.test"} \tab Mood two-sample test of scale \tab \code{mood.test(variable ~ as.factor(by), data = data, ...)} \tab \code{by} must have two levels. \cr
+   \code{"chisq.test"} \tab chi-square test of independence \tab \code{chisq.test(x = data[[variable]], y = data[[by]], ...)} \tab With Yates' continuity correction for 2 x 2 tables. \cr
+   \code{"chisq.test.no.correct"} \tab chi-square test of independence \tab \code{chisq.test(x = data[[variable]], y = data[[by]], correct = FALSE, ...)} \tab  \cr
+   \code{"fisher.test"} \tab Fisher's exact test \tab \code{fisher.test(x = data[[variable]], y = data[[by]], conf.level = 0.95, ...)} \tab For large tables pass \code{test.args = list(simulate.p.value = TRUE)}. \cr
+   \code{"prop.test"} \tab Test for equality of proportions \tab \verb{prop.test(x = successes by level, n = observations by level, conf.level = 0.95, ...)} \tab Dichotomous variables only; \code{by} must have two levels. \cr
+   \code{"mcnemar.test"} \tab McNemar's test \tab \verb{mcnemar.test(x = table(variable in by level 1, variable in by level 2), ...)} \tab Observations are paired on \code{group}. \cr
+}
 
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{my_ttest <- function(data, variable, by, ...) \{
-  res <- t.test(data[[variable]] ~ as.factor(data[[by]]))
-  list(p.value = res$p.value, method = "Student's t-test")
+
+The method names reported in the footnote are R's, with three shortened:
+\code{"Wilcoxon rank sum test"}, \code{"Pearson's Chi-squared test"} and
+\code{"Fisher's exact test"}.
+}
+
+\section{Custom functions}{
+
+
+To report a p-value from a test that is not listed, write a function. It
+returns a one-row data frame, or a list of scalars, with a column named
+\code{"p.value"} and optionally \code{"method"} (shown in the footnote),
+\code{"estimate"}, \code{"statistic"}, \code{"std.error"}, \code{"parameter"}, \code{"conf.low"} and
+\code{"conf.high"}. This is the shape of \code{broom::tidy()} applied to an \code{htest}
+object, so a function ending in \code{broom::tidy()} works as is.
+
+Example calculating a p-value from a t-test assuming a common variance
+between groups.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{ttest_common_variance <- function(data, variable, by, ...) \{
+  res <- t.test(data[[variable]] ~ as.factor(data[[by]]), var.equal = TRUE)
+  list(p.value = res$p.value, method = "t-test with equal variances")
 \}
-tbl_summary(trial, by = trt, include = age) |> add_p(test = age ~ my_ttest)
+
+trial |>
+  tbl_summary(by = trt, include = age) |>
+  add_p(test = age ~ "ttest_common_variance")
 }\if{html}{\out{</div>}}
+
+The function can be passed by name, as above, or as the function object,
+\code{add_p(test = age ~ ttest_common_variance)}.
+\subsection{Function arguments}{
+
+The custom function is called with the arguments
+\code{fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =)}.
+A function that accepts \code{...} receives all of them; otherwise only the
+arguments it declares are passed, so \verb{function(data, variable, by)} is
+enough for most tests. Include \code{...} to stay compatible with arguments
+added in the future.\tabular{ll}{
+   \strong{argument} \tab \strong{value} \cr
+   \verb{data=} \tab The data frame passed to \code{tbl_summary()}, without rows with a missing \code{by} value \cr
+   \verb{variable=} \tab String, the variable name \cr
+   \verb{by=} \tab String, the \code{by} variable name \cr
+   \verb{group=} \tab String, the \code{add_p(group =)} variable name, or \code{NULL} \cr
+   \verb{type=} \tab String, the summary type of the variable \cr
+   \verb{value=} \tab The level shown for a dichotomous variable, or \code{NULL} \cr
+   \verb{test.args=} \tab The list given for the variable in \code{add_p(test.args =)}, or an empty list \cr
+   \verb{conf.level=} \tab Confidence level, \code{0.95} \cr
+   \verb{tbl=} \tab The \code{tbl_summary} object \cr
 }
 
+
+Warnings and errors raised by a test are collected, reported once after all
+tests have run, and the p-value is left \code{NA}.
+}
+}
+
+\examples{
+# Example 1 ----------------------------------
+# pass arguments to a built-in test
+trial |>
+  tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
+  add_p(test = everything() ~ "t.test", test.args = all_tests("t.test") ~ list(var.equal = TRUE))
+
+# Example 2 ----------------------------------
+# paired tests: `group` identifies the pairs, here a made-up patient id, and
+# the data must hold complete pairs, one row per treatment per patient
+trial_paired <- trial[c("trt", "marker", "response")]
+trial_paired$id <- ave(seq_len(nrow(trial_paired)), trial_paired$trt, FUN = seq_along)
+trial_paired <- trial_paired[complete.cases(trial_paired), ]
+trial_paired <- trial_paired[trial_paired$id \%in\% names(which(table(trial_paired$id) == 2)), ]
+
+trial_paired |>
+  tbl_summary(
+    by = trt,
+    include = c(marker, response),
+    label = list(marker = "Marker Level (ng/mL)", response = "Tumor Response"),
+    missing = "no"
+  ) |>
+  add_p(test = list(marker ~ "paired.wilcox.test", response ~ "mcnemar.test"), group = id)
+
+# Example 3 ----------------------------------
+# a custom test function
+ttest_common_variance <- function(data, variable, by, ...) {
+  res <- t.test(data[[variable]] ~ as.factor(data[[by]]), var.equal = TRUE)
+  list(p.value = res$p.value, method = "t-test with equal variances")
+}
+
+trial |>
+  tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
+  add_p(test = all_continuous() ~ ttest_common_variance)
+}
 \seealso{
+\code{\link[=add_p]{add_p()}}, \code{\link[=all_tests]{all_tests()}}
+
 Other add statistics:
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},

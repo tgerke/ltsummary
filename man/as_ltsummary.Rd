@@ -2,42 +2,62 @@
 % Please edit documentation in R/ltsummary-object.R
 \name{as_ltsummary}
 \alias{as_ltsummary}
-\title{Create an ltsummary object from a data frame}
+\title{Create an ltsummary object}
 \usage{
 as_ltsummary(table_body, ...)
 }
 \arguments{
-\item{table_body}{(\code{data.frame})\cr Data frame that becomes the table body.}
+\item{table_body}{(\code{data.frame})\cr A data frame that becomes the
+\code{table_body} of the object.}
 
-\item{...}{Additional elements stored in the returned object, such as
-\code{inputs} or \code{call_list}.}
+\item{...}{Other objects added to the ltsummary list, such as \code{inputs} or
+\code{call_list}.}
 }
 \value{
 An object of class \code{"ltsummary"}: a list with elements
 \code{table_body} and \code{table_styling}, plus anything passed through \code{...}.
 }
 \description{
-Wraps a data frame in the ltsummary object structure so that the
-\verb{modify_*()} and \verb{bold_*()} functions, \code{as_lt()} and the print methods can
-be used with it. Every column is shown, labelled with the column's \code{label}
-attribute or its name, and a column named \code{label} is left-aligned.
+Ingests a data frame and adds the infrastructure around it to make it an
+ltsummary object, so that the \verb{modify_*()} and \verb{bold_*()} functions,
+\code{\link[=as_lt]{as_lt()}} and the print methods can be used with it. Every column is shown
+and labelled with its \code{label} attribute or its name, and a column named
+\code{label} is left-aligned.
 }
 \examples{
-df <- data.frame(label = c("Age", "Grade"), estimate = c(1.234, 0.567))
+# Example 1 ----------------------------------
+mtcars[1:3, 1:3] |>
+  as_ltsummary()
+
+# Example 2 ----------------------------------
+# a data frame of results, styled with the modifier functions
+df <- data.frame(
+  label = c("Age", "Marker"),
+  estimate = c(1.234, -0.567),
+  conf.low = c(0.9, -1.1),
+  conf.high = c(1.6, 0.02),
+  p.value = c(0.0004, 0.21)
+)
 as_ltsummary(df) |>
-  modify_table_styling(
-    columns = estimate,
-    label = "**Estimate**",
-    fmt_fun = label_style_sigfig()
-  )
+  modify_header(
+    label = "**Variable**", estimate = "**Beta**",
+    conf.low = "**95\% CI**", p.value = "**p-value**"
+  ) |>
+  modify_fmt_fun(
+    c(estimate, conf.low, conf.high) ~ label_style_sigfig(),
+    p.value = label_style_pvalue()
+  ) |>
+  modify_column_merge(pattern = "{conf.low}, {conf.high}") |>
+  modify_abbreviation("CI = Confidence Interval") |>
+  bold_p()
 }
 \seealso{
-Other output:
-\code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
-\code{\link[=as_lt]{as_lt()}},
-\code{\link[=inline_text]{inline_text()}},
+The
+\href{https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html}{object definition article}
+describes \code{table_body} and \code{table_styling}.
+
+Other building blocks:
 \code{\link[=modify_table_body]{modify_table_body()}},
-\code{\link[=modify_table_styling]{modify_table_styling()}},
-\code{\link[=print.ltsummary]{print.ltsummary()}}
+\code{\link[=modify_table_styling]{modify_table_styling()}}
 }
-\concept{output}
+\concept{building blocks}

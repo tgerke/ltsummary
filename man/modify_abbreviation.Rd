@@ -19,40 +19,61 @@ remove_abbreviation(x, abbreviation = NULL)
 \arguments{
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
-\item{abbreviation}{(\code{character})\cr One or more abbreviations, e.g.
-\code{"IQR = Interquartile Range"}. For \code{remove_abbreviation()}, \code{NULL}
-removes every abbreviation.}
+\item{abbreviation}{(\code{character})\cr One or more abbreviations, each a
+string such as \code{"IQR = Interquartile Range"}. In \code{remove_abbreviation()},
+the default \code{NULL} removes every abbreviation.}
 
 \item{text_interpret}{(\code{string})\cr How the text is interpreted: \code{"md"}
-(markdown subset: \verb{**bold**}, \verb{_italic_}, line breaks), \code{"html"} or
-\code{"none"}.}
+(the default; the markdown subset \verb{**bold**}, \verb{_italic_} and line
+breaks), \code{"html"} (raw HTML) or \code{"none"} (shown verbatim).}
 
-\item{prefix}{(\code{string})\cr Text before the list of abbreviations. Defaults
-to "Abbreviation" or "Abbreviations", depending on how many there are.}
+\item{prefix}{(\code{string})\cr Text before the list of abbreviations. Default
+is \code{"Abbreviation"} or \code{"Abbreviations"}, depending on how many there
+are.}
 
-\item{sep1}{(\code{string})\cr Separator between the prefix and the list.}
+\item{sep1}{(\code{string})\cr Separator between the prefix and the list.
+Default is \code{": "}.}
 
-\item{sep2}{(\code{string})\cr Separator between abbreviations.}
+\item{sep2}{(\code{string})\cr Separator between abbreviations. Default is
+\code{", "}.}
 }
 \value{
 An ltsummary object.
 }
 \description{
-Abbreviations are collected, de-duplicated, sorted, and shown as a single
-note below the table, e.g. "Abbreviations: CI = Confidence Interval,
-IQR = Interquartile Range".
+All abbreviations are collected, de-duplicated and sorted when the table is
+printed, and shown as one note below the table, e.g.
+"Abbreviations: CI = Confidence Interval, IQR = Interquartile Range".
 }
 \examples{
-tbl_summary(trial, include = c(age, grade)) |>
-  modify_abbreviation(c("IQR = Interquartile Range", "Q1 = First Quartile"))
+# Example 1 ----------------------------------
+tbl <- trial |>
+  tbl_summary(by = trt, include = age, type = age ~ "continuous2") |>
+  modify_table_body(function(body) {
+    body$label <- sub("Q1, Q3", "IQR", body$label, fixed = TRUE)
+    body
+  }) |>
+  modify_abbreviation("IQR = Interquartile Range")
+tbl
+
+# Example 2 ----------------------------------
+# several abbreviations, with a custom prefix
+tbl |>
+  modify_abbreviation(c("Q1 = First Quartile", "Q3 = Third Quartile"), prefix = "Key") |>
+  remove_abbreviation("IQR = Interquartile Range")
 }
 \seealso{
+\code{\link[=modify_footnote_header]{modify_footnote_header()}} and \code{\link[=modify_source_note]{modify_source_note()}}; the
+\href{https://tgerke.github.io/ltsummary/articles/modify-functions.html}{modifier functions article}
+compares footnotes, source notes and abbreviations.
+
 Other modify and format:
-\code{\link{bold_italicize}},
+\code{\link{bold_italicize_labels_levels}},
+\code{\link[=bold_p]{bold_p()}},
 \code{\link[=modify_caption]{modify_caption()}},
-\code{\link{modify_column}},
 \code{\link{modify_footnote}},
 \code{\link[=modify_header]{modify_header()}},
+\code{\link[=modify_source_note]{modify_source_note()}},
 \code{\link[=remove_row_type]{remove_row_type()}}
 }
 \concept{modify and format}

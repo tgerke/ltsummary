@@ -2,49 +2,107 @@
 % Please edit documentation in R/syntax.R
 \name{syntax}
 \alias{syntax}
-\title{Formula-list syntax}
+\title{Syntax and notation}
 \description{
-Several arguments take a \emph{formula list}: a way to give a different value to
-each variable. The left-hand side of each formula selects variables and the
-right-hand side is the value. Variables can be selected by name, with a
-character vector, or with a \link[=selectors]{selector} such as
-\code{all_continuous()}.
+Syntax and notation
 }
-\section{Forms}{
-
+\section{Selectors}{
+Arguments that choose variables or columns, such as \code{tbl_summary(include =)},
+\code{add_p(include =)} and \code{modify_column_hide(columns =)}, and the left-hand
+side of every formula described below, accept a selection written the way
+tidyselect reads it. The package implements the common forms in base R:
 \itemize{
-\item A single formula: \code{label = age ~ "Age, years"}.
-\item A list of formulas: \code{label = list(age ~ "Age", grade ~ "Tumor Grade")}.
-\item A named list: \code{label = list(age = "Age", grade = "Tumor Grade")}.
-\item Mixed: \code{statistic = list(all_continuous() ~ "{mean} ({sd})", grade ~ "{n}")}.
+\item \strong{Names}: \code{age}, \code{"age"}, \code{c(age, grade)}, \code{c("age", "grade")}, a
+character vector held in a variable, and ranges such as \code{age:grade}.
+\item \strong{Exclusion}: \code{-trt}, \code{-c(trt, death)}, \code{c(everything(), -grade)}.
+\item \strong{tidyselect helpers}: \code{everything()}, \code{all_of()}, \code{any_of()},
+\code{starts_with()}, \code{ends_with()}, \code{contains()}, \code{matches()}, \code{where()},
+\code{last_col()}.
+\item \strong{ltsummary selectors}: \code{all_continuous()}, \code{all_continuous2()},
+\code{all_categorical()}, \code{all_dichotomous()}, \code{all_tests()},
+\code{all_stat_cols()}. See \link{select_helpers}.
 }
 
-When a variable is selected more than once the last value wins, so
-\code{list(all_continuous() ~ 1, age ~ 2)} gives \code{age} two decimal places and
-every other continuous variable one.
+The boolean operators \code{!}, \code{&} and \code{|} are not supported; use \code{-} and \code{c()}
+instead.
 }
 
-\section{Selecting variables and columns}{
+\section{Formula and list selectors}{
+Many arguments accept list and formula notation, e.g.
+\code{tbl_summary(statistic =)}, \code{tbl_summary(label =)}, \code{add_p(test =)} and
+\code{modify_header(...)}. The left-hand side of a formula selects variables and
+the right-hand side is the value for them.
+\enumerate{
+\item \strong{List of formulas}
 
-The selection language is a base-R implementation of the common tidyselect
-forms: bare names (\code{age}), strings (\code{"age"}), \code{c(age, grade)}, exclusion
-with \code{-} (\code{-c(trt, death)}), ranges (\code{age:grade}), character vectors held in
-a variable, and the helpers \code{everything()}, \code{all_of()}, \code{any_of()},
-\code{starts_with()}, \code{ends_with()}, \code{contains()}, \code{matches()}, \code{where()} and
-\code{last_col()}. Boolean operators (\code{!}, \code{&}, \code{|}) are not supported.
+Typical usage is a list of formulas, where the left-hand side is a
+variable name or a selector.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{tbl_summary(statistic = list(age ~ "\{mean\}", all_categorical() ~ "\{n\}"))
+}\if{html}{\out{</div>}}
+\item \strong{Named list}
+
+A named list is also accepted; selectors cannot be used with this
+syntax.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{tbl_summary(statistic = list(age = "\{mean\}", response = "\{n\}"))
+}\if{html}{\out{</div>}}
+\item \strong{Hybrid named list and list of formulas}
+
+Named elements and formulas can be combined.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{tbl_summary(statistic = list(age = "\{mean\}", all_categorical() ~ "\{n\}"))
+}\if{html}{\out{</div>}}
+\item \strong{Shortcuts}
+
+A single formula is equivalent to a list holding that formula.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{tbl_summary(statistic = all_categorical() ~ "\{n\}")
+}\if{html}{\out{</div>}}
+
+To select every variable, omit the left-hand side. The two calls below
+are equivalent.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{tbl_summary(statistic = ~"\{n\}")
+tbl_summary(statistic = everything() ~ "\{n\}")
+}\if{html}{\out{</div>}}
+\item \strong{Combination selectors}
+
+Selectors can be combined with \code{c()}.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{tbl_summary(statistic = c(everything(), -grade) ~ "\{n\}")
+}\if{html}{\out{</div>}}
+\item \strong{Last one wins}
+
+When a variable is selected more than once, the last value is used, so
+\code{digits = list(all_continuous() ~ 1, age ~ 2)} gives \code{age} two decimal
+places and every other continuous variable one.
+}
 }
 
 \examples{
-tbl_summary(
-  trial,
-  include = c(age, marker, grade),
-  statistic = list(all_continuous() ~ "{mean} ({sd})", grade ~ "{n} / {N}"),
-  digits = list(all_continuous() ~ 1, marker ~ 2),
-  label = list(age = "Age, years")
-)
+# Example 1 ----------------------------------
+# selectors, names and a named list in one call
+trial |>
+  tbl_summary(
+    include = c(age, marker, grade),
+    statistic = list(all_continuous() ~ "{mean} ({sd})", grade ~ "{n} / {N}"),
+    digits = list(all_continuous() ~ 1, marker ~ 2),
+    label = list(age = "Age, years")
+  )
+
+# Example 2 ----------------------------------
+# a one-sided formula applies to every variable
+trial |>
+  tbl_summary(include = c(grade, stage), statistic = ~"{p}\%", digits = ~1)
+
+# Example 3 ----------------------------------
+# exclusion and ranges in `include`
+trial |>
+  tbl_summary(by = trt, include = c(age:grade, -marker))
 }
 \seealso{
 Other selectors:
-\code{\link{selectors}}
+\code{\link{select_helpers}}
 }
 \concept{selectors}

@@ -9,30 +9,67 @@ add_stat_label(x, location = c("row", "column"), label = NULL, ...)
 \arguments{
 \item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}}.}
 
-\item{location}{(\code{string})\cr \code{"row"} (the default) appends the label to
-the variable label; \code{"column"} adds a \code{stat_label} column.}
+\item{location}{(\code{string})\cr Where the statistic label goes: \code{"row"} (the
+default) appends it to the variable label row, and \code{"column"} adds a
+column with the statistic labels.}
 
-\item{label}{(\link[=syntax]{formula-list})\cr Custom labels, e.g.
-\code{list(age ~ "Median (IQR)")}. For \code{"continuous2"} variables supply one
-label per statistic line.}
+\item{label}{(\link[=syntax]{formula-list})\cr Updates to the statistic labels,
+e.g. \code{label = all_categorical() ~ "No. (\%)"}. When not specified, the
+default labels are used. For \code{"continuous2"} variables, pass one label per
+statistic line.}
 
 \item{...}{Not used.}
 }
 \value{
-An ltsummary object.
+A table of class \code{c("tbl_summary", "ltsummary")}.
 }
 \description{
-Describes the statistics shown for each variable, either appended to the
-variable label (\code{"Age, Median (Q1, Q3)"}) or in a separate column. The
-footnote describing the statistics is removed, since the table now carries
-that information.
+Adds or modifies labels describing the summary statistics presented for
+each variable in a \code{\link[=tbl_summary]{tbl_summary()}} table, for example \code{"Age, Median (Q1, Q3)"}.
+Because the table then carries this information, the footnote describing
+the statistics is removed.
 }
-\examples{
-tbl_summary(trial, by = trt, include = c(age, grade)) |>
-  add_stat_label()
+\section{Tips}{
 
-tbl_summary(trial, include = c(age, grade)) |>
-  add_stat_label(location = "column", label = list(age ~ "Median (IQR)"))
+\code{add_stat_label(location = "row")} works by adding a column named
+\code{"stat_label"} to \code{x$table_body} and merging it into the \code{"label"} column
+when the table is printed, so the \code{label} column itself is unchanged. Code
+that matches on \code{x$table_body$label} keeps working.
+
+The new column needs a default label for categorical variables, which is
+\code{"n (\%)"}. It can be replaced with any text, or blanked with
+\code{NA_character_}; blanking is useful with \code{location = "row"} to keep the
+output for categorical variables identical to the table without
+\code{add_stat_label()}.
+}
+
+\examples{
+tbl <- trial |>
+  tbl_summary(by = trt, include = c(age, grade, response))
+
+# Example 1 ----------------------------------
+# add the statistic to the variable label row
+tbl |>
+  add_stat_label(
+    # update default statistic label for continuous variables
+    label = all_continuous() ~ "med. (iqr)"
+  )
+
+# Example 2 ----------------------------------
+# add a new column with the statistic labels
+tbl |>
+  add_stat_label(location = "column")
+
+# Example 3 ----------------------------------
+# one label per line of a continuous2 variable
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, grade),
+    type = all_continuous() ~ "continuous2",
+    statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min} - {max}")
+  ) |>
+  add_stat_label(label = age ~ c("IQR", "Range"))
 }
 \seealso{
 Other add statistics:

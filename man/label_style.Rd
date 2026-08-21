@@ -7,7 +7,7 @@
 \alias{label_style_pvalue}
 \alias{label_style_sigfig}
 \alias{label_style_ratio}
-\title{Formatting function factories}
+\title{Style functions}
 \usage{
 label_style_number(
   digits = 0,
@@ -88,16 +88,26 @@ A function that takes a numeric vector and returns a character
 vector.
 }
 \description{
-Each \verb{label_style_*()} function returns a function of one argument that
-calls the matching \verb{style_*()} function with the supplied settings. Use them
-wherever an argument expects a formatting function, such as
-\code{tbl_summary(digits =)} or \code{add_p(pvalue_fun =)}.
+Similar to the \verb{style_*()} family of functions, but these return a
+\verb{style_*()} \strong{function} rather than performing the styling. Use them
+wherever an argument expects a formatting function: \code{tbl_summary(digits =)},
+\code{add_p(pvalue_fun =)}, \code{modify_fmt_fun()} and \code{inline_text(pvalue_fun =)}.
 }
 \examples{
-fmt <- label_style_number(digits = 1)
-fmt(c(1.25, 10.35))
+my_style <- label_style_number(digits = 1)
+my_style(3.14)
 
-label_style_pvalue(digits = 2, prepend_p = TRUE)(0.0234)
+# Example 1 ----------------------------------
+# formatting functions as `digits` and `pvalue_fun`
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, marker),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    digits = list(age = label_style_number(digits = 1), marker = label_style_sigfig(digits = 3)),
+    missing = "no"
+  ) |>
+  add_p(test = everything() ~ "t.test", pvalue_fun = label_style_pvalue(digits = 3))
 }
 \seealso{
 Other style helpers:

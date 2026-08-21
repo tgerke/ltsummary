@@ -1,28 +1,49 @@
-#' Add a column with the number of observations
+#' Add column with N
 #'
-#' Adds a column with the number of non-missing observations for each
-#' variable (across all `by` levels).
+#' For each variable in a `tbl_summary` table, `add_n()` adds a column with
+#' the total number of non-missing (or missing) observations.
 #'
 #' @param x (`tbl_summary`)\cr A table created with [tbl_summary()].
-#' @param statistic (`string`)\cr Statistic to show, built from `{N_obs}`,
-#'   `{N_miss}`, `{N_nonmiss}`, `{p_miss}` and `{p_nonmiss}` (aliases `{N}`,
-#'   `{n_miss}`, `{n}` and `{p}` are accepted).
-#' @param col_label (`string`)\cr Header of the new column.
-#' @param footnote (`scalar logical`)\cr Whether to add a footnote describing
-#'   the statistic.
-#' @param last (`scalar logical`)\cr Whether to place the column last (`TRUE`)
-#'   or after the label column (`FALSE`, the default).
+#' @param statistic (`string`)\cr The statistic to report. Default is the
+#'   number of non-missing observations for each variable,
+#'   `statistic = "{N_nonmiss}"`. The available statistics are:
+#'   * `"{N_obs}"` total number of observations,
+#'   * `"{N_nonmiss}"` number of non-missing observations,
+#'   * `"{N_miss}"` number of missing observations,
+#'   * `"{p_nonmiss}"` percent non-missing data,
+#'   * `"{p_miss}"` percent missing data.
+#'
+#'   Several statistics may be combined, e.g.
+#'   `statistic = "{N_nonmiss} / {N_obs} ({p_nonmiss}%)"`. The short forms
+#'   `{N}`, `{n}`, `{n_miss}` and `{p}` are accepted for `N_obs`, `N_nonmiss`,
+#'   `N_miss` and `p_nonmiss`.
+#' @param col_label (`string`)\cr The column header. Default is `"**N**"`.
+#' @param footnote (`scalar logical`)\cr Whether to add a footnote naming the
+#'   statistics shown. Default is `FALSE`.
+#' @param last (`scalar logical`)\cr Whether to place the N column last in the
+#'   table. Default is `FALSE`, which places it after the label column.
 #' @param ... Not used.
 #'
-#' @return An ltsummary object with an `n` column.
+#' @return A table of class `c("tbl_summary", "ltsummary")` with an `n`
+#'   column.
 #' @family add statistics
 #' @export
 #' @examples
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
+#' # Example 1 ----------------------------------
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade, response)) |>
 #'   add_n()
 #'
-#' tbl_summary(trial, include = c(age, grade)) |>
-#'   add_n(statistic = "{N_nonmiss} ({p_miss}% missing)", footnote = TRUE)
+#' # Example 2 ----------------------------------
+#' # show the number missing as well, with a footnote, as the last column
+#' trial |>
+#'   tbl_summary(include = c(age, marker, response), missing = "no") |>
+#'   add_n(
+#'     statistic = "{N_nonmiss} / {N_obs} ({p_miss}% missing)",
+#'     col_label = "**N (missing)**",
+#'     footnote = TRUE,
+#'     last = TRUE
+#'   )
 add_n <- function(x, statistic = "{N_nonmiss}", col_label = "**N**", footnote = FALSE,
                   last = FALSE, ...) {
   check_ltsummary(x)

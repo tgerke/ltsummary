@@ -1,26 +1,49 @@
-#' Create an ltsummary object from a data frame
+#' Create an ltsummary object
 #'
-#' Wraps a data frame in the ltsummary object structure so that the
-#' `modify_*()` and `bold_*()` functions, `as_lt()` and the print methods can
-#' be used with it. Every column is shown, labelled with the column's `label`
-#' attribute or its name, and a column named `label` is left-aligned.
+#' Ingests a data frame and adds the infrastructure around it to make it an
+#' ltsummary object, so that the `modify_*()` and `bold_*()` functions,
+#' [as_lt()] and the print methods can be used with it. Every column is shown
+#' and labelled with its `label` attribute or its name, and a column named
+#' `label` is left-aligned.
 #'
-#' @param table_body (`data.frame`)\cr Data frame that becomes the table body.
-#' @param ... Additional elements stored in the returned object, such as
-#'   `inputs` or `call_list`.
+#' @param table_body (`data.frame`)\cr A data frame that becomes the
+#'   `table_body` of the object.
+#' @param ... Other objects added to the ltsummary list, such as `inputs` or
+#'   `call_list`.
 #'
 #' @return An object of class `"ltsummary"`: a list with elements
 #'   `table_body` and `table_styling`, plus anything passed through `...`.
-#' @family output
+#' @family building blocks
+#' @seealso The
+#'   [object definition article](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html)
+#'   describes `table_body` and `table_styling`.
 #' @export
 #' @examples
-#' df <- data.frame(label = c("Age", "Grade"), estimate = c(1.234, 0.567))
+#' # Example 1 ----------------------------------
+#' mtcars[1:3, 1:3] |>
+#'   as_ltsummary()
+#'
+#' # Example 2 ----------------------------------
+#' # a data frame of results, styled with the modifier functions
+#' df <- data.frame(
+#'   label = c("Age", "Marker"),
+#'   estimate = c(1.234, -0.567),
+#'   conf.low = c(0.9, -1.1),
+#'   conf.high = c(1.6, 0.02),
+#'   p.value = c(0.0004, 0.21)
+#' )
 #' as_ltsummary(df) |>
-#'   modify_table_styling(
-#'     columns = estimate,
-#'     label = "**Estimate**",
-#'     fmt_fun = label_style_sigfig()
-#'   )
+#'   modify_header(
+#'     label = "**Variable**", estimate = "**Beta**",
+#'     conf.low = "**95% CI**", p.value = "**p-value**"
+#'   ) |>
+#'   modify_fmt_fun(
+#'     c(estimate, conf.low, conf.high) ~ label_style_sigfig(),
+#'     p.value = label_style_pvalue()
+#'   ) |>
+#'   modify_column_merge(pattern = "{conf.low}, {conf.high}") |>
+#'   modify_abbreviation("CI = Confidence Interval") |>
+#'   bold_p()
 as_ltsummary <- function(table_body, ...) {
   check_data_frame(table_body)
   table_body <- as.data.frame(table_body, stringsAsFactors = FALSE)
@@ -168,23 +191,41 @@ header_meta <- function(x) {
   data.frame(name = x$table_styling$header$column, stringsAsFactors = FALSE)
 }
 
-#' Modify the table body
+#' Modify table body
 #'
-#' Applies a function to `x$table_body` and keeps the styling instructions in
-#' sync: styling for columns that disappear is dropped and new columns are
-#' added hidden. Use it to add, remove or transform columns and rows directly.
+#' @description
+#' For advanced manipulation of a table. Applies a function to
+#' `x$table_body`, the data frame that is printed as the table, and keeps the
+#' styling instructions in sync: styling for columns that disappear is
+#' dropped, and new columns are added hidden. To show a new column, give it a
+#' header with [modify_header()] or call [modify_column_unhide()].
 #'
 #' @param x (`ltsummary`)\cr An ltsummary object.
-#' @param fun (`function`)\cr A function whose first argument is the table
-#'   body data frame and which returns a data frame.
+#' @param fun (`function`)\cr A function whose first argument is the
+#'   `table_body` data frame and which returns a data frame.
 #' @param ... Additional arguments passed to `fun`.
 #'
 #' @return An ltsummary object.
-#' @family output
+#' @family building blocks
 #' @export
 #' @examples
-#' tbl_summary(trial, include = c(age, grade)) |>
-#'   modify_table_body(function(body) body[body$row_type != "missing", ])
+#' # Example 1 ----------------------------------
+#' # add a column with the difference in median age, formatted and shown
+#' medians <- tapply(trial$age, trial$trt, median, na.rm = TRUE)
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
+#'   modify_table_body(function(body) {
+#'     body$diff <- ifelse(body$variable == "age", medians[["Drug B"]] - medians[["Drug A"]], NA)
+#'     body
+#'   }) |>
+#'   modify_header(diff = "**Difference in medians**") |>
+#'   modify_fmt_fun(diff = label_style_number(digits = 1))
+#'
+#' # Example 2 ----------------------------------
+#' # reorder the rows: the missing row first
+#' trial |>
+#'   tbl_summary(include = age) |>
+#'   modify_table_body(function(body) body[c(2, 1), ])
 modify_table_body <- function(x, fun, ...) {
   check_ltsummary(x)
   check_function(fun)
@@ -196,49 +237,96 @@ modify_table_body <- function(x, fun, ...) {
 
 #' Modify table styling
 #'
-#' Low-level function behind the `modify_*()` helpers. It records styling
-#' instructions for one or more columns: header labels, spanning headers,
-#' visibility, footnotes, alignment, missing-value symbols, formatting
-#' functions, bold/italic formatting, indentation and column merging. Most
-#' users will call the higher-level helpers instead.
+#' @description
+#' **This function is for developers.** It does little checking of its
+#' arguments, by design. Most users should reach for the functions built on
+#' it: [modify_header()], [modify_spanning_header()], [modify_column_hide()],
+#' [modify_column_unhide()], [modify_footnote_header()],
+#' [modify_footnote_body()], [modify_abbreviation()],
+#' [modify_column_alignment()], [modify_fmt_fun()], [modify_indent()],
+#' [modify_column_merge()], [modify_missing_symbol()], [modify_bold()] and
+#' [modify_italic()].
 #'
-#' @inheritParams modify_table_body
-#' @param columns ([selector][selectors])\cr Columns of `x$table_body` to
-#'   style.
-#' @param rows (predicate)\cr Expression selecting rows of `x$table_body`,
-#'   e.g. `row_type == "label"`. `NULL` selects every row (or, for footnotes,
-#'   places the footnote in the column header).
-#' @param label (`character`)\cr Column header labels, recycled over
+#' `modify_table_styling()` records styling instructions for one or more
+#' columns by appending to the data frames of `x$table_styling`. The
+#' [object definition article](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html)
+#' describes them.
+#'
+#' @param x (`ltsummary`)\cr An ltsummary object.
+#' @param columns ([selector][select_helpers])\cr Columns of `x$table_body`.
+#' @param rows (predicate `expression`)\cr Expression selecting rows of
+#'   `x$table_body`, e.g. `row_type == "label"`. Used for footnotes,
+#'   formatting functions, missing symbols, indentation and text formatting.
+#'   Default is `NULL`, which selects every row (or, for a footnote, places
+#'   it in the column header). See the section below.
+#' @param label (`character`)\cr Column header label(s), recycled over
 #'   `columns`.
-#' @param spanning_header (`string`)\cr Spanning header text.
+#' @param spanning_header (`string`)\cr Text of a spanning header.
 #' @param hide (`scalar logical`)\cr Whether to hide the columns.
 #' @param footnote (`string`)\cr Footnote text.
-#' @param footnote_abbrev (`string`)\cr Abbreviation, e.g.
+#' @param footnote_abbrev (`string`)\cr An abbreviation definition, e.g.
 #'   `"CI = Confidence Interval"`.
-#' @param align (`string`)\cr One of `"left"`, `"right"`, `"center"`.
-#' @param missing_symbol (`string`)\cr Text shown for missing cells.
-#' @param fmt_fun (`function`)\cr Function that formats the selected cells.
-#' @param text_format (`string`)\cr `"bold"` or `"italic"`.
-#' @param undo_text_format (`scalar logical`)\cr Whether `text_format` removes
-#'   the formatting instead of adding it.
+#' @param align (`string`)\cr Column alignment, one of
+#'   `c("left", "right", "center")`.
+#' @param missing_symbol (`string`)\cr Text shown for missing values.
+#' @param fmt_fun (`function`)\cr Function that formats the values in the
+#'   selected columns and rows.
+#' @param text_format,undo_text_format (`string`, `scalar logical`)\cr
+#'   `text_format` is `"bold"` or `"italic"`; `undo_text_format = TRUE`
+#'   removes the formatting instead of adding it.
 #' @param indent (`integer`)\cr Number of spaces of indentation.
 #' @param text_interpret (`string`)\cr How `label`, `spanning_header`,
-#'   `footnote` and `footnote_abbrev` are interpreted: `"md"` (markdown subset:
-#'   `**bold**`, `_italic_`, line breaks), `"html"` (raw HTML) or `"none"`.
-#' @param cols_merge_pattern (`string`)\cr Pattern such as
-#'   `"{estimate} ({conf.low}, {conf.high})"` merging other columns into the
-#'   first column named in the pattern, which must be the column passed in
-#'   `columns`. The other columns are hidden.
+#'   `footnote` and `footnote_abbrev` are interpreted: `"md"` (the default;
+#'   the markdown subset `**bold**`, `_italic_` and line breaks), `"html"`
+#'   (raw HTML) or `"none"` (verbatim).
+#' @param cols_merge_pattern (`string`)\cr Glue-style pattern merging columns
+#'   of `x$table_body`, e.g. `"{conf.low}, {conf.high}"`. The first column
+#'   named in the pattern must be the single column passed in `columns`; the
+#'   other columns are hidden.
+#'
+#' @section rows argument:
+#' The `rows` argument is a predicate expression that selects the rows the
+#' styling applies to. It is evaluated in `x$table_body`, so its column names
+#' are available as variables, and it must give a logical vector. To style
+#' the rows of the age variable pass `rows = variable == "age"`; to style the
+#' variable label rows pass `rows = row_type == "label"`. A logical vector,
+#' a vector of row numbers or a function of `table_body` are also accepted.
+#'
+#' Objects from the calling environment can be used in the expression, e.g.
+#' `rows = variable == vars[1]`, as long as they do not share a name with a
+#' column of `x$table_body`. The expression is stored, not its result, and
+#' resolved when the table is printed, so it survives later changes to the
+#' table such as [remove_row_type()].
+#'
+#' @section cols_merge_pattern argument:
+#' Merging replaces the first column of the pattern with the merged text
+#' after the formatting functions of every column have been applied, so a
+#' numeric column becomes character once merged. The merge is recorded and
+#' carried out at print time.
 #'
 #' @return An ltsummary object.
-#' @family output
+#' @family building blocks
 #' @export
 #' @examples
-#' tbl_summary(trial, include = c(age, grade), by = trt) |>
+#' # Example 1 ----------------------------------
+#' # bold the label rows of the statistic columns
+#' trial |>
+#'   tbl_summary(include = c(age, grade), by = trt) |>
 #'   modify_table_styling(
 #'     columns = all_stat_cols(),
 #'     rows = row_type == "label",
 #'     text_format = "bold"
+#'   )
+#'
+#' # Example 2 ----------------------------------
+#' # a header, an abbreviation and a footnote in one call
+#' trial |>
+#'   tbl_summary(include = age, by = trt) |>
+#'   modify_table_styling(
+#'     columns = all_stat_cols(),
+#'     label = c("**A**", "**B**"),
+#'     footnote = "Median (IQR)",
+#'     footnote_abbrev = "IQR = Interquartile Range"
 #'   )
 modify_table_styling <- function(x,
                                  columns,

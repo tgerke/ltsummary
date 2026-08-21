@@ -1,24 +1,39 @@
 #' Remove rows
 #'
-#' Removes header, reference, missing-value or level rows for the selected
-#' variables.
+#' Removes the header, reference, missing-value or level rows of the selected
+#' variables from a table.
 #'
-#' @inheritParams modify_table_body
-#' @param variables ([selector][selectors])\cr Variables to remove rows from.
-#' @param type (`string`)\cr Type of row to remove: `"header"` (the label row
-#'   of categorical and `continuous2` variables), `"reference"` (reference
-#'   rows of regression tables), `"missing"`, `"level"` or `"all"`.
-#' @param level_value (`string`)\cr With `type = "level"`, only levels with
-#'   this label are removed.
+#' @param x (`ltsummary`)\cr An ltsummary object.
+#' @param variables ([selector][select_helpers])\cr Variables to remove rows
+#'   from. Default is `everything()`.
+#' @param type (`string`)\cr The type of row to remove, one of
+#'   `c("header", "reference", "missing", "level", "all")`. The header row is
+#'   the variable label row of categorical and `"continuous2"` variables;
+#'   reference rows belong to regression tables.
+#' @param level_value (`string`)\cr With `type = "level"`, the *character*
+#'   value of the level to remove. When `NULL`, all levels are removed.
 #'
 #' @return An ltsummary object.
 #' @family modify and format
 #' @export
 #' @examples
-#' tbl_summary(trial, include = c(age, grade)) |>
-#'   remove_row_type(age, type = "missing")
+#' # Example 1 ----------------------------------
+#' # drop the label row of a categorical variable whose levels speak for themselves
+#' trial$age60 <- ifelse(trial$age < 60, "<60", "60+")
+#' trial |>
+#'   tbl_summary(by = trt, missing = "no", include = c(trt, age, age60)) |>
+#'   remove_row_type(age60, type = "header")
 #'
-#' tbl_summary(trial, include = response, type = response ~ "categorical") |>
+#' # Example 2 ----------------------------------
+#' # drop the missing-value rows
+#' trial |>
+#'   tbl_summary(include = c(age, marker, response)) |>
+#'   remove_row_type(type = "missing")
+#'
+#' # Example 3 ----------------------------------
+#' # drop one level
+#' trial |>
+#'   tbl_summary(include = response, type = response ~ "categorical") |>
 #'   remove_row_type(response, type = "level", level_value = "0")
 remove_row_type <- function(x, variables = everything(),
                             type = c("header", "reference", "missing", "level", "all"),

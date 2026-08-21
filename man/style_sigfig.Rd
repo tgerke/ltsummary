@@ -2,7 +2,7 @@
 % Please edit documentation in R/style.R
 \name{style_sigfig}
 \alias{style_sigfig}
-\title{Style with significant figures}
+\title{Style significant figure-like rounding}
 \usage{
 style_sigfig(
   x,
@@ -41,13 +41,29 @@ interchangeably.}
 A character vector the same length as \code{x}.
 }
 \description{
-Rounds each value to \code{digits} significant figures and formats it, so that
-\code{0.123} becomes \code{"0.12"}, \code{1.23} becomes \code{"1.2"} and \code{12.3} becomes \code{"12"}.
-Values with more integer digits than \code{digits} are shown without decimals.
+Converts a numeric vector into strings rounded to a significant-figure-like
+number of digits. Scientific notation is avoided, and additional
+significant figures may be displayed for large numbers: with 2 significant
+figures requested, 123 is displayed as \code{"123"} rather than \code{"120"} or
+\code{"1.2e2"}.
 }
+\section{Details}{
+
+\itemize{
+\item Scientific notation output is avoided.
+\item If 2 significant figures are requested, the number is rounded to no more
+than 2 decimal places: a number is rounded to 2 decimal places when
+\code{abs(x) < 1}, to 1 decimal place when \code{abs(x) >= 1 & abs(x) < 10}, and
+to the nearest integer when \code{abs(x) >= 10}.
+\item Additional significant figures may be displayed for large numbers.
+}
+}
+
 \examples{
-style_sigfig(c(0.12345, 1.2345, 12.345, 1234.5))
-style_sigfig(c(0.9949, 1.005), digits = 3)
+c(0.123, 0.9, 1.1234, 12.345, -0.123, -0.9, -1.1234, -132.345, NA, -0.001) |>
+  style_sigfig()
+c(0.9949, 0.995, 1.005, 12.345) |>
+  style_sigfig(digits = 3)
 }
 \seealso{
 Other style helpers:

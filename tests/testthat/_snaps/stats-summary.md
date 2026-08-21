@@ -4,7 +4,7 @@
       assign_default_values(d, "x", list(), list(x = "dichotomous"))
     Condition
       Error:
-      ! Variable "x" is summarised as dichotomous but no `value` could be determined. Specify the level to show, e.g. `value = list(x ~ "1")`.
+      ! Variable "x" is summarized as dichotomous but no `value` could be determined. Specify the level to show, e.g. `value = list(x ~ "1")`.
 
 ---
 

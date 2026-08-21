@@ -1,25 +1,43 @@
 #' Modify abbreviations
 #'
-#' Abbreviations are collected, de-duplicated, sorted, and shown as a single
-#' note below the table, e.g. "Abbreviations: CI = Confidence Interval,
-#' IQR = Interquartile Range".
+#' All abbreviations are collected, de-duplicated and sorted when the table is
+#' printed, and shown as one note below the table, e.g.
+#' "Abbreviations: CI = Confidence Interval, IQR = Interquartile Range".
 #'
-#' @inheritParams modify_table_body
 #' @inheritParams modify_header
-#' @param abbreviation (`character`)\cr One or more abbreviations, e.g.
-#'   `"IQR = Interquartile Range"`. For `remove_abbreviation()`, `NULL`
-#'   removes every abbreviation.
-#' @param prefix (`string`)\cr Text before the list of abbreviations. Defaults
-#'   to "Abbreviation" or "Abbreviations", depending on how many there are.
+#' @param abbreviation (`character`)\cr One or more abbreviations, each a
+#'   string such as `"IQR = Interquartile Range"`. In `remove_abbreviation()`,
+#'   the default `NULL` removes every abbreviation.
+#' @param prefix (`string`)\cr Text before the list of abbreviations. Default
+#'   is `"Abbreviation"` or `"Abbreviations"`, depending on how many there
+#'   are.
 #' @param sep1 (`string`)\cr Separator between the prefix and the list.
-#' @param sep2 (`string`)\cr Separator between abbreviations.
+#'   Default is `": "`.
+#' @param sep2 (`string`)\cr Separator between abbreviations. Default is
+#'   `", "`.
 #'
 #' @return An ltsummary object.
 #' @family modify and format
 #' @name modify_abbreviation
+#' @seealso [modify_footnote_header()] and [modify_source_note()]; the
+#'   [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
+#'   compares footnotes, source notes and abbreviations.
 #' @examples
-#' tbl_summary(trial, include = c(age, grade)) |>
-#'   modify_abbreviation(c("IQR = Interquartile Range", "Q1 = First Quartile"))
+#' # Example 1 ----------------------------------
+#' tbl <- trial |>
+#'   tbl_summary(by = trt, include = age, type = age ~ "continuous2") |>
+#'   modify_table_body(function(body) {
+#'     body$label <- sub("Q1, Q3", "IQR", body$label, fixed = TRUE)
+#'     body
+#'   }) |>
+#'   modify_abbreviation("IQR = Interquartile Range")
+#' tbl
+#'
+#' # Example 2 ----------------------------------
+#' # several abbreviations, with a custom prefix
+#' tbl |>
+#'   modify_abbreviation(c("Q1 = First Quartile", "Q3 = Third Quartile"), prefix = "Key") |>
+#'   remove_abbreviation("IQR = Interquartile Range")
 NULL
 
 #' @rdname modify_abbreviation

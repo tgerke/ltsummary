@@ -1,29 +1,56 @@
-#' Add an overall column
+#' Add overall column
 #'
-#' Adds a column summarising every observation regardless of the `by` level
-#' to a table built with `tbl_summary(by =)`. The column uses the same
-#' statistics and digits as the rest of the table unless `statistic` or
-#' `digits` are supplied.
+#' Adds a column with overall summary statistics to a table created by
+#' `tbl_summary(by =)`, summarizing every observation regardless of its `by`
+#' level. The column uses the statistics and digits of the rest of the table
+#' unless `statistic` or `digits` say otherwise.
 #'
 #' @param x (`tbl_summary`)\cr A table created with [tbl_summary()] with a
 #'   `by` variable.
-#' @param last (`scalar logical`)\cr Whether to place the overall column last
-#'   (`TRUE`) or first among the statistic columns (`FALSE`, the default).
-#' @param col_label (`string`)\cr Header of the new column; `{N}` is the
-#'   total number of observations.
-#' @param statistic,digits ([formula-list][syntax])\cr Overrides for the
-#'   overall column only; see [tbl_summary()].
+#' @param last (`scalar logical`)\cr Whether to display the overall column
+#'   last in the table. Default is `FALSE`, which displays it first.
+#' @param col_label (`string`)\cr The column header. Default is
+#'   `"**Overall**  \nN = {style_number(N)}"`, where `{N}` is the total
+#'   number of observations.
+#' @param statistic ([formula-list][syntax])\cr Overrides the `statistic`
+#'   argument of the original `tbl_summary()` call for the overall column
+#'   only. Default is `NULL`.
+#' @param digits ([formula-list][syntax])\cr Overrides the `digits` argument
+#'   of the original `tbl_summary()` call for the overall column only. Default
+#'   is `NULL`.
 #' @param ... Not used.
 #'
-#' @return An ltsummary object with a `stat_0` column.
+#' @return A table of class `c("tbl_summary", "ltsummary")` with a `stat_0`
+#'   column.
 #' @family add statistics
 #' @export
 #' @examples
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
+#' # Example 1 ----------------------------------
+#' trial |>
+#'   tbl_summary(include = c(age, grade), by = trt) |>
 #'   add_overall()
 #'
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
-#'   add_overall(last = TRUE, col_label = "**All patients**  \nN = {N}")
+#' # Example 2 ----------------------------------
+#' # different statistics in the overall column, placed last
+#' trial |>
+#'   tbl_summary(
+#'     include = grade,
+#'     by = trt,
+#'     percent = "row",
+#'     statistic = ~"{p}%",
+#'     digits = ~1
+#'   ) |>
+#'   add_overall(
+#'     last = TRUE,
+#'     statistic = ~"{p}% (n={n})",
+#'     digits = ~c(1, 0)
+#'   )
+#'
+#' # Example 3 ----------------------------------
+#' # a custom header for the overall column
+#' trial |>
+#'   tbl_summary(include = c(age, response), by = trt) |>
+#'   add_overall(col_label = "**All patients**  \nN = {N}")
 add_overall <- function(x, last = FALSE, col_label = "**Overall**  \nN = {style_number(N)}",
                         statistic = NULL, digits = NULL, ...) {
   check_ltsummary(x)

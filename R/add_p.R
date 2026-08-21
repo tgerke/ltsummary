@@ -1,41 +1,91 @@
 #' Add p-values
 #'
-#' Adds a column of p-values comparing the `by` groups. By default
-#' continuous variables are compared with the Wilcoxon rank sum test (two
-#' groups) or the Kruskal-Wallis test (more groups), and categorical variables
-#' with Pearson's chi-squared test, or Fisher's exact test when any expected
-#' cell count is below 5. See [tests] for the built-in tests and how to
-#' supply your own.
+#' Adds a column of p-values to a table created by [tbl_summary()], comparing
+#' each variable across the levels of the `by` variable.
 #'
 #' @param x (`tbl_summary`)\cr A table created with [tbl_summary()] with a
 #'   `by` variable.
-#' @param test ([formula-list][syntax])\cr Tests by variable, e.g.
-#'   `list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test")`.
-#'   See [tests].
-#' @param pvalue_fun (`function`)\cr Function that formats the p-values.
-#' @param group ([selector][selectors])\cr Column identifying paired
-#'   observations, required by the paired tests.
-#' @param include ([selector][selectors])\cr Variables to compute a p-value
-#'   for.
-#' @param test.args ([formula-list][syntax])\cr Named lists of extra
-#'   arguments passed to the test functions, e.g.
-#'   `list(all_tests("fisher.test") ~ list(simulate.p.value = TRUE))`.
-#' @param adj.vars Not supported; adjusted comparisons are not available in
-#'   ltsummary.
+#' @param test ([formula-list][syntax])\cr The statistical test for each
+#'   variable, e.g. `list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test")`.
+#'   See the section below for the defaults and [?tests][tests] for the
+#'   available tests and how to write your own.
+#' @param pvalue_fun (`function`)\cr Function that rounds and formats the
+#'   p-values. Default is `label_style_pvalue()`. The function takes a numeric
+#'   vector and returns a character vector, e.g.
+#'   `pvalue_fun = label_style_pvalue(digits = 2)`.
+#' @param group ([selector][select_helpers])\cr Column identifying the pairs or
+#'   groups of correlated observations, used by the paired tests. Default is
+#'   `NULL`. See [tests] for the methods that use it.
+#' @param include ([selector][select_helpers])\cr Variables to compute a
+#'   p-value for. Default is `everything()`.
+#' @param test.args ([formula-list][syntax])\cr Additional arguments passed to
+#'   the tests, as a named list per variable. To assume equal variances in
+#'   every t-test, use `test.args = all_tests("t.test") ~ list(var.equal = TRUE)`.
+#' @param adj.vars Not supported. Adjusted comparisons (ANCOVA) are not
+#'   available in ltsummary; passing a value is an error.
 #' @param ... Not used.
 #'
-#' @return An ltsummary object with a `p.value` column.
+#' @section test argument:
+#' See [?tests][tests] for the available tests, pseudo-code showing exactly
+#' how each p-value is computed, and the interface for custom test functions.
+#'
+#' The default test depends on the summary type of the variable and on the
+#' number of levels of the `by` variable:
+#' - `"wilcox.test"` for continuous variables when `by` has two levels.
+#' - `"kruskal.test"` for continuous variables when `by` has more than two
+#'   levels.
+#' - `"chisq.test.no.correct"` for categorical and dichotomous variables when
+#'   every expected cell count is 5 or more, and `"fisher.test"` when any
+#'   expected cell count is below 5.
+#'
+#' There is no default for paired data. When `group` is specified, name the
+#' test for every variable, e.g. `test = everything() ~ "paired.t.test"`.
+#'
+#' The test used for each variable is recorded in the `test_name` column of
+#' `x$table_body`, and the method names appear in the footnote of the
+#' p-value column.
+#'
+#' @return A table of class `c("tbl_summary", "ltsummary")` with a `p.value`
+#'   column. The full test results (`statistic`, `parameter`, `estimate`,
+#'   `conf.low`, `conf.high`) are stored as hidden columns.
 #' @family add statistics
+#' @seealso [tests] for the test registry and custom tests, [bold_p()] to
+#'   highlight small p-values, and [all_tests()] to select variables by test.
 #' @export
 #' @examples
-#' tbl_summary(trial, by = trt, include = c(age, grade, response)) |>
+#' # Example 1 ----------------------------------
+#' # the default tests: Wilcoxon rank sum for age, chi-squared or Fisher for grade
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade)) |>
 #'   add_p()
 #'
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
+#' # Example 2 ----------------------------------
+#' # choose the tests and pass arguments to them
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
 #'   add_p(
-#'     test = list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test"),
+#'     # perform t-test for all variables
+#'     test = everything() ~ "t.test",
+#'     # assume equal variance in the t-test
+#'     test.args = all_tests("t.test") ~ list(var.equal = TRUE),
 #'     pvalue_fun = label_style_pvalue(digits = 2)
 #'   )
+#'
+#' # Example 3 ----------------------------------
+#' # more than two groups: Kruskal-Wallis and chi-squared by default
+#' trial |>
+#'   tbl_summary(by = grade, include = c(age, response), missing = "no") |>
+#'   add_p()
+#'
+#' # Example 4 ----------------------------------
+#' # a custom test: a function returning a list with a p-value and a method
+#' welch_anova <- function(data, variable, by, ...) {
+#'   res <- oneway.test(data[[variable]] ~ as.factor(data[[by]]))
+#'   list(p.value = res$p.value, method = "Welch's ANOVA")
+#' }
+#' trial |>
+#'   tbl_summary(by = grade, include = c(age, marker), missing = "no") |>
+#'   add_p(test = all_continuous() ~ welch_anova)
 add_p <- function(x,
                   test = NULL,
                   pvalue_fun = label_style_pvalue(digits = 1),
