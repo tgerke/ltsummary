@@ -1,0 +1,13 @@
+^ltsummary\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^data-raw$
+^CLAUDE\.md$
+^decisions$
+^\.claude$
+^README\.Rmd$
+^vignettes/articles$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$

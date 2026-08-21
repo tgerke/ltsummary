@@ -1,0 +1,37 @@
+Package: ltsummary
+Title: Presentation-Ready Summary Tables Rendered with 'lt'
+Version: 0.0.0.9000
+Authors@R: 
+    person("Travis", "Gerke", , "travisgerke@gmail.com", role = c("aut", "cre", "cph"))
+Description: Builds presentation-ready tables of descriptive statistics
+    for clinical and epidemiological research, following the interface of
+    'gtsummary' while computing everything in base R. Tables are rendered
+    with 'lt', a lightweight grammar of tables whose small JavaScript
+    runtime builds the HTML in the browser, so they display in 'knitr',
+    'Quarto' and 'litedown' documents and can be exported to static HTML,
+    PDF and PNG.
+License: MIT + file LICENSE
+URL: https://github.com/tgerke/ltsummary,
+    https://tgerke.github.io/ltsummary/
+BugReports: https://github.com/tgerke/ltsummary/issues
+Depends: 
+    R (>= 4.1.0)
+Imports: 
+    lt (>= 0.3),
+    stats,
+    utils
+Suggests: 
+    gtsummary (>= 2.5.1),
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr,
+    xfun
+VignetteBuilder: 
+    knitr
+Config/Needs/website: rmarkdown
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-US
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0
