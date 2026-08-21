@@ -4,6 +4,8 @@
 # them while the package is attached.
 
 skip_if_not_installed("gtsummary", "2.5.1")
+# gtsummary's add_p() computes through cardx, which needs broom
+skip_if_not_installed("broom", "1.0.8")
 gtrial <- gtsummary::trial
 
 expect_parity <- function(lt_tbl, gt_tbl) {

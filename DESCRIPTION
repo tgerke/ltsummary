@@ -21,6 +21,7 @@ Imports:
     stats,
     utils
 Suggests: 
+    broom (>= 1.0.8),
     gtsummary (>= 2.5.1),
     knitr,
     pkgdown,
