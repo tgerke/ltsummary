@@ -1,11 +1,3 @@
-# eval_select() supports negative selections
-
-    Code
-      sel(c(age, -trt))
-    Condition
-      Error:
-      ! The `columns` argument cannot mix positive and negative selections.
-
 # selectors print and validate their arguments
 
     Code

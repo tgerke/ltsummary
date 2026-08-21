@@ -23,7 +23,16 @@ test_that("eval_select() supports negative selections", {
   expect_equal(sel(-trt), setdiff(nms, "trt"))
   expect_equal(sel(-c(trt, ttdeath, death, response)), c("age", "marker", "stage", "grade"))
   expect_equal(sel(c(-trt, -age)), setdiff(nms, c("trt", "age")))
-  expect_snapshot(sel(c(age, -trt)), error = TRUE)
+})
+
+test_that("c() applies mixed selections left to right, as tidyselect does", {
+  # reference values: names(dplyr::select(trial, <expr>)) with tidyselect 1.2.1
+  expect_equal(sel(c(age:grade, -marker)), c("age", "stage", "grade"))
+  expect_equal(sel(c(everything(), -grade)), setdiff(nms, "grade"))
+  expect_equal(sel(c(-grade, age)), setdiff(nms, "grade"))
+  expect_equal(sel(c(age, -age)), character())
+  expect_equal(sel(c(stage, age:marker)), c("stage", "age", "marker"))
+  expect_equal(sel(c(age, -trt)), "age")
 })
 
 test_that("eval_select() resolves external vectors and variables", {

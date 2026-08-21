@@ -1,32 +1,72 @@
-#' Select variables by summary type
+#' Select helper functions
 #'
-#' Selectors for use in the formula-list arguments of table functions (for
-#' example `statistic = list(all_continuous() ~ "{mean} ({sd})")`) and in
-#' arguments that select columns of a table (`all_stat_cols()`). They are
-#' resolved against the table's variable metadata, so they only work inside
-#' ltsummary functions.
+#' @description
+#' Selectors that supplement the tidyselect-style selection language for
+#' choosing variables of a summary table (and columns of its body).
+#' - `all_continuous()` selects continuous variables
+#' - `all_continuous2()` selects only type `"continuous2"`
+#' - `all_categorical()` selects categorical (including `"dichotomous"`)
+#'   variables
+#' - `all_dichotomous()` selects only type `"dichotomous"`
+#' - `all_tests()` selects variables by the name of the test performed in
+#'   [add_p()]
+#' - `all_stat_cols()` selects the columns of a `tbl_summary` table that hold
+#'   summary statistics (`"stat_0"`, `"stat_1"`, `"stat_2"`, ...)
+#'
+#' They are resolved against the table's variables, so they only work inside
+#' ltsummary functions. Alongside them, the common tidyselect forms are
+#' accepted: bare names, strings, `c()`, `-` for exclusion, ranges such as
+#' `age:grade`, and the helpers `everything()`, `all_of()`, `any_of()`,
+#' `starts_with()`, `ends_with()`, `contains()`, `matches()`, `where()` and
+#' `last_col()`. See [syntax] for details.
 #'
 #' @param continuous2 (`scalar logical`)\cr Whether `all_continuous()` also
-#'   selects variables summarised on multiple lines (`"continuous2"`).
+#'   selects `"continuous2"` variables. Default is `TRUE`.
 #' @param dichotomous (`scalar logical`)\cr Whether `all_categorical()` also
-#'   selects dichotomous variables.
-#' @param stat_0 (`scalar logical`)\cr Whether `all_stat_cols()` includes the
-#'   overall column `stat_0`.
-#' @param tests (`character`)\cr Names of tests, e.g. `"t.test"`, to select
-#'   variables by the test used in `add_p()`.
+#'   selects dichotomous variables. Default is `TRUE`.
+#' @param stat_0 (`scalar logical`)\cr Whether `all_stat_cols()` selects the
+#'   overall column `"stat_0"`. Default is `TRUE`.
+#' @param tests (`character`)\cr Names of tests, e.g. `"t.test"`; selects the
+#'   variables compared with one of those tests in [add_p()].
 #'
-#' @return A selector object understood by the ltsummary selection functions.
+#' @return A selector object, resolved to column names by the function it is
+#'   passed to.
 #' @family selectors
-#' @name selectors
+#' @seealso [Formula-list and selector syntax][syntax], used throughout the
+#'   package.
+#' @name select_helpers
 #' @examples
-#' tbl_summary(
-#'   trial,
-#'   include = c(age, grade),
-#'   statistic = list(all_continuous() ~ "{mean} ({sd})", all_categorical() ~ "{n}")
-#' )
+#' # Example 1 ----------------------------------
+#' # statistics by summary type
+#' trial |>
+#'   tbl_summary(
+#'     include = c(age, marker, grade, response),
+#'     statistic = list(
+#'       all_continuous() ~ "{mean} ({sd})",
+#'       all_categorical(dichotomous = FALSE) ~ "{n} / {N}",
+#'       all_dichotomous() ~ "{p}%"
+#'     )
+#'   )
+#'
+#' # Example 2 ----------------------------------
+#' # `all_stat_cols()` selects the statistic columns of a table
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, grade)) |>
+#'   add_overall() |>
+#'   modify_header(all_stat_cols(stat_0 = FALSE) ~ "**{level}**") |>
+#'   modify_spanning_header(all_stat_cols(stat_0 = FALSE) ~ "**Treatment**")
+#'
+#' # Example 3 ----------------------------------
+#' # `all_tests()` passes arguments to every variable compared with a test
+#' trial |>
+#'   tbl_summary(by = trt, include = c(age, marker, grade)) |>
+#'   add_p(
+#'     test = all_continuous() ~ "t.test",
+#'     test.args = all_tests("t.test") ~ list(var.equal = TRUE)
+#'   )
 NULL
 
-#' @rdname selectors
+#' @rdname select_helpers
 #' @export
 all_continuous <- function(continuous2 = TRUE) {
   check_scalar_logical(continuous2)
@@ -34,13 +74,13 @@ all_continuous <- function(continuous2 = TRUE) {
   new_selector("all_continuous", function(meta, names) type_names(meta, types, "all_continuous"))
 }
 
-#' @rdname selectors
+#' @rdname select_helpers
 #' @export
 all_continuous2 <- function() {
   new_selector("all_continuous2", function(meta, names) type_names(meta, "continuous2", "all_continuous2"))
 }
 
-#' @rdname selectors
+#' @rdname select_helpers
 #' @export
 all_categorical <- function(dichotomous = TRUE) {
   check_scalar_logical(dichotomous)
@@ -48,13 +88,13 @@ all_categorical <- function(dichotomous = TRUE) {
   new_selector("all_categorical", function(meta, names) type_names(meta, types, "all_categorical"))
 }
 
-#' @rdname selectors
+#' @rdname select_helpers
 #' @export
 all_dichotomous <- function() {
   new_selector("all_dichotomous", function(meta, names) type_names(meta, "dichotomous", "all_dichotomous"))
 }
 
-#' @rdname selectors
+#' @rdname select_helpers
 #' @export
 all_stat_cols <- function(stat_0 = TRUE) {
   check_scalar_logical(stat_0)
@@ -62,7 +102,7 @@ all_stat_cols <- function(stat_0 = TRUE) {
   new_selector("all_stat_cols", function(meta, names) grep(pattern, names, value = TRUE))
 }
 
-#' @rdname selectors
+#' @rdname select_helpers
 #' @export
 all_tests <- function(tests) {
   check_character(tests)
@@ -152,7 +192,24 @@ eval_select <- function(expr, names, env = parent.frame(), meta = NULL, data = N
   }
 
   helpers <- new.env(parent = env)
-  helpers$c <- function(...) unlist(lapply(list(...), resolve_pos), use.names = FALSE)
+  # tidyselect semantics: elements are applied left to right, a leading
+  # negative element starts from everything, so `c(age:grade, -marker)` works
+  helpers$c <- function(...) {
+    parts <- lapply(list(...), resolve_pos)
+    sel <- integer()
+    for (i in seq_along(parts)) {
+      p <- parts[[i]][parts[[i]] != 0L]
+      if (length(p) && all(p < 0L)) {
+        if (i == 1L) sel <- seq_along(names)
+        sel <- setdiff(sel, -p)
+      } else if (any(p < 0L)) {
+        abort("The `", arg, "` argument cannot mix positive and negative selections.")
+      } else {
+        sel <- c(sel, setdiff(p, sel))
+      }
+    }
+    sel
+  }
   helpers$`-` <- function(e1, e2) if (missing(e2)) -resolve_pos(e1) else base::`-`(e1, e2)
   helpers$`!` <- unsupported("!")
   helpers$`&` <- unsupported("&")
