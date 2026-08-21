@@ -50,6 +50,8 @@ tbl_summary(trial, by = trt, include = c(age, grade)) |>
 \seealso{
 Other add statistics:
 \code{\link[=add_n]{add_n()}},
-\code{\link[=add_stat_label]{add_stat_label()}}
+\code{\link[=add_p]{add_p()}},
+\code{\link[=add_stat_label]{add_stat_label()}},
+\code{\link{tests}}
 }
 \concept{add statistics}

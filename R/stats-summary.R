@@ -475,13 +475,14 @@ compute_summary_stats <- function(data, by, include, type, value, statistic, dig
 
 # Errors and warnings captured while computing statistics are reported once,
 # after the table is built, as gtsummary does.
-report_stat_conditions <- function(stats, fun_name) {
+report_stat_conditions <- function(stats, fun_name, by_variable = FALSE) {
   for (kind in c("error", "warning")) {
     sel <- !is.na(stats[[kind]])
     if (!any(sel)) next
     msgs <- unique(paste0(
-      "* For variable \"", stats$variable[sel], "\" and \"", stats$stat_name[sel],
-      "\" statistic: ", stats[[kind]][sel]
+      "* For variable \"", stats$variable[sel], "\"",
+      if (by_variable) "" else paste0(" and \"", stats$stat_name[sel], "\" statistic"),
+      ": ", stats[[kind]][sel]
     ))
     inform(
       "The following ", kind, "s were returned during `", fun_name, "`:\n",

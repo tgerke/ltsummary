@@ -105,7 +105,7 @@ tbl_summary(
 )
 }
 \seealso{
-\code{\link[gtsummary:add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}}, \code{\link[=add_n]{add_n()}}, \code{\link[=modify_header]{modify_header()}},
+\code{\link[=add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}}, \code{\link[=add_n]{add_n()}}, \code{\link[=modify_header]{modify_header()}},
 \code{\link[gtsummary:bold_labels]{bold_labels()}}, \code{\link[=as_lt]{as_lt()}}
 }
 \concept{table builders}
