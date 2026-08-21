@@ -6,4 +6,5 @@
 .quarto
 inst/doc
 docs
-.claude/
+.claude/*
+!.claude/CLAUDE.md
