@@ -33,7 +33,10 @@ as_ltsummary(df) |>
 }
 \seealso{
 Other output:
+\code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
+\code{\link[=as_lt]{as_lt()}},
 \code{\link[=modify_table_body]{modify_table_body()}},
-\code{\link[=modify_table_styling]{modify_table_styling()}}
+\code{\link[=modify_table_styling]{modify_table_styling()}},
+\code{\link[=print.ltsummary]{print.ltsummary()}}
 }
 \concept{output}

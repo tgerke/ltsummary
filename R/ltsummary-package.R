@@ -7,3 +7,6 @@ NULL
 
 #' @importFrom utils head tail
 NULL
+
+#' @importFrom lt lt
+NULL

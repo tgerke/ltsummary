@@ -1,0 +1,302 @@
+#' Convert an ltsummary table to an lt table
+#'
+#' Translates the table body and every styling instruction (header labels,
+#' spanning headers, footnotes, source notes, bold and italic text,
+#' indentation, missing-value symbols, merged columns) into `lt` function
+#' calls. The result is an `lt_tbl` object, so further `lt::lt_*()` functions
+#' can be piped onto it, for example `lt::lt_width()` or `lt::lt_export()`.
+#' This is the function behind the print method.
+#'
+#' @param x (`ltsummary`)\cr An ltsummary object.
+#' @param include ([selector][selectors])\cr Names of the lt calls to include,
+#'   e.g. `c("lt", "lt_label")`. The `"lt"` call is always included. Run
+#'   `names(as_lt(x, return_calls = TRUE))` to see the available names.
+#' @param return_calls (`scalar logical`)\cr When `TRUE`, the list of
+#'   unevaluated lt calls is returned instead of the table.
+#' @param css (`character`)\cr Optional stylesheet paths or URLs passed to
+#'   `lt::lt_css()`.
+#' @param ... Not used.
+#'
+#' @return An `lt_tbl` object, or a named list of calls when
+#'   `return_calls = TRUE`.
+#' @family output
+#' @export
+#' @examples
+#' tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+#' as_lt(tbl)
+#'
+#' # keep customising with lt
+#' as_lt(tbl) |> lt::lt_width("60%")
+#'
+#' names(as_lt(tbl, return_calls = TRUE))
+as_lt <- function(x, include = everything(), return_calls = FALSE, css = NULL, ...) {
+  check_ltsummary(x)
+  check_scalar_logical(return_calls)
+  check_character(css, allow_null = TRUE)
+  styling <- finalize_styling(x)
+  body <- flatten_table_body(x, styling, markdown_format = FALSE, indent = TRUE)
+  body <- body[, styling$header$column, drop = FALSE]
+  calls <- table_styling_to_lt_calls(body, styling, css)
+  include <- eval_select(substitute(include), names(calls), env = parent.frame(), arg = "include")
+  include <- union("lt", include)
+  calls <- calls[names(calls) %in% include]
+  if (return_calls) {
+    return(calls)
+  }
+  eval_lt_calls(calls)
+}
+
+# Evaluate the calls in sequence; each call after the first refers to the
+# accumulating table as `tbl`.
+eval_lt_calls <- function(calls) {
+  env <- new.env(parent = asNamespace("ltsummary"))
+  for (cl in calls) {
+    env$tbl <- eval(cl, envir = env)
+  }
+  env$tbl
+}
+
+lt_call <- function(fn, ...) {
+  as.call(c(list(call("::", quote(lt), as.name(fn)), quote(tbl)), list(...)))
+}
+
+table_styling_to_lt_calls <- function(body, styling, css = NULL) {
+  calls <- list()
+  header <- styling$header
+  columns <- header$column
+  first_col <- columns[1]
+  text <- function(value, interpret) {
+    if (interpret == "none") value else interpret_text(value, interpret)
+  }
+
+  calls[["lt"]] <- as.call(list(
+    call("::", quote(lt), quote(lt)), body, auto_format = FALSE, auto_label = FALSE
+  ))
+
+  labels <- Map(text, header$label, header$interpret_label)
+  names(labels) <- columns
+  calls[["lt_label"]] <- as.call(c(
+    list(call("::", quote(lt), quote(lt_label)), quote(tbl)), labels
+  ))
+
+  calls[["lt_align"]] <- lapply(unique(header$align), function(al) {
+    lt_call("lt_align", columns = columns[header$align == al], align = al)
+  })
+
+  sh <- styling$spanning_header
+  if (nrow(sh)) {
+    calls[["lt_spanner"]] <- unlist(lapply(sort(unique(sh$level)), function(lvl) {
+      sub <- sh[sh$level == lvl, , drop = FALSE]
+      spanner_runs(sub, columns, text)
+    }), recursive = FALSE)
+  }
+
+  if (!is.null(styling$caption)) {
+    calls[["lt_header"]] <- lt_call(
+      "lt_header", title = text(styling$caption, attr(styling$caption, "text_interpret") %||% "md")
+    )
+  }
+
+  fh <- styling$footnote_header
+  fh <- fh[order(match(fh$column, columns)), , drop = FALSE]
+  fb <- styling$footnote_body
+  fs <- styling$footnote_spanning_header
+  fh_key <- paste(fh$footnote, fh$text_interpret, sep = "\r")
+  footnotes <- c(
+    lapply(unique(fh_key), function(k) {
+      sub <- fh[fh_key == k, , drop = FALSE]
+      lt_call("lt_footnote", text(sub$footnote[1], sub$text_interpret[1]), "column", columns = sub$column)
+    }),
+    if (nrow(fb)) {
+      key <- paste(fb$footnote, fb$text_interpret, fb$column, sep = "\r")
+      lapply(unique(key), function(k) {
+        sub <- fb[key == k, , drop = FALSE]
+        lt_call(
+          "lt_footnote", text(sub$footnote[1], sub$text_interpret[1]), "body",
+          columns = sub$column[1], rows = sort(unique(sub$row_numbers))
+        )
+      })
+    },
+    lapply(seq_len(nrow(fs)), function(i) {
+      spanner <- sh$spanning_header[sh$column == fs$column[i] & sh$level == fs$level[i]]
+      if (!length(spanner)) return(NULL)
+      label <- as.character(text(spanner[1], sh$text_interpret[sh$column == fs$column[i] & sh$level == fs$level[i]][1]))
+      lt_call("lt_footnote", text(fs$footnote[i], fs$text_interpret[i]), "spanner", columns = label)
+    })
+  )
+  footnotes <- footnotes[!vapply(footnotes, is.null, logical(1))]
+  if (length(footnotes)) calls[["lt_footnote"]] <- footnotes
+
+  notes <- list()
+  ab <- styling$abbreviation
+  if (nrow(ab)) {
+    prefix <- attr(ab, "prefix") %||% translate_string(if (nrow(ab) > 1L) "Abbreviations" else "Abbreviation")
+    notes[[length(notes) + 1L]] <- lt_call(
+      "lt_note",
+      text(
+        paste0(prefix, attr(ab, "sep1") %||% ": ", paste(ab$abbreviation, collapse = attr(ab, "sep2") %||% ", ")),
+        ab$text_interpret[nrow(ab)]
+      )
+    )
+  }
+  sn <- styling$source_note
+  for (i in seq_len(nrow(sn))) {
+    notes[[length(notes) + 1L]] <- lt_call("lt_note", text(sn$source_note[i], sn$text_interpret[i]))
+  }
+  if (length(notes)) calls[["lt_note"]] <- notes
+
+  ind <- styling$indent[styling$indent$column == first_col, , drop = FALSE]
+  if (nrow(ind)) {
+    calls[["lt_indent"]] <- lapply(seq_len(nrow(ind)), function(i) {
+      lt_call("lt_indent", rows = ind$row_numbers[[i]], level = max(1L, ind$n_spaces[i] %/% 4L))
+    })
+  }
+
+  tf <- styling$text_format
+  if (nrow(tf)) {
+    calls[["lt_style"]] <- lapply(seq_len(nrow(tf)), function(i) {
+      args <- list(columns = tf$column[i], rows = tf$row_numbers[[i]])
+      args[[tf$format_type[i]]] <- TRUE
+      do.call(lt_call, c(list("lt_style"), args))
+    })
+  }
+
+  if (!is.null(css)) {
+    calls[["lt_css"]] <- do.call(lt_call, c(list("lt_css"), as.list(css)))
+  }
+
+  unlist_calls(calls)
+}
+
+# lt spanners must cover contiguous columns: split each spanner's columns into
+# runs in display order and emit one call per run.
+spanner_runs <- function(sub, columns, text) {
+  out <- list()
+  for (label in unique(sub$spanning_header)) {
+    rows <- sub[sub$spanning_header == label, , drop = FALSE]
+    pos <- sort(match(rows$column, columns))
+    run_id <- cumsum(c(1L, diff(pos) != 1L))
+    for (r in unique(run_id)) {
+      out[[length(out) + 1L]] <- lt_call(
+        "lt_spanner", label = text(label, rows$text_interpret[1]), columns = columns[pos[run_id == r]]
+      )
+    }
+  }
+  out
+}
+
+# Elements holding several calls are flattened to `name`, `name_2`, ... so
+# the list can be subset by name with `include`.
+unlist_calls <- function(calls) {
+  out <- list()
+  for (nm in names(calls)) {
+    el <- calls[[nm]]
+    if (is.call(el)) {
+      out[[nm]] <- el
+    } else {
+      for (i in seq_along(el)) {
+        out[[if (i == 1L) nm else paste0(nm, "_", i)]] <- el[[i]]
+      }
+    }
+  }
+  out
+}
+
+# Apply formatting functions, merges, missing symbols and (optionally)
+# markdown emphasis to table_body, returning an all-character data frame.
+# This backs both as_lt() and as.data.frame(), so the two always agree.
+flatten_table_body <- function(x, styling = finalize_styling(x), markdown_format = FALSE,
+                               indent = FALSE, fmt_missing = TRUE) {
+  original <- x$table_body
+  body <- original
+  ff <- styling$fmt_fun
+  for (i in seq_len(nrow(ff))) {
+    col <- ff$column[i]
+    rows <- ff$row_numbers[[i]]
+    formatted <- ff$fmt_fun[[i]](original[[col]][rows])
+    if (!is.character(body[[col]])) body[[col]] <- as.character(body[[col]])
+    body[[col]][rows] <- as.character(formatted)
+  }
+  for (col in names(body)) {
+    if (!is.character(body[[col]])) body[[col]] <- as.character(body[[col]])
+  }
+  if (fmt_missing) {
+    fm <- styling$fmt_missing
+    for (i in seq_len(nrow(fm))) {
+      col <- fm$column[i]
+      rows <- fm$row_numbers[[i]]
+      body[[col]][rows][is.na(body[[col]][rows])] <- fm$symbol[i]
+    }
+  }
+  pf <- styling$post_fmt_fun
+  for (i in seq_len(nrow(pf))) {
+    col <- pf$column[i]
+    rows <- pf$row_numbers[[i]]
+    body[[col]][rows] <- as.character(pf$fmt_fun[[i]](body[[col]][rows]))
+  }
+  cm <- styling$cols_merge
+  for (i in seq_len(nrow(cm))) {
+    col <- cm$column[i]
+    rows <- cm$row_numbers[[i]]
+    body[[col]][rows] <- vapply(rows, function(r) {
+      glue_lite(cm$pattern[i], data = lapply(body[r, , drop = FALSE], function(v) if (is.na(v)) "NA" else v))
+    }, character(1))
+  }
+  tf <- styling$text_format
+  if (markdown_format) {
+    for (i in seq_len(nrow(tf))) {
+      col <- tf$column[i]
+      rows <- tf$row_numbers[[i]]
+      marker <- if (tf$format_type[i] == "bold") "__" else "_"
+      cells <- body[[col]][rows]
+      body[[col]][rows] <- ifelse(is.na(cells), cells, paste0(marker, cells, marker))
+    }
+  }
+  if (indent) {
+    ind <- styling$indent
+    first_col <- styling$header$column[1]
+    for (i in seq_len(nrow(ind))) {
+      col <- ind$column[i]
+      if (identical(col, first_col)) next
+      rows <- ind$row_numbers[[i]]
+      pad <- strrep("\u00a0", ind$n_spaces[i])
+      body[[col]][rows] <- paste0(pad, body[[col]][rows])
+    }
+    for (col in names(body)) body[[col]][is.na(body[[col]])] <- ""
+  }
+  rownames(body) <- NULL
+  body
+}
+
+#' Convert an ltsummary table to a data frame
+#'
+#' Returns the formatted table as a plain data frame: formatting functions,
+#' merged columns and hidden columns are applied, bold and italic cells are
+#' wrapped in markdown markers (`__bold__`, `_italic_`), and the column names
+#' are the header labels, as `gtsummary::as_tibble()` does.
+#'
+#' @inheritParams as_lt
+#' @param col_labels (`scalar logical`)\cr Whether to name the columns with
+#'   their header labels (`TRUE`) or keep the `table_body` column names.
+#' @param fmt_missing (`scalar logical`)\cr Whether to replace missing values
+#'   with the symbols set by [modify_missing_symbol()].
+#' @param row.names,optional Not used.
+#'
+#' @return A data frame.
+#' @family output
+#' @export
+#' @examples
+#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
+#'   as.data.frame()
+as.data.frame.ltsummary <- function(x, row.names = NULL, optional = FALSE, ...,
+                                    col_labels = TRUE, fmt_missing = FALSE) {
+  check_scalar_logical(col_labels)
+  check_scalar_logical(fmt_missing)
+  styling <- finalize_styling(x)
+  body <- flatten_table_body(x, styling, markdown_format = TRUE, indent = FALSE, fmt_missing = fmt_missing)
+  body <- body[, styling$header$column, drop = FALSE]
+  if (col_labels) {
+    names(body) <- styling$header$label
+  }
+  body
+}

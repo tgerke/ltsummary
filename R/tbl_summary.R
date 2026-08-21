@@ -48,7 +48,7 @@
 #' @return An object of class `c("tbl_summary", "ltsummary")`.
 #' @family table builders
 #' @seealso [add_p()], [add_overall()], [add_n()], [modify_header()],
-#'   [bold_labels()]
+#'   [bold_labels()], [as_lt()]
 #' @export
 #' @examples
 #' tbl_summary(trial, include = c(age, grade, response))
