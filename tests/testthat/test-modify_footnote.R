@@ -27,16 +27,32 @@ test_that("modify_footnote_body() attaches footnotes to cells", {
   expect_equal(finalize_styling(z)$footnote_body$footnote, "Replacement")
   w <- remove_footnote_body(z, columns = stat_2, rows = variable == "age")
   expect_equal(nrow(finalize_styling(w)$footnote_body), 0L)
+  none <- modify_footnote_body(tbl, "Nowhere", columns = stat_2, rows = variable == "nope")
+  expect_equal(nrow(finalize_styling(none)$footnote_body), 0L)
   calls <- as_lt(x, return_calls = TRUE)
   expect_true(any(grepl("^lt_footnote", names(calls))))
+  html <- modify_footnote_body(tbl, "<b>raw</b>", columns = stat_2, rows = row_type == "label", text_interpret = "html")
+  expect_equal(finalize_styling(html)$footnote_body$text_interpret, c("html", "html"))
+  body_note <- as_lt(html, return_calls = TRUE)$lt_footnote_2
+  expect_equal(as.character(body_note[[3]]), "<b>raw</b>")
+  expect_equal(body_note$rows, c(1L, 3L))
 })
 
 test_that("spanning header footnotes follow the spanner", {
   x <- modify_spanning_header(tbl, all_stat_cols() ~ "**Treatment**") |>
-    modify_footnote_spanning_header("Randomised 1:1", columns = stat_1)
+    modify_footnote_spanning_header("Randomized 1:1", columns = stat_1)
   fs <- finalize_styling(x)$footnote_spanning_header
-  expect_equal(fs$footnote, "Randomised 1:1")
+  expect_equal(fs$footnote, "Randomized 1:1")
   expect_equal(fs$level, 1L)
+  appended <- modify_footnote_spanning_header(x, "<i>html</i>", columns = stat_1, replace = FALSE, text_interpret = "html")
+  fs <- finalize_styling(appended)$footnote_spanning_header
+  expect_equal(fs$footnote, c("Randomized 1:1", "<i>html</i>"))
+  expect_equal(fs$text_interpret, c("md", "html"))
+  replaced <- modify_footnote_spanning_header(x, "Only", columns = stat_1)
+  expect_equal(finalize_styling(replaced)$footnote_spanning_header$footnote, "Only")
+  # removing at another level leaves the level-1 footnote in place
+  expect_equal(nrow(finalize_styling(remove_footnote_spanning_header(x, level = 2))$footnote_spanning_header), 1L)
+  expect_equal(nrow(finalize_styling(remove_footnote_spanning_header(x, level = 1))$footnote_spanning_header), 0L)
   calls <- as_lt(x, return_calls = TRUE)
   spanner_fn <- calls[vapply(calls, function(cl) identical(cl[[4]], "spanner"), logical(1))]
   expect_length(spanner_fn, 1L)

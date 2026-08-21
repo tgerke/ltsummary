@@ -187,10 +187,6 @@ table_meta <- function(x) {
   meta
 }
 
-header_meta <- function(x) {
-  data.frame(name = x$table_styling$header$column, stringsAsFactors = FALSE)
-}
-
 #' Modify table body
 #'
 #' @description
@@ -590,7 +586,10 @@ finalize_styling <- function(x) {
         stringsAsFactors = FALSE
       )
     })
-    fb <- do.call(rbind, c(expanded, list(make.row.names = FALSE)))
+    # drop the entries whose predicate matched no rows before binding; with
+    # only NULLs, rbind() would treat make.row.names as data
+    expanded <- expanded[!vapply(expanded, is.null, logical(1))]
+    fb <- if (length(expanded)) do.call(rbind, c(expanded, list(make.row.names = FALSE)))
   }
   if (is.null(fb) || !nrow(fb)) {
     fb <- data.frame(

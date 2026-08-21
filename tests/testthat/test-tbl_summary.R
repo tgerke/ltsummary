@@ -95,6 +95,10 @@ test_that("custom functions and percentiles are available as statistics", {
                    digits = num ~ 1, missing = "no", type = num ~ "continuous")
   expect_equal(x$table_body$stat_0, "19.0 | 1.0 | 36.0 | 3.0")
   expect_equal(x$table_styling$footnote_header$footnote[1], "range_fn | 10% Centile | Sum | stats::mad")
+  # var(1, 2, 3, 10, 20) = 254.8 / 4 = 63.7
+  y <- tbl_summary(df_small, include = num, statistic = num ~ "{var}", digits = num ~ 1, missing = "no", type = num ~ "continuous")
+  expect_equal(y$table_body$stat_0, "63.7")
+  expect_equal(y$table_styling$footnote_header$footnote[1], "Variance")
 })
 
 test_that("by levels keep factor order, unused levels, and handle NA", {
@@ -129,6 +133,12 @@ test_that("variables of unusual classes are handled", {
   expect_equal(y$table_body$stat_0, "2024-01-02 to 2024-01-31")
   all_na <- tbl_summary(data.frame(x = NA_real_, y = c(NA, NA)), include = c(x, y))$table_body
   expect_equal(all_na$stat_0, c("NA (NA, NA)", "2", "0 (NA%)", "2"))
+  all_na_cont <- tbl_summary(data.frame(x = c(NA_real_, NA_real_)), type = x ~ "continuous", missing = "no")
+  expect_equal(all_na_cont$table_body$stat_0, "NA (NA, NA)")
+  # a class with no summary rule of its own is tabulated
+  cplx <- tbl_summary(data.frame(z = complex(real = 1:3, imaginary = 0)), include = z)$table_body
+  expect_equal(cplx$label, c("z", "1+0i", "2+0i", "3+0i"))
+  expect_equal(cplx$stat_0[-1], rep("1 (33%)", 3))
   expect_snapshot(w <- tbl_summary(data.frame(x = NA_real_), statistic = x ~ "{min}"))
 })
 
@@ -139,6 +149,40 @@ test_that("tbl_summary() accepts strings, external vectors and negative selectio
   expect_equal(unique(tbl_summary(trial, by = "trt", include = -c(death, ttdeath, marker, stage, response))$table_body$variable), c("age", "grade"))
   expect_equal(tbl_summary(trial, by = trt, include = c(trt, age))$inputs$include, "age")
   expect_s3_class(tbl_summary(trial, include = c(age, grade), by = NULL), "tbl_summary")
+})
+
+test_that("non-syntactic column names work throughout", {
+  d <- data.frame(
+    `my var` = c(1, 2, 3, 10, NA), `2020` = c("a", "a", "b", "b", "b"), `x&y` = c("p", "p", "q", "q", "q"),
+    check.names = FALSE
+  )
+  x <- tbl_summary(d, by = `2020`, include = c(`my var`, `x&y`), type = `my var` ~ "continuous",
+                   label = list(`my var` ~ "My variable"), statistic = list(`x&y` ~ "{n}/{N}"))
+  b <- x$table_body
+  expect_equal(unique(b$variable), c("my var", "x&y"))
+  expect_equal(b$label, c("My variable", "Unknown", "x&y", "p", "q"))
+  expect_equal(b$stat_1, c("1.50 (1.00, 2.00)", "0", NA, "2/2", "0/2"))
+  expect_equal(b$stat_2, c("6.50 (3.00, 10.00)", "1", NA, "0/3", "3/3"))
+  expect_equal(x$table_styling$header$label[x$table_styling$header$column == "stat_1"], "**a**  \nN = 2")
+  y <- tbl_summary(d, include = "my var", by = "2020", type = list("my var" = "continuous"))
+  expect_equal(y$table_body$stat_1[1], "1.50 (1.00, 2.00)")
+  merged <- modify_column_merge(x, pattern = "{stat_1} / {stat_2}", rows = row_type != "label") |>
+    modify_header(stat_1 = "**{level} & b**")
+  expect_equal(as.data.frame(merged, col_labels = FALSE)$stat_1, c("1.50 (1.00, 2.00)", "0 / 1", NA, "2/2 / 0/3", "0/2 / 3/3"))
+  expect_equal(names(as.data.frame(merged))[2], "**a & b**")
+  expect_equal(add_n(x)$table_body$n[1], "4")
+})
+
+test_that("a by variable with a single level gives one column and no test", {
+  d <- data.frame(g = rep("only", 5), v = c(1, 2, 3, 4, 5), f = c("u", "u", "v", "v", "v"))
+  x <- tbl_summary(d, by = g, type = v ~ "continuous")
+  expect_equal(cols_to_show(x), c("label", "stat_1"))
+  h <- x$table_styling$header
+  expect_equal(h$label[h$column == "stat_1"], "**only**  \nN = 5")
+  expect_equal(h$modify_stat_p[h$column == "stat_1"], 1)
+  expect_equal(x$table_body$stat_1, c("3.00 (2.00, 4.00)", NA, "2 (40%)", "3 (60%)"))
+  expect_snapshot(y <- add_p(x))
+  expect_true(all(is.na(y$table_body$p.value)))
 })
 
 test_that("tbl_summary() styling defaults match gtsummary", {

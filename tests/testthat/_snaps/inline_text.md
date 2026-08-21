@@ -73,8 +73,47 @@
 ---
 
     Code
+      inline_text(tbl, variable = grade, level = "IV", column = "Drug A", pattern = "{n}")
+    Condition
+      Error:
+      ! The `level` argument must be one of "I", "II", "III".
+
+---
+
+    Code
+      inline_text(tbl, variable = grade, level = "II", column = "label", pattern = "{n}")
+    Condition
+      Error:
+      ! The structure of this table does not support the `pattern` and `column` arguments both being specified for column "label".
+
+---
+
+    Code
+      inline_text(tbl, variable = age, level = "II", column = "Drug A", pattern = "{median}")
+    Condition
+      Error:
+      ! Column "stat_1" has no levels for variable "age"; drop the `level` argument.
+
+---
+
+    Code
       inline_text(mtcars, variable = mpg)
     Condition
       Error:
       ! The `x` argument must be an object created by a table function such as `tbl_summary()`, not <data.frame>.
+
+---
+
+    Code
+      out <- inline_text(doubled, variable = age, column = "Drug A")
+    Message
+      Variable "age" is not unique in the table, so the cell you wish to display may not be accessible.
+
+---
+
+    Code
+      inline_text(duplicated_level, variable = grade, level = "II", column = "Drug A")
+    Condition
+      Error:
+      ! Criteria must select exactly one row.
 

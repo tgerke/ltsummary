@@ -18,22 +18,36 @@ test_that("print() writes the HTML into the document while knitting", {
   expect_match(paste(out, collapse = "\n"), "window.LT", fixed = TRUE)
 })
 
-test_that("format() returns the HTML", {
+test_that("format() returns the HTML, as a fragment or a page, with or without assets", {
   x <- tbl_summary(trial, include = age)
   html <- format(x, assets = FALSE)
   expect_type(unclass(html), "character")
   expect_match(html, "<script>", fixed = TRUE)
   expect_match(html, "Characteristic", fixed = TRUE)
+  expect_match(html, "60 (53, 68)", fixed = TRUE)
   expect_false(grepl("lt.js", html, fixed = TRUE))
+  expect_false(grepl("<html", html, fixed = TRUE))
+  # the default inlines lt's CSS and JavaScript; inline_assets = FALSE links them
+  expect_match(format(x), "^<style>")
+  expect_match(format(x, inline_assets = FALSE), "^<link rel=\"stylesheet\"")
+  expect_match(format(x, fragment = FALSE), "^<!DOCTYPE html><html>")
 })
 
 test_that("knit_print(), record_print(), and pkgdown_print() methods return renderable output", {
   skip_if_not_installed("knitr")
   x <- tbl_summary(trial, include = age)
-  expect_s3_class(knitr::knit_print(x), "knit_asis")
+  kp <- knitr::knit_print(x)
+  expect_s3_class(kp, "knit_asis")
+  expect_match(as.character(kp), "60 (53, 68)", fixed = TRUE)
+  expect_match(as.character(kp), "window.LT", fixed = TRUE)
+  rp <- xfun::record_print(x)
+  expect_s3_class(rp, "record_asis")
+  expect_match(paste(rp, collapse = "\n"), "60 (53, 68)", fixed = TRUE)
   out <- pkgdown_print.ltsummary(x)
   expect_s3_class(out, "html")
   expect_true(isTRUE(attr(out, "html")))
+  expect_match(as.character(out), "^<div style=\"font-family: var\\(--bs-body-font-family")
   expect_match(as.character(out), "<script>", fixed = TRUE)
+  expect_match(as.character(out), "</div>$")
   expect_invisible(pkgdown_print.ltsummary(x, visible = FALSE))
 })

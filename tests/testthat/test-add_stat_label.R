@@ -12,6 +12,7 @@ test_that("add_stat_label() appends labels to the variable label by default", {
   expect_equal(df$label, c("Age, Median (Q1, Q3)", "Unknown", "Grade, n (%)", "I", "II", "III", "Tumor Response, n (%)", "Unknown"))
   expect_equal(nrow(finalize_styling(x)$footnote_header), 0L)
   expect_equal(names(x$call_list), c("tbl_summary", "add_stat_label"))
+  expect_snapshot(snap_body(x))
 })
 
 test_that("add_stat_label(location = 'column') adds a visible column", {

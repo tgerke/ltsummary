@@ -25,6 +25,9 @@ test_that("add_p() adds p-values with the default tests", {
   expect_equal(as.data.frame(x, col_labels = FALSE)$p.value[1], style_pvalue(wilcox.test(age ~ trt, data = trial)$p.value))
   expect_equal(names(x$stats), c("tbl_summary", "add_p"))
   expect_equal(names(x$call_list), c("tbl_summary", "add_p"))
+  # the Hodges-Lehmann interval from wilcox.test() is found numerically, so
+  # its last digits are not portable and are left out of the snapshot
+  expect_snapshot(snap_body(modify_table_body(x, function(b) b[setdiff(names(b), c("estimate", "conf.low", "conf.high"))])))
 })
 
 test_that("add_p() picks Kruskal-Wallis for 3+ groups and Fisher's test for sparse tables", {
@@ -89,6 +92,13 @@ test_that("custom test functions are supported", {
   expect_equal(z$table_body$p.value[1], 0.5)
   expect_equal(z$table_body$estimate[1], 1)
   expect_equal(nrow(finalize_styling(z)$footnote_header), 2L)
+  with_se <- function(data, variable, by, ...) data.frame(p.value = 0.5, estimate = 1.2345, std.error = 0.56789)
+  w <- add_p(tbl, include = age, test = age ~ with_se)
+  h <- w$table_styling$header
+  expect_equal(h$label[h$column == "std.error"], "**SE**")
+  expect_true(h$hide[h$column == "std.error"])
+  expect_equal(as.data.frame(modify_column_unhide(w, std.error), col_labels = FALSE)$std.error[1], "0.568")
+  expect_equal(finalize_styling(modify_column_unhide(w, std.error))$abbreviation$abbreviation, "SE = Standard Error")
 })
 
 test_that("paired tests use the group argument", {
@@ -99,12 +109,13 @@ test_that("paired tests use the group argument", {
   )
   x <- tbl_summary(paired, by = time, include = c(score, resp)) |>
     add_p(group = id, test = list(score ~ "paired.t.test", resp ~ "mcnemar.test"))
-  wide_pre <- paired[paired$time == "post", ]
-  wide_post <- paired[paired$time == "pre", ]
-  expect_equal(x$table_body$p.value[1], t.test(wide_pre$score, wide_post$score, paired = TRUE)$p.value)
-  expect_equal(x$table_body$p.value[2], mcnemar.test(table(wide_pre$resp, wide_post$resp))$p.value)
+  # by levels sort alphabetically, so "post" is the first sample of the pair
+  wide_post <- paired[paired$time == "post", ]
+  wide_pre <- paired[paired$time == "pre", ]
+  expect_equal(x$table_body$p.value[1], t.test(wide_post$score, wide_pre$score, paired = TRUE)$p.value)
+  expect_equal(x$table_body$p.value[2], mcnemar.test(table(wide_post$resp, wide_pre$resp))$p.value)
   y <- tbl_summary(paired, by = time, include = score) |> add_p(group = id, test = score ~ "paired.wilcox.test")
-  expect_equal(y$table_body$p.value[1], wilcox.test(wide_pre$score, wide_post$score, paired = TRUE)$p.value)
+  expect_equal(y$table_body$p.value[1], wilcox.test(wide_post$score, wide_pre$score, paired = TRUE)$p.value)
   # a test that cannot run is reported and leaves NA, as in gtsummary
   expect_snapshot(w <- tbl_summary(paired, by = time, include = score) |> add_p(test = score ~ "paired.t.test"))
   expect_true(is.na(w$table_body$p.value[1]))
@@ -123,6 +134,11 @@ test_that("warnings and errors from tests are reported and leave NA p-values", {
   bad_shape <- function(data, variable, by, ...) data.frame(p.value = c(0.1, 0.2))
   expect_snapshot(z <- add_p(tbl, include = age, test = age ~ bad_shape))
   expect_true(is.na(z$table_body$p.value[1]))
+  no_p <- function(data, variable, by, ...) stop("nothing to report")
+  expect_snapshot(v <- add_p(tbl, include = age, test = age ~ no_p))
+  expect_true(is.na(v$table_body$p.value[1]))
+  expect_equal(v$stats$add_p$error, "nothing to report")
+  expect_equal(v$stats$add_p$stat_name, "p.value")
 })
 
 test_that("all_tests() selects variables by the test used", {

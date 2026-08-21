@@ -93,6 +93,22 @@ test_that("style_ratio() matches gtsummary", {
     c("0.12", "1.0", "1.00", "1.01", "9.95", "10.5", "99.5", "123", "123")
   )
   expect_equal(style_ratio(c(-0.5, -2.345, NA)), c("-0.50", "-2.35", NA))
+  # reference values from gtsummary 2.5.1
+  expect_equal(
+    style_ratio(c(0.1234, 0.9949, 1.005, 12.345, 1234.5, NA), digits = 3, prefix = "[", suffix = "]", na = "n/a"),
+    c("[0.123]", "[0.995]", "[1.005]", "[12.35]", "[1,235]", "n/a")
+  )
+  expect_equal(style_ratio(c(0.5, 1234.5), big.mark = " ", decimal.mark = ","), c("0,50", "1 235"))
+  expect_equal(style_ratio(c(0.5, 1234.5), digits = 1), c("0.5", "1,235"))
+})
+
+test_that("the marks fall back to OutDec when no option is set", {
+  withr::local_options(OutDec = ",", ltsummary.decimal.mark = NULL, ltsummary.big.mark = NULL)
+  # reference values from gtsummary 2.5.1 under options(OutDec = ","); the
+  # big mark is a thin space (U+2009)
+  expect_equal(style_number(c(1234.5, 0.5), digits = 1), c("1\u2009234,5", "0,5"))
+  expect_equal(style_sigfig(1234.5), "1\u2009235")
+  expect_equal(style_ratio(0.123), "0,12")
 })
 
 test_that("label_style_*() factories forward their settings", {
@@ -102,4 +118,19 @@ test_that("label_style_*() factories forward their settings", {
   expect_equal(label_style_sigfig(digits = 3)(1.005), "1.01")
   expect_equal(label_style_ratio()(10.5), "10.5")
   expect_equal(label_style_number(scale = 100, suffix = "%")(0.256), "26%")
+  # reference values from gtsummary 2.5.1
+  expect_equal(label_style_ratio(digits = 3, prefix = "<", suffix = ">", na = "-")(c(0.1234, 1.005, NA)), c("<0.123>", "<1.005>", "-"))
+  expect_equal(
+    label_style_sigfig(digits = 3, scale = 10, big.mark = " ", decimal.mark = ",", prefix = "~", suffix = "!", na = "-")(c(123.456, 0.0049, NA)),
+    c("~1 235!", "~0,049!", "-")
+  )
+  expect_equal(label_style_number(digits = 2, big.mark = ".", decimal.mark = ",", prefix = "$", na = "-")(c(1234.567, NA)), c("$1.234,57", "-"))
+  expect_equal(
+    label_style_percent(digits = 1, prefix = "~", big.mark = " ", decimal.mark = ",", na = "-")(c(0.12345, 12.3456, NA)),
+    c("~12,3", "~1 234,6", "-")
+  )
+  expect_equal(label_style_pvalue(digits = 2, big.mark = " ", decimal.mark = ",", na = "-")(c(0.0234, NA)), c("0,023", "-"))
+  expect_equal(style_percent(c(0.12345, 0.5), prefix = "~", big.mark = " ", decimal.mark = ","), c("~12", "~50"))
+  expect_equal(style_sigfig(c(1234.5678, 0.5), big.mark = " ", decimal.mark = ",", prefix = "(", suffix = ")"), c("(1 235)", "(0,50)"))
+  expect_equal(style_pvalue(c(0.0234, 0.5), big.mark = " ", decimal.mark = ","), c("0,023", "0,5"))
 })

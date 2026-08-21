@@ -1,4 +1,4 @@
-# bold_p() bolds p-values below the threshold
+# bold_p() bolds p-values at or below the threshold
 
     Code
       bold_p(tbl, t = 2)
@@ -26,6 +26,14 @@
 
     Code
       modify_bold(tbl, columns = label)
+    Condition
+      Error:
+      ! The `rows` argument is required; use `rows = TRUE` for every row.
+
+---
+
+    Code
+      modify_italic(tbl, columns = label)
     Condition
       Error:
       ! The `rows` argument is required; use `rows = TRUE` for every row.

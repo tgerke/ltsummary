@@ -16,6 +16,8 @@ test_that("modify_header() sets labels, unhides columns, and substitutes stats",
 
 test_that("modify_header() validates its input", {
   expect_snapshot(modify_header(tbl, label = 1), error = TRUE)
+  # gtsummary 2.5.1 also ignores a header for a column that does not exist:
+  # modify_header(tbl, nope = "x") returns the table unchanged, silently
   expect_identical(modify_header(tbl, nope = "x")$table_styling, tbl$table_styling)
   expect_snapshot(modify_header(tbl, label = "{nope}"), error = TRUE)
   expect_snapshot(modify_header(tbl, label = "x", text_interpret = "latex"), error = TRUE)
@@ -36,6 +38,9 @@ test_that("modify_spanning_header() and remove_spanning_header() record spanners
   expect_equal(f$spanning_header$column, "stat_1")
   z <- modify_spanning_header(x, stat_1 ~ NA)
   expect_equal(finalize_styling(z)$spanning_header$column, "stat_2")
+  html <- modify_spanning_header(tbl, all_stat_cols() ~ "<u>Arms</u>", text_interpret = "html")
+  expect_equal(unique(finalize_styling(html)$spanning_header$text_interpret), "html")
+  expect_equal(as.character(as_lt(html, return_calls = TRUE)$lt_spanner$label), "<u>Arms</u>")
   expect_message(
     lvl2 <- modify_spanning_header(x, all_stat_cols() ~ "Top", level = 2L),
     "single row of spanning headers"
@@ -53,5 +58,7 @@ test_that("modify_spanning_header() and remove_spanning_header() record spanners
 test_that("show_header_names() lists columns and their stats", {
   expect_snapshot(show_header_names(tbl))
   expect_snapshot(show_header_names(tbl, show_hidden = TRUE))
-  expect_invisible(show_header_names(tbl))
+  out <- capture.output(res <- withVisible(show_header_names(tbl)))
+  expect_false(res$visible)
+  expect_match(out[1], "^ Column Name Header")
 })

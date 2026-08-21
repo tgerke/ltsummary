@@ -25,7 +25,51 @@ test_that("as_lt() returns an lt table built from named calls", {
     c("lt", "lt_label", "lt_align", "lt_align_2", "lt_spanner", "lt_header", "lt_footnote",
       "lt_footnote_2", "lt_note", "lt_note_2", "lt_indent", "lt_style", "lt_style_2")
   )
-  expect_snapshot(cat(format(tbl, assets = FALSE)))
+  expect_snapshot(snap_lt(x))
+})
+
+test_that("each styling feature reaches the lt spec", {
+  x <- tbl_summary(trial, by = trt, include = c(age, grade), missing = "no")
+  # spanner footnote, a footnote on a spanner that exists
+  expect_snapshot(snap_lt(
+    modify_spanning_header(x, all_stat_cols() ~ "**Arm**") |>
+      modify_footnote_spanning_header("Randomized", columns = stat_1) |>
+      modify_column_hide(stat_2),
+    include = c(lt_spanner, starts_with("lt_footnote"))
+  ))
+  # missing symbol and merged columns are applied to the data, not as ops
+  merged <- add_p(x) |>
+    modify_column_unhide(statistic) |>
+    modify_column_merge("{statistic} ({p.value})", rows = !is.na(statistic)) |>
+    modify_missing_symbol("—", columns = statistic, rows = row_type == "level")
+  expect_snapshot(snap_lt(merged, include = lt_label))
+  # html and verbatim text, and a stylesheet
+  expect_snapshot(snap_lt(
+    modify_header(x, label = "<em>Variable</em>", text_interpret = "html") |>
+      modify_footnote_header("**not markdown**", columns = stat_1, text_interpret = "none") |>
+      modify_source_note("<b>raw</b>", text_interpret = "html") |>
+      modify_abbreviation("N = number", text_interpret = "none"),
+    include = c(lt_label, starts_with("lt_footnote"), starts_with("lt_note"), lt_css),
+    css = "https://example.com/tables.css"
+  ))
+})
+
+test_that("labels with HTML characters are escaped once", {
+  d <- data.frame(`x&y` = c("p<q", "p<q", "r"), check.names = FALSE)
+  attr(d$`x&y`, "label") <- "Less < more & co"
+  x <- tbl_summary(d, include = `x&y`) |>
+    modify_header(stat_0 = "**N = {N} & co**") |>
+    modify_caption("Cap <i>tion</i> & co") |>
+    modify_footnote_header("a < b", columns = stat_0)
+  spec <- format(as_lt(x), assets = FALSE)
+  # body cells are raw: lt escapes them when it renders
+  expect_equal(as_lt(x)$data$label, c("Less < more & co", "p<q", "r"))
+  expect_equal(lengths(regmatches(spec, gregexpr("N = 3 &amp; co", spec, fixed = TRUE))), 1L)
+  expect_false(grepl("&amp;amp;", spec, fixed = TRUE))
+  expect_true(grepl("Cap &lt;i&gt;tion&lt;/i&gt; &amp; co", spec, fixed = TRUE))
+  expect_true(grepl("a &lt; b", spec, fixed = TRUE))
+  html <- modify_caption(x, "Cap <i>tion</i>", text_interpret = "html")
+  expect_true(grepl("Cap <i>tion</i>", format(as_lt(html), assets = FALSE), fixed = TRUE))
 })
 
 test_that("as_lt() include= subsets the calls and css= adds a stylesheet", {

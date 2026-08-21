@@ -23,6 +23,15 @@
       The following warnings were returned during `tbl_summary()`:
       * For variable "x" and "min" statistic: no non-missing arguments to min; returning Inf
 
+# a by variable with a single level gives one column and no test
+
+    Code
+      y <- add_p(x)
+    Message
+      The following errors were returned during `add_p()`:
+      * For variable "v": all observations are in the same group
+      * For variable "f": 'x' and 'y' must have at least 2 levels
+
 # tbl_summary() styling defaults match gtsummary
 
     Code

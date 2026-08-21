@@ -114,6 +114,13 @@ test_that("add_overall(), add_n(), and add_stat_label() match gtsummary", {
     add_overall(lt_tbl) |> add_n() |> add_stat_label(),
     gtsummary::add_overall(gt_tbl) |> gtsummary::add_n() |> gtsummary::add_stat_label()
   )
+  expect_parity(
+    add_stat_label(lt_tbl, label = list(grade ~ NA_character_)),
+    gtsummary::add_stat_label(gt_tbl, label = list(grade ~ NA_character_))
+  )
+  sorted_lt <- l_summary(gtrial, by = trt, include = c(grade, stage), sort = all_categorical() ~ "frequency")
+  sorted_gt <- g_summary(gtrial, by = trt, include = c(grade, stage), sort = gtsummary::all_categorical() ~ "frequency")
+  expect_parity(add_overall(sorted_lt), gtsummary::add_overall(sorted_gt))
 })
 
 test_that("add_p() p-values and footnotes match gtsummary", {
@@ -154,6 +161,15 @@ test_that("add_p() p-values and footnotes match gtsummary", {
   expect_p_parity(
     add_p(lt_tbl, include = c(age, marker), test = all_continuous() ~ my_test),
     gtsummary::add_p(gt_tbl, include = c(age, marker), test = gtsummary::all_continuous() ~ my_test)
+  )
+  expect_p_parity(
+    add_p(lt_tbl, include = c(grade, response)),
+    suppressMessages(gtsummary::add_p(gt_tbl, include = c(grade, response)))
+  )
+  expect_p_parity(
+    add_p(lt_tbl, test = all_categorical() ~ "chisq.test", test.args = all_tests("chisq.test") ~ list(correct = FALSE)),
+    suppressMessages(gtsummary::add_p(gt_tbl, test = gtsummary::all_categorical() ~ "chisq.test",
+                                      test.args = gtsummary::all_tests("chisq.test") ~ list(correct = FALSE)))
   )
   set.seed(3)
   paired <- data.frame(

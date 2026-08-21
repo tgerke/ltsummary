@@ -1,3 +1,19 @@
+# add_p() adds p-values with the default tests
+
+    Code
+      snap_body(modify_table_body(x, function(b) b[setdiff(names(b), c("estimate",
+        "conf.low", "conf.high"))]))
+    Output
+       variable test_name             var_type    var_label      row_type label          stat_1      stat_2      parameter statistic p.value
+       age      wilcox.test           continuous  Age            label    Age            59 (51, 66) 62 (54, 71) NA        3.699e+03 0.04316
+       age      wilcox.test           continuous  Age            missing  Unknown        4           7           NA               NA      NA
+       grade    chisq.test.no.correct categorical Grade          label    Grade          <NA>        <NA>         2        2.392e+00 0.30250
+       grade    chisq.test.no.correct categorical Grade          level    I              25 (26%)    37 (35%)    NA               NA      NA
+       grade    chisq.test.no.correct categorical Grade          level    II             40 (42%)    43 (41%)    NA               NA      NA
+       grade    chisq.test.no.correct categorical Grade          level    III            30 (32%)    25 (24%)    NA               NA      NA
+       response chisq.test.no.correct dichotomous Tumor Response label    Tumor Response 22 (24%)    24 (24%)     1        3.143e-03 0.95530
+       response chisq.test.no.correct dichotomous Tumor Response missing  Unknown        2           5           NA               NA      NA
+
 # paired tests use the group argument
 
     Code
@@ -39,6 +55,14 @@
     Message
       The following errors were returned during `add_p()`:
       * For variable "age": The test function must return exactly one row.
+
+---
+
+    Code
+      v <- add_p(tbl, include = age, test = age ~ no_p)
+    Message
+      The following errors were returned during `add_p()`:
+      * For variable "age": nothing to report
 
 # add_p() validates its input
 

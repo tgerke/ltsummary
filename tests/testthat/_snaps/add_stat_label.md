@@ -1,3 +1,18 @@
+# add_stat_label() appends labels to the variable label by default
+
+    Code
+      snap_body(x)
+    Output
+       variable var_type    var_label      row_type label          stat_label      stat_1      stat_2     
+       age      continuous  Age            label    Age            Median (Q1, Q3) 59 (51, 66) 62 (54, 71)
+       age      continuous  Age            missing  Unknown        <NA>            4           7          
+       grade    categorical Grade          label    Grade          n (%)           <NA>        <NA>       
+       grade    categorical Grade          level    I              <NA>            25 (26%)    37 (35%)   
+       grade    categorical Grade          level    II             <NA>            40 (42%)    43 (41%)   
+       grade    categorical Grade          level    III            <NA>            30 (32%)    25 (24%)   
+       response dichotomous Tumor Response label    Tumor Response n (%)           22 (24%)    24 (24%)   
+       response dichotomous Tumor Response missing  Unknown        <NA>            2           5          
+
 # add_stat_label() is applied once and validates labels
 
     Code

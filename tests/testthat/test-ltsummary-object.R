@@ -85,6 +85,13 @@ test_that("modify_table_styling() validates its arguments", {
   expect_snapshot(modify_table_styling(mtcars, columns = mpg), error = TRUE)
 })
 
+test_that("modify_table_styling(undo_text_format = TRUE) cancels earlier formatting", {
+  x <- tbl_summary(trial, include = c(age, grade)) |> bold_labels()
+  y <- modify_table_styling(x, columns = label, rows = variable == "grade", text_format = "bold", undo_text_format = TRUE)
+  expect_equal(as.data.frame(y, col_labels = FALSE)$label[c(1, 3)], c("__Age__", "Grade"))
+  expect_equal(nrow(finalize_styling(y)$text_format), 1L)
+})
+
 test_that("finalize_styling() applies last-wins and undo rules", {
   x <- new_ltsummary(body)
   x <- .modify_table_styling(x, "estimate", hide = FALSE)

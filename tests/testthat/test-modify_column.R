@@ -28,6 +28,7 @@ test_that("modify_indent() sets and removes indentation", {
   body <- flatten_table_body(z, indent = TRUE)
   expect_true(all(startsWith(body$stat_1[z$table_body$row_type == "level"], " ")))
   expect_snapshot(modify_indent(tbl, label, indent = -1), error = TRUE)
+  expect_snapshot(print(flatten_table_body(x, indent = TRUE)[, c("label", "stat_1")], right = FALSE, row.names = FALSE))
 })
 
 test_that("modify_column_merge() merges columns and hides the sources", {
@@ -35,25 +36,27 @@ test_that("modify_column_merge() merges columns and hides the sources", {
     modify_column_merge("{statistic} (p = {p.value})", rows = !is.na(statistic))
   expect_equal(cols_to_show(x), c("label", "stat_1", "stat_2", "statistic"))
   df <- as.data.frame(x, col_labels = FALSE)
-  expect_equal(df$statistic[1], paste0(style_sigfig(tbl$table_body$statistic[1], digits = 3), " (p = ", style_pvalue(tbl$table_body$p.value[1]), ")"))
-  expect_true(is.na(df$statistic[2]))
+  expect_equal(df$statistic, c("3,699 (p = 0.043)", NA, "2.39 (p = 0.3)", NA, NA, NA))
   y <- remove_column_merge(x)
   expect_equal(nrow(y$table_styling$cols_merge), 0L)
+  expect_equal(nrow(remove_column_merge(x, columns = statistic)$table_styling$cols_merge), 0L)
+  expect_equal(nrow(remove_column_merge(x, columns = stat_1)$table_styling$cols_merge), 1L)
   z <- modify_column_merge(x, "{statistic} | {p.value}")
   expect_equal(nrow(z$table_styling$cols_merge), 1L)
   expect_equal(z$table_styling$cols_merge$pattern, "{statistic} | {p.value}")
   expect_snapshot(modify_column_merge(tbl, "no braces"), error = TRUE)
   expect_snapshot(modify_column_merge(tbl, "{nope} {p.value}"), error = TRUE)
+  expect_snapshot(print(as.data.frame(x, col_labels = FALSE), right = FALSE, row.names = FALSE))
 })
 
 test_that("modify_fmt_fun(), modify_post_fmt_fun(), and modify_missing_symbol() change cell text", {
   x <- modify_fmt_fun(tbl, p.value = label_style_pvalue(digits = 3))
-  p <- tbl$table_body$p.value[1]
-  expect_equal(as.data.frame(x, col_labels = FALSE)$p.value[1], style_pvalue(p, digits = 3))
+  expect_equal(as.data.frame(x, col_labels = FALSE)$p.value[c(1, 3)], c("0.043", "0.302"))
+  # row-scoped: age keeps the one-digit default ("0.043" either way), grade gets three
   y <- modify_fmt_fun(tbl, p.value = label_style_pvalue(digits = 3), rows = variable == "grade")
-  df <- as.data.frame(y, col_labels = FALSE)
-  expect_equal(df$p.value[1], style_pvalue(p))
-  expect_equal(df$p.value[3], style_pvalue(tbl$table_body$p.value[3], digits = 3))
+  expect_equal(as.data.frame(y, col_labels = FALSE)$p.value[c(1, 3)], c("0.043", "0.302"))
+  w2 <- modify_fmt_fun(tbl, p.value = function(p) sprintf("%.4f", p), rows = variable == "grade")
+  expect_equal(as.data.frame(w2, col_labels = FALSE)$p.value[c(1, 3)], c("0.043", "0.3025"))
   z <- modify_post_fmt_fun(tbl, toupper, columns = label, rows = row_type == "label")
   expect_equal(as.data.frame(z, col_labels = FALSE)$label[1:2], c("AGE", "Unknown"))
   w <- modify_missing_symbol(tbl, "---", columns = all_stat_cols(), rows = row_type == "label")

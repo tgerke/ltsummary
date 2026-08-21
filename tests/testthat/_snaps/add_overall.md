@@ -1,3 +1,18 @@
+# add_overall() adds a stat_0 column matching an unstratified table
+
+    Code
+      snap_body(x)
+    Output
+       variable var_type    var_label      row_type label          stat_0      stat_1      stat_2     
+       age      continuous  Age            label    Age            60 (53, 68) 59 (51, 66) 62 (54, 71)
+       age      continuous  Age            missing  Unknown        11          4           7          
+       grade    categorical Grade          label    Grade          <NA>        <NA>        <NA>       
+       grade    categorical Grade          level    I              62 (31%)    25 (26%)    37 (35%)   
+       grade    categorical Grade          level    II             83 (42%)    40 (42%)    43 (41%)   
+       grade    categorical Grade          level    III            55 (28%)    30 (32%)    25 (24%)   
+       response dichotomous Tumor Response label    Tumor Response 46 (24%)    22 (24%)    24 (24%)   
+       response dichotomous Tumor Response missing  Unknown        7           2           5          
+
 # add_overall() leaves an unstratified table alone and validates input
 
     Code
@@ -20,4 +35,12 @@
     Condition
       Error:
       ! The `x` argument must be an object created by a table function such as `tbl_summary()`, not <data.frame>.
+
+---
+
+    Code
+      add_overall(relabelled)
+    Condition
+      Error:
+      ! An error occurred in `add_overall()`, and the overall statistic cannot be added. Have variable labels changed since the original call to `tbl_summary()`?
 

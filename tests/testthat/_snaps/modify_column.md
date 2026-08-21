@@ -22,6 +22,20 @@
       Error:
       ! The `indent` argument must be a whole number of at least 0.
 
+---
+
+    Code
+      print(flatten_table_body(x, indent = TRUE)[, c("label", "stat_1")], right = FALSE,
+      row.names = FALSE)
+    Output
+       label   stat_1     
+       Age     59 (51, 66)
+       Unknown 4          
+       Grade              
+       I       25 (26%)   
+       II      40 (42%)   
+       III     30 (32%)   
+
 # modify_column_merge() merges columns and hides the sources
 
     Code
@@ -37,6 +51,19 @@
     Condition
       Error:
       ! Column "nope" selected in the `pattern` argument does not exist. Select among "variable", "test_name", "var_type", "var_label", "row_type", "label", "stat_1", "stat_2", "estimate", "parameter", "statistic", "conf.low", "...".
+
+---
+
+    Code
+      print(as.data.frame(x, col_labels = FALSE), right = FALSE, row.names = FALSE)
+    Output
+       label   stat_1      stat_2      statistic        
+       Age     59 (51, 66) 62 (54, 71) 3,699 (p = 0.043)
+       Unknown 4           7           <NA>             
+       Grade   <NA>        <NA>        2.39 (p = 0.3)   
+       I       25 (26%)    37 (35%)    <NA>             
+       II      40 (42%)    43 (41%)    <NA>             
+       III     30 (32%)    25 (24%)    <NA>             
 
 # modify_fmt_fun(), modify_post_fmt_fun(), and modify_missing_symbol() change cell text
 

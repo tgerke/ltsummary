@@ -99,7 +99,7 @@
       sel(c(TRUE, FALSE))
     Condition
       Error:
-      ! A logical selection in the `columns` argument must have length 8, not 1.
+      ! A logical selection in the `columns` argument must have length 8, not 2.
 
 ---
 
@@ -116,4 +116,60 @@
     Condition
       Error:
       ! Error processing the `include` argument. boom
+
+---
+
+    Code
+      sel(age | grade)
+    Condition
+      Error:
+      ! `|` is not supported when selecting columns; use `-` to exclude columns.
+
+---
+
+    Code
+      sel(mixed)
+    Condition
+      Error:
+      ! The `columns` argument cannot mix positive and negative selections.
+
+---
+
+    Code
+      sel(c(mixed))
+    Condition
+      Error:
+      ! The `columns` argument cannot mix positive and negative selections.
+
+---
+
+    Code
+      sel(with_na)
+    Condition
+      Error:
+      ! Positions in the `columns` argument cannot be missing.
+
+---
+
+    Code
+      sel(all_of(20))
+    Condition
+      Error:
+      ! Positions in `all_of()` are out of range.
+
+---
+
+    Code
+      sel(any_of(1))
+    Condition
+      Error:
+      ! The `any_of(x)` argument must be a character vector without missing values.
+
+---
+
+    Code
+      everything()
+    Condition
+      Error:
+      ! `everything()` must be used inside an argument that selects columns.
 

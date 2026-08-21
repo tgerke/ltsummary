@@ -12,13 +12,14 @@ test_that("bold and italic helpers target the right rows", {
   expect_equal(f$text_format$column, c("label", "label"))
 })
 
-test_that("bold_p() bolds p-values below the threshold", {
-  p <- tbl$table_body$p.value
+test_that("bold_p() bolds p-values at or below the threshold", {
   x <- bold_p(tbl, t = 0.9)
-  df <- as.data.frame(x, col_labels = FALSE)
-  expect_equal(df$p.value, ifelse(is.na(p), NA, paste0("__", style_pvalue(p), "__")))
-  y <- bold_p(tbl, t = min(p, na.rm = TRUE) / 2)
-  expect_equal(as.data.frame(y, col_labels = FALSE)$p.value, style_pvalue(p))
+  expect_equal(as.data.frame(x, col_labels = FALSE)$p.value, c("__0.043__", NA, "__0.3__", NA, NA, NA))
+  y <- bold_p(tbl, t = 0.01)
+  expect_equal(as.data.frame(y, col_labels = FALSE)$p.value, c("0.043", NA, "0.3", NA, NA, NA))
+  # the threshold is inclusive: a p-value equal to `t` is bold
+  z <- bold_p(tbl, t = tbl$table_body$p.value[1])
+  expect_equal(as.data.frame(z, col_labels = FALSE)$p.value[c(1, 3)], c("__0.043__", "0.3"))
   expect_snapshot(bold_p(tbl, t = 2), error = TRUE)
   expect_snapshot(bold_p(tbl, q = TRUE), error = TRUE)
   expect_snapshot(bold_p(tbl_summary(trial, include = age)), error = TRUE)
@@ -33,7 +34,10 @@ test_that("modify_bold(), modify_italic(), and the remove_* helpers work on any 
   expect_equal(df$label[1:2], c("Age", "_Unknown_"))
   y <- bold_labels(tbl) |> remove_bold()
   expect_equal(nrow(finalize_styling(y)$text_format), 0L)
+  partial <- bold_labels(tbl) |> remove_bold(columns = label, rows = variable == "age")
+  expect_equal(as.data.frame(partial, col_labels = FALSE)$label[c(1, 3)], c("Age", "__Grade__"))
   expect_snapshot(modify_bold(tbl, columns = label), error = TRUE)
+  expect_snapshot(modify_italic(tbl, columns = label), error = TRUE)
   expect_snapshot(modify_italic(tbl, columns = nope, rows = TRUE), error = TRUE)
 })
 

@@ -15,6 +15,7 @@ test_that("remove_row_type() removes the requested rows", {
   expect_equal(names(v$call_list), c("tbl_summary", "remove_row_type"))
   u <- remove_row_type(tbl, type = "level")
   expect_equal(u$table_body$row_type, c("label", "missing", "label", "label", "missing"))
+  expect_snapshot(snap_body(x))
 })
 
 test_that("styling survives row removal because selectors are predicates", {

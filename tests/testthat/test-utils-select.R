@@ -106,6 +106,26 @@ test_that("eval_select() errors are informative", {
   expect_snapshot(sel(c(TRUE, FALSE)), error = TRUE)
   expect_snapshot(eval_select(quote(all_of(c("age", "nope"))), nms), error = TRUE)
   expect_snapshot(eval_select(quote(stop("boom")), nms, arg = "include"), error = TRUE)
+  expect_snapshot(sel(age | grade), error = TRUE)
+  mixed <- c(1, -2)
+  expect_snapshot(sel(mixed), error = TRUE)
+  expect_snapshot(sel(c(mixed)), error = TRUE)
+  with_na <- c(1, NA)
+  expect_snapshot(sel(with_na), error = TRUE)
+  expect_snapshot(sel(all_of(20)), error = TRUE)
+  expect_snapshot(sel(any_of(1)), error = TRUE)
+  expect_snapshot(everything(), error = TRUE)
+})
+
+test_that("a list of selections is flattened", {
+  expect_equal(sel(list("age", 5)), c("age", "grade"))
+})
+
+test_that("a full-length logical vector selects columns as a mask", {
+  mask <- seq_along(nms) %in% c(1, 3)
+  expect_equal(sel(mask), nms[c(1, 3)])
+  expect_equal(sel(c(mask)), nms[c(1, 3)])
+  expect_equal(sel(c(TRUE, rep(FALSE, length(nms) - 1))), nms[1])
 })
 
 test_that("a column named like a helper does not break the helper", {

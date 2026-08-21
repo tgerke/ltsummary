@@ -51,8 +51,12 @@ test_that("assign_default_values() fills and validates dichotomous values", {
   )
 })
 
+test_that("rep_named() recycles values over names", {
+  expect_equal(rep_named(c("a", "b", "c"), 1:2), c(a = 1L, b = 2L, c = 1L))
+  expect_equal(rep_named(character(), 1), stats::setNames(list(), character()))
+})
+
 test_that("guess_continuous_digits() follows the spread rule", {
-  digits_of <- function(x) attr(guess_continuous_digits(x), "srcref") %||% guess_continuous_digits(x)(1.23456789)
   expect_equal(guess_continuous_digits(c(0.001, 0.002, 0.003))(0.123456), "0.1235")
   expect_equal(guess_continuous_digits(c(0.01, 0.05, 0.09))(0.123456), "0.123")
   expect_equal(guess_continuous_digits(c(1, 5, 9))(0.123456), "0.12")

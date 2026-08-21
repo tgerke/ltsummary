@@ -11,6 +11,7 @@ test_that("add_n() adds the number of non-missing observations", {
   expect_equal(nrow(x$table_styling$footnote_header), 2L)
   expect_equal(names(x$stats), c("tbl_summary", "add_n"))
   expect_equal(names(x$call_list), c("tbl_summary", "add_n"))
+  expect_snapshot(snap_body(x))
 })
 
 test_that("add_n() supports custom statistics, aliases, footnotes and placement", {

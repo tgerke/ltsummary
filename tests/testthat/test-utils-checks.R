@@ -9,6 +9,7 @@ test_that("validators accept valid input invisibly", {
   expect_invisible(check_scalar_integerish(3))
   expect_invisible(check_scalar_integerish(NULL, allow_null = TRUE))
   expect_invisible(check_function(mean))
+  expect_invisible(check_function(NULL, allow_null = TRUE))
 })
 
 test_that("validators name the argument in their messages", {

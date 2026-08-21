@@ -195,7 +195,11 @@ eval_select <- function(expr, names, env = parent.frame(), meta = NULL, data = N
   # tidyselect semantics: elements are applied left to right, a leading
   # negative element starts from everything, so `c(age:grade, -marker)` works
   helpers$c <- function(...) {
-    parts <- lapply(list(...), resolve_pos)
+    dots <- list(...)
+    if (length(dots) && all(vapply(dots, is.logical, logical(1)))) {
+      return(resolve_pos(unlist(dots)))
+    }
+    parts <- lapply(dots, resolve_pos)
     sel <- integer()
     for (i in seq_along(parts)) {
       p <- parts[[i]][parts[[i]] != 0L]

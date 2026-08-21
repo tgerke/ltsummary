@@ -11,6 +11,8 @@
 * `print()` writes the table into the document when called while knitting, so `print(tbl)` in a loop with `results = "asis"` works.
 * `as_lt()` renders a single row of spanning headers, the most lt can show; `modify_spanning_header(level = 2)` stores the header and says so. See [decisions/0009](https://github.com/tgerke/ltsummary/blob/main/decisions/0009-single-spanner-row.md).
 * The parity tests against gtsummary also need broom, which gtsummary's `add_p()` uses; broom is listed in `Suggests` and the tests skip without it.
+* A `modify_footnote_body()` whose `rows` matched no rows made the table fail to render; it is now ignored.
+* A logical vector inside `c()` in a column selection is treated as one mask, so the error for a vector of the wrong length reports that vector's length.
 
 # ltsummary 0.1.0
 

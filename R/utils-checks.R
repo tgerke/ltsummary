@@ -100,14 +100,6 @@ check_function <- function(x, arg = NULL, allow_null = FALSE) {
   invisible(x)
 }
 
-check_not_missing <- function(x, arg = NULL) {
-  arg <- arg_name(arg, deparse1(substitute(x)))
-  if (missing(x)) {
-    abort("The `", arg, "` argument cannot be missing.")
-  }
-  invisible(NULL)
-}
-
 check_ltsummary <- function(x, arg = NULL) {
   arg <- arg_name(arg, deparse1(substitute(x)))
   if (!inherits(x, "ltsummary")) {
