@@ -90,6 +90,7 @@ Other output:
 \code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}},
 \code{\link[=as_lt]{as_lt()}},
 \code{\link[=as_ltsummary]{as_ltsummary()}},
+\code{\link[=inline_text]{inline_text()}},
 \code{\link[=modify_table_body]{modify_table_body()}},
 \code{\link[=print.ltsummary]{print.ltsummary()}}
 }

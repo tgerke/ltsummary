@@ -43,6 +43,7 @@ tbl_summary(trial, by = trt, include = c(age, grade)) |>
 Other output:
 \code{\link[=as_lt]{as_lt()}},
 \code{\link[=as_ltsummary]{as_ltsummary()}},
+\code{\link[=inline_text]{inline_text()}},
 \code{\link[=modify_table_body]{modify_table_body()}},
 \code{\link[=modify_table_styling]{modify_table_styling()}},
 \code{\link[=print.ltsummary]{print.ltsummary()}}
