@@ -1,0 +1,361 @@
+---
+title: "FAQ + gallery"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  eval = TRUE,
+  warning = FALSE,
+  comment = "#>"
+)
+```
+
+Answers to the questions that come up most, each with a table showing the result. The questions follow gtsummary's FAQ; the ones that need functions not yet in ltsummary (`add_difference()`, `add_ci()`, `tbl_merge()`, `tbl_strata()`) are listed at the end with the release they are planned for.
+
+```{r setup, message = FALSE, warning = FALSE}
+library(ltsummary)
+```
+
+<hr>
+
+## Frequently asked questions
+
+Headers, labels and formatting
+
+1. [How do I modify column headers in a table?](#table-header)
+
+1. [How do I add a spanning header to a table?](#table-header)
+
+1. [How do I change variable labels?](#modify-pvalue)
+
+1. [How do I italicize or bold labels in a table?](#table-header)
+
+1. [How do I italicize or bold levels in a table?](#continuous2)
+
+1. [How do I show a statistic label next to each variable?](#stat-label)
+
+1. [How do I present the table with a decimal comma?](#decimal-comma)
+
+Adding and modifying statistics
+
+8. [How do I add the number of observations to a summary table?](#table-header)
+
+1. [How do I show additional summary statistics as a new row?](#continuous2)
+
+1. [How do I report the mean and standard deviation instead of the median?](#mean-sd)
+
+1. [How do I report a statistic that ltsummary does not compute?](#custom-statistic)
+
+1. [How do I change the number of decimal places?](#digits)
+
+1. [How do I show row percentages, or only percentages?](#percent)
+
+1. [How do I include a column for missing values of a grouping variable?](#include-missing)
+
+1. [How do I change the p-value format?](#modify-pvalue)
+
+1. [How do I summarize a numeric variable with few distinct values as continuous?](#type)
+
+1. [How do I show a chosen level of a categorical variable on one row?](#dichotomous)
+
+Statistical tests
+
+18. [How do I use a t-test, or Fisher's exact test, instead of the defaults?](#choose-test)
+
+1. [How do I do a paired t-test or McNemar's test?](#paired-test)
+
+1. [How do I run a test that is not built in?](#custom-test)
+
+<hr>
+
+## Summary tables
+<a id="table-header"></a>
+
+Add a spanning header over the group columns for clarity, and modify the column headers to show the group size. `bold_labels()` formats the labels in bold; `italicize_labels()` is the italic counterpart, and the two combine.
+
+```{r}
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, grade),
+    missing = "no",
+    statistic = all_continuous() ~ "{median} ({p25}, {p75})"
+  ) |>
+  modify_header(all_stat_cols() ~ "**{level}**  \nN = {n} ({style_percent(p)}%)") |>
+  add_n() |>
+  bold_labels() |>
+  modify_spanning_header(all_stat_cols() ~ "**Chemotherapy Treatment**")
+```
+
+<hr>
+<a id="continuous2"></a>
+
+Show continuous summary statistics on multiple lines. The levels are italicized with `italicize_levels()`; `bold_levels()` makes them bold, and both can be used together.
+
+```{r}
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, marker),
+    type = all_continuous() ~ "continuous2",
+    statistic =
+      all_continuous() ~ c("{N_nonmiss}",
+                           "{mean} ({sd})",
+                           "{median} ({p25}, {p75})",
+                           "{min}, {max}"),
+    missing = "no"
+  ) |>
+  italicize_levels()
+```
+
+<hr>
+<a id="modify-pvalue"></a>
+
+Change the function that formats the p-values and update the variable labels. Here the table is split by tumor response, so the response variable is recoded with descriptive levels first.
+
+```{r, message = FALSE}
+trial$response <- factor(trial$response, labels = c("No Tumor Response", "Tumor Responded"))
+
+trial |>
+  tbl_summary(
+    by = response,
+    include = c(age, grade),
+    missing = "no",
+    label = list(age ~ "Patient Age", grade ~ "Tumor Grade")
+  ) |>
+  add_p(pvalue_fun = label_style_pvalue(digits = 2))
+```
+
+<hr>
+<a id="include-missing"></a>
+
+Include the patients with a missing tumor response as a column of their own. `tbl_summary()` drops rows with a missing `by` value, so the missing values become a level first.
+
+```{r}
+trial$response <- addNA(trial$response)
+levels(trial$response)[is.na(levels(trial$response))] <- "Missing Response Status"
+
+trial |>
+  tbl_summary(
+    by = response,
+    include = c(age, grade),
+    label = list(age ~ "Patient Age", grade ~ "Tumor Grade")
+  )
+```
+
+```{r, include = FALSE}
+trial <- ltsummary::trial
+```
+
+<hr>
+<a id="stat-label"></a>
+
+Show the statistic next to each variable label instead of in a footnote, or in a column of its own.
+
+```{r}
+trial |>
+  tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+  add_stat_label(label = all_continuous() ~ "Median (IQR)")
+
+trial |>
+  tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+  add_stat_label(location = "column")
+```
+
+<hr>
+<a id="mean-sd"></a>
+
+Report the mean and standard deviation for the continuous variables, and counts with percentages in the form n / N.
+
+```{r}
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, marker, grade),
+    statistic = list(
+      all_continuous() ~ "{mean} ({sd})",
+      all_categorical() ~ "{n} / {N} ({p}%)"
+    ),
+    missing = "no"
+  )
+```
+
+<hr>
+<a id="custom-statistic"></a>
+
+Any function of one argument can be a statistic: name it in braces. The function is called on the non-missing values of the variable. Here the geometric mean of the marker level and the interquartile range of age are reported, and `add_stat_label()` names them.
+
+```{r}
+geo_mean <- function(x) exp(mean(log(x)))
+
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, marker),
+    statistic = list(age ~ "{median} ({IQR})", marker ~ "{geo_mean}"),
+    missing = "no"
+  ) |>
+  add_stat_label(label = list(age ~ "Median (IQR)", marker ~ "Geometric mean"))
+```
+
+<hr>
+<a id="digits"></a>
+
+Set the number of decimal places per variable, per statistic, or with a formatting function. A vector is matched to the statistics in order; a named list changes one statistic and leaves the others at their defaults.
+
+```{r}
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, marker, grade),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    digits = list(
+      age ~ c(1, 2),
+      marker ~ label_style_sigfig(digits = 3),
+      grade ~ list(p = 1)
+    ),
+    missing = "no"
+  )
+```
+
+<hr>
+<a id="percent"></a>
+
+Report row percentages, and show only the percentage for a dichotomous variable.
+
+```{r}
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(grade, response),
+    percent = "row",
+    statistic = list(grade ~ "{n} ({p}%)", response ~ "{p}%"),
+    digits = response ~ 1,
+    missing = "no"
+  ) |>
+  modify_header(all_stat_cols() ~ "**{level}**") |>
+  modify_footnote_header("Row percentages", columns = all_stat_cols())
+```
+
+<hr>
+<a id="type"></a>
+
+A numeric variable with fewer than ten distinct values is summarized as categorical by default. Set its type to summarize it as continuous; the reverse works as well.
+
+```{r}
+trial$grade_num <- as.integer(trial$grade)
+
+trial |>
+  tbl_summary(
+    include = c(grade_num, age),
+    type = list(grade_num ~ "continuous"),
+    label = list(grade_num ~ "Grade (numeric)")
+  )
+```
+
+<hr>
+<a id="dichotomous"></a>
+
+Show one level of a categorical variable on a single row with the `value` argument, which turns the variable into a dichotomous one.
+
+```{r}
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(grade, stage),
+    value = list(grade ~ "III", stage ~ "T4"),
+    label = list(grade ~ "Grade III", stage ~ "Stage T4")
+  )
+```
+
+<hr>
+<a id="decimal-comma"></a>
+
+Use a decimal comma throughout. When the decimal mark is a comma, the thousands separator defaults to a thin space, as in gtsummary.
+
+```{r}
+options(ltsummary.decimal.mark = ",")
+
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, marker),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  add_p()
+
+options(ltsummary.decimal.mark = NULL)
+```
+
+<hr>
+
+## Statistical tests
+<a id="choose-test"></a>
+
+Choose the tests by variable or by summary type. Arguments are passed to a test with `test.args`; `all_tests()` selects every variable compared with a given test. The [tests reference](../reference/tests.html) lists the built-in tests with the code each one runs.
+
+```{r}
+trial |>
+  tbl_summary(by = trt, include = c(age, marker, grade), missing = "no") |>
+  add_p(
+    test = list(all_continuous() ~ "t.test", all_categorical() ~ "fisher.test"),
+    test.args = all_tests("t.test") ~ list(var.equal = TRUE)
+  )
+```
+
+<hr>
+<a id="paired-test"></a>
+
+Paired t-test and McNemar's test. The data are expected in long format, one row per participant and treatment, with complete pairs only.
+
+```{r}
+# imagine that each patient received Drug A and Drug B: `id` links the two rows
+trial_paired <- trial[c("trt", "marker", "response")]
+trial_paired$id <- ave(seq_len(nrow(trial_paired)), trial_paired$trt, FUN = seq_along)
+
+# delete incomplete pairs first
+trial_paired <- trial_paired[complete.cases(trial_paired), ]
+trial_paired <- trial_paired[trial_paired$id %in% names(which(table(trial_paired$id) == 2)), ]
+
+trial_paired |>
+  tbl_summary(
+    by = trt,
+    include = c(marker, response),
+    label = list(marker ~ "Marker Level (ng/mL)", response ~ "Tumor Response"),
+    missing = "no"
+  ) |>
+  add_p(
+    test = list(marker ~ "paired.t.test", response ~ "mcnemar.test"),
+    group = id
+  )
+```
+
+<hr>
+<a id="custom-test"></a>
+
+Run a test that is not built in by writing a function that returns a list or one-row data frame with a `p.value` element. A `method` element is shown in the footnote. The [tests reference](../reference/tests.html#custom-functions) describes the arguments the function receives.
+
+```{r}
+ansari <- function(data, variable, by, ...) {
+  res <- ansari.test(data[[variable]] ~ as.factor(data[[by]]))
+  list(p.value = res$p.value, method = "Ansari-Bradley test")
+}
+
+trial |>
+  tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
+  add_p(test = all_continuous() ~ ansari)
+```
+
+<hr>
+
+## Not yet available
+
+These gtsummary recipes need functions that are on the ltsummary roadmap:
+
+- the difference between two groups with a confidence interval (`add_difference()`, planned for 0.3.0);
+- a confidence interval around the mean as an extra column (`add_ci()`, planned for 0.3.0);
+- p-values comparing each group with a single reference group, which merges three tables (`tbl_merge()`, planned for 0.4.0);
+- a summary table stratified by a second variable (`tbl_strata()`, planned for 0.4.0);
+- a continuous variable summarized by two categorical variables (`tbl_continuous()`, planned for 0.5.0).

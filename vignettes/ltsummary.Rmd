@@ -17,7 +17,7 @@ ltsummary makes the descriptive tables that clinical reports start with, using t
 library(ltsummary)
 ```
 
-The package ships `trial`, a simulated data set of 200 patients with the same columns as gtsummary's example data: treatment arm, age, a tumour marker, stage, grade, response and survival time.
+The package ships `trial`, a simulated data set of 200 patients with the same columns as gtsummary's example data: treatment arm, age, a tumor marker, stage, grade, response and survival time.
 
 ```{r}
 head(trial)
@@ -25,7 +25,7 @@ head(trial)
 
 ## A first table
 
-`tbl_summary()` summarises every column it is given. Continuous variables get the median and quartiles, categorical variables get counts and percentages, and variables coded 0/1, TRUE/FALSE or yes/no are shown on one line. Column labels come from the `label` attribute of the data when there is one.
+`tbl_summary()` summarizes every column it is given. Continuous variables get the median and quartiles, categorical variables get counts and percentages, and variables coded 0/1, TRUE/FALSE or yes/no are shown on one line. Column labels come from the `label` attribute of the data when there is one.
 
 ```{r}
 tbl_summary(trial, include = c(age, grade, response))
@@ -60,7 +60,7 @@ Statistics are written with the name in braces. Continuous variables can use `{m
 
 The number of decimal places is guessed from the spread of each variable. Pass `digits` to override it with a single number for every statistic, a vector matched to the statistics in order, or a named list such as `list(mean = 1, sd = 2)`. Functions such as `label_style_sigfig()` are accepted too.
 
-`type` changes how a variable is summarised. The usual reason is to show every level of a 0/1 variable, or to summarise a numeric variable with few distinct values as continuous.
+`type` changes how a variable is summarized. The usual reason is to show every level of a 0/1 variable, or to summarize a numeric variable with few distinct values as continuous.
 
 ```{r}
 tbl_summary(
@@ -181,3 +181,7 @@ as_lt(tbl) |>
 ```{r}
 as.data.frame(tbl)[1:4, 1:4]
 ```
+
+## Further reading
+
+The [tbl_summary() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html) goes through every argument with an example, the [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html) covers the formatting functions one by one, the [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html) collects recipes, and the [Quarto and R Markdown article](https://tgerke.github.io/ltsummary/articles/quarto.html) explains the output formats.

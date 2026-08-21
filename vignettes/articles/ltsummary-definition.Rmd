@@ -1,0 +1,341 @@
+---
+title: "Definition of an ltsummary object"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  warning = FALSE,
+  comment = "#>"
+)
+```
+
+This article is for people who want to contribute to ltsummary, or who want to understand the object well enough to modify it for their own needs. For an introduction to the package, start with the [tbl_summary() tutorial](tbl_summary.html).
+
+*The internal structures are documented for information. They may change, and a change to them is not treated as a breaking change.*
+
+## Introduction
+
+Every ltsummary table shares a few characteristics, and the object mirrors gtsummary's on purpose: code that reads `x$table_body` from a gtsummary table reads an ltsummary table unchanged. The example table below is used throughout.
+
+```{r setup, message = FALSE}
+library(ltsummary)
+
+tbl_summary_ex <- trial |>
+  tbl_summary(by = trt, include = c(age, grade, response)) |>
+  add_p() |>
+  bold_labels()
+```
+
+## Structure of an ltsummary object
+
+Every ltsummary object is a list with, at minimum, these elements:
+
+```r
+.$table_body    .$table_styling
+```
+
+A table built by `tbl_summary()` also carries `.$stats`, `.$df_by`, `.$inputs` and `.$call_list`.
+
+```{r}
+names(tbl_summary_ex)
+```
+
+#### table_body
+
+`.$table_body` is the data frame that is printed as the output. To work with every function of the package (the selectors in particular), it must include the columns `"label"`, `"row_type"` and `"variable"`. The `"label"` column is printed and the other two are hidden.
+
+```{r}
+tbl_summary_ex$table_body
+```
+
+The `p.value`, `statistic`, `estimate` and confidence interval columns are numeric; they are formatted when the table is printed, following the instructions in `.$table_styling`.
+
+#### table_styling
+
+`.$table_styling` is a list of data frames describing how `.$table_body` is printed, formatted and styled. The data frames are `header`, `spanning_header`, `footnote_header`, `footnote_body`, `footnote_spanning_header`, `abbreviation`, `source_note`, `text_format`, `indent`, `fmt_missing`, `fmt_fun`, `cols_merge` and `post_fmt_fun`; `caption` and `horizontal_line_above` are single values. Apart from `header`, every data frame is append-only: each `modify_*()` call adds rows, and the rows are resolved in order when the table is printed, so a later instruction for the same cells wins.
+
+```{r}
+names(tbl_summary_ex$table_styling)
+```
+
+**`header`**
+
+One row per column of `.$table_body`, holding the styling that applies to the whole column or its header.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`hide`", "`align`", "`interpret_label`", "`label`", "`modify_stat_*`"),
+  Description = c(
+    "column name from `.$table_body`",
+    "logical, whether the column is hidden in the output",
+    "alignment of the column, `\"left\"`, `\"right\"` or `\"center\"`",
+    "how the label is interpreted, `\"md\"`, `\"html\"` or `\"none\"`",
+    "header label displayed when the column is shown",
+    "statistics available to `modify_header()` and friends: `modify_stat_level`, `modify_stat_N`, `modify_stat_n`, `modify_stat_p`"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+```{r}
+tbl_summary_ex$table_styling$header
+```
+
+**`spanning_header`**
+
+Spanning headers, one row per column covered. `level` is the row of spanning headers, `1` being closest to the column headers; the current lt release renders level 1 only.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`level`", "`column`", "`spanning_header`", "`text_interpret`", "`remove`"),
+  Description = c(
+    "integer, the level of the spanning header",
+    "column name from `.$table_body`",
+    "the spanning header text",
+    "how the text is interpreted, `\"md\"`, `\"html\"` or `\"none\"`",
+    "logical, whether the spanning header is removed from the column"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+**`footnote_header`**, **`footnote_body`** and **`footnote_spanning_header`**
+
+Footnotes on column headers, on body cells and on spanning headers. `footnote_body` has a `rows` column, and `footnote_spanning_header` a `level` column.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`rows`", "`footnote`", "`text_interpret`", "`replace`", "`remove`"),
+  Description = c(
+    "column name from `.$table_body`",
+    "expression selecting rows of `.$table_body` (body footnotes only)",
+    "the footnote text",
+    "how the text is interpreted, `\"md\"`, `\"html\"` or `\"none\"`",
+    "logical, whether the footnote replaces existing footnotes at the location (`TRUE`) or is added to them (`FALSE`)",
+    "logical, whether every footnote at the location is removed"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+```{r}
+tbl_summary_ex$table_styling$footnote_header
+```
+
+**`abbreviation`**
+
+Abbreviations are added one at a time and coalesced into a single note when the table is rendered. The prefix and separators chosen in `modify_abbreviation()` are stored in `.$table_styling$abbreviation_format`.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`abbreviation`", "`text_interpret`"),
+  Description = c(
+    "optional column name from `.$table_body`; when present, the abbreviation is printed only when the column appears in the rendered table",
+    "the abbreviation, e.g. `\"CI = Confidence Interval\"`",
+    "how the text is interpreted, `\"md\"`, `\"html\"` or `\"none\"`"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+**`source_note`**
+
+Source notes are numbered in the order they are added, which is how `remove_source_note()` refers to them.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`id`", "`source_note`", "`text_interpret`", "`remove`"),
+  Description = c(
+    "integer identifying the source note",
+    "the source note text",
+    "how the text is interpreted, `\"md\"`, `\"html\"` or `\"none\"`",
+    "logical, whether the source note is removed"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+**`text_format`**
+
+Bold and italic styling of cells.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`rows`", "`format_type`", "`undo_text_format`"),
+  Description = c(
+    "column name from `.$table_body`",
+    "expression selecting rows of `.$table_body`",
+    "`\"bold\"` or `\"italic\"`",
+    "logical, whether the formatting is removed rather than added"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+```{r}
+tbl_summary_ex$table_styling$text_format
+```
+
+**`indent`**
+
+Indentation of cells, in spaces. The level and missing rows of a `tbl_summary()` table are indented by 4 spaces in the label column.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`rows`", "`n_spaces`"),
+  Description = c(
+    "column name from `.$table_body`",
+    "expression selecting rows of `.$table_body`",
+    "integer, the number of spaces of indentation"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+**`fmt_missing`**
+
+By default `NA` values are printed as blanks. Rows of `fmt_missing` replace them with a symbol in the selected cells.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`rows`", "`symbol`"),
+  Description = c(
+    "column name from `.$table_body`",
+    "expression selecting rows of `.$table_body`",
+    "string printed in place of `NA`"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+**`fmt_fun`** and **`post_fmt_fun`**
+
+Numeric columns are formatted with the functions in `fmt_fun`. The functions in `post_fmt_fun` run afterwards on the formatted text.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`rows`", "`fmt_fun`"),
+  Description = c(
+    "column name from `.$table_body`",
+    "expression selecting rows of `.$table_body`",
+    "list of formatting functions"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+```{r}
+str(tbl_summary_ex$table_styling$fmt_fun)
+```
+
+**`cols_merge`**
+
+Instructions for merging columns into a single column. The merged text replaces the column named in `column`, which is the first column of the pattern.
+
+```{r, echo = FALSE}
+data.frame(
+  Column = c("`column`", "`rows`", "`pattern`"),
+  Description = c(
+    "column name from `.$table_body`",
+    "expression selecting rows of `.$table_body`",
+    "glue pattern directing how to merge the columns"
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+**`caption`**
+
+A string printed as the table title, with a `"text_interpret"` attribute of `"md"`, `"html"` or `"none"`.
+
+**`horizontal_line_above`**
+
+Reserved for an expression identifying a row above which a horizontal line is drawn. Not used by `tbl_summary()`.
+
+#### The rows column
+
+Every `rows` column holds one-sided formulas. The expression is captured when the `modify_*()` function is called and evaluated in `.$table_body` when the table is printed, so an instruction such as `rows = row_type == "label"` still applies after rows are added or removed. `resolve_rows()` turns each formula into row numbers inside `finalize_styling()`, which also applies the last-wins rule and drops instructions for hidden columns.
+
+```{r}
+tbl_summary_ex$table_styling$text_format$rows
+```
+
+#### stats
+
+In place of the `.$cards` element of a gtsummary object, a `tbl_summary()` table stores its computed statistics in `.$stats`, a list with one long data frame per function that computed something (`tbl_summary`, `add_overall`, `add_n`, `add_p`). The columns are the variable and level, the `by` level, the column of `.$table_body` the statistic feeds, the statistic name, label, value and formatted value, and any warning or error raised while computing it. `inline_text()` and `add_stat_label()` read this element.
+
+```{r}
+head(tbl_summary_ex$stats$tbl_summary, 8)
+```
+
+#### inputs and call_list
+
+`.$inputs` holds the resolved arguments of `tbl_summary()`: the data, the `by` variable, and one named list per formula-list argument, with a value for every included variable. `add_overall()` uses it to rebuild the table without `by`. `.$call_list` records the calls made on the table, in order, which is how `add_stat_label()` knows it has already run.
+
+```{r}
+names(tbl_summary_ex$inputs)
+names(tbl_summary_ex$call_list)
+```
+
+## Constructing an ltsummary object
+
+#### table_body
+
+Start from a data frame with the columns `"label"`, `"row_type"` and `"variable"`. Only `"label"` is printed; `"row_type"` typically decides whether the label is indented, and `"variable"` is used by `inline_text()` and the selectors.
+
+```{r}
+tbl_summary_ex$table_body[c("variable", "row_type", "label")]
+```
+
+The other columns are created by the author and are printed, or not, according to `.$table_styling`.
+
+#### table_styling
+
+A few functions help construct and modify the styling:
+
+1. `as_ltsummary(table_body)` takes a data frame and returns the skeleton of an ltsummary object, with the full `table_styling` list.
+
+1. `update_table_styling()` (internal) re-synchronizes `table_styling` with the columns of `table_body` after columns are added or removed. New columns are hidden by default.
+
+1. `modify_table_styling()` records printing instructions for one or more columns.
+
+1. `modify_table_body()` applies a function to `table_body` and runs `update_table_styling()` afterwards, so the styling stays valid.
+
+A small regression-style table built from scratch:
+
+```{r}
+df <- data.frame(
+  variable = c("age", "grade", "grade", "grade"),
+  row_type = c("label", "label", "level", "level"),
+  label = c("Age", "Grade", "II", "III"),
+  estimate = c(0.12, NA, 1.4, 2.1),
+  p.value = c(0.03, NA, 0.2, 0.001)
+)
+
+as_ltsummary(df) |>
+  modify_header(label = "**Characteristic**", estimate = "**Beta**", p.value = "**p-value**") |>
+  modify_fmt_fun(estimate = label_style_sigfig(), p.value = label_style_pvalue()) |>
+  modify_indent(columns = label, rows = row_type == "level") |>
+  bold_labels()
+```
+
+## Printing an ltsummary object
+
+Every ltsummary object is printed by `print.ltsummary()`. The object is first converted to an lt table with `as_lt()`, which uses `.$table_styling` to build a list of lt calls executed on `.$table_body`, and the lt table is then printed like any other. `as_lt(return_calls = TRUE)` returns the calls.
+
+```{r}
+as_lt(tbl_summary_ex, return_calls = TRUE)[c("lt", "lt_label")]
+```
+
+The conversion is the only place where the package calls lt, so a change in lt's interface is absorbed in one file, `R/as_lt.R`.

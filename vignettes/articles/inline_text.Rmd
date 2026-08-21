@@ -1,0 +1,88 @@
+---
+title: "inline_text() tutorial"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## Introduction
+
+A reproducible report quotes its tables in the text, and the numbers in the text must match the numbers in the table. `inline_text()` returns a formatted statistic from an ltsummary table as a string, so a sentence written with inline R code in a Quarto or R Markdown document updates when the data change.
+
+## Setup
+
+```{r, message = FALSE, warning = FALSE}
+# pak::pak("tgerke/ltsummary")
+library(ltsummary)
+```
+
+The examples use the `trial` data set, `r nrow(trial)` patients who received one of two chemotherapies (Drug A or Drug B), with tumor response and death as the outcomes.
+
+## Inline results from tbl_summary() {#inline_text_tbl_summary}
+
+First build a summary table with `tbl_summary()` (the [tbl_summary() tutorial](tbl_summary.html) covers the function in detail).
+
+```{r}
+tab1 <- tbl_summary(trial, by = trt, include = c(marker, stage))
+tab1
+```
+
+To report the median (Q1, Q3) of the marker level in each group, write the following inline:
+
+> The median (IQR) marker level in the Drug A and Drug B groups are `` `r
+inline_text(tab1, variable = marker, column = "Drug A")` `` and `` `r
+inline_text(tab1, variable = marker, column = "Drug B")` ``, respectively.
+
+Here is how the line appears in the report:
+
+> The median (IQR) marker level in the Drug A and Drug B groups are `r inline_text(tab1, variable = marker, column = "Drug A")` and `r inline_text(tab1, variable = marker, column = "Drug B")`, respectively.
+
+The `column` argument takes a level of the `by` variable, as above, or the name of a column of the table body such as `stat_1`. When the table has an overall column (from `add_overall()`, or a table without `by`), `column` defaults to it.
+
+For a categorical variable, add the `level` argument:
+
+> `` `r
+inline_text(tab1, variable = stage, level = "T1", column = "Drug B")` `` resolves to "`r inline_text(tab1, variable = stage, level = "T1", column = "Drug B")`"
+
+## P-values
+
+After `add_p()`, the p-value of a variable is available through `column = "p.value"`. It is formatted with `pvalue_fun`, which by default prepends "p":
+
+```{r}
+tab2 <- tab1 |> add_p()
+
+inline_text(tab2, variable = marker, column = "p.value")
+inline_text(tab2, variable = stage, column = "p.value", pvalue_fun = label_style_pvalue(digits = 2))
+```
+
+> The marker levels did not differ between arms (`` `r
+inline_text(tab2, variable = marker, column = "p.value")` ``) resolves to "The marker levels did not differ between arms (`r inline_text(tab2, variable = marker, column = "p.value")`)".
+
+## Patterns
+
+A cell shows one arrangement of the statistics computed for it; `pattern` lets you quote them in another. With `column` set, the pattern draws on the statistics behind that cell: those named in `tbl_summary(statistic =)` plus the missing-value counts `N_obs`, `N_miss`, `N_nonmiss`, `p_miss` and `p_nonmiss`.
+
+```{r}
+inline_text(tab1, variable = marker, column = "Drug A", pattern = "{median} ng/mL (IQR {p25} to {p75}), {N_miss} missing")
+inline_text(tab1, variable = stage, level = "T1", column = "Drug B", pattern = "{n} of {N} patients ({p}%)")
+```
+
+The statistics are formatted with the same digits as the table. To quote a statistic that the table does not compute, such as the mean of a variable shown as a median, include it in `tbl_summary(statistic =)`; `inline_text()` refuses statistics it does not have rather than computing them on the side.
+
+Without `column`, the pattern draws on the columns of the table row instead, which is the way to quote both arms and the p-value in one phrase. The p-value sits on the variable's label row, so pair it with `variable` rather than `level`:
+
+```{r}
+inline_text(tab2, variable = marker, pattern = "{stat_1} vs. {stat_2} ({p.value})")
+inline_text(tab2, variable = stage, level = "T4", pattern = "{stat_1} and {stat_2}")
+inline_text(tab2, variable = stage, pattern = "{p.value} across stages")
+```
+
+## Tips
+
+* Variable and column names can be given bare or as strings: `inline_text(tab1, variable = marker, column = "Drug A")` and `inline_text(tab1, variable = "marker", column = stat_1)` are both fine.
+* `inline_text()` reads the formatted table, so changes made with `modify_fmt_fun()` or `tbl_summary(digits =)` carry through to the text.
+* In Quarto, inline code is `` `r knitr::inline_expr("inline_text(...)")` `` with the knitr engine. Keep a table object in a chunk near the top of the document and refer to it throughout the text, so every number comes from one computation.

@@ -2,44 +2,83 @@ url: https://tgerke.github.io/ltsummary/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    articles:
+      text: Articles
+      menu:
+      - text: "tbl_summary() tutorial"
+        href: articles/tbl_summary.html
+      - text: "inline_text() tutorial"
+        href: articles/inline_text.html
+      - text: "Modifier functions"
+        href: articles/modify-functions.html
+      - text: "FAQ + gallery"
+        href: articles/gallery.html
+      - text: "ltsummary + Quarto/R Markdown"
+        href: articles/quarto.html
+      - text: -------
+      - text: "Migrating from gtsummary"
+        href: articles/migrating-from-gtsummary.html
+      - text: "Definition of an ltsummary object"
+        href: articles/ltsummary-definition.html
+
 reference:
-- title: Table builders
+- title: Data summary tables
   contents:
   - tbl_summary
-- title: Add statistics
-  contents:
+  - add_p
   - add_overall
   - add_n
-  - add_p
   - add_stat_label
   - tests
-- title: Modify and format
+- title: Inline reporting
   contents:
-  - modify_header
-  - modify_footnote
-  - modify_abbreviation
-  - modify_caption
-  - modify_column
-  - bold_italicize
-  - remove_row_type
-- title: Style helpers
-  contents:
-  - starts_with("style_")
-  - label_style
-- title: Selecting variables
-  contents:
-  - selectors
-  - syntax
-- title: Output
+  - inline_text
+- title: Output types
   contents:
   - as_lt
   - print.ltsummary
   - as.data.frame.ltsummary
-  - inline_text
-- title: Building blocks
+- title: Style summary tables
+  contents:
+  - modify_header
+  - modify_footnote
+  - modify_source_note
+  - modify_abbreviation
+  - modify_caption
+  - bold_italicize_labels_levels
+  - bold_p
+  - remove_row_type
+- title: Style and format numeric vectors
+  contents:
+  - style_number
+  - style_percent
+  - style_pvalue
+  - style_sigfig
+  - style_ratio
+  - label_style
+- title: Advanced modifiers
+  contents:
+  - modify_table_body
+  - modify_bold_italic
+  - modify_column_hide
+  - modify_column_alignment
+  - modify_fmt_fun
+  - modify_post_fmt_fun
+  - modify_column_merge
+  - modify_indent
+  - modify_missing_symbol
+- title: Select helpers and syntax
+  contents:
+  - select_helpers
+  - syntax
+- title: Construction helpers
   contents:
   - as_ltsummary
-  - modify_table_body
   - modify_table_styling
   - assign_summary_type
   - assign_summary_digits
@@ -48,11 +87,17 @@ reference:
   - trial
 
 articles:
-- title: Get started
+- title: Tutorials
   navbar: ~
   contents:
   - ltsummary
-- title: Coming from gtsummary
+  - articles/tbl_summary
+  - articles/inline_text
+  - articles/modify-functions
+  - articles/gallery
+  - articles/quarto
+- title: Under the hood
   navbar: ~
   contents:
   - articles/migrating-from-gtsummary
+  - articles/ltsummary-definition
