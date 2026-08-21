@@ -25,6 +25,19 @@ test_that("add_stat_label(location = 'column') adds a visible column", {
   expect_equal(y$table_body$stat_label, c("Median (Q1, Q3)", "n (p%)"))
 })
 
+test_that("add_stat_label() blanks a label given as NA_character_, as gtsummary does", {
+  # gtsummary 2.5.1: tbl_summary(trial, include = c(age, grade)) |> add_stat_label(label = grade ~ NA_character_)
+  # gives labels "Age, Median (Q1, Q3)", "Unknown", "Grade", "I", "II", "III"
+  x <- tbl_summary(trial, include = c(age, grade)) |> add_stat_label(label = grade ~ NA_character_)
+  expect_equal(
+    as.data.frame(x, col_labels = FALSE)$label,
+    c("Age, Median (Q1, Q3)", "Unknown", "Grade", "I", "II", "III")
+  )
+  y <- tbl_summary(trial, include = c(age, grade)) |>
+    add_stat_label(location = "column", label = grade ~ NA_character_)
+  expect_equal(y$table_body$stat_label, c("Median (Q1, Q3)", "n", NA, NA, NA, NA))
+})
+
 test_that("add_stat_label() handles continuous2 variables and custom statistics", {
   x <- tbl_summary(trial, include = c(age, marker), type = all_continuous() ~ "continuous2",
                    statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min}, {max}"), missing = "no") |>

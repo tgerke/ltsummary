@@ -1,27 +1,62 @@
 #' Add statistic labels
 #'
-#' Describes the statistics shown for each variable, either appended to the
-#' variable label (`"Age, Median (Q1, Q3)"`) or in a separate column. The
-#' footnote describing the statistics is removed, since the table now carries
-#' that information.
+#' Adds or modifies labels describing the summary statistics presented for
+#' each variable in a [tbl_summary()] table, for example `"Age, Median (Q1, Q3)"`.
+#' Because the table then carries this information, the footnote describing
+#' the statistics is removed.
 #'
 #' @param x (`tbl_summary`)\cr A table created with [tbl_summary()].
-#' @param location (`string`)\cr `"row"` (the default) appends the label to
-#'   the variable label; `"column"` adds a `stat_label` column.
-#' @param label ([formula-list][syntax])\cr Custom labels, e.g.
-#'   `list(age ~ "Median (IQR)")`. For `"continuous2"` variables supply one
-#'   label per statistic line.
+#' @param location (`string`)\cr Where the statistic label goes: `"row"` (the
+#'   default) appends it to the variable label row, and `"column"` adds a
+#'   column with the statistic labels.
+#' @param label ([formula-list][syntax])\cr Updates to the statistic labels,
+#'   e.g. `label = all_categorical() ~ "No. (%)"`. When not specified, the
+#'   default labels are used. For `"continuous2"` variables, pass one label per
+#'   statistic line.
 #' @param ... Not used.
 #'
-#' @return An ltsummary object.
+#' @section Tips:
+#' `add_stat_label(location = "row")` works by adding a column named
+#' `"stat_label"` to `x$table_body` and merging it into the `"label"` column
+#' when the table is printed, so the `label` column itself is unchanged. Code
+#' that matches on `x$table_body$label` keeps working.
+#'
+#' The new column needs a default label for categorical variables, which is
+#' `"n (%)"`. It can be replaced with any text, or blanked with
+#' `NA_character_`; blanking is useful with `location = "row"` to keep the
+#' output for categorical variables identical to the table without
+#' `add_stat_label()`.
+#'
+#' @return A table of class `c("tbl_summary", "ltsummary")`.
 #' @family add statistics
 #' @export
 #' @examples
-#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
-#'   add_stat_label()
+#' tbl <- trial |>
+#'   tbl_summary(by = trt, include = c(age, grade, response))
 #'
-#' tbl_summary(trial, include = c(age, grade)) |>
-#'   add_stat_label(location = "column", label = list(age ~ "Median (IQR)"))
+#' # Example 1 ----------------------------------
+#' # add the statistic to the variable label row
+#' tbl |>
+#'   add_stat_label(
+#'     # update default statistic label for continuous variables
+#'     label = all_continuous() ~ "med. (iqr)"
+#'   )
+#'
+#' # Example 2 ----------------------------------
+#' # add a new column with the statistic labels
+#' tbl |>
+#'   add_stat_label(location = "column")
+#'
+#' # Example 3 ----------------------------------
+#' # one label per line of a continuous2 variable
+#' trial |>
+#'   tbl_summary(
+#'     by = trt,
+#'     include = c(age, grade),
+#'     type = all_continuous() ~ "continuous2",
+#'     statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min} - {max}")
+#'   ) |>
+#'   add_stat_label(label = age ~ c("IQR", "Range"))
 add_stat_label <- function(x, location = c("row", "column"), label = NULL, ...) {
   check_ltsummary(x)
   UseMethod("lts_add_stat_label")
@@ -49,7 +84,8 @@ lts_add_stat_label.tbl_summary <- function(x, location = c("row", "column"), lab
           "vector of length ", length(statistic[[v]]), ", one label per statistic line."
         )
       }
-    } else if (!is.character(label[[v]]) || length(label[[v]]) != 1L || is.na(label[[v]])) {
+    } else if (!is.character(label[[v]]) || length(label[[v]]) != 1L) {
+      # NA_character_ blanks the label, as in gtsummary
       abort("The element of the `label` argument for variable \"", v, "\" must be a string.")
     }
   }
