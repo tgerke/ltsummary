@@ -1,0 +1,57 @@
+tbl <- tbl_summary(trial, by = trt, include = c(age, grade))
+
+test_that("modify_footnote_header() replaces or appends header footnotes", {
+  x <- modify_footnote_header(tbl, "Stats: {level} (n = {n})", columns = all_stat_cols())
+  fh <- finalize_styling(x)$footnote_header
+  expect_equal(fh$column, c("stat_1", "stat_2"))
+  expect_equal(fh$footnote, c("Stats: Drug A (n = 95)", "Stats: Drug B (n = 105)"))
+  y <- modify_footnote_header(tbl, "Also", columns = stat_1, replace = FALSE, text_interpret = "html")
+  fh <- finalize_styling(y)$footnote_header
+  expect_equal(fh$footnote[fh$column == "stat_1"], c("Median (Q1, Q3); n (%)", "Also"))
+  expect_equal(fh$text_interpret[fh$column == "stat_1"], c("md", "html"))
+  expect_equal(names(y$call_list), c("tbl_summary", "modify_footnote_header"))
+  z <- remove_footnote_header(tbl, columns = stat_2)
+  expect_equal(finalize_styling(z)$footnote_header$column, "stat_1")
+  expect_equal(nrow(finalize_styling(remove_footnote_header(tbl))$footnote_header), 0L)
+})
+
+test_that("modify_footnote_body() attaches footnotes to cells", {
+  x <- modify_footnote_body(tbl, "Oldest group", columns = stat_2, rows = variable == "age" & row_type == "label")
+  fb <- finalize_styling(x)$footnote_body
+  expect_equal(fb$column, "stat_2")
+  expect_equal(fb$row_numbers, 1L)
+  expect_equal(fb$footnote, "Oldest group")
+  y <- modify_footnote_body(x, "Second", columns = stat_2, rows = variable == "age" & row_type == "label", replace = FALSE)
+  expect_equal(finalize_styling(y)$footnote_body$footnote, c("Oldest group", "Second"))
+  z <- modify_footnote_body(x, "Replacement", columns = stat_2, rows = variable == "age" & row_type == "label")
+  expect_equal(finalize_styling(z)$footnote_body$footnote, "Replacement")
+  w <- remove_footnote_body(z, columns = stat_2, rows = variable == "age")
+  expect_equal(nrow(finalize_styling(w)$footnote_body), 0L)
+  calls <- as_lt(x, return_calls = TRUE)
+  expect_true(any(grepl("^lt_footnote", names(calls))))
+})
+
+test_that("spanning header footnotes follow the spanner", {
+  x <- modify_spanning_header(tbl, all_stat_cols() ~ "**Treatment**") |>
+    modify_footnote_spanning_header("Randomised 1:1", columns = stat_1)
+  fs <- finalize_styling(x)$footnote_spanning_header
+  expect_equal(fs$footnote, "Randomised 1:1")
+  expect_equal(fs$level, 1L)
+  calls <- as_lt(x, return_calls = TRUE)
+  spanner_fn <- calls[vapply(calls, function(cl) identical(cl[[4]], "spanner"), logical(1))]
+  expect_length(spanner_fn, 1L)
+  expect_equal(as.character(spanner_fn[[1]]$columns), "<strong>Treatment</strong>")
+  y <- remove_footnote_spanning_header(x, columns = stat_1)
+  expect_equal(nrow(finalize_styling(y)$footnote_spanning_header), 0L)
+  z <- modify_footnote_spanning_header(tbl, "Orphan", columns = stat_1)
+  expect_false(any(grepl("spanner", vapply(as_lt(z, return_calls = TRUE), deparse1, character(1)))))
+})
+
+test_that("footnote functions validate their input", {
+  expect_snapshot(modify_footnote_header(tbl, 1, columns = stat_1), error = TRUE)
+  expect_snapshot(modify_footnote_header(tbl, "x", columns = nope), error = TRUE)
+  expect_snapshot(modify_footnote_body(tbl, "x", columns = stat_1), error = TRUE)
+  expect_snapshot(modify_footnote_spanning_header(tbl, "x", columns = stat_1, level = 0), error = TRUE)
+  expect_snapshot(modify_footnote_header(tbl, "{nope}", columns = stat_1), error = TRUE)
+  expect_snapshot(modify_footnote_header(mtcars, "x", columns = mpg), error = TRUE)
+})

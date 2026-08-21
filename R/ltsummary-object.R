@@ -528,6 +528,7 @@ finalize_styling <- function(x) {
   ab <- ab[order(ab$abbreviation), , drop = FALSE]
   rownames(ab) <- NULL
   out$abbreviation <- ab
+  out$abbreviation_format <- ts$abbreviation_format
 
   sn <- ts$source_note[!ts$source_note$remove, , drop = FALSE]
   rownames(sn) <- NULL

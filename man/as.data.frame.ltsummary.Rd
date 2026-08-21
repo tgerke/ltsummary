@@ -24,7 +24,7 @@
 their header labels (\code{TRUE}) or keep the \code{table_body} column names.}
 
 \item{fmt_missing}{(\verb{scalar logical})\cr Whether to replace missing values
-with the symbols set by \code{\link[gtsummary:modify_missing_symbol]{modify_missing_symbol()}}.}
+with the symbols set by \code{\link[=modify_missing_symbol]{modify_missing_symbol()}}.}
 }
 \value{
 A data frame.

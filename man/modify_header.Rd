@@ -68,4 +68,13 @@ tbl |>
 
 show_header_names(tbl)
 }
+\seealso{
+Other modify and format:
+\code{\link{bold_italicize}},
+\code{\link[=modify_abbreviation]{modify_abbreviation()}},
+\code{\link[=modify_caption]{modify_caption()}},
+\code{\link{modify_column}},
+\code{\link{modify_footnote}},
+\code{\link[=remove_row_type]{remove_row_type()}}
+}
 \concept{modify and format}

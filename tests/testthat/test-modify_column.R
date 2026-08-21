@@ -1,0 +1,67 @@
+tbl <- tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p()
+
+test_that("columns can be hidden, shown, and aligned", {
+  x <- modify_column_hide(tbl, stat_2)
+  expect_equal(cols_to_show(x), c("label", "stat_1", "p.value"))
+  y <- modify_column_unhide(tbl, c(statistic, parameter))
+  expect_equal(cols_to_show(y), c("label", "stat_1", "stat_2", "parameter", "statistic", "p.value"))
+  z <- modify_column_alignment(tbl, all_stat_cols(), "right")
+  h <- z$table_styling$header
+  expect_equal(h$align[h$column %in% c("stat_1", "stat_2")], c("right", "right"))
+  expect_equal(names(z$call_list)[3], "modify_column_alignment")
+  expect_snapshot(modify_column_alignment(tbl, stat_1, "middle"), error = TRUE)
+  expect_snapshot(modify_column_hide(tbl, nope), error = TRUE)
+})
+
+test_that("modify_indent() sets and removes indentation", {
+  x <- modify_indent(tbl, label, rows = row_type == "level", indent = 8L)
+  f <- finalize_styling(x)
+  # the default 4-space indent survives on the missing row; level rows move to 8
+  expect_equal(f$indent$n_spaces, c(4L, 8L))
+  expect_equal(f$indent$row_numbers[[1]], which(x$table_body$row_type == "missing"))
+  expect_equal(f$indent$row_numbers[[2]], which(x$table_body$row_type == "level"))
+  calls <- as_lt(x, return_calls = TRUE)
+  expect_equal(c(calls$lt_indent$level, calls$lt_indent_2$level), c(1L, 2L))
+  y <- modify_indent(tbl, label, indent = 0L)
+  expect_equal(nrow(finalize_styling(y)$indent), 0L)
+  z <- modify_indent(tbl, stat_1, rows = row_type == "level", indent = 4L)
+  body <- flatten_table_body(z, indent = TRUE)
+  expect_true(all(startsWith(body$stat_1[z$table_body$row_type == "level"], " ")))
+  expect_snapshot(modify_indent(tbl, label, indent = -1), error = TRUE)
+})
+
+test_that("modify_column_merge() merges columns and hides the sources", {
+  x <- modify_column_unhide(tbl, statistic) |>
+    modify_column_merge("{statistic} (p = {p.value})", rows = !is.na(statistic))
+  expect_equal(cols_to_show(x), c("label", "stat_1", "stat_2", "statistic"))
+  df <- as.data.frame(x, col_labels = FALSE)
+  expect_equal(df$statistic[1], paste0(style_sigfig(tbl$table_body$statistic[1], digits = 3), " (p = ", style_pvalue(tbl$table_body$p.value[1]), ")"))
+  expect_true(is.na(df$statistic[2]))
+  y <- remove_column_merge(x)
+  expect_equal(nrow(y$table_styling$cols_merge), 0L)
+  z <- modify_column_merge(x, "{statistic} | {p.value}")
+  expect_equal(nrow(z$table_styling$cols_merge), 1L)
+  expect_equal(z$table_styling$cols_merge$pattern, "{statistic} | {p.value}")
+  expect_snapshot(modify_column_merge(tbl, "no braces"), error = TRUE)
+  expect_snapshot(modify_column_merge(tbl, "{nope} {p.value}"), error = TRUE)
+})
+
+test_that("modify_fmt_fun(), modify_post_fmt_fun(), and modify_missing_symbol() change cell text", {
+  x <- modify_fmt_fun(tbl, p.value = label_style_pvalue(digits = 3))
+  p <- tbl$table_body$p.value[1]
+  expect_equal(as.data.frame(x, col_labels = FALSE)$p.value[1], style_pvalue(p, digits = 3))
+  y <- modify_fmt_fun(tbl, p.value = label_style_pvalue(digits = 3), rows = variable == "grade")
+  df <- as.data.frame(y, col_labels = FALSE)
+  expect_equal(df$p.value[1], style_pvalue(p))
+  expect_equal(df$p.value[3], style_pvalue(tbl$table_body$p.value[3], digits = 3))
+  z <- modify_post_fmt_fun(tbl, toupper, columns = label, rows = row_type == "label")
+  expect_equal(as.data.frame(z, col_labels = FALSE)$label[1:2], c("AGE", "Unknown"))
+  w <- modify_missing_symbol(tbl, "---", columns = all_stat_cols(), rows = row_type == "label")
+  expect_equal(as.data.frame(w, fmt_missing = TRUE, col_labels = FALSE)$stat_1[3], "---")
+  expect_true(is.na(as.data.frame(w, col_labels = FALSE)$stat_1[3]))
+  expect_equal(as_lt(w)$data$stat_1[3], "---")
+  expect_snapshot(modify_fmt_fun(tbl, p.value = "style_pvalue"), error = TRUE)
+  expect_snapshot(modify_post_fmt_fun(tbl, "toupper", columns = label), error = TRUE)
+  expect_snapshot(modify_missing_symbol(tbl, "---", columns = stat_1), error = TRUE)
+  expect_snapshot(modify_missing_symbol(tbl, 1, columns = stat_1, rows = TRUE), error = TRUE)
+})
