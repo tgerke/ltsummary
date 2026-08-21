@@ -1,6 +1,6 @@
 Package: ltsummary
 Title: Presentation-Ready Summary Tables Rendered with 'lt'
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: 
     person("Travis", "Gerke", , "travisgerke@gmail.com", role = c("aut", "cre", "cph"))
 Description: Builds presentation-ready tables of descriptive statistics
