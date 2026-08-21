@@ -214,7 +214,8 @@ tbl_summary_impl <- function(data, by, include, label, statistic, digits, type, 
     inputs = list(
       data = data, by = by, include = include, label = label, statistic = statistic,
       digits = digits, type = type, value = value, missing = missing,
-      missing_text = missing_text, missing_stat = missing_stat, sort = sort, percent = percent
+      missing_text = missing_text, missing_stat = missing_stat, sort = sort, percent = percent,
+      env = env
     ),
     call_list = list(tbl_summary = call),
     class = "tbl_summary"

@@ -17,14 +17,6 @@
 ---
 
     Code
-      resolve_formula_list(list(~"Age"), nms, arg = "label")
-    Condition
-      Error:
-      ! Formulas in the `label` argument must be two-sided, with the variables on the left and the value on the right, e.g. `age ~ "Age"`.
-
----
-
-    Code
       resolve_formula_list(list(nope ~ "Age"), nms, arg = "label")
     Condition
       Error:

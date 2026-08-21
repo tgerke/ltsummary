@@ -535,3 +535,22 @@ finalize_styling <- function(x) {
   out$caption <- ts$caption
   out
 }
+
+# After columns are added, give every header row the table's total N so the
+# `{N}` placeholder works in any header.
+fill_header_stats <- function(x) {
+  header <- x$table_styling$header
+  total <- header$modify_stat_N[!is.na(header$modify_stat_N)][1]
+  if (!is.na(total)) {
+    header$modify_stat_N[is.na(header$modify_stat_N)] <- total
+  }
+  x$table_styling$header <- header
+  x
+}
+
+# Move one column of a data frame next to another.
+relocate_column <- function(body, column, after = NULL, before = NULL) {
+  cols <- setdiff(names(body), column)
+  pos <- if (!is.null(after)) match(after, cols) else match(before, cols) - 1L
+  body[append(cols, column, after = pos)]
+}

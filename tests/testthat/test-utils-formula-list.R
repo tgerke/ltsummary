@@ -22,6 +22,8 @@ test_that("resolve_formula_list() resolves selectors and strings on the left-han
     list(age = 1, grade = 1)
   )
   expect_equal(resolve_formula_list(list(everything() ~ 2L), nms), list(age = 2L, marker = 2L, grade = 2L))
+  expect_equal(resolve_formula_list(~2L, nms), list(age = 2L, marker = 2L, grade = 2L))
+  expect_equal(resolve_formula_list(list(~"x", age ~ "A"), nms), list(age = "A", marker = "x", grade = "x"))
   expect_equal(resolve_formula_list(list(c(age, marker) ~ c(1, 2)), nms), list(age = c(1, 2), marker = c(1, 2)))
 })
 
@@ -49,7 +51,6 @@ test_that("right-hand sides are evaluated in the formula environment", {
 test_that("resolve_formula_list() rejects malformed input", {
   expect_snapshot(resolve_formula_list("Age", nms, arg = "label"), error = TRUE)
   expect_snapshot(resolve_formula_list(list("Age"), nms, arg = "label"), error = TRUE)
-  expect_snapshot(resolve_formula_list(list(~"Age"), nms, arg = "label"), error = TRUE)
   expect_snapshot(resolve_formula_list(list(nope ~ "Age"), nms, arg = "label"), error = TRUE)
 })
 

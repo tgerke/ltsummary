@@ -21,15 +21,15 @@ resolve_formula_list <- function(x, names, env = parent.frame(), arg = "label",
   for (i in seq_along(x)) {
     el <- x[[i]]
     if (inherits(el, "formula")) {
-      if (length(el) != 3L) {
-        abort(
-          "Formulas in the `", arg, "` argument must be two-sided, with the ",
-          "variables on the left and the value on the right, e.g. `age ~ \"Age\"`."
-        )
+      # a one-sided formula (`~ "x"`) applies to every variable
+      if (length(el) == 2L) {
+        selected <- names
+        value <- eval(el[[2]], envir = environment(el) %||% env)
+      } else {
+        selected <- eval_select(el[[2]], names, env = environment(el) %||% env,
+                                meta = meta, data = data, arg = arg)
+        value <- eval(el[[3]], envir = environment(el) %||% env)
       }
-      selected <- eval_select(el[[2]], names, env = environment(el) %||% env,
-                              meta = meta, data = data, arg = arg)
-      value <- eval(el[[3]], envir = environment(el) %||% env)
       for (nm in selected) out[nm] <- list(value)
     } else if (nzchar(nms[[i]])) {
       if (nms[[i]] %in% names) out[nms[[i]]] <- list(el)

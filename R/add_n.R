@@ -1,0 +1,99 @@
+#' Add a column with the number of observations
+#'
+#' Adds a column with the number of non-missing observations for each
+#' variable (across all `by` levels).
+#'
+#' @param x (`tbl_summary`)\cr A table created with [tbl_summary()].
+#' @param statistic (`string`)\cr Statistic to show, built from `{N_obs}`,
+#'   `{N_miss}`, `{N_nonmiss}`, `{p_miss}` and `{p_nonmiss}` (aliases `{N}`,
+#'   `{n_miss}`, `{n}` and `{p}` are accepted).
+#' @param col_label (`string`)\cr Header of the new column.
+#' @param footnote (`scalar logical`)\cr Whether to add a footnote describing
+#'   the statistic.
+#' @param last (`scalar logical`)\cr Whether to place the column last (`TRUE`)
+#'   or after the label column (`FALSE`, the default).
+#' @param ... Not used.
+#'
+#' @return An ltsummary object with an `n` column.
+#' @family add statistics
+#' @export
+#' @examples
+#' tbl_summary(trial, by = trt, include = c(age, grade)) |>
+#'   add_n()
+#'
+#' tbl_summary(trial, include = c(age, grade)) |>
+#'   add_n(statistic = "{N_nonmiss} ({p_miss}% missing)", footnote = TRUE)
+add_n <- function(x, ...) {
+  check_ltsummary(x)
+  UseMethod("add_n")
+}
+
+#' @rdname add_n
+#' @export
+add_n.tbl_summary <- function(x, statistic = "{N_nonmiss}", col_label = "**N**", footnote = FALSE,
+                              last = FALSE, ...) {
+  updated_call_list <- c(x$call_list, list(add_n = match.call()))
+  check_string(statistic)
+  check_string(col_label)
+  check_scalar_logical(footnote)
+  check_scalar_logical(last)
+  if (missing(col_label)) {
+    col_label <- paste0("**", translate_string("N"), "**")
+  }
+  aliases <- c(N = "N_obs", n_miss = "N_miss", n = "N_nonmiss", p = "p_nonmiss")
+  requested <- extract_braces(statistic)[[1]]
+  if (!length(requested)) {
+    abort(
+      "No statistics found in the `statistic` argument (\"", statistic, "\"). ",
+      "Wrap the statistic name in curly braces, e.g. \"{N_nonmiss}\"."
+    )
+  }
+  unknown <- setdiff(requested, c(missing_stat_names, names(aliases)))
+  if (length(unknown)) {
+    abort(
+      "The following statistics are not valid for the `statistic` argument: ",
+      paste0("\"", unknown, "\"", collapse = ", "), ". Select from ",
+      paste0("\"", missing_stat_names, "\"", collapse = ", "), "."
+    )
+  }
+
+  fmt <- c(
+    rep_named(c("N_obs", "N_miss", "N_nonmiss"), list(label_style_number())),
+    rep_named(c("p_miss", "p_nonmiss"), list(label_style_percent()))
+  )
+  data <- x$inputs$data
+  rows <- list()
+  values <- list()
+  for (v in x$inputs$include) {
+    n_obs <- nrow(data)
+    n_miss <- sum(is.na(data[[v]]))
+    stats <- list(N_obs = n_obs, N_miss = n_miss, N_nonmiss = n_obs - n_miss,
+                  p_miss = n_miss / n_obs, p_nonmiss = (n_obs - n_miss) / n_obs)
+    fmts <- lapply(names(stats), function(nm) fmt[[nm]](stats[[nm]]))
+    names(fmts) <- names(stats)
+    for (nm in names(stats)) {
+      rows[[length(rows) + 1L]] <- list(
+        variable = v, variable_level = NA_character_, group_level = NA_character_, column = "n",
+        context = "missing", stat_name = nm, stat = stats[[nm]], stat_fmt = fmts[[nm]],
+        warning = NA_character_, error = NA_character_
+      )
+    }
+    for (alias in names(aliases)) fmts[[alias]] <- fmts[[aliases[[alias]]]]
+    values[[v]] <- sub_braces(statistic, fmts)
+  }
+  x$stats$add_n <- bind_stat_rows(rows)
+
+  x <- modify_table_body(x, function(body) {
+    body$n <- ifelse(body$row_type == "label", unlist(values[body$variable]), NA_character_)
+    if (last) body else relocate_column(body, "n", after = "label")
+  })
+  x <- fill_header_stats(x)
+  x <- modify_header(x, n = col_label)
+  if (footnote) {
+    labels <- default_stat_labels()
+    for (alias in names(aliases)) labels[[alias]] <- labels[[aliases[[alias]]]]
+    x <- .modify_table_styling(x, "n", footnote = sub_braces(statistic, labels))
+  }
+  x$call_list <- updated_call_list
+  x
+}
