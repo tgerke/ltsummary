@@ -10,13 +10,16 @@ ltsummary builds presentation-ready summary tables with the interface of
 gtsummary, computed in base R and rendered with the lt package.
 
 Start with \code{\link[=tbl_summary]{tbl_summary()}} and add to it with \code{\link[=add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}},
-\code{\link[=add_n]{add_n()}} and \code{\link[=add_stat_label]{add_stat_label()}}. Change the appearance with
+\code{\link[=add_n]{add_n()}} and \code{\link[=add_stat_label]{add_stat_label()}}, or summarize a model with
+\code{\link[=tbl_regression]{tbl_regression()}} and \code{\link[=tbl_uvregression]{tbl_uvregression()}}. Change the appearance with
 \code{\link[=modify_header]{modify_header()}}, \code{\link[=modify_footnote_header]{modify_footnote_header()}}, \code{\link[=bold_labels]{bold_labels()}} and the
 other \verb{modify_*()} functions, quote results in text with \code{\link[=inline_text]{inline_text()}},
 and hand the table to lt with \code{\link[=as_lt]{as_lt()}}.
 
 The \href{https://tgerke.github.io/ltsummary/articles/tbl_summary.html}{tbl_summary() tutorial}
-walks through a complete table, and the
+and the
+\href{https://tgerke.github.io/ltsummary/articles/tbl_regression.html}{tbl_regression() tutorial}
+walk through a complete table each, and the
 \href{https://tgerke.github.io/ltsummary/articles/gallery.html}{FAQ and gallery}
 collects recipes. Users of gtsummary will find the
 \href{https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html}{migration article}

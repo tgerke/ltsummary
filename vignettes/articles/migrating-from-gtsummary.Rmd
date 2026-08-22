@@ -67,6 +67,10 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_column_hide()`, `modify_column_unhide()`, `modify_column_alignment()`, `modify_indent()`, `modify_column_merge()`, `remove_column_merge()`, `modify_fmt_fun()`, `modify_post_fmt_fun()`, `modify_missing_symbol()` | same |
 | `bold_labels()`, `bold_levels()`, `italicize_labels()`, `italicize_levels()`, `bold_p()`, `modify_bold()`, `modify_italic()`, `remove_bold()`, `remove_italic()` | same |
 | `remove_row_type()` | same |
+| `tbl_regression()`, `tbl_uvregression()` | same, for `lm`, `glm` and `coxph` models; other classes through `tidy_fun` or `broom::tidy()` |
+| `add_global_p()`, `add_nevent()`, `add_n()` on regression tables, `add_glance_table()`, `add_glance_source_note()`, `glance_fun_s3()` | same |
+| `add_q()`, `sort_p()`, `filter_p()` | same |
+| `all_interaction()`, `all_intercepts()`, `all_contrasts()` | same |
 | `style_number()`, `style_percent()`, `style_pvalue()`, `style_sigfig()`, `style_ratio()` and the `label_style_*()` factories | same |
 | `all_continuous()`, `all_continuous2()`, `all_categorical()`, `all_dichotomous()`, `all_stat_cols()`, `all_tests()` | same |
 | `inline_text()` | same |
@@ -75,9 +79,9 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-Planned, in this order: `tbl_regression()` and `tbl_uvregression()` for lm, glm and coxph models; `tbl_cross()`, `tbl_survfit()`, `add_difference()` and `add_ci()`; `tbl_stack()`, `tbl_merge()` and `tbl_strata()`; themes.
+Planned, in this order: `tbl_cross()`, `tbl_survfit()`, `add_difference()` and `add_ci()`; `tbl_stack()`, `tbl_merge()` and `tbl_strata()`; `tbl_continuous()` and themes.
 
-Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
+Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders, `add_vif()` (its variance inflation factors come from car), regression models that need lme4, mice or other packages to tidy, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
 
 ## Where behavior differs
 
@@ -86,6 +90,8 @@ Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard
 **Spanning headers.** The current lt release renders a single row of spanning headers. `modify_spanning_header(level = 2)` is accepted and stored, with a message, but only level 1 is shown.
 
 **Markdown.** gtsummary passes header and footnote text through gt's markdown renderer. ltsummary converts a subset: `**bold**`, `_italic_` or `*italic*`, and line breaks. Every default header in gtsummary falls within the subset. For links, code or anything else, pass HTML and set `text_interpret = "html"`; `text_interpret = "none"` shows the text verbatim.
+
+**Regression models.** gtsummary tidies models with broom.helpers; ltsummary tidies `lm`, `glm` and `coxph` models in base R and reproduces broom.helpers' rules for variables, levels, reference rows and interactions. The intervals are the ones broom reports: t-based for `lm`, profile likelihood for `glm` (`stats::confint()`, from MASS on R older than 4.4) and Wald for `coxph`. `add_global_p()` computes `car::Anova(type = "III")`'s tests in base R, and `add_glance_table()` computes `broom::glance()`'s statistics in base R for the three model classes. Other model classes are tidied by `broom::tidy()` when broom is installed, or by a `tidy_fun` you supply, and get one row per coefficient when the class has no model matrix. `tbl_regression()`, `tbl_uvregression()` and `glance_fun_s3()` are plain functions rather than S3 generics, so that gtsummary's generics of the same names keep working when both packages are attached.
 
 **Column selection.** gtsummary uses tidyselect. ltsummary implements the common forms in base R: bare names, strings, `c()` including mixed selections such as `c(age:grade, -marker)`, `-` for exclusion, ranges, character vectors held in a variable, the `all_*()` selectors and `everything()`, `all_of()`, `any_of()`, `starts_with()`, `ends_with()`, `contains()`, `matches()`, `where()` and `last_col()`. Boolean operators (`!`, `&`, `|`) are not supported.
 

@@ -19,6 +19,8 @@ navbar:
       menu:
       - text: "tbl_summary() tutorial"
         href: articles/tbl_summary.html
+      - text: "tbl_regression() tutorial"
+        href: articles/tbl_regression.html
       - text: "inline_text() tutorial"
         href: articles/inline_text.html
       - text: "Modifier functions"
@@ -42,9 +44,23 @@ reference:
   - add_n
   - add_stat_label
   - tests
+- title: Regression model summary tables
+  contents:
+  - tbl_regression
+  - tbl_uvregression
+  - add_global_p
+  - add_n_regression
+  - add_nevent
+  - add_glance_table
+  - glance_fun_s3
+  - global_pvalue_fun
 - title: Inline reporting
   contents:
   - inline_text
+- title: Multiple comparisons and p-values
+  contents:
+  - add_q
+  - sort_p
 - title: Output types
   contents:
   - as_lt
@@ -99,6 +115,7 @@ articles:
   contents:
   - ltsummary
   - articles/tbl_summary
+  - articles/tbl_regression
   - articles/inline_text
   - articles/modify-functions
   - articles/gallery

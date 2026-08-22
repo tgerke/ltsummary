@@ -1,4 +1,17 @@
-# ltsummary (development version)
+# ltsummary 0.2.0
+
+Regression tables, with the interface of gtsummary 2.5.1 and the tidying done in base R.
+
+* `tbl_regression()` summarizes `lm`, `glm` and `coxph` models: estimates, confidence intervals and p-values, with label rows, reference rows and indented levels for categorical variables, interaction terms labelled by their parts, and the `label`, `exponentiate`, `include`, `show_single_row`, `conf.level`, `intercept`, `estimate_fun`, `pvalue_fun`, `tidy_fun`, `add_estimate_to_reference_rows` and `conf.int` arguments. Other model classes are tidied with `broom::tidy()` or a `tidy_fun`. The intervals are the ones broom reports: t-based for `lm`, profile likelihood for `glm`, Wald for `coxph`.
+* `tbl_uvregression()` fits one model per variable, with `y` or `x`, and stacks the results.
+* `add_global_p()` adds one p-value per variable from the type III tests of `car::Anova()`, computed in base R by `global_pvalue_fun()`; `add_n()` and `add_nevent()` add observation and event counts on label or level rows; `add_glance_table()` and `add_glance_source_note()` add model statistics, computed in base R by `glance_fun_s3()` for the three model classes.
+* `add_q()` adds q-values adjusted for multiple comparisons, `sort_p()` and `filter_p()` order and subset a table by p-value; all three work on summary tables too.
+* `inline_text()` gains methods for regression tables, with the `estimate_fun` argument and the pattern `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`.
+* The selectors `all_interaction()`, `all_intercepts()` and `all_contrasts()`; `{N_event}` in headers; `show_header_names()` lists `N_event*` when a table has events.
+* The output of every regression function is checked cell for cell against gtsummary 2.5.1 in the test suite when gtsummary, broom.helpers, car and parameters are installed. See [decisions/0010](https://github.com/tgerke/ltsummary/blob/main/decisions/0010-regression-tidying.md) for the design.
+* gtsummary's authors are credited in the README, `DESCRIPTION` and `LICENSE.md`: ltsummary re-implements the interface they designed, and its documentation follows theirs.
+
+Changes to the descriptive tables since 0.1.0:
 
 * Documentation rewritten to the depth of gtsummary's. Reference pages have argument sections where they help (`tbl_summary()`, `add_p()`, `modify_table_styling()`, `tests`) and numbered examples that render as tables; the reference index follows gtsummary's grouping; six articles were added:
   - the `tbl_summary()` and `inline_text()` tutorials,

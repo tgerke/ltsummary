@@ -83,6 +83,19 @@ inline_text(tbl, variable = age, column = p.value)
 #> [1] "p=0.043"
 ```
 
+Regression models get the same treatment: `tbl_regression()` summarizes
+a fitted `lm`, `glm` or `coxph` model, and `tbl_uvregression()` fits and
+stacks one model per variable.
+
+``` r
+tbl2 <- glm(response ~ age + grade + trt, trial, family = binomial) |>
+  tbl_regression(exponentiate = TRUE) |>
+  add_global_p() |>
+  bold_labels()
+```
+
+<img src="man/figures/README-regression.png" alt="" width="100%" />
+
 `as_lt()` returns the lt object itself, so the lt verbs keep working
 after the ltsummary ones:
 
@@ -94,12 +107,16 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.1 covers descriptive tables:
+Version 0.2 covers descriptive and regression tables:
 
 - `tbl_summary()` with the `by`, `label`, `statistic`, `digits`, `type`,
   `value`, `missing`, `missing_text`, `missing_stat`, `sort`, `percent`
   and `include` arguments;
 - `add_overall()`, `add_n()`, `add_p()` and `add_stat_label()`;
+- `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model
+  with a tidier) and `tbl_uvregression()`, with `add_global_p()`,
+  `add_nevent()`, `add_glance_table()` and `add_glance_source_note()`;
+- `add_q()`, `sort_p()` and `filter_p()`;
 - the `modify_*()` family for headers, spanning headers, footnotes,
   abbreviations, captions, source notes, column visibility, alignment,
   indentation, merging and formatting;
@@ -108,8 +125,8 @@ Version 0.1 covers descriptive tables:
 - the `style_*()` formatters and `inline_text()`;
 - `as_lt()` with print, knitr and data frame methods.
 
-Regression tables, cross tables, survival tables and the
-stack/merge/strata functions come in later releases; the [migration
+Cross tables, survival tables and the stack/merge/strata functions come
+in later releases; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists the order.
 
