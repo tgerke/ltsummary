@@ -76,6 +76,7 @@
 #' @return A table of class `c("tbl_survfit", "ltsummary")`, with the
 #'   `survfit` objects in `x$inputs$x`.
 #' @family survival tables
+#' @family table builders
 #' @seealso [add_p_survfit], [add_n_survfit] and [add_nevent_survfit] for the
 #'   columns that can be added, and [inline_text()] for reporting cells in
 #'   text.

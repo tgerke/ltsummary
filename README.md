@@ -107,12 +107,16 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.2 covers descriptive and regression tables:
+Version 0.3 covers descriptive, cross, survival and regression tables:
 
 - `tbl_summary()` with the `by`, `label`, `statistic`, `digits`, `type`,
   `value`, `missing`, `missing_text`, `missing_stat`, `sort`, `percent`
   and `include` arguments;
-- `add_overall()`, `add_n()`, `add_p()` and `add_stat_label()`;
+- `add_overall()`, `add_n()`, `add_p()`, `add_difference()`, `add_ci()`,
+  `add_stat()` and `add_stat_label()`;
+- `tbl_cross()` with its `add_p()` and `inline_text()` methods;
+- `tbl_survfit()` for `survfit` objects, lists of them, or a data frame,
+  with `add_p()`, `add_n()` and `add_nevent()`;
 - `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model
   with a tidier) and `tbl_uvregression()`, with `add_global_p()`,
   `add_nevent()`, `add_glance_table()` and `add_glance_source_note()`;
@@ -125,8 +129,8 @@ Version 0.2 covers descriptive and regression tables:
 - the `style_*()` formatters and `inline_text()`;
 - `as_lt()` with print, knitr and data frame methods.
 
-Cross tables, survival tables and the stack/merge/strata functions come
-in later releases; the [migration
+The stack/merge/strata functions and `tbl_continuous()` come in later
+releases; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists the order.
 

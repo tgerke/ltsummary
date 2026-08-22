@@ -171,5 +171,12 @@ Other survival tables:
 \code{\link{add_nevent_survfit}},
 \code{\link{add_p_survfit}},
 \code{\link{tbl_survfit_errors}}
+
+Other table builders:
+\code{\link[=tbl_cross]{tbl_cross()}},
+\code{\link[=tbl_regression]{tbl_regression()}},
+\code{\link[=tbl_summary]{tbl_summary()}},
+\code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }
 \concept{survival tables}
+\concept{table builders}

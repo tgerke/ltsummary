@@ -135,12 +135,18 @@ data.frame(
 
 ```{r, echo = FALSE}
 data.frame(
-  Function = c("`add_p()`", "`add_overall()`", "`add_n()`", "`add_stat_label()`"),
+  Function = c(
+    "`add_p()`", "`add_difference()`", "`add_ci()`", "`add_overall()`", "`add_n()`",
+    "`add_stat_label()`", "`add_stat()`"
+  ),
   Description = c(
     "add p-values comparing the groups",
+    "add the difference between two groups, with a confidence interval",
+    "add a confidence interval around each statistic",
     "add a column with the overall statistics",
     "add a column with the number of observations (or missing) for each variable",
-    "add a label describing the statistic shown in each row"
+    "add a label describing the statistic shown in each row",
+    "add a column computed by a function you write"
   ),
   check.names = FALSE
 ) |>
@@ -302,4 +308,4 @@ gtsummary's themes (`set_gtsummary_theme()` and the journal and language themes)
 
 ## What comes next
 
-The [inline_text() tutorial](inline_text.html) shows how to quote the table in the text of a report, the [modifier functions article](modify-functions.html) goes through the formatting functions one by one, and the [FAQ and gallery](gallery.html) collects recipes for common requests.
+The [inline_text() tutorial](inline_text.html) shows how to quote the table in the text of a report, the [modifier functions article](modify-functions.html) goes through the formatting functions one by one, and the [FAQ and gallery](gallery.html) collects recipes for common requests, including cross tables with `tbl_cross()` and survival curves with `tbl_survfit()`.

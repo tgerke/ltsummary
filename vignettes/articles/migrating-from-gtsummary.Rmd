@@ -59,7 +59,10 @@ The functions below exist in both packages with the same arguments. Arguments th
 | gtsummary | ltsummary |
 |---|---|
 | `tbl_summary()` | same |
-| `add_overall()`, `add_n()`, `add_p()`, `add_stat_label()` | same |
+| `add_overall()`, `add_n()`, `add_p()`, `add_stat_label()`, `add_stat()` | same |
+| `add_difference()`, `add_ci()` | same, with the methods that can be computed in base R; see `?tests` and `?add_ci` |
+| `tbl_cross()` and its `add_p()` and `inline_text()` methods | same |
+| `tbl_survfit()` and its `add_p()`, `add_n()`, `add_nevent()` and `inline_text()` methods | same, as one plain function for `survfit` objects, lists and data frames |
 | `modify_header()`, `modify_spanning_header()`, `remove_spanning_header()`, `show_header_names()` | same |
 | `modify_footnote_header()`, `modify_footnote_body()`, `modify_footnote_spanning_header()` and the `remove_footnote_*()` functions | same |
 | `modify_abbreviation()`, `remove_abbreviation()` | same, plus a character vector of abbreviations and `prefix`, `sep1`, `sep2` arguments (from gtsummary's development version) |
@@ -79,9 +82,9 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-Planned, in this order: `tbl_cross()`, `tbl_survfit()`, `add_difference()` and `add_ci()`; `tbl_stack()`, `tbl_merge()` and `tbl_strata()`; `tbl_continuous()` and themes.
+Planned, in this order: `tbl_stack()`, `tbl_merge()` and `tbl_strata()`; `tbl_continuous()`, `add_difference_row()` and themes.
 
-Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders, `add_vif()` (its variance inflation factors come from car), regression models that need lme4, mice or other packages to tidy, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
+Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders, `add_vif()` (its variance inflation factors come from car), the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
 
 ## Where behavior differs
 
@@ -97,7 +100,9 @@ Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard
 
 **Themes and languages.** `set_gtsummary_theme()` and `theme_gtsummary_*()` have no counterpart yet. A few defaults can be set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`, `ltsummary.cat_threshold`, `ltsummary.default_con_type`, `ltsummary.print_engine`); the [tbl_summary() tutorial](tbl_summary.html#options) lists them.
 
-**Adjusted comparisons.** `add_p(adj.vars =)` is not supported, and neither are the tests that need extra packages (`lme4`, `emmeans`, `ancova`). The twelve built-in tests all come from the stats package; see `?tests`.
+**Comparison methods.** The built-in tests come from the stats package, and two of gtsummary's methods are re-implemented in base R: `ancova` (an `lm()` fit, so `add_p(adj.vars =)` and `add_difference(adj.vars =)` work) and `smd`, which reproduces `smd::smd()` including its standard error. The standardized mean difference uses `conf.level`, where gtsummary always reports 95% limits. The methods that need effectsize, emmeans or lme4 are not available; see `?tests` for the full list.
+
+**Survival tables.** `tbl_survfit()` is one function rather than a generic. The formula and data of each `survfit()` call are evaluated where `tbl_survfit()` is called, so a formula stored in a variable works and a data frame local to the calling function is found, where gtsummary evaluates them from its own namespace. `add_n()` counts `sum(x$n)` from the `survfit` object rather than the rows of `model.frame()`, which is the same number unless the call used `subset`.
 
 **Footnote symbols.** gtsummary's development version adds `modify_footnote_symbol()`. lt numbers footnotes itself, so there is no equivalent.
 

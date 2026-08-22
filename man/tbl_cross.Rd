@@ -95,5 +95,12 @@ trial |>
 
 Other cross tables:
 \code{\link{add_p_cross}}
+
+Other table builders:
+\code{\link[=tbl_regression]{tbl_regression()}},
+\code{\link[=tbl_summary]{tbl_summary()}},
+\code{\link[=tbl_survfit]{tbl_survfit()}},
+\code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }
 \concept{cross tables}
+\concept{table builders}

@@ -74,6 +74,7 @@
 #' therefore exposes one plain function; model classes without a built-in
 #' tidier are supported through `tidy_fun`.
 #' @family regression tables
+#' @family table builders
 #' @seealso The
 #'   [tbl_regression() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html)
 #'   walks through the options; [tbl_uvregression()] builds one table of

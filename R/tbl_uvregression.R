@@ -32,6 +32,7 @@
 #'   whose `tbls` element holds the `tbl_regression` table of each model.
 #' @inheritSection tbl_regression Why this is not an S3 generic
 #' @family regression tables
+#' @family table builders
 #' @seealso The
 #'   [tbl_regression() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html)
 #'   for the two forms side by side.

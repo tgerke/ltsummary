@@ -98,6 +98,8 @@ tbl <- trial |>
 tbl
 ```
 
+`add_difference()` reports the difference between two groups with its confidence interval instead of a p-value alone, `add_ci()` puts an interval next to every statistic, and `add_stat()` adds a column computed by a function you write.
+
 By default `add_p()` compares continuous variables with the Wilcoxon rank sum test (or the Kruskal-Wallis test for more than two groups) and categorical variables with Pearson's chi-squared test, falling back to Fisher's exact test when an expected cell count is below 5. The `test` argument takes a formula list of test names or functions, and `test.args` passes extra arguments through; `?tests` lists what is built in.
 
 ```{r}
@@ -186,9 +188,10 @@ as.data.frame(tbl)[1:4, 1:4]
 ## Further reading
 
 - The [tbl_summary() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html) goes through every argument with an example.
-- The [inline_text() tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html) covers quoting cells and patterns in report text.
+- The [tbl_regression() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html) does the same for regression models, with `tbl_regression()` and `tbl_uvregression()`.
+- The [inline_text() tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html) covers quoting cells and patterns in report text, for every kind of table.
 - The [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html) covers the formatting functions one by one.
-- The [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html) collects recipes.
+- The [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html) collects recipes, including cross tables with `tbl_cross()` and survival curves with `tbl_survfit()`.
 - The [Quarto and R Markdown article](https://tgerke.github.io/ltsummary/articles/quarto.html) explains the output formats.
 - [Migrating from gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists what carries over, what is planned and where behavior differs.
 - [Definition of an ltsummary object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html) documents the object for people who build on it.

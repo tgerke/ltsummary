@@ -41,6 +41,7 @@
 #'
 #' @return A table of class `c("tbl_cross", "tbl_summary", "ltsummary")`.
 #' @family cross tables
+#' @family table builders
 #' @seealso [add_p_cross] for the p-value comparing the two variables,
 #'   [inline_text()] for reporting cells in text.
 #' @export

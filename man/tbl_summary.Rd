@@ -211,5 +211,11 @@ package.
 \code{\link[=add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}}, \code{\link[=add_n]{add_n()}}, \code{\link[=add_stat_label]{add_stat_label()}} to add
 columns, and \code{\link[=modify_header]{modify_header()}}, \code{\link[=bold_labels]{bold_labels()}} and friends to change the
 appearance.
+
+Other table builders:
+\code{\link[=tbl_cross]{tbl_cross()}},
+\code{\link[=tbl_regression]{tbl_regression()}},
+\code{\link[=tbl_survfit]{tbl_survfit()}},
+\code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }
 \concept{table builders}

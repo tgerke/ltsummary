@@ -148,5 +148,12 @@ Other regression tables:
 \code{\link[=glance_fun_s3]{glance_fun_s3()}},
 \code{\link[=global_pvalue_fun]{global_pvalue_fun()}},
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}
+
+Other table builders:
+\code{\link[=tbl_cross]{tbl_cross()}},
+\code{\link[=tbl_summary]{tbl_summary()}},
+\code{\link[=tbl_survfit]{tbl_survfit()}},
+\code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }
 \concept{regression tables}
+\concept{table builders}

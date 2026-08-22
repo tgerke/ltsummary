@@ -1,14 +1,15 @@
 Package: ltsummary
 Title: Presentation-Ready Summary Tables Rendered with 'lt'
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person("Travis", "Gerke", , "travisgerke@gmail.com", role = c("aut", "cre", "cph")),
     person("gtsummary authors", role = "cph",
            comment = "interface and documentation that ltsummary follows")
   )
-Description: Builds presentation-ready tables of descriptive statistics
-    for clinical and epidemiological research, following the interface of
-    'gtsummary' while computing everything in base R. Tables are rendered
+Description: Builds presentation-ready tables of descriptive statistics,
+    cross tables, survival curves and regression models for clinical and
+    epidemiological research, following the interface of 'gtsummary' while
+    computing everything in base R. Tables are rendered
     with 'lt', a lightweight grammar of tables whose small JavaScript
     runtime builds the HTML in the browser, so they display in 'knitr',
     'Quarto' and 'litedown' documents and can be exported to static HTML,
@@ -32,6 +33,7 @@ Suggests:
     parameters,
     pkgdown,
     rmarkdown,
+    smd,
     spelling,
     survival,
     testthat (>= 3.0.0),
