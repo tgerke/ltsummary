@@ -1,5 +1,88 @@
 # Changelog
 
+## ltsummary 0.3.0
+
+Cross tables, survival tables, differences between groups and confidence
+intervals, with the interface of gtsummary 2.5.1 and the computations in
+base R.
+
+- [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
+  builds a cross table of two categorical variables with the `row`,
+  `col`, `label`, `statistic`, `digits`, `percent`, `margin`, `missing`,
+  `missing_text` and `margin_text` arguments.
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) on
+  a cross table compares the two variables, with `source_note = TRUE` to
+  report the p-value below the table, and
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  selects cells with `row_level` and `col_level`.
+- [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+  summarizes
+  [`survival::survfit()`](https://rdrr.io/pkg/survival/man/survfit.html)
+  curves from a `survfit` object, a list of them, or a data frame with
+  `y` and `include`: survival probabilities at `times` or survival
+  quantiles at `probs`, with the `statistic`, `label`, `label_header`,
+  `estimate_fun`, `missing` and `type` arguments. Competing-risks models
+  show the probability of the first state.
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) on
+  a survival table computes the log-rank, G-rho family and Cox
+  regression tests from the formula and data of the
+  [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) call,
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) and
+  [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
+  add the counts, and
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  selects a column by `time` or `prob`. `{time}` and `{prob}` are
+  available in `label_header` and
+  [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
+  and
+  [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
+  lists them. See
+  [decisions/0011](https://github.com/tgerke/ltsummary/blob/main/decisions/0011-survival-tables.md).
+- [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  adds the difference between two groups with its confidence interval
+  and p-value: the difference in means (`t.test`, `paired.t.test`, or
+  `ancova` with `adj.vars`), the Hodges-Lehmann difference in location
+  (`wilcox.test`), the difference in proportions (`prop.test`) and the
+  standardized mean difference (`smd`, computed in base R as
+  [`smd::smd()`](https://bsaul.github.io/smd/reference/smd.html) does),
+  with the `test`, `group`, `adj.vars`, `test.args`, `conf.level`,
+  `include`, `pvalue_fun` and `estimate_fun` arguments.
+  `add_p(adj.vars =)` runs the same ANCOVA for continuous variables. The
+  methods that need effectsize, emmeans or lme4 are not mirrored; see
+  [decisions/0012](https://github.com/tgerke/ltsummary/blob/main/decisions/0012-comparison-methods.md).
+- [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md)
+  adds the confidence interval of each cell’s proportion or mean next to
+  the statistic column, with the `method` (`wilson`,
+  `wilson.no.correct`, `exact`, `wald`, `wald.no.correct`,
+  `agresti.coull` and `jeffreys` for proportions, `t.test` and
+  `wilcox.test` for means, all in base R), `include`, `statistic`,
+  `conf.level`, `style_fun` and `pattern` arguments. It follows the
+  table’s `percent` denominator and covers the column added by
+  [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md).
+- [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
+  adds columns of statistics computed by your own functions, on the
+  label, level or missing rows.
+- [`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md)
+  documents the methods of
+  [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  and the tests of `tbl_survfit() |> add_p()` next to those of
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+  and custom test functions receive `adj.vars`.
+- Every new function is checked cell for cell against gtsummary 2.5.1 in
+  the test suite when gtsummary and broom are installed; the survival
+  block also needs survival, the standardized mean differences need smd,
+  and the ANCOVA needs broom.helpers.
+
+Changes to the descriptive tables since 0.2.0:
+
+- Two rules of gtsummary’s result handling are adopted in
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md): a
+  test that fails leaves every statistic missing, so the hidden
+  `estimate`, `statistic` and other columns exist either way, and a
+  statistic column is added only when some test returns it.
+- `add_p(adj.vars =)` is no longer an error; continuous variables
+  default to `"ancova"` when `by` has two levels.
+
 ## ltsummary 0.2.0
 
 Regression tables, with the interface of gtsummary 2.5.1 and the tidying

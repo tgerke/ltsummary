@@ -9,7 +9,7 @@ each variable across the levels of the by variable."><!-- dependencies from exam
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,8 +108,10 @@ every t-test, use <code>test.args = all_tests("t.test") ~ list(var.equal = TRUE)
 
 
 <dt id="arg-adj-vars">adj.vars<a class="anchor" aria-label="anchor" href="#arg-adj-vars"></a></dt>
-<dd><p>Not supported. Adjusted comparisons (ANCOVA) are not
-available in ltsummary; passing a value is an error.</p></dd>
+<dd><p>(<a href="select_helpers.html">selector</a>)<br> Variables to adjust for
+in an ANCOVA: with <code>adj.vars</code>, the default test for a continuous
+variable when <code>by</code> has two levels is <code>"ancova"</code>,
+<code>lm(variable ~ by + adj.vars)</code>. Default is <code>NULL</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -135,8 +137,11 @@ levels.</p></li>
 <li><p><code>"chisq.test.no.correct"</code> for categorical and dichotomous variables when
 every expected cell count is 5 or more, and <code>"fisher.test"</code> when any
 expected cell count is below 5.</p></li>
-</ul><p>There is no default for paired data. When <code>group</code> is specified, name the
-test for every variable, e.g. <code>test = everything() ~ "paired.t.test"</code>.</p>
+<li><p><code>"ancova"</code> for continuous variables when <code>adj.vars</code> is given and <code>by</code>
+has two levels.</p></li>
+</ul><p>There is no default for paired data, nor for categorical variables with
+<code>adj.vars</code>. When <code>group</code> is specified, name the test for every variable,
+e.g. <code>test = everything() ~ "paired.t.test"</code>.</p>
 <p>The test used for each variable is recorded in the <code>test_name</code> column of
 <code>x$table_body</code>, and the method names appear in the footnote of the
 p-value column.</p>
@@ -145,10 +150,14 @@ p-value column.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><a href="tests.html">tests</a> for the test registry and custom tests, <code><a href="bold_p.html">bold_p()</a></code> to
 highlight small p-values, and <code><a href="select_helpers.html">all_tests()</a></code> to select variables by test.</p>
+<p><a href="add_p_cross.html">add_p_cross</a> for the arguments of <code>add_p()</code> on a cross table.</p>
 <p>Other add statistics:
+<code><a href="add_ci.html">add_ci()</a></code>,
+<code><a href="add_difference.html">add_difference()</a></code>,
 <code><a href="add_n.html">add_n()</a></code>,
 <code><a href="add_overall.html">add_overall()</a></code>,
 <code><a href="add_q.html">add_q()</a></code>,
+<code><a href="add_stat.html">add_stat()</a></code>,
 <code><a href="add_stat_label.html">add_stat_label()</a></code>,
 <code><a href="tests.html">tests</a></code></p></div>
     </div>

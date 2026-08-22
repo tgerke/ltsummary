@@ -2,6 +2,8 @@
 
 Extracts and returns statistics from a
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
 or
 [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
@@ -34,6 +36,8 @@ inline_text(
   (`ltsummary`)  
   A table created with
   [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
+  [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
   [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
   or
   [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
@@ -83,11 +87,38 @@ inline_text(
 
 - ...:
 
-  Not used.
+  Arguments of the methods for cross tables and survival tables,
+  described below.
 
 ## Value
 
 A string.
+
+## Survival tables
+
+For a table created with
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+the column is selected by its time or probability:
+`inline_text(x, variable = NULL, level = NULL, pattern = NULL, time = NULL, prob = NULL, column = NULL, estimate_fun = x$inputs$estimate_fun, pvalue_fun = label_style_pvalue(prepend_p = TRUE))`.
+Exactly one of `time`, `prob` and `column` (e.g. `column = p.value`) is
+given; `variable` defaults to the first model of the table. The
+statistics available in `pattern` are `estimate`, `conf.low`,
+`conf.high`, and with `times` also `n.risk` and `std.error`, formatted
+by `estimate_fun`; `p.value` is available after
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md).
+
+## Cross tables
+
+For a table created with
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+cells are selected by the levels of the two variables instead of
+`variable` and `column`:
+`inline_text(x, col_level, row_level = NULL, pvalue_fun = label_style_pvalue(prepend_p = TRUE))`.
+`col_level` is a level of the `col` variable, `"stat_0"` for the total
+column, or `"p.value"` for the p-value added by
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md);
+`row_level` is a level of the `row` variable or the margin text
+(`"Total"`), and defaults to the row of the p-value.
 
 ## See also
 
@@ -132,4 +163,28 @@ inline_text(t2, variable = age)
 #> [1] "1.00 (95% CI 0.97, 1.03; p=0.9)"
 inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
 #> [1] "OR 2.45; p=0.058"
+
+# Example 5 ----------------------------------
+# a cross table: cells by level, the total row, and the p-value
+t3 <- trial |>
+  tbl_cross(row = trt, col = response) |>
+  add_p()
+inline_text(t3, row_level = "Drug A", col_level = "1")
+#> [1] "22"
+inline_text(t3, row_level = "Total", col_level = "1")
+#> [1] "46"
+inline_text(t3, col_level = "p.value")
+#> [1] "p=0.7"
+
+# Example 6 ----------------------------------
+# a survival table: the estimate at a time, and the p-value
+if (requireNamespace("survival", quietly = TRUE)) {
+  t4 <- survival::survfit(survival::Surv(ttdeath, death) ~ trt, trial) |>
+    tbl_survfit(times = c(12, 24)) |>
+    add_p()
+  inline_text(t4, time = 24, level = "Drug B")
+  inline_text(t4, time = 24, level = "Drug B", pattern = "{estimate} [{conf.low}, {conf.high}]")
+  inline_text(t4, column = p.value)
+}
+#> [1] "p=0.007"
 ```

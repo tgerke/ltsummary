@@ -124,7 +124,7 @@ to the whole column or its header.
 | `align` | alignment of the column, `"left"`, `"right"` or `"center"` |
 | `interpret_label` | how the label is interpreted, `"md"`, `"html"` or `"none"` |
 | `label` | header label displayed when the column is shown |
-| `modify_stat_*` | statistics available to [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) and friends: `modify_stat_level`, `modify_stat_N`, `modify_stat_n`, `modify_stat_p` |
+| `modify_stat_*` | statistics available to [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) and friends: `modify_stat_level`, `modify_stat_N`, `modify_stat_n`, `modify_stat_p`, `modify_stat_N_event` for regression tables, and `modify_stat_time` or `modify_stat_prob` for survival tables |
 
 ``` r
 

@@ -67,8 +67,10 @@ add_p(
 
 - adj.vars:
 
-  Not supported. Adjusted comparisons (ANCOVA) are not available in
-  ltsummary; passing a value is an error.
+  ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
+  Variables to adjust for in an ANCOVA: with `adj.vars`, the default
+  test for a continuous variable when `by` has two levels is `"ancova"`,
+  `lm(variable ~ by + adj.vars)`. Default is `NULL`.
 
 - ...:
 
@@ -98,8 +100,12 @@ number of levels of the `by` variable:
   when every expected cell count is 5 or more, and `"fisher.test"` when
   any expected cell count is below 5.
 
-There is no default for paired data. When `group` is specified, name the
-test for every variable, e.g. `test = everything() ~ "paired.t.test"`.
+- `"ancova"` for continuous variables when `adj.vars` is given and `by`
+  has two levels.
+
+There is no default for paired data, nor for categorical variables with
+`adj.vars`. When `group` is specified, name the test for every variable,
+e.g. `test = everything() ~ "paired.t.test"`.
 
 The test used for each variable is recorded in the `test_name` column of
 `x$table_body`, and the method names appear in the footnote of the
@@ -114,10 +120,16 @@ highlight small p-values, and
 [`all_tests()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
 to select variables by test.
 
+[add_p_cross](https://tgerke.github.io/ltsummary/reference/add_p_cross.md)
+for the arguments of `add_p()` on a cross table.
+
 Other add statistics:
+[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
+[`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md),
 [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
 [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md)
 

@@ -179,6 +179,12 @@ Other regression tables:
 [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
 
+Other table builders:
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+[`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
+[`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+
 ## Examples
 
 ``` r

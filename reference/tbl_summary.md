@@ -227,6 +227,12 @@ to add columns, and
 [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
 and friends to change the appearance.
 
+Other table builders:
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+[`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
+
 ## Examples
 
 ``` r

@@ -52,12 +52,18 @@ Adding and modifying statistics
 14. [How do I include a column for missing values of a grouping
     variable?](#include-missing)
 
-15. [How do I change the p-value format?](#modify-pvalue)
+15. [How do I add a column with the confidence interval around the
+    mean?](#mean-ci)
 
-16. [How do I summarize a numeric variable with few distinct values as
+16. [How do I add a column for the difference between
+    groups?](#add_difference)
+
+17. [How do I change the p-value format?](#modify-pvalue)
+
+18. [How do I summarize a numeric variable with few distinct values as
     continuous?](#type)
 
-17. [How do I show a chosen level of a categorical variable on one
+19. [How do I show a chosen level of a categorical variable on one
     row?](#dichotomous)
 
 Statistical tests
@@ -68,6 +74,13 @@ Statistical tests
 19. [How do I do a paired t-test or McNemar’s test?](#paired-test)
 
 20. [How do I run a test that is not built in?](#custom-test)
+
+Cross and survival tables
+
+21. [How do I cross-tabulate two variables with a p-value?](#tbl_cross)
+
+22. [How do I report survival probabilities or the median survival
+    time?](#tbl_survfit)
 
 ------------------------------------------------------------------------
 
@@ -402,6 +415,105 @@ trial |>
 
 ------------------------------------------------------------------------
 
+Add a 95% confidence interval around the mean as an extra column.
+[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md)
+puts an interval next to every statistic column; for categorical
+variables it is the interval of each proportion.
+
+``` r
+
+trial |>
+  tbl_summary(
+    include = c(age, marker),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  modify_header(stat_0 = "**Mean (SD)**") |>
+  remove_footnote_header(stat_0) |>
+  add_ci()
+```
+
+------------------------------------------------------------------------
+
+Report the difference between two treatment groups, as randomized trials
+often do. Here the difference in tumor response and in marker level,
+each with its confidence interval and p-value.
+
+``` r
+
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(response, marker),
+    statistic = list(
+      all_continuous() ~ "{mean} ({sd})",
+      all_categorical() ~ "{p}%"
+    ),
+    missing = "no"
+  ) |>
+  add_difference() |>
+  add_n() |>
+  modify_header(all_stat_cols() ~ "**{level}**")
+```
+
+------------------------------------------------------------------------
+
+## Cross and survival tables
+
+Cross-tabulate two variables with
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md).
+Margins are added by default;
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md)
+compares the two variables, and `source_note = TRUE` moves the p-value
+below the table.
+
+``` r
+
+trial |>
+  tbl_cross(row = stage, col = trt, percent = "cell") |>
+  add_p(source_note = TRUE) |>
+  bold_labels()
+```
+
+------------------------------------------------------------------------
+
+Summarize survival curves with
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md):
+the survival probability at chosen times, or the survival time at chosen
+quantiles. Pass a data frame and it fits one
+[`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) model per
+variable;
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) adds
+the log-rank test and
+[`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) and
+[`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
+the counts.
+
+``` r
+
+library(survival)
+
+trial |>
+  tbl_survfit(
+    y = Surv(ttdeath, death),
+    include = c(trt, grade),
+    times = c(12, 24),
+    label_header = "**{time} Month**"
+  ) |>
+  add_p() |>
+  add_n() |>
+  add_nevent()
+```
+
+``` r
+
+
+trial |>
+  tbl_survfit(y = Surv(ttdeath, death), include = trt, probs = 0.5, label_header = "**Median Survival**")
+```
+
+------------------------------------------------------------------------
+
 ## Not yet available
 
 These gtsummary recipes need functions that ltsummary does not have yet;
@@ -409,9 +521,6 @@ the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md)
 lists the order they are planned in:
 
-- the difference between two groups with a confidence interval
-  (`add_difference()`);
-- a confidence interval around the mean as an extra column (`add_ci()`);
 - p-values comparing each group with a single reference group, which
   merges three tables (`tbl_merge()`);
 - a summary table stratified by a second variable (`tbl_strata()`);

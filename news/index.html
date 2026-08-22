@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,27 @@
       <small>Source: <a href="https://github.com/tgerke/ltsummary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="ltsummary-030">ltsummary 0.3.0<a class="anchor" aria-label="anchor" href="#ltsummary-030"></a></h2>
+<p>Cross tables, survival tables, differences between groups and confidence intervals, with the interface of gtsummary 2.5.1 and the computations in base R.</p>
+<ul><li>
+<code><a href="../reference/tbl_cross.html">tbl_cross()</a></code> builds a cross table of two categorical variables with the <code>row</code>, <code>col</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>percent</code>, <code>margin</code>, <code>missing</code>, <code>missing_text</code> and <code>margin_text</code> arguments. <code><a href="../reference/add_p.html">add_p()</a></code> on a cross table compares the two variables, with <code>source_note = TRUE</code> to report the p-value below the table, and <code><a href="../reference/inline_text.html">inline_text()</a></code> selects cells with <code>row_level</code> and <code>col_level</code>.</li>
+<li>
+<code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code> summarizes <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survival::survfit()</a></code> curves from a <code>survfit</code> object, a list of them, or a data frame with <code>y</code> and <code>include</code>: survival probabilities at <code>times</code> or survival quantiles at <code>probs</code>, with the <code>statistic</code>, <code>label</code>, <code>label_header</code>, <code>estimate_fun</code>, <code>missing</code> and <code>type</code> arguments. Competing-risks models show the probability of the first state. <code><a href="../reference/add_p.html">add_p()</a></code> on a survival table computes the log-rank, G-rho family and Cox regression tests from the formula and data of the <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit()</a></code> call, <code><a href="../reference/add_n.html">add_n()</a></code> and <code><a href="../reference/add_nevent.html">add_nevent()</a></code> add the counts, and <code><a href="../reference/inline_text.html">inline_text()</a></code> selects a column by <code>time</code> or <code>prob</code>. <code>{time}</code> and <code>{prob}</code> are available in <code>label_header</code> and <code><a href="../reference/modify_header.html">modify_header()</a></code>, and <code><a href="../reference/modify_header.html">show_header_names()</a></code> lists them. See <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0011-survival-tables.md" class="external-link">decisions/0011</a>.</li>
+<li>
+<code><a href="../reference/add_difference.html">add_difference()</a></code> adds the difference between two groups with its confidence interval and p-value: the difference in means (<code>t.test</code>, <code>paired.t.test</code>, or <code>ancova</code> with <code>adj.vars</code>), the Hodges-Lehmann difference in location (<code>wilcox.test</code>), the difference in proportions (<code>prop.test</code>) and the standardized mean difference (<code>smd</code>, computed in base R as <code><a href="https://bsaul.github.io/smd/reference/smd.html" class="external-link">smd::smd()</a></code> does), with the <code>test</code>, <code>group</code>, <code>adj.vars</code>, <code>test.args</code>, <code>conf.level</code>, <code>include</code>, <code>pvalue_fun</code> and <code>estimate_fun</code> arguments. <code>add_p(adj.vars =)</code> runs the same ANCOVA for continuous variables. The methods that need effectsize, emmeans or lme4 are not mirrored; see <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0012-comparison-methods.md" class="external-link">decisions/0012</a>.</li>
+<li>
+<code><a href="../reference/add_ci.html">add_ci()</a></code> adds the confidence interval of each cell’s proportion or mean next to the statistic column, with the <code>method</code> (<code>wilson</code>, <code>wilson.no.correct</code>, <code>exact</code>, <code>wald</code>, <code>wald.no.correct</code>, <code>agresti.coull</code> and <code>jeffreys</code> for proportions, <code>t.test</code> and <code>wilcox.test</code> for means, all in base R), <code>include</code>, <code>statistic</code>, <code>conf.level</code>, <code>style_fun</code> and <code>pattern</code> arguments. It follows the table’s <code>percent</code> denominator and covers the column added by <code><a href="../reference/add_overall.html">add_overall()</a></code>.</li>
+<li>
+<code><a href="../reference/add_stat.html">add_stat()</a></code> adds columns of statistics computed by your own functions, on the label, level or missing rows.</li>
+<li>
+<code><a href="../reference/tests.html">?tests</a></code> documents the methods of <code><a href="../reference/add_difference.html">add_difference()</a></code> and the tests of <code>tbl_survfit() |&gt; add_p()</code> next to those of <code><a href="../reference/add_p.html">add_p()</a></code>, and custom test functions receive <code>adj.vars</code>.</li>
+<li>Every new function is checked cell for cell against gtsummary 2.5.1 in the test suite when gtsummary and broom are installed; the survival block also needs survival, the standardized mean differences need smd, and the ANCOVA needs broom.helpers.</li>
+</ul><p>Changes to the descriptive tables since 0.2.0:</p>
+<ul><li>Two rules of gtsummary’s result handling are adopted in <code><a href="../reference/add_p.html">add_p()</a></code>: a test that fails leaves every statistic missing, so the hidden <code>estimate</code>, <code>statistic</code> and other columns exist either way, and a statistic column is added only when some test returns it.</li>
+<li>
+<code>add_p(adj.vars =)</code> is no longer an error; continuous variables default to <code>"ancova"</code> when <code>by</code> has two levels.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="ltsummary-020">ltsummary 0.2.0<a class="anchor" aria-label="anchor" href="#ltsummary-020"></a></h2>
 <p>Regression tables, with the interface of gtsummary 2.5.1 and the tidying done in base R.</p>

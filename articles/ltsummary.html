@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1089,7 +1089,12 @@ longer needed.</p>
     }
   ]
 }
-})</script><p>By default <code><a href="../reference/add_p.html">add_p()</a></code> compares continuous variables with
+})</script><p><code><a href="../reference/add_difference.html">add_difference()</a></code> reports the difference between two
+groups with its confidence interval instead of a p-value alone,
+<code><a href="../reference/add_ci.html">add_ci()</a></code> puts an interval next to every statistic, and
+<code><a href="../reference/add_stat.html">add_stat()</a></code> adds a column computed by a function you
+write.</p>
+<p>By default <code><a href="../reference/add_p.html">add_p()</a></code> compares continuous variables with
 the Wilcoxon rank sum test (or the Kruskal-Wallis test for more than two
 groups) and categorical variables with Pearson’s chi-squared test,
 falling back to Fisher’s exact test when an expected cell count is below
@@ -1404,12 +1409,18 @@ code that works with <code>x$table_body</code> carries over.</p>
 <ul>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html">tbl_summary()
 tutorial</a> goes through every argument with an example.</li>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/tbl_regression.html">tbl_regression()
+tutorial</a> does the same for regression models, with
+<code><a href="../reference/tbl_regression.html">tbl_regression()</a></code> and <code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code>.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/inline_text.html">inline_text()
-tutorial</a> covers quoting cells and patterns in report text.</li>
+tutorial</a> covers quoting cells and patterns in report text, for every
+kind of table.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/modify-functions.html">modifier
 functions article</a> covers the formatting functions one by one.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/gallery.html">FAQ and
-gallery</a> collects recipes.</li>
+gallery</a> collects recipes, including cross tables with
+<code><a href="../reference/tbl_cross.html">tbl_cross()</a></code> and survival curves with
+<code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code>.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/quarto.html">Quarto
 and R Markdown article</a> explains the output formats.</li>
 <li>

@@ -141,6 +141,14 @@ tbl <- trial |>
 tbl
 ```
 
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+reports the difference between two groups with its confidence interval
+instead of a p-value alone,
+[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md)
+puts an interval next to every statistic, and
+[`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
+adds a column computed by a function you write.
+
 By default
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md)
 compares continuous variables with the Wilcoxon rank sum test (or the
@@ -297,15 +305,25 @@ as.data.frame(tbl)[1:4, 1:4]
 - The [tbl_summary()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
   goes through every argument with an example.
+- The [tbl_regression()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html)
+  does the same for regression models, with
+  [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+  and
+  [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
 - The [inline_text()
   tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
-  covers quoting cells and patterns in report text.
+  covers quoting cells and patterns in report text, for every kind of
+  table.
 - The [modifier functions
   article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
   covers the formatting functions one by one.
 - The [FAQ and
   gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
-  collects recipes.
+  collects recipes, including cross tables with
+  [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
+  and survival curves with
+  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).
 - The [Quarto and R Markdown
   article](https://tgerke.github.io/ltsummary/articles/quarto.html)
   explains the output formats.

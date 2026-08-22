@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1124,6 +1124,15 @@ reference</a> has the details.</p>
 <td align="left">add p-values comparing the groups</td>
 </tr>
 <tr class="even">
+<td align="left"><code><a href="../reference/add_difference.html">add_difference()</a></code></td>
+<td align="left">add the difference between two groups, with a
+confidence interval</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/add_ci.html">add_ci()</a></code></td>
+<td align="left">add a confidence interval around each statistic</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="../reference/add_overall.html">add_overall()</a></code></td>
 <td align="left">add a column with the overall statistics</td>
 </tr>
@@ -1136,6 +1145,10 @@ missing) for each variable</td>
 <td align="left"><code><a href="../reference/add_stat_label.html">add_stat_label()</a></code></td>
 <td align="left">add a label describing the statistic shown in each
 row</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/add_stat.html">add_stat()</a></code></td>
+<td align="left">add a column computed by a function you write</td>
 </tr>
 </tbody>
 </table>
@@ -1702,7 +1715,9 @@ roadmap.</p>
 <p>The <a href="inline_text.html">inline_text() tutorial</a> shows how
 to quote the table in the text of a report, the <a href="modify-functions.html">modifier functions article</a> goes through
 the formatting functions one by one, and the <a href="gallery.html">FAQ
-and gallery</a> collects recipes for common requests.</p>
+and gallery</a> collects recipes for common requests, including cross
+tables with <code><a href="../reference/tbl_cross.html">tbl_cross()</a></code> and survival curves with
+<code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

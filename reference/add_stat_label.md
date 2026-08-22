@@ -60,10 +60,13 @@ output for categorical variables identical to the table without
 ## See also
 
 Other add statistics:
+[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
 [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
+[`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md),
 [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md)
 
 ## Examples

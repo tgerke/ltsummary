@@ -12,8 +12,8 @@
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
 <meta property="og:title" content="Presentation-Ready Summary Tables Rendered with lt">
-<meta name="description" content="Builds presentation-ready tables of descriptive statistics for clinical and epidemiological research, following the interface of gtsummary while computing everything in base R. Tables are rendered with lt, a lightweight grammar of tables whose small JavaScript runtime builds the HTML in the browser, so they display in knitr, Quarto and litedown documents and can be exported to static HTML, PDF and PNG.">
-<meta property="og:description" content="Builds presentation-ready tables of descriptive statistics for clinical and epidemiological research, following the interface of gtsummary while computing everything in base R. Tables are rendered with lt, a lightweight grammar of tables whose small JavaScript runtime builds the HTML in the browser, so they display in knitr, Quarto and litedown documents and can be exported to static HTML, PDF and PNG.">
+<meta name="description" content="Builds presentation-ready tables of descriptive statistics, cross tables, survival curves and regression models for clinical and epidemiological research, following the interface of gtsummary while computing everything in base R. Tables are rendered with lt, a lightweight grammar of tables whose small JavaScript runtime builds the HTML in the browser, so they display in knitr, Quarto and litedown documents and can be exported to static HTML, PDF and PNG.">
+<meta property="og:description" content="Builds presentation-ready tables of descriptive statistics, cross tables, survival curves and regression models for clinical and epidemiological research, following the interface of gtsummary while computing everything in base R. Tables are rendered with lt, a lightweight grammar of tables whose small JavaScript runtime builds the HTML in the browser, so they display in knitr, Quarto and litedown documents and can be exported to static HTML, PDF and PNG.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,12 +120,16 @@
 <div class="section level2">
 <h2 id="what-is-implemented">What is implemented<a class="anchor" aria-label="anchor" href="#what-is-implemented"></a>
 </h2>
-<p>Version 0.2 covers descriptive and regression tables:</p>
+<p>Version 0.3 covers descriptive, cross, survival and regression tables:</p>
 <ul>
 <li>
 <code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>missing_text</code>, <code>missing_stat</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments;</li>
 <li>
-<code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>;</li>
+<code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code>, <code><a href="reference/add_difference.html">add_difference()</a></code>, <code><a href="reference/add_ci.html">add_ci()</a></code>, <code><a href="reference/add_stat.html">add_stat()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>;</li>
+<li>
+<code><a href="reference/tbl_cross.html">tbl_cross()</a></code> with its <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/inline_text.html">inline_text()</a></code> methods;</li>
+<li>
+<code><a href="reference/tbl_survfit.html">tbl_survfit()</a></code> for <code>survfit</code> objects, lists of them, or a data frame, with <code><a href="reference/add_p.html">add_p()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code> and <code><a href="reference/add_nevent.html">add_nevent()</a></code>;</li>
 <li>
 <code><a href="reference/tbl_regression.html">tbl_regression()</a></code> for <code>lm</code>, <code>glm</code> and <code>coxph</code> models (and any model with a tidier) and <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code>, with <code><a href="reference/add_global_p.html">add_global_p()</a></code>, <code><a href="reference/add_nevent.html">add_nevent()</a></code>, <code><a href="reference/add_glance_table.html">add_glance_table()</a></code> and <code><a href="reference/add_glance_table.html">add_glance_source_note()</a></code>;</li>
 <li>
@@ -137,7 +141,7 @@
 <li>
 <code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</li>
 </ul>
-<p>Cross tables, survival tables and the stack/merge/strata functions come in later releases; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists the order.</p>
+<p>The stack/merge/strata functions and <code>tbl_continuous()</code> come in later releases; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists the order.</p>
 </div>
 <div class="section level2">
 <h2 id="differences-from-gtsummary">Differences from gtsummary<a class="anchor" aria-label="anchor" href="#differences-from-gtsummary"></a>

@@ -85,7 +85,10 @@ mirrored.
 | gtsummary | ltsummary |
 |----|----|
 | [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md) | same |
-| [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md), [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md) | same |
+| [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md), [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md), [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md) | same |
+| [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md), [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) | same, with the methods that can be computed in base R; see [`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md) and [`?add_ci`](https://tgerke.github.io/ltsummary/reference/add_ci.md) |
+| [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same |
+| [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md), [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same, as one plain function for `survfit` objects, lists and data frames |
 | [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) | same |
 | [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md), [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md), [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md) and the `remove_footnote_*()` functions | same |
 | [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md), [`remove_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md) | same, plus a character vector of abbreviations and `prefix`, `sep1`, `sep2` arguments (from gtsummary’s development version) |
@@ -106,24 +109,22 @@ mirrored.
 | [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
 Planned, in this order:
-[`tbl_cross()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_cross.html),
-[`tbl_survfit()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_survfit.html),
-[`add_difference()`](https://www.danieldsjoberg.com/gtsummary/reference/add_difference.html)
-and
-[`add_ci()`](https://www.danieldsjoberg.com/gtsummary/reference/add_ci.html);
 [`tbl_stack()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_stack.html),
 [`tbl_merge()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_merge.html)
 and
 [`tbl_strata()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_strata.html);
-[`tbl_continuous()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html)
+[`tbl_continuous()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html),
+[`add_difference_row()`](https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html)
 and themes.
 
 Not planned:
 [`tbl_svysummary()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html)
 and the survey functions, the ARD-based `tbl_ard_*()` builders,
 [`add_vif()`](https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html)
-(its variance inflation factors come from car), regression models that
-need lme4, mice or other packages to tidy,
+(its variance inflation factors come from car), the comparison methods
+that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`,
+`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4,
+mice or other packages to tidy,
 [`as_flex_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html),
 [`as_hux_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html),
 [`as_kable()`](https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html)
@@ -202,10 +203,31 @@ set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`,
 tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
 lists them.
 
-**Adjusted comparisons.** `add_p(adj.vars =)` is not supported, and
-neither are the tests that need extra packages (`lme4`, `emmeans`,
-`ancova`). The twelve built-in tests all come from the stats package;
-see [`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md).
+**Comparison methods.** The built-in tests come from the stats package,
+and two of gtsummary’s methods are re-implemented in base R: `ancova`
+(an [`lm()`](https://rdrr.io/r/stats/lm.html) fit, so
+`add_p(adj.vars =)` and `add_difference(adj.vars =)` work) and `smd`,
+which reproduces
+[`smd::smd()`](https://bsaul.github.io/smd/reference/smd.html) including
+its standard error. The standardized mean difference uses `conf.level`,
+where gtsummary always reports 95% limits. The methods that need
+effectsize, emmeans or lme4 are not available; see
+[`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md) for
+the full list.
+
+**Survival tables.**
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+is one function rather than a generic. The formula and data of each
+[`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) call are
+evaluated where
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+is called, so a formula stored in a variable works and a data frame
+local to the calling function is found, where gtsummary evaluates them
+from its own namespace.
+[`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md)
+counts `sum(x$n)` from the `survfit` object rather than the rows of
+[`model.frame()`](https://rdrr.io/r/stats/model.frame.html), which is
+the same number unless the call used `subset`.
 
 **Footnote symbols.** gtsummary’s development version adds
 `modify_footnote_symbol()`. lt numbers footnotes itself, so there is no

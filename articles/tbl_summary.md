@@ -158,9 +158,12 @@ the details.
 | Function | Description |
 |:---|:---|
 | [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) | add p-values comparing the groups |
+| [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md) | add the difference between two groups, with a confidence interval |
+| [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) | add a confidence interval around each statistic |
 | [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md) | add a column with the overall statistics |
 | [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) | add a column with the number of observations (or missing) for each variable |
 | [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md) | add a label describing the statistic shown in each row |
+| [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md) | add a column computed by a function you write |
 
 ### Functions that format the table
 
@@ -387,4 +390,7 @@ functions
 article](https://tgerke.github.io/ltsummary/articles/modify-functions.md)
 goes through the formatting functions one by one, and the [FAQ and
 gallery](https://tgerke.github.io/ltsummary/articles/gallery.md)
-collects recipes for common requests.
+collects recipes for common requests, including cross tables with
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
+and survival curves with
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).

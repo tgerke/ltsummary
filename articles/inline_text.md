@@ -120,6 +120,94 @@ inline_text(tab2, variable = stage, pattern = "{p.value} across stages")
 #> [1] "p=0.2 across stages"
 ```
 
+## Regression tables
+
+For a table built with
+[`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+or
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md),
+[`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+returns the estimate, its confidence interval and the p-value in one
+string. `level` picks a level of a categorical variable, and `pattern`
+rearranges the pieces.
+
+``` r
+
+tab3 <- glm(response ~ age + grade, trial, family = binomial) |>
+  tbl_regression(exponentiate = TRUE)
+
+inline_text(tab3, variable = age)
+#> [1] "1.00 (95% CI 0.97, 1.03; p=0.9)"
+inline_text(tab3, variable = grade, level = "III")
+#> [1] "2.45 (95% CI 0.99, 6.41; p=0.058)"
+inline_text(tab3, variable = age, pattern = "OR {estimate} (95% CI {conf.low} to {conf.high})")
+#> [1] "OR 1.00 (95% CI 0.97 to 1.03)"
+```
+
+## Cross tables
+
+A
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
+table is addressed by level rather than by variable and column.
+`row_level` is a level of the row variable or the margin text, and
+`col_level` is a level of the column variable, `"stat_0"` for the total
+column, or `"p.value"` after
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md).
+
+``` r
+
+tab4 <- trial |>
+  tbl_cross(row = trt, col = response) |>
+  add_p()
+
+inline_text(tab4, row_level = "Drug A", col_level = "1")
+#> [1] "22"
+inline_text(tab4, row_level = "Total", col_level = "1")
+#> [1] "46"
+inline_text(tab4, col_level = "p.value")
+#> [1] "p=0.7"
+```
+
+## Survival tables
+
+For a
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+table, the column is chosen with `time` or `prob` rather than `column`,
+and `level` picks the stratum. `variable` defaults to the first model of
+the table, which is what a single-model table needs.
+
+``` r
+
+library(survival)
+
+tab5 <- survfit(Surv(ttdeath, death) ~ trt, trial) |>
+  tbl_survfit(times = c(12, 24)) |>
+  add_p()
+
+inline_text(tab5, time = 24, level = "Drug B")
+#> [1] "63% (54%, 73%)"
+inline_text(tab5, time = 24, level = "Drug B", pattern = "{estimate} (95% CI {conf.low}, {conf.high})")
+#> [1] "63% (95% CI 54%, 73%)"
+inline_text(tab5, column = p.value)
+#> [1] "p=0.007"
+```
+
+The median survival time comes from the same table built with `probs`
+instead of `times`. An estimate the data never reach is shown as the
+`missing` symbol, an em dash by default, in the text just as in the
+table:
+
+``` r
+
+tab6 <- trial |>
+  tbl_survfit(y = Surv(ttdeath, death), include = trt, probs = 0.5)
+
+inline_text(tab6, prob = 0.5, level = "Drug A")
+#> [1] "23 (21, —)"
+inline_text(tab6, prob = 0.5, level = "Drug B")
+#> [1] "— (—, —)"
+```
+
 ## Tips
 
 - Variable and column names can be given bare or as strings:

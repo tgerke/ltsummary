@@ -1,18 +1,18 @@
-# Tests available in add_p()
+# Tests and methods available in add_p() and add_difference()
 
 The tests below are available in
-[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), by
-name. They all come from the stats package, so nothing beyond base R is
-needed to run them. Tests listed with `...` accept additional arguments
-through `add_p(test.args =)`; for example, to compute a p-value from
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
+by name. They are computed with the stats package (and survival for
+survival tables), so nothing beyond base R is needed to run them. Tests
+listed with `...` accept additional arguments through `test.args`; for
+example, to compute a p-value from
 [`t.test()`](https://rdrr.io/r/stats/t.test.html) assuming equal
 variances, use
 `tbl_summary(trial, by = trt) |> add_p(age ~ "t.test", test.args = age ~ list(var.equal = TRUE))`.
 
-The `test` argument of
-[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) also
-accepts the name of a function in your session, or a function itself;
-see the section on custom functions.
+The `test` argument also accepts the name of a function in your session,
+or a function itself; see the section on custom functions.
 
 ## `tbl_summary() |> add_p()`
 
@@ -31,10 +31,39 @@ see the section on custom functions.
 | `"fisher.test"` | Fisher's exact test | `fisher.test(x = data[[variable]], y = data[[by]], conf.level = 0.95, ...)` | For large tables pass `test.args = list(simulate.p.value = TRUE)`. |
 | `"prop.test"` | Test for equality of proportions | `prop.test(x = successes by level, n = observations by level, conf.level = 0.95, ...)` | Dichotomous variables only; `by` must have two levels. |
 | `"mcnemar.test"` | McNemar's test | `mcnemar.test(x = table(variable in by level 1, variable in by level 2), ...)` | Observations are paired on `group`. |
+| `"ancova"` | ANCOVA | `lm(variable ~ by + adj.vars, data = data)` | `by` must have two levels; the estimate is the difference between its first and second level, adjusted for `adj.vars`. |
 
 The method names reported in the footnote are R's, with three shortened:
 `"Wilcoxon rank sum test"`, `"Pearson's Chi-squared test"` and
 `"Fisher's exact test"`.
+
+## `tbl_summary() |> add_difference()`
+
+|  |  |  |  |
+|----|----|----|----|
+| **alias** | **description** | **pseudo-code** | **details** |
+| `"t.test"` | t-test | `t.test(variable ~ as.factor(by), data = data, conf.level = conf.level, ...)` | The difference in means. |
+| `"wilcox.test"` | Wilcoxon rank sum test | `wilcox.test(as.numeric(variable) ~ as.factor(by), data = data, conf.int = TRUE, conf.level = conf.level, ...)` | The Hodges-Lehmann estimate of the difference in location. |
+| `"paired.t.test"` | Paired t-test | `t.test(x = variable in by level 1, y = variable in by level 2, paired = TRUE, conf.level = conf.level, ...)` | Observations are paired on `group`. |
+| `"prop.test"` | Test for equality of proportions | `prop.test(x = successes by level, n = observations by level, conf.level = conf.level, ...)` | Dichotomous variables only; the difference in proportions. |
+| `"ancova"` | ANCOVA | `lm(variable ~ by + adj.vars, data = data)` | The adjusted difference in means, with [`confint()`](https://rdrr.io/r/stats/confint.html)'s interval. "One-way ANOVA" in the footnote without `adj.vars`. |
+| `"smd"` | Standardized mean difference | `smd::smd(x = data[[variable]], g = data[[by]], std.error = TRUE)`, computed in base R | Continuous variables use the population variance of each group; factors use the multinomial covariance of the level proportions (Yang and Dalton, 2012). The interval is normal. No p-value. |
+
+Not available in ltsummary: `"cohens_d"`, `"hedges_g"` and their paired
+forms (effectsize), `"emmeans"` (emmeans), `"lme4"` and `"ancova_lme4"`
+(lme4).
+
+## `tbl_survfit() |> add_p()`
+
+|  |  |  |
+|----|----|----|
+| **alias** | **description** | **pseudo-code** |
+| `"logrank"` | Log-rank test | `survival::survdiff(Surv(.) ~ variable, data, rho = 0)` |
+| `"petopeto_gehanwilcoxon"` | Peto & Peto modification of Gehan-Wilcoxon test | `survival::survdiff(Surv(.) ~ variable, data, rho = 1)` |
+| `"survdiff"` | G-rho family test | `survival::survdiff(Surv(.) ~ variable, data, ...)` |
+| `"coxph_lrt"` | Cox regression (LRT) | `survival::coxph(Surv(.) ~ variable, data, ...)`, the likelihood ratio test of [`summary()`](https://rdrr.io/r/base/summary.html) |
+| `"coxph_wald"` | Cox regression (Wald) | `survival::coxph(Surv(.) ~ variable, data, ...)`, the Wald test of [`summary()`](https://rdrr.io/r/base/summary.html) |
+| `"coxph_score"` | Cox regression (Score) | `survival::coxph(Surv(.) ~ variable, data, ...)`, the score test of [`summary()`](https://rdrr.io/r/base/summary.html) |
 
 ## Custom functions
 
@@ -66,7 +95,7 @@ The function can be passed by name, as above, or as the function object,
 ### Function arguments
 
 The custom function is called with the arguments
-`fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =)`.
+`fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =, adj.vars =)`.
 A function that accepts `...` receives all of them; otherwise only the
 arguments it declares are passed, so `function(data, variable, by)` is
 enough for most tests. Include `...` to stay compatible with arguments
@@ -82,8 +111,9 @@ added in the future.
 | `type=` | String, the summary type of the variable |
 | `value=` | The level shown for a dichotomous variable, or `NULL` |
 | `test.args=` | The list given for the variable in `add_p(test.args =)`, or an empty list |
-| `conf.level=` | Confidence level, `0.95` |
+| `conf.level=` | Confidence level, `0.95` in [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and `add_difference(conf.level =)` |
 | `tbl=` | The `tbl_summary` object |
+| `adj.vars=` | Character vector, the `adj.vars` variable names, or `NULL` |
 
 Warnings and errors raised by a test are collected, reported once after
 all tests have run, and the p-value is left `NA`.
@@ -91,13 +121,17 @@ all tests have run, and the p-value is left `NA`.
 ## See also
 
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
 [`all_tests()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
 
 Other add statistics:
+[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
 [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
+[`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md),
 [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md)
 
 ## Examples

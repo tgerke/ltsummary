@@ -104,7 +104,7 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.2 covers descriptive and regression tables:
+Version 0.3 covers descriptive, cross, survival and regression tables:
 
 - [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
   with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
@@ -112,8 +112,22 @@ Version 0.2 covers descriptive and regression tables:
   `include` arguments;
 - [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
   [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
-  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+  [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
+  [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
+  [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
+  and
   [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md);
+- [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
+  with its
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  methods;
+- [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+  for `survfit` objects, lists of them, or a data frame, with
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) and
+  [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md);
 - [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
   for `lm`, `glm` and `coxph` models (and any model with a tidier) and
   [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md),
@@ -143,8 +157,8 @@ Version 0.2 covers descriptive and regression tables:
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   with print, knitr and data frame methods.
 
-Cross tables, survival tables and the stack/merge/strata functions come
-in later releases; the [migration
+The stack/merge/strata functions and `tbl_continuous()` come in later
+releases; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists the order.
 

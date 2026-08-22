@@ -74,9 +74,12 @@ A table of class `c("tbl_summary", "ltsummary")` with an `n` column.
 ## See also
 
 Other add statistics:
+[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
 [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
+[`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md),
 [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
 [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md)
 

@@ -6,14 +6,40 @@
   : Summary table
 - [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) :
   Add p-values
+- [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  : Add differences between groups
+- [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) :
+  Add confidence interval columns
 - [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)
   : Add overall column
 - [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) :
   Add column with N
 - [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md)
   : Add statistic labels
+- [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
+  : Add a custom statistic column
 - [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md) :
-  Tests available in add_p()
+  Tests and methods available in add_p() and add_difference()
+
+## Cross tables
+
+- [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
+  : Cross table
+- [`add_p_cross`](https://tgerke.github.io/ltsummary/reference/add_p_cross.md)
+  : Add p-value to a cross table
+
+## Survival tables
+
+- [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+  : Survival table
+- [`add_p_survfit`](https://tgerke.github.io/ltsummary/reference/add_p_survfit.md)
+  : Add p-value to a survival table
+- [`add_n_survfit`](https://tgerke.github.io/ltsummary/reference/add_n_survfit.md)
+  : Add N to a survival table
+- [`add_nevent_survfit`](https://tgerke.github.io/ltsummary/reference/add_nevent_survfit.md)
+  : Add number of events to a survival table
+- [`tbl_survfit_errors`](https://tgerke.github.io/ltsummary/reference/tbl_survfit_errors.md)
+  : Common sources of error with tbl_survfit()
 
 ## Regression model summary tables
 

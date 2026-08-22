@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,6 +118,10 @@ places?</a></p></li>
 percentages?</a></p></li>
 <li><p><a href="#include-missing">How do I include a column for missing
 values of a grouping variable?</a></p></li>
+<li><p><a href="#mean-ci">How do I add a column with the confidence
+interval around the mean?</a></p></li>
+<li><p><a href="#add_difference">How do I add a column for the
+difference between groups?</a></p></li>
 <li><p><a href="#modify-pvalue">How do I change the p-value
 format?</a></p></li>
 <li><p><a href="#type">How do I summarize a numeric variable with few
@@ -133,6 +137,13 @@ test, instead of the defaults?</a></p></li>
 test?</a></p></li>
 <li><p><a href="#custom-test">How do I run a test that is not built
 in?</a></p></li>
+</ol>
+<p>Cross and survival tables</p>
+<ol start="21" style="list-style-type: decimal">
+<li><p><a href="#tbl_cross">How do I cross-tabulate two variables with a
+p-value?</a></p></li>
+<li><p><a href="#tbl_survfit">How do I report survival probabilities or
+the median survival time?</a></p></li>
 </ol>
 <hr>
 </div>
@@ -1751,6 +1762,304 @@ describes the arguments the function receives.</p>
   ]
 }
 })</script><hr>
+<p><a id="mean-ci"></a></p>
+<p>Add a 95% confidence interval around the mean as an extra column.
+<code><a href="../reference/add_ci.html">add_ci()</a></code> puts an interval next to every statistic column;
+for categorical variables it is the interval of each proportion.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span></span>
+<span>    include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">marker</span><span class="op">)</span>,</span>
+<span>    statistic <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_continuous</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"{mean} ({sd})"</span>,</span>
+<span>    missing <span class="op">=</span> <span class="st">"no"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>stat_0 <span class="op">=</span> <span class="st">"**Mean (SD)**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_footnote_header.html">remove_footnote_header</a></span><span class="op">(</span><span class="va">stat_0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_ci.html">add_ci</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Age", "Marker Level (ng/mL)"],
+    "stat_0": ["61 (12)", "1.01 (0.99)"],
+    "ci_stat_0": ["59, 62", "0.87, 1.1"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "stat_0": ["<strong>Mean (SD)</strong>"],
+        "ci_stat_0": ["<strong>95% CI</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_0", "ci_stat_0"],
+      "align": "center"
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "notes": [
+    ["Abbreviation: CI = Confidence Interval"]
+  ]
+}
+})</script><hr>
+<p><a id="add_difference"></a></p>
+<p>Report the difference between two treatment groups, as randomized
+trials often do. Here the difference in tumor response and in marker
+level, each with its confidence interval and p-value.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span></span>
+<span>    by <span class="op">=</span> <span class="va">trt</span>,</span>
+<span>    include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">response</span>, <span class="va">marker</span><span class="op">)</span>,</span>
+<span>    statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/select_helpers.html">all_continuous</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"{mean} ({sd})"</span>,</span>
+<span>      <span class="fu"><a href="../reference/select_helpers.html">all_categorical</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"{p}%"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    missing <span class="op">=</span> <span class="st">"no"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_difference.html">add_difference</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_n.html">add_n</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span><span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**{level}**"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Tumor Response", "Marker Level (ng/mL)"],
+    "n": ["193", "190"],
+    "stat_1": ["24%", "1.06 (1.07)"],
+    "stat_2": ["24%", "0.96 (0.93)"],
+    "estimate": ["-0.34%", "0.10"],
+    "conf.low": ["-13%, 12%", "-0.19, 0.39"],
+    "p.value": [">0.9", "0.5"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "n": ["<strong>N</strong>"],
+        "stat_1": ["<strong>Drug A</strong>"],
+        "stat_2": ["<strong>Drug B</strong>"],
+        "estimate": ["<strong>Difference</strong>"],
+        "conf.low": ["<strong>95% CI</strong>"],
+        "p.value": ["<strong>p-value</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["n", "stat_1", "stat_2", "estimate", "conf.low", "p.value"],
+      "align": "center"
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "footnotes": [
+    {
+      "text": ["%; Mean (SD)"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["stat_1", "stat_2"]
+      }
+    },
+    {
+      "text": ["2-sample test for equality of proportions with continuity correction; Welch Two Sample t-test"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["estimate", "conf.low", "p.value"]
+      }
+    }
+  ],
+  "notes": [
+    ["Abbreviation: CI = Confidence Interval"]
+  ]
+}
+})</script><hr>
+</div>
+<div class="section level2">
+<h2 id="cross-and-survival-tables">Cross and survival tables<a class="anchor" aria-label="anchor" href="#cross-and-survival-tables"></a>
+</h2>
+<p><a id="tbl_cross"></a></p>
+<p>Cross-tabulate two variables with <code><a href="../reference/tbl_cross.html">tbl_cross()</a></code>. Margins
+are added by default; <code><a href="../reference/add_p.html">add_p()</a></code> compares the two variables,
+and <code>source_note = TRUE</code> moves the p-value below the
+table.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_cross.html">tbl_cross</a></span><span class="op">(</span>row <span class="op">=</span> <span class="va">stage</span>, col <span class="op">=</span> <span class="va">trt</span>, percent <span class="op">=</span> <span class="st">"cell"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span>source_note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["T Stage", "T1", "T2", "T3", "T4", "Total"],
+    "stat_1": ["", "27 (14%)", "25 (13%)", "25 (13%)", "18 (9.0%)", "95 (48%)"],
+    "stat_2": ["", "24 (12%)", "29 (15%)", "20 (10%)", "32 (16%)", "105 (53%)"],
+    "stat_0": ["", "51 (26%)", "54 (27%)", "45 (23%)", "50 (25%)", "200 (100%)"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": [""],
+        "stat_1": ["Drug A"],
+        "stat_2": ["Drug B"],
+        "stat_0": ["Total"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_1", "stat_2", "stat_0"],
+      "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [2, 3, 4, 5],
+      "level": 1
+    },
+    {
+      "type": "style",
+      "columns": ["label"],
+      "rows": [1, 6],
+      "css": "font-weight:bold"
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "spanners": [
+    {
+      "label": ["Chemotherapy Treatment"],
+      "columns": ["stat_1", "stat_2"]
+    }
+  ],
+  "notes": [
+    ["Pearson's Chi-squared test, p=0.2"]
+  ]
+}
+})</script><hr>
+<p><a id="tbl_survfit"></a></p>
+<p>Summarize survival curves with <code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code>: the
+survival probability at chosen times, or the survival time at chosen
+quantiles. Pass a data frame and it fits one <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit()</a></code>
+model per variable; <code><a href="../reference/add_p.html">add_p()</a></code> adds the log-rank test and
+<code><a href="../reference/add_n.html">add_n()</a></code> and <code><a href="../reference/add_nevent.html">add_nevent()</a></code> the counts.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/therneau/survival" class="external-link">survival</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_survfit.html">tbl_survfit</a></span><span class="op">(</span></span>
+<span>    y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">ttdeath</span>, <span class="va">death</span><span class="op">)</span>,</span>
+<span>    include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">trt</span>, <span class="va">grade</span><span class="op">)</span>,</span>
+<span>    times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">24</span><span class="op">)</span>,</span>
+<span>    label_header <span class="op">=</span> <span class="st">"**{time} Month**"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_n.html">add_n</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_nevent.html">add_nevent</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Chemotherapy Treatment", "Drug A", "Drug B", "Grade", "I", "II", "III"],
+    "N": ["200", "", "", "200", "", "", ""],
+    "nevent": ["93", "", "", "93", "", "", ""],
+    "stat_1": ["", "79% (71%, 88%)", "89% (83%, 95%)", "", "81% (71%, 91%)", "89% (83%, 96%)", "80% (70%, 91%)"],
+    "stat_2": ["", "43% (34%, 54%)", "63% (54%, 73%)", "", "63% (52%, 76%)", "53% (43%, 65%)", "44% (32%, 59%)"],
+    "p.value": ["0.007", "", "", "0.12", "", "", ""]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "N": ["<strong>N</strong>"],
+        "nevent": ["<strong>Event N</strong>"],
+        "stat_1": ["<strong>12 Month</strong>"],
+        "stat_2": ["<strong>24 Month</strong>"],
+        "p.value": ["<strong>p-value</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["N", "nevent", "stat_1", "stat_2", "p.value"],
+      "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [2, 3, 5, 6, 7],
+      "level": 1
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "footnotes": [
+    {
+      "text": ["Log-rank test"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["p.value"]
+      }
+    }
+  ]
+}
+})</script><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_survfit.html">tbl_survfit</a></span><span class="op">(</span>y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">ttdeath</span>, <span class="va">death</span><span class="op">)</span>, include <span class="op">=</span> <span class="va">trt</span>, probs <span class="op">=</span> <span class="fl">0.5</span>, label_header <span class="op">=</span> <span class="st">"**Median Survival**"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Chemotherapy Treatment", "Drug A", "Drug B"],
+    "stat_1": ["", "23 (21, —)", "— (—, —)"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "stat_1": ["<strong>Median Survival</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_1"],
+      "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [2, 3],
+      "level": 1
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false
+}
+})</script><hr>
 </div>
 <div class="section level2">
 <h2 id="not-yet-available">Not yet available<a class="anchor" aria-label="anchor" href="#not-yet-available"></a>
@@ -1759,10 +2068,6 @@ describes the arguments the function receives.</p>
 yet; the <a href="migrating-from-gtsummary.html">migration article</a>
 lists the order they are planned in:</p>
 <ul>
-<li>the difference between two groups with a confidence interval
-(<code>add_difference()</code>);</li>
-<li>a confidence interval around the mean as an extra column
-(<code>add_ci()</code>);</li>
 <li>p-values comparing each group with a single reference group, which
 merges three tables (<code>tbl_merge()</code>);</li>
 <li>a summary table stratified by a second variable

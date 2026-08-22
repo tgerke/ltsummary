@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -182,8 +182,8 @@ cells wins.</p>
 that applies to the whole column or its header.</p>
 <table class="table">
 <colgroup>
-<col width="12%">
-<col width="87%">
+<col width="7%">
+<col width="92%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Column</th>
@@ -220,8 +220,10 @@ output</td>
 <td align="left"><code>modify_stat_*</code></td>
 <td align="left">statistics available to <code><a href="../reference/modify_header.html">modify_header()</a></code>
 and friends: <code>modify_stat_level</code>, <code>modify_stat_N</code>,
-<code>modify_stat_n</code>, <code>modify_stat_p</code>
-</td>
+<code>modify_stat_n</code>, <code>modify_stat_p</code>,
+<code>modify_stat_N_event</code> for regression tables, and
+<code>modify_stat_time</code> or <code>modify_stat_prob</code> for
+survival tables</td>
 </tr>
 </tbody>
 </table>
