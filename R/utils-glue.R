@@ -44,3 +44,22 @@ glue_lite <- function(x, data = list(), env = parent.frame()) {
   regmatches(x, m) <- list(vals)
   x
 }
+
+# The names used inside the `{...}` of a pattern must be columns of `data`
+# (arithmetic on them, such as `{conf.level*100}`, is allowed).
+check_pattern_columns <- function(pattern, data, arg = "pattern") {
+  exprs <- extract_braces(pattern)[[1]]
+  used <- unique(unlist(lapply(exprs, function(code) {
+    tryCatch(all.vars(parse(text = code, keep.source = FALSE)[[1]]), error = function(e) code)
+  })))
+  unknown <- setdiff(used, names(data))
+  if (length(unknown)) {
+    abort(
+      "Column", if (length(unknown) > 1L) "s" else "", " ",
+      paste0("\"", unknown, "\"", collapse = ", "), " in the `", arg, "` argument ",
+      if (length(unknown) > 1L) "do" else "does", " not exist. Available: ",
+      paste0("\"", names(data), "\"", collapse = ", "), "."
+    )
+  }
+  invisible(pattern)
+}

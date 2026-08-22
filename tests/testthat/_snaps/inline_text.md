@@ -89,6 +89,14 @@
 ---
 
     Code
+      inline_text(two_col, variable = age, pattern = "{stat_1} vs {nope}")
+    Condition
+      Error:
+      ! Column "nope" in the `pattern` argument does not exist. Available: "variable", "var_type", "var_label", "row_type", "label", "stat_1", "stat_2".
+
+---
+
+    Code
       inline_text(tbl, variable = age, level = "II", column = "Drug A", pattern = "{median}")
     Condition
       Error:
@@ -116,4 +124,36 @@
     Condition
       Error:
       ! Criteria must select exactly one row.
+
+# inline_text() reports estimates from regression tables
+
+    Code
+      inline_text(x, variable = grade, level = "IV")
+    Condition
+      Error:
+      ! The `level` argument must be one of "I", "II", "III".
+
+---
+
+    Code
+      inline_text(x, variable = nope)
+    Condition
+      Error:
+      ! Column "nope" selected in the `variable` argument does not exist. Select among "age", "grade", "marker".
+
+---
+
+    Code
+      inline_text(x, variable = age, pattern = "{nope}")
+    Condition
+      Error:
+      ! Column "nope" in the `pattern` argument does not exist. Available: "variable", "var_label", "var_type", "reference_row", "row_type", "header_row", "N_obs", "N_event", "N", "nevent", "coefficients_type", "coefficients_label", "label", "term", "var_class", "var_nlevels", "contrasts", "contrasts_type", "n_obs", "n_event", "estimate", "std.error", "statistic", "conf.low", "conf.high", "p.value", "conf.level".
+
+---
+
+    Code
+      inline_text(x, variable = age, estimate_fun = "style_sigfig")
+    Condition
+      Error:
+      ! The `estimate_fun` argument must be a function.
 

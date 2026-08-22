@@ -1,25 +1,34 @@
-#' Report statistics from summary tables inline
+#' Report statistics from tables inline
 #'
-#' Extracts and returns statistics from a [tbl_summary()] table for inline
-#' reporting in a Quarto or R Markdown document, so the sentence "The median
-#' age was `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
+#' Extracts and returns statistics from a [tbl_summary()], [tbl_regression()]
+#' or [tbl_uvregression()] table for inline reporting in a Quarto or R
+#' Markdown document, so the sentence "The median age was
+#' `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
 #' updates with the data. See the
 #' [inline_text() tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
 #' for detailed examples.
 #'
-#' @param x (`tbl_summary`)\cr A table created with [tbl_summary()].
+#' @param x (`ltsummary`)\cr A table created with [tbl_summary()],
+#'   [tbl_regression()] or [tbl_uvregression()].
 #' @param variable ([selector][select_helpers])\cr A single variable of the
 #'   table.
-#' @param column ([selector][select_helpers])\cr The column of `x$table_body`
-#'   to return, e.g. `stat_1` or `p.value`. The level of the `by` variable can
-#'   be passed instead of the column name, e.g. `"Drug A"`. Defaults to the
-#'   overall column `stat_0` when the table has one.
+#' @param column ([selector][select_helpers])\cr For `tbl_summary` tables,
+#'   the column of `x$table_body` to return, e.g. `stat_1` or `p.value`. The
+#'   level of the `by` variable can be passed instead of the column name, e.g.
+#'   `"Drug A"`. Defaults to the overall column `stat_0` when the table has
+#'   one.
 #' @param level (`string`)\cr For categorical variables, the level to report.
 #' @param pattern (`string`)\cr A glue-style pattern with statistic names in
-#'   curly braces. With `column`, the statistics computed for that cell are
-#'   available, e.g. `"{median} ({p25}, {p75})"` or `"{n}/{N} ({p}%)"`.
-#'   Without `column`, the columns of the table row are available instead,
-#'   e.g. `"{stat_1} vs. {stat_2} ({p.value})"`.
+#'   curly braces. For `tbl_summary` tables with `column`, the statistics
+#'   computed for that cell are available, e.g. `"{median} ({p25}, {p75})"` or
+#'   `"{n}/{N} ({p}%)"`. Without `column`, the columns of the table row are
+#'   available instead, e.g. `"{stat_1} vs. {stat_2} ({p.value})"`. For
+#'   regression tables the columns of the row are available, plus
+#'   `conf.level`; the default pattern is
+#'   `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`.
+#' @param estimate_fun (`function`)\cr For regression tables, the function
+#'   that formats the estimate and confidence limits. Default is the function
+#'   the table was built with.
 #' @param pvalue_fun (`function`)\cr Function that formats p-values. Default is
 #'   `label_style_pvalue(prepend_p = TRUE)`, which gives `"p=0.12"` and
 #'   `"p<0.001"`.
@@ -47,15 +56,94 @@
 #' # Example 3 ----------------------------------
 #' # a pattern of the columns of a row
 #' inline_text(t1, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
+#'
+#' # Example 4 ----------------------------------
+#' # a regression table: the estimate, interval and p-value of a term
+#' t2 <- glm(response ~ age + grade, trial, family = binomial) |>
+#'   tbl_regression(exponentiate = TRUE)
+#' inline_text(t2, variable = age)
+#' inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
 inline_text <- function(x,
                         variable,
                         column = NULL,
                         level = NULL,
                         pattern = NULL,
                         pvalue_fun = label_style_pvalue(prepend_p = TRUE),
+                        estimate_fun = NULL,
                         ...) {
   check_ltsummary(x)
   UseMethod("lts_inline_text")
+}
+
+#' @exportS3Method
+#' @noRd
+lts_inline_text.tbl_regression <- function(x,
+                                           variable,
+                                           level = NULL,
+                                           pattern = "{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})",
+                                           estimate_fun = x$inputs$estimate_fun,
+                                           pvalue_fun = label_style_pvalue(prepend_p = TRUE),
+                                           ...) {
+  env <- parent.frame()
+  check_function(estimate_fun)
+  check_function(pvalue_fun)
+  check_string(pattern)
+  check_string(level, allow_null = TRUE)
+  if (missing(variable)) {
+    abort("The `variable` argument cannot be missing.")
+  }
+  variable <- eval_select(substitute(variable), unique(x$table_body$variable), env = env,
+                          meta = table_meta(x), arg = "variable")
+  if (length(variable) != 1L) {
+    abort("The `variable` argument must select a single variable.")
+  }
+  for (col in intersect(c("p.value", "q.value"), names(x$table_body))) {
+    x <- .modify_table_styling(x, col, fmt_fun = pvalue_fun)
+  }
+  for (col in intersect(c("estimate", "conf.low", "conf.high"), names(x$table_body))) {
+    x <- .modify_table_styling(x, col, fmt_fun = estimate_fun)
+  }
+  df <- select_inline_row(x, variable, level)
+  data <- as.list(df)
+  data$conf.level <- x$inputs$conf.level
+  check_pattern_columns(pattern, data)
+  glue_lite(pattern, data = data)
+}
+
+#' @exportS3Method
+#' @noRd
+lts_inline_text.tbl_uvregression <- lts_inline_text.tbl_regression
+
+# The formatted row of `variable` (its label row, or the row of `level`), with
+# merges, emphasis and hidden columns removed so every column is readable.
+select_inline_row <- function(x, variable, level) {
+  x$table_styling$cols_merge <- x$table_styling$cols_merge[0, , drop = FALSE]
+  x$table_styling$text_format <- x$table_styling$text_format[0, , drop = FALSE]
+  x$table_styling$header$hide <- FALSE
+  df <- as.data.frame(x, col_labels = FALSE)
+  df <- df[df$variable == variable, , drop = FALSE]
+  if (sum(df$row_type == "label") > 1L) {
+    inform(
+      "Variable \"", variable, "\" is not unique in the table, so the cell you wish to ",
+      "display may not be accessible."
+    )
+  }
+  if (is.null(level)) {
+    df <- df[1, , drop = FALSE]
+  } else {
+    df <- df[!(df$row_type == "label" & seq_len(nrow(df)) == 1L), , drop = FALSE]
+    if (!level %in% df$label) {
+      abort(
+        "The `level` argument must be one of ",
+        paste0("\"", df$label, "\"", collapse = ", "), "."
+      )
+    }
+    df <- df[df$label == level, , drop = FALSE]
+  }
+  if (nrow(df) != 1L) {
+    abort("Criteria must select exactly one row.")
+  }
+  df
 }
 
 #' @exportS3Method
@@ -107,35 +195,11 @@ lts_inline_text.tbl_summary <- function(x,
     return(inline_text_from_stats(x, variable, column, level, pattern, pvalue_fun))
   }
 
-  x$table_styling$cols_merge <- x$table_styling$cols_merge[0, , drop = FALSE]
-  x$table_styling$text_format <- x$table_styling$text_format[0, , drop = FALSE]
-  x$table_styling$header$hide <- FALSE
-  df <- as.data.frame(x, col_labels = FALSE)
-  df <- df[df$variable == variable, , drop = FALSE]
-  if (sum(df$row_type == "label") > 1L) {
-    inform(
-      "Variable \"", variable, "\" is not unique in the table, so the cell you wish to ",
-      "display may not be accessible."
-    )
-  }
-  if (is.null(level)) {
-    df <- df[1, , drop = FALSE]
-  } else {
-    df <- df[!(df$row_type == "label" & seq_len(nrow(df)) == 1L), , drop = FALSE]
-    if (!level %in% df$label) {
-      abort(
-        "The `level` argument must be one of ",
-        paste0("\"", df$label, "\"", collapse = ", "), "."
-      )
-    }
-    df <- df[df$label == level, , drop = FALSE]
-  }
-  if (nrow(df) != 1L) {
-    abort("Criteria must select exactly one row.")
-  }
+  df <- select_inline_row(x, variable, level)
   if (is.null(pattern)) {
     return(df[[column]])
   }
+  check_pattern_columns(pattern, df)
   glue_lite(pattern, data = df)
 }
 

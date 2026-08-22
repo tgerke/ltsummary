@@ -145,7 +145,8 @@ evaluate_header_glue <- function(x, dots) {
     i <- match(column, header$column)
     data <- list(
       N = header$modify_stat_N[i], n = header$modify_stat_n[i],
-      p = header$modify_stat_p[i], level = header$modify_stat_level[i]
+      p = header$modify_stat_p[i], level = header$modify_stat_level[i],
+      N_event = header$modify_stat_N_event[i]
     )
     dots[[column]] <- tryCatch(
       glue_lite(value, data = data, env = asNamespace("ltsummary")),
@@ -178,8 +179,12 @@ show_header_names <- function(x, show_hidden = FALSE) {
     `N*` = fmt_stat(header$modify_stat_N, style_number),
     `n*` = fmt_stat(header$modify_stat_n, style_number),
     `p*` = fmt_stat(header$modify_stat_p, label_style_sigfig(digits = 3)),
+    `N_event*` = fmt_stat(header$modify_stat_N_event, style_number),
     check.names = FALSE, stringsAsFactors = FALSE
   )
+  # columns with no values at all are left out, e.g. N_event* for a summary table
+  stats <- c("level*", "n*", "p*", "N_event*")
+  df <- df[, !(names(df) %in% stats & vapply(df, function(v) all(v == ""), logical(1))), drop = FALSE]
   print(df, row.names = FALSE, right = FALSE)
   cat("\n* These values may be placed into headers with `modify_header()`, e.g. \"**{level}**, N = {n}\".\n")
   if (show_hidden) {

@@ -25,11 +25,15 @@ Imports:
     utils
 Suggests: 
     broom (>= 1.0.8),
+    broom.helpers (>= 1.20.0),
+    car,
     gtsummary (>= 2.5.1),
     knitr,
+    parameters,
     pkgdown,
     rmarkdown,
     spelling,
+    survival,
     testthat (>= 3.0.0),
     withr,
     xfun

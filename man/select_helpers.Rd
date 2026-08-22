@@ -8,6 +8,9 @@
 \alias{all_dichotomous}
 \alias{all_stat_cols}
 \alias{all_tests}
+\alias{all_interaction}
+\alias{all_intercepts}
+\alias{all_contrasts}
 \title{Select helper functions}
 \usage{
 all_continuous(continuous2 = TRUE)
@@ -21,6 +24,14 @@ all_dichotomous()
 all_stat_cols(stat_0 = TRUE)
 
 all_tests(tests)
+
+all_interaction()
+
+all_intercepts()
+
+all_contrasts(
+  contrasts_type = c("treatment", "sum", "poly", "helmert", "sdif", "other")
+)
 }
 \arguments{
 \item{continuous2}{(\verb{scalar logical})\cr Whether \code{all_continuous()} also
@@ -34,6 +45,10 @@ overall column \code{"stat_0"}. Default is \code{TRUE}.}
 
 \item{tests}{(\code{character})\cr Names of tests, e.g. \code{"t.test"}; selects the
 variables compared with one of those tests in \code{\link[=add_p]{add_p()}}.}
+
+\item{contrasts_type}{(\code{character})\cr One or more of \code{"treatment"},
+\code{"sum"}, \code{"poly"}, \code{"helmert"}, \code{"sdif"} and \code{"other"}. Default selects
+every type.}
 }
 \value{
 A selector object, resolved to column names by the function it is
@@ -52,6 +67,10 @@ variables
 \code{\link[=add_p]{add_p()}}
 \item \code{all_stat_cols()} selects the columns of a \code{tbl_summary} table that hold
 summary statistics (\code{"stat_0"}, \code{"stat_1"}, \code{"stat_2"}, ...)
+\item \code{all_interaction()} selects the interaction terms of a regression table
+\item \code{all_intercepts()} selects the intercept of a regression table
+\item \code{all_contrasts()} selects the categorical variables of a regression
+table by the type of contrast they were coded with
 }
 
 They are resolved against the table's variables, so they only work inside

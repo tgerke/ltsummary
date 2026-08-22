@@ -134,3 +134,23 @@ test_that("a column named like a helper does not break the helper", {
   expect_equal(eval_select(quote(everything()), cols), cols)
   expect_equal(eval_select(quote(everything), cols), "everything")
 })
+
+test_that("the regression selectors pick terms by type and contrast", {
+  meta <- data.frame(
+    name = c("(Intercept)", "age", "grade", "trt", "age:trt"),
+    var_type = c("intercept", "continuous", "categorical", "dichotomous", "interaction"),
+    contrasts_type = c(NA, NA, "treatment", "sum", NA),
+    stringsAsFactors = FALSE
+  )
+  pick <- function(expr) eval_select(substitute(expr), meta$name, meta = meta)
+  expect_equal(pick(all_interaction()), "age:trt")
+  expect_equal(pick(all_intercepts()), "(Intercept)")
+  expect_equal(pick(all_contrasts()), c("grade", "trt"))
+  expect_equal(pick(all_contrasts("treatment")), "grade")
+  expect_equal(pick(all_contrasts(c("sum", "poly"))), "trt")
+  expect_equal(pick(c(all_categorical(), -all_contrasts("sum"))), "grade")
+  expect_equal(pick(all_continuous()), "age")
+  expect_snapshot(all_contrasts("fancy"), error = TRUE)
+  expect_snapshot(eval_select(quote(all_contrasts()), nms, meta = data.frame(name = nms)), error = TRUE)
+  expect_snapshot(eval_select(quote(all_interaction()), nms), error = TRUE)
+})

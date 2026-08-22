@@ -74,6 +74,7 @@ new_table_styling <- function(table_body) {
       modify_stat_N = NA_real_,
       modify_stat_n = NA_real_,
       modify_stat_p = NA_real_,
+      modify_stat_N_event = NA_real_,
       stringsAsFactors = FALSE
     ),
     spanning_header = data.frame(
@@ -158,7 +159,8 @@ update_table_styling <- function(x) {
     header <- rbind(header, data.frame(
       column = added, hide = TRUE, align = "center", interpret_label = "md", label = added,
       modify_stat_level = NA_character_, modify_stat_N = NA_real_, modify_stat_n = NA_real_,
-      modify_stat_p = NA_real_, stringsAsFactors = FALSE
+      modify_stat_p = NA_real_,
+      modify_stat_N_event = NA_real_, stringsAsFactors = FALSE
     ))
   }
   header <- header[match(names(x$table_body), header$column), , drop = FALSE]
@@ -184,6 +186,7 @@ table_meta <- function(x) {
   idx <- match(vars, body$variable)
   if ("var_type" %in% names(body)) meta$var_type <- body$var_type[idx]
   if ("test_name" %in% names(body)) meta$test_name <- body$test_name[idx]
+  if ("contrasts_type" %in% names(body)) meta$contrasts_type <- body$contrasts_type[idx]
   meta
 }
 
@@ -621,6 +624,9 @@ finalize_styling <- function(x) {
   rownames(sn) <- NULL
   out$source_note <- sn
   out$caption <- ts$caption
+  out$horizontal_line_above <- if (!is.null(ts$horizontal_line_above)) {
+    which(resolve_rows(ts$horizontal_line_above, body))
+  }
   out
 }
 
@@ -628,9 +634,11 @@ finalize_styling <- function(x) {
 # `{N}` placeholder works in any header.
 fill_header_stats <- function(x) {
   header <- x$table_styling$header
-  total <- header$modify_stat_N[!is.na(header$modify_stat_N)][1]
-  if (!is.na(total)) {
-    header$modify_stat_N[is.na(header$modify_stat_N)] <- total
+  for (col in c("modify_stat_N", "modify_stat_N_event")) {
+    total <- header[[col]][!is.na(header[[col]])][1]
+    if (!is.na(total)) {
+      header[[col]][is.na(header[[col]])] <- total
+    }
   }
   x$table_styling$header <- header
   x
@@ -653,3 +661,5 @@ lts_add_overall <- function(x, ...) UseMethod("lts_add_overall")
 lts_add_n <- function(x, ...) UseMethod("lts_add_n")
 lts_add_stat_label <- function(x, ...) UseMethod("lts_add_stat_label")
 lts_inline_text <- function(x, ...) UseMethod("lts_inline_text")
+lts_add_nevent <- function(x, ...) UseMethod("lts_add_nevent")
+lts_add_global_p <- function(x, ...) UseMethod("lts_add_global_p")

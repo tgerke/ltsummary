@@ -183,6 +183,13 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL) {
     })
   }
 
+  # a rule above the model statistics of add_glance_table()
+  if (length(styling$horizontal_line_above)) {
+    calls[["lt_style_line"]] <- lt_call(
+      "lt_style", rows = styling$horizontal_line_above, borderTop = "1px solid #888"
+    )
+  }
+
   if (!is.null(css)) {
     calls[["lt_css"]] <- do.call(lt_call, c(list("lt_css"), as.list(css)))
   }

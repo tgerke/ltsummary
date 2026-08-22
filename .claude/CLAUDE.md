@@ -8,6 +8,7 @@ gtsummary-style summary tables rendered with the `lt` package. The design is rec
 - The public API mirrors gtsummary 2.5.1: same function names, argument names, argument order, defaults, and output strings. Functions and arguments that are deprecated in gtsummary 2.5.1 are not mirrored.
 - Never recall gtsummary behaviour from memory. Run the installed gtsummary (`Rscript -e 'gtsummary::...'`) or read its source, then paste the observed result into the test or the code comment.
 - Every call into `lt::` lives in `R/as_lt.R`. Nothing else in the package touches lt.
+- No S3 method may carry the name of a method of a gtsummary generic (`tbl_regression.default`, `add_n.tbl_regression`, `inline_text.tbl_summary`, ...): with both packages attached, gtsummary's generic finds it on the search path. Public functions are plain functions that dispatch through the internal `lts_*` generics (`decisions/0002`, `decisions/0010`).
 - Base-R style: `vapply()` not `sapply()`, `stop(..., call. = FALSE)` with a message that names the argument, `%||%` is defined in `R/utils.R` (base only has it from R 4.4).
 
 ## Commands

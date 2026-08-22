@@ -12,6 +12,10 @@
 #'   [add_p()]
 #' - `all_stat_cols()` selects the columns of a `tbl_summary` table that hold
 #'   summary statistics (`"stat_0"`, `"stat_1"`, `"stat_2"`, ...)
+#' - `all_interaction()` selects the interaction terms of a regression table
+#' - `all_intercepts()` selects the intercept of a regression table
+#' - `all_contrasts()` selects the categorical variables of a regression
+#'   table by the type of contrast they were coded with
 #'
 #' They are resolved against the table's variables, so they only work inside
 #' ltsummary functions. Alongside them, the common tidyselect forms are
@@ -28,6 +32,9 @@
 #'   overall column `"stat_0"`. Default is `TRUE`.
 #' @param tests (`character`)\cr Names of tests, e.g. `"t.test"`; selects the
 #'   variables compared with one of those tests in [add_p()].
+#' @param contrasts_type (`character`)\cr One or more of `"treatment"`,
+#'   `"sum"`, `"poly"`, `"helmert"`, `"sdif"` and `"other"`. Default selects
+#'   every type.
 #'
 #' @return A selector object, resolved to column names by the function it is
 #'   passed to.
@@ -114,13 +121,44 @@ all_tests <- function(tests) {
   })
 }
 
+#' @rdname select_helpers
+#' @export
+all_interaction <- function() {
+  new_selector("all_interaction", function(meta, names) type_names(meta, "interaction", "all_interaction"))
+}
+
+#' @rdname select_helpers
+#' @export
+all_intercepts <- function() {
+  new_selector("all_intercepts", function(meta, names) type_names(meta, "intercept", "all_intercepts"))
+}
+
+#' @rdname select_helpers
+#' @export
+all_contrasts <- function(contrasts_type = c("treatment", "sum", "poly", "helmert", "sdif", "other")) {
+  choices <- c("treatment", "sum", "poly", "helmert", "sdif", "other")
+  check_character(contrasts_type)
+  if (!all(contrasts_type %in% choices)) {
+    abort(
+      "The `contrasts_type` argument must be one of ",
+      paste0("\"", choices, "\"", collapse = ", "), "."
+    )
+  }
+  new_selector("all_contrasts", function(meta, names) {
+    if (is.null(meta) || is.null(meta$contrasts_type)) {
+      abort("`all_contrasts()` can only be used to select variables of a regression table.")
+    }
+    meta$name[meta$contrasts_type %in% contrasts_type]
+  })
+}
+
 new_selector <- function(name, fn) {
   structure(list(name = name, fn = fn), class = "ltsummary_selector")
 }
 
 type_names <- function(meta, types, selector) {
   if (is.null(meta) || is.null(meta$var_type)) {
-    abort("`", selector, "()` can only be used to select variables of a summary table.")
+    abort("`", selector, "()` can only be used to select the variables of a table.")
   }
   meta$name[meta$var_type %in% types]
 }
@@ -245,6 +283,9 @@ eval_select <- function(expr, names, env = parent.frame(), meta = NULL, data = N
   helpers$all_dichotomous <- shadow(all_dichotomous)
   helpers$all_stat_cols <- shadow(all_stat_cols)
   helpers$all_tests <- shadow(all_tests)
+  helpers$all_interaction <- shadow(all_interaction)
+  helpers$all_intercepts <- shadow(all_intercepts)
+  helpers$all_contrasts <- shadow(all_contrasts)
 
   positions <- new.env(parent = helpers)
   for (i in seq_along(names)) {
@@ -291,4 +332,9 @@ abort_missing_columns <- function(missing, names, arg) {
 # function for R CMD check and gives a useful error if called directly.
 everything <- function() {
   abort("`everything()` must be used inside an argument that selects columns.")
+}
+
+# Same purpose for the internal uses of `all_of()` in selection arguments.
+all_of <- function(x) {
+  abort("`all_of()` must be used inside an argument that selects columns.")
 }

@@ -224,3 +224,106 @@ test_that("formatting helpers and inline_text() match gtsummary", {
     as.character(gtsummary::inline_text(two_col_gt, variable = "age", pattern = "{stat_1} vs {stat_2}; {p.value}"))
   )
 })
+
+test_that("regression tables match gtsummary", {
+  # gtsummary's tbl_regression() tidies through broom.helpers
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  skip_if_not_installed("survival")
+  m_lm <- lm(age ~ marker + grade + trt, gtrial)
+  m_glm <- glm(response ~ age + grade + trt, gtrial, family = binomial)
+  m_int <- lm(marker ~ age * trt + grade, gtrial)
+  m_cox <- survival::coxph(survival::Surv(ttdeath, death) ~ age + grade + trt, gtrial)
+  m_terms <- lm(marker ~ age + I(age^2) + log(ttdeath) + splines::ns(age, 3), gtrial)
+  d_contr <- gtrial
+  d_contr$grade <- C(d_contr$grade, contr.sum)
+  d_contr$stage <- C(d_contr$stage, contr.SAS)
+  m_contr <- lm(age ~ grade + stage + marker, d_contr)
+  reg <- function(x, ...) list(tbl_regression(x, ...), gtsummary::tbl_regression(x, ...))
+  cases <- list(
+    reg(m_lm), reg(m_lm, intercept = TRUE), reg(m_lm, conf.int = FALSE), reg(m_lm, conf.level = 0.8),
+    reg(m_lm, show_single_row = "trt", label = list(grade = "Tumor grade")),
+    reg(m_glm), reg(m_glm, exponentiate = TRUE), reg(m_glm, exponentiate = TRUE, add_estimate_to_reference_rows = TRUE),
+    reg(m_glm, exponentiate = TRUE, estimate_fun = label_style_ratio(digits = 3), pvalue_fun = label_style_pvalue(digits = 3)),
+    reg(m_int), reg(m_cox, exponentiate = TRUE), reg(m_terms), reg(m_contr)
+  )
+  for (pair in cases) {
+    expect_parity(pair[[1]], pair[[2]])
+    # the hidden columns carry the same values too
+    expect_equal(
+      as.data.frame(pair[[1]]$table_body[c("variable", "var_type", "reference_row", "row_type", "label", "n_obs")]),
+      as.data.frame(pair[[2]]$table_body[c("variable", "var_type", "reference_row", "row_type", "label", "n_obs")]),
+      ignore_attr = TRUE
+    )
+  }
+  expect_equal(tbl_regression(m_glm)$N_event, gtsummary::tbl_regression(m_glm)$N_event)
+  expect_equal(tbl_regression(m_cox)$table_body$n_event, unname(gtsummary::tbl_regression(m_cox)$table_body$n_event))
+
+  lt_tbl <- tbl_regression(m_glm, exponentiate = TRUE)
+  gt_tbl <- gtsummary::tbl_regression(m_glm, exponentiate = TRUE)
+  expect_parity(add_n(lt_tbl), gtsummary::add_n(gt_tbl))
+  expect_parity(add_n(lt_tbl, location = c("label", "level")), gtsummary::add_n(gt_tbl, location = c("label", "level")))
+  expect_parity(add_nevent(lt_tbl, location = "level"), gtsummary::add_nevent(gt_tbl, location = "level"))
+  expect_parity(add_q(lt_tbl), gtsummary::add_q(gt_tbl))
+  expect_parity(sort_p(lt_tbl), gtsummary::sort_p(gt_tbl))
+  expect_parity(filter_p(lt_tbl, t = 0.5), gtsummary::filter_p(gt_tbl, t = 0.5))
+  expect_parity(bold_labels(lt_tbl) |> italicize_levels() |> bold_p(t = 0.5), gtsummary::bold_labels(gt_tbl) |> gtsummary::italicize_levels() |> gtsummary::bold_p(t = 0.5))
+  expect_parity(remove_row_type(lt_tbl, type = "reference"), gtsummary::remove_row_type(gt_tbl, type = "reference"))
+  expect_parity(add_glance_table(tbl_regression(m_lm)), gtsummary::add_glance_table(gtsummary::tbl_regression(m_lm)))
+  expect_parity(add_glance_table(lt_tbl, include = c(nobs, AIC)), gtsummary::add_glance_table(gt_tbl, include = c(nobs, AIC)))
+  expect_parity(add_glance_table(tbl_regression(m_cox)), gtsummary::add_glance_table(gtsummary::tbl_regression(m_cox)))
+  expect_equal(
+    add_glance_source_note(lt_tbl)$table_styling$source_note$source_note,
+    gtsummary::add_glance_source_note(gt_tbl)$table_styling$source_note$source_note
+  )
+  for (args in list(list(variable = "age"), list(variable = "grade", level = "II"),
+                    list(variable = "age", pattern = "{estimate} [{conf.low}-{conf.high}]"),
+                    list(variable = "trt", level = "Drug B", estimate_fun = label_style_sigfig(digits = 4)))) {
+    expect_equal(
+      as.character(do.call(inline_text, c(list(lt_tbl), args))),
+      as.character(do.call(gtsummary::inline_text, c(list(gt_tbl), args)))
+    )
+  }
+
+  # gtsummary captures method.args with rlang, so the calls are spelled out
+  uv_cases <- list(
+    list(
+      tbl_uvregression(gtrial, y = age, include = c(marker, grade, trt), method = lm),
+      gtsummary::tbl_uvregression(gtrial, y = age, include = c(marker, grade, trt), method = lm)
+    ),
+    list(
+      tbl_uvregression(gtrial, y = age, include = c(marker, grade), method = lm, hide_n = TRUE, formula = "{y} ~ {x} + trt"),
+      gtsummary::tbl_uvregression(gtrial, y = age, include = c(marker, grade), method = lm, hide_n = TRUE, formula = "{y} ~ {x} + trt")
+    ),
+    list(
+      tbl_uvregression(gtrial, x = trt, include = c(marker, age), show_single_row = trt, method = lm),
+      gtsummary::tbl_uvregression(gtrial, x = trt, include = c(marker, age), show_single_row = trt, method = lm)
+    ),
+    list(
+      tbl_uvregression(gtrial, y = response, include = c(age, grade), method = glm, method.args = list(family = binomial), exponentiate = TRUE),
+      gtsummary::tbl_uvregression(gtrial, y = response, include = c(age, grade), method = glm, method.args = list(family = binomial), exponentiate = TRUE)
+    ),
+    list(
+      tbl_uvregression(gtrial, y = "survival::Surv(ttdeath, death)", include = c(age, grade), method = survival::coxph, exponentiate = TRUE),
+      gtsummary::tbl_uvregression(gtrial, y = "survival::Surv(ttdeath, death)", include = c(age, grade), method = survival::coxph, exponentiate = TRUE)
+    )
+  )
+  for (pair in uv_cases) expect_parity(pair[[1]], pair[[2]])
+  lt_uv <- uv_cases[[4]][[1]]
+  gt_uv <- uv_cases[[4]][[2]]
+  expect_parity(add_nevent(lt_uv), gtsummary::add_nevent(gt_uv))
+  expect_equal(inline_text(lt_uv, variable = grade, level = "III"), gtsummary::inline_text(gt_uv, variable = grade, level = "III"))
+
+  # add_global_p() needs car (through cardx) in gtsummary
+  skip_if_not_installed("car")
+  skip_if_not_installed("parameters")
+  for (m in list(m_lm, m_glm, m_int, m_cox)) {
+    expect_parity(add_global_p(tbl_regression(m)), gtsummary::add_global_p(gtsummary::tbl_regression(m)))
+    expect_equal(
+      add_global_p(tbl_regression(m))$table_body$p.value,
+      unname(gtsummary::add_global_p(gtsummary::tbl_regression(m))$table_body$p.value),
+      tolerance = 1e-10
+    )
+  }
+  expect_parity(add_global_p(tbl_regression(m_glm), keep = TRUE), gtsummary::add_global_p(gtsummary::tbl_regression(m_glm), keep = TRUE))
+  expect_parity(add_global_p(uv_cases[[1]][[1]]), gtsummary::add_global_p(uv_cases[[1]][[2]]))
+})

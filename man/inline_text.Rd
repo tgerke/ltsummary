@@ -2,7 +2,7 @@
 % Please edit documentation in R/inline_text.R
 \name{inline_text}
 \alias{inline_text}
-\title{Report statistics from summary tables inline}
+\title{Report statistics from tables inline}
 \usage{
 inline_text(
   x,
@@ -11,31 +11,41 @@ inline_text(
   level = NULL,
   pattern = NULL,
   pvalue_fun = label_style_pvalue(prepend_p = TRUE),
+  estimate_fun = NULL,
   ...
 )
 }
 \arguments{
-\item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}}.}
+\item{x}{(\code{ltsummary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}},
+\code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}}.}
 
 \item{variable}{(\link[=select_helpers]{selector})\cr A single variable of the
 table.}
 
-\item{column}{(\link[=select_helpers]{selector})\cr The column of \code{x$table_body}
-to return, e.g. \code{stat_1} or \code{p.value}. The level of the \code{by} variable can
-be passed instead of the column name, e.g. \code{"Drug A"}. Defaults to the
-overall column \code{stat_0} when the table has one.}
+\item{column}{(\link[=select_helpers]{selector})\cr For \code{tbl_summary} tables,
+the column of \code{x$table_body} to return, e.g. \code{stat_1} or \code{p.value}. The
+level of the \code{by} variable can be passed instead of the column name, e.g.
+\code{"Drug A"}. Defaults to the overall column \code{stat_0} when the table has
+one.}
 
 \item{level}{(\code{string})\cr For categorical variables, the level to report.}
 
 \item{pattern}{(\code{string})\cr A glue-style pattern with statistic names in
-curly braces. With \code{column}, the statistics computed for that cell are
-available, e.g. \code{"{median} ({p25}, {p75})"} or \code{"{n}/{N} ({p}\%)"}.
-Without \code{column}, the columns of the table row are available instead,
-e.g. \code{"{stat_1} vs. {stat_2} ({p.value})"}.}
+curly braces. For \code{tbl_summary} tables with \code{column}, the statistics
+computed for that cell are available, e.g. \code{"{median} ({p25}, {p75})"} or
+\code{"{n}/{N} ({p}\%)"}. Without \code{column}, the columns of the table row are
+available instead, e.g. \code{"{stat_1} vs. {stat_2} ({p.value})"}. For
+regression tables the columns of the row are available, plus
+\code{conf.level}; the default pattern is
+\code{"{estimate} ({conf.level*100}\% CI {conf.low}, {conf.high}; {p.value})"}.}
 
 \item{pvalue_fun}{(\code{function})\cr Function that formats p-values. Default is
 \code{label_style_pvalue(prepend_p = TRUE)}, which gives \code{"p=0.12"} and
 \code{"p<0.001"}.}
+
+\item{estimate_fun}{(\code{function})\cr For regression tables, the function
+that formats the estimate and confidence limits. Default is the function
+the table was built with.}
 
 \item{...}{Not used.}
 }
@@ -43,9 +53,10 @@ e.g. \code{"{stat_1} vs. {stat_2} ({p.value})"}.}
 A string.
 }
 \description{
-Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}} table for inline
-reporting in a Quarto or R Markdown document, so the sentence "The median
-age was \code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
+Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_regression]{tbl_regression()}}
+or \code{\link[=tbl_uvregression]{tbl_uvregression()}} table for inline reporting in a Quarto or R
+Markdown document, so the sentence "The median age was
+\code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
 updates with the data. See the
 \href{https://tgerke.github.io/ltsummary/articles/inline_text.html}{inline_text() tutorial}
 for detailed examples.
@@ -69,6 +80,13 @@ inline_text(t1, variable = age, column = "Drug B", pattern = "median {median} (I
 # Example 3 ----------------------------------
 # a pattern of the columns of a row
 inline_text(t1, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
+
+# Example 4 ----------------------------------
+# a regression table: the estimate, interval and p-value of a term
+t2 <- glm(response ~ age + grade, trial, family = binomial) |>
+  tbl_regression(exponentiate = TRUE)
+inline_text(t2, variable = age)
+inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
 }
 \seealso{
 Other output:

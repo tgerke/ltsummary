@@ -53,6 +53,7 @@ test_that("inline_text() validates its input", {
   expect_snapshot(inline_text(tbl, variable = grade, level = "II", column = "p.value", pattern = "{n}"), error = TRUE)
   expect_snapshot(inline_text(tbl, variable = grade, level = "IV", column = "Drug A", pattern = "{n}"), error = TRUE)
   expect_snapshot(inline_text(tbl, variable = grade, level = "II", column = "label", pattern = "{n}"), error = TRUE)
+  expect_snapshot(inline_text(two_col, variable = age, pattern = "{stat_1} vs {nope}"), error = TRUE)
   expect_snapshot(inline_text(tbl, variable = age, level = "II", column = "Drug A", pattern = "{median}"), error = TRUE)
   expect_snapshot(inline_text(mtcars, variable = mpg), error = TRUE)
   # a variable that appears twice: the first label row is used, with a message
@@ -61,4 +62,28 @@ test_that("inline_text() validates its input", {
   expect_equal(out, "59 (51, 66)")
   duplicated_level <- modify_table_body(two_col, function(body) rbind(body, body[body$label == "II", ]))
   expect_snapshot(inline_text(duplicated_level, variable = grade, level = "II", column = "Drug A"), error = TRUE)
+})
+
+test_that("inline_text() reports estimates from regression tables", {
+  skip_if_not_installed("gtsummary", "2.5.1")
+  gtrial <- gtsummary::trial
+  m <- glm(response ~ age + grade + marker, gtrial, family = binomial)
+  x <- tbl_regression(m, exponentiate = TRUE)
+  # known answers: the strings gtsummary 2.5.1 returns for the same calls
+  expect_equal(inline_text(x, variable = age), "1.02 (95% CI 1.00, 1.04; p=0.11)")
+  expect_equal(inline_text(x, variable = grade, level = "II"), "1.04 (95% CI 0.46, 2.36; p>0.9)")
+  expect_equal(inline_text(x, variable = age, pattern = "{estimate} [{conf.low}-{conf.high}]"), "1.02 [1.00-1.04]")
+  expect_equal(inline_text(x, variable = age, estimate_fun = label_style_sigfig(digits = 4)), "1.019 (95% CI 0.9962, 1.043; p=0.11)")
+  expect_equal(inline_text(x, variable = age, pvalue_fun = label_style_pvalue(digits = 3)), "1.02 (95% CI 1.00, 1.04; 0.108)")
+  expect_equal(inline_text(x, variable = grade, level = "II", pattern = "{label}: {estimate}"), "II: 1.04")
+  expect_equal(inline_text(x, variable = grade, pattern = "{label} ({N_obs} patients)"), "Grade (173 patients)")
+  # a model-level statistic and the q-value column
+  q <- add_global_p(x) |> add_q()
+  expect_equal(inline_text(q, variable = grade, pattern = "{p.value} / {q.value}"), paste0(style_pvalue(q$table_body$p.value[2], prepend_p = TRUE), " / ", style_pvalue(q$table_body$q.value[2], prepend_p = TRUE)))
+  ci80 <- tbl_regression(m, conf.level = 0.8)
+  expect_match(inline_text(ci80, variable = age), "^0.02 \\(80% CI ")
+  expect_snapshot(inline_text(x, variable = grade, level = "IV"), error = TRUE)
+  expect_snapshot(inline_text(x, variable = nope), error = TRUE)
+  expect_snapshot(inline_text(x, variable = age, pattern = "{nope}"), error = TRUE)
+  expect_snapshot(inline_text(x, variable = age, estimate_fun = "style_sigfig"), error = TRUE)
 })

@@ -76,6 +76,7 @@ Other add statistics:
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_p]{add_p()}},
+\code{\link[=add_q]{add_q()}},
 \code{\link{tests}}
 }
 \concept{add statistics}

@@ -4,12 +4,15 @@ chemotherapies
 CMD
 coxph
 de
+df
+exponentiate
 flextable
 formatters
 glm
 gt's
 gtsummary
 gtsummary's
+Helmert
 htmlwidgets
 huxtable
 js
@@ -23,6 +26,7 @@ lm
 lt
 lt's
 magick
+marginality
 McNemar's
 mL
 namespaced
@@ -43,6 +47,8 @@ th
 tidyselect
 un
 unhide
+Univariable
+univariable
 unrounded
 walkthrough
 Welch

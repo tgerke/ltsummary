@@ -43,7 +43,7 @@
       sel(all_continuous())
     Condition
       Error:
-      ! `all_continuous()` can only be used to select variables of a summary table.
+      ! `all_continuous()` can only be used to select the variables of a table.
 
 ---
 
@@ -172,4 +172,28 @@
     Condition
       Error:
       ! `everything()` must be used inside an argument that selects columns.
+
+# the regression selectors pick terms by type and contrast
+
+    Code
+      all_contrasts("fancy")
+    Condition
+      Error:
+      ! The `contrasts_type` argument must be one of "treatment", "sum", "poly", "helmert", "sdif", "other".
+
+---
+
+    Code
+      eval_select(quote(all_contrasts()), nms, meta = data.frame(name = nms))
+    Condition
+      Error:
+      ! `all_contrasts()` can only be used to select variables of a regression table.
+
+---
+
+    Code
+      eval_select(quote(all_interaction()), nms)
+    Condition
+      Error:
+      ! `all_interaction()` can only be used to select the variables of a table.
 
