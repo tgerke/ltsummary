@@ -51,6 +51,7 @@
 #' @family add statistics
 #' @seealso [tests] for the test registry and custom tests, [bold_p()] to
 #'   highlight small p-values, and [all_tests()] to select variables by test.
+#' @seealso [add_p_cross] for the arguments of `add_p()` on a cross table.
 #' @export
 #' @examples
 #' # Example 1 ----------------------------------
@@ -121,16 +122,26 @@ lts_add_p.tbl_summary <- function(x,
   }
   check_function(pvalue_fun)
   data <- x$inputs$data
-  by <- x$inputs$by
-  variables <- x$inputs$include
-  meta <- table_meta(x)
-  include <- eval_select(substitute(include), variables, env = env, meta = meta, arg = "include")
+  include <- eval_select(substitute(include), x$inputs$include, env = env, meta = table_meta(x), arg = "include")
   group <- eval_select(substitute(group), names(data), env = env, data = data, arg = "group")
   if (length(group) > 1L) {
     abort("The `group` argument must select a single column.")
   }
   group <- if (length(group)) group else NULL
 
+  x <- add_p_impl(x, include = include, test = test, test.args = test.args, group = group,
+                  pvalue_fun = pvalue_fun, env = env)
+  x$call_list <- updated_call_list
+  x
+}
+
+# Standard-evaluation core shared with the tbl_cross method: `include` and
+# `group` are resolved column names, `test` and `test.args` are as the user
+# passed them.
+add_p_impl <- function(x, include, test, test.args, group, pvalue_fun, env, calling_fun = "add_p") {
+  data <- x$inputs$data
+  by <- x$inputs$by
+  meta <- table_meta(x)
   test <- resolve_formula_list(test, include, env = env, arg = "test", meta = meta, data = data)
 
   tests <- lapply(include, function(variable) {
@@ -168,9 +179,7 @@ lts_add_p.tbl_summary <- function(x,
     )
   })
   names(results) <- include
-  x <- add_test_results(x, results, pvalue_fun, "add_p")
-  x$call_list <- updated_call_list
-  x
+  add_test_results(x, results, pvalue_fun, calling_fun)
 }
 
 test_result_columns <- c("estimate", "std.error", "parameter", "statistic", "conf.low", "conf.high", "p.value")

@@ -117,6 +117,8 @@ trial |>
 \link{tests} for the test registry and custom tests, \code{\link[=bold_p]{bold_p()}} to
 highlight small p-values, and \code{\link[=all_tests]{all_tests()}} to select variables by test.
 
+\link{add_p_cross} for the arguments of \code{add_p()} on a cross table.
+
 Other add statistics:
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},

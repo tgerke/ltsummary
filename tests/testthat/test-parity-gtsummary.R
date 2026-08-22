@@ -225,6 +225,64 @@ test_that("formatting helpers and inline_text() match gtsummary", {
   )
 })
 
+test_that("tbl_cross() matches gtsummary", {
+  g_cross <- function(...) suppressMessages(gtsummary::tbl_cross(...))
+  l_cross <- function(...) suppressMessages(tbl_cross(...))
+  expect_header_parity <- function(lt_tbl, gt_tbl) {
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+  }
+  cases <- list(
+    list(row = "trt", col = "response"),
+    list(row = "stage", col = "trt", percent = "cell"),
+    list(row = "stage", col = "trt", percent = "row", margin = "row"),
+    list(row = "stage", col = "trt", percent = "column", margin = "column"),
+    list(row = "stage", col = "response", margin = NULL, missing = "no"),
+    list(row = "stage", col = "trt", missing = "always", missing_text = "Missing", margin_text = "All"),
+    list(row = "grade", col = "trt", percent = "cell", digits = c(0, 2)),
+    list(row = "grade", col = "trt", statistic = "{n} / {N}", label = list(grade = "G", trt = "T"))
+  )
+  for (args in cases) {
+    lt_tbl <- do.call(l_cross, c(list(gtrial), args))
+    gt_tbl <- do.call(g_cross, c(list(gtrial), args))
+    expect_parity(lt_tbl, gt_tbl)
+    expect_header_parity(lt_tbl, gt_tbl)
+    expect_equal(lt_tbl$table_styling$spanning_header$spanning_header, gt_tbl$table_styling$spanning_header$spanning_header)
+  }
+  expect_parity(l_cross(gtrial), g_cross(gtrial))
+
+  lt_p <- l_cross(gtrial, row = stage, col = trt) |> add_p()
+  gt_p <- g_cross(gtrial, row = stage, col = trt) |> gtsummary::add_p()
+  expect_parity(lt_p, gt_p)
+  expect_header_parity(lt_p, gt_p)
+  expect_equal(lt_p$table_body$p.value[1], unname(gt_p$table_body$p.value[1]))
+  # the missing level of the column variable is part of the test
+  lt_na <- l_cross(gtrial, row = trt, col = response) |> add_p()
+  gt_na <- g_cross(gtrial, row = trt, col = response) |> gtsummary::add_p()
+  expect_parity(lt_na, gt_na)
+  expect_equal(lt_na$table_body$p.value[1], unname(gt_na$table_body$p.value[1]))
+  expect_parity(
+    l_cross(gtrial, row = stage, col = trt) |> add_p(test = "chisq.test", test.args = list(correct = TRUE), pvalue_fun = label_style_pvalue(digits = 3)),
+    g_cross(gtrial, row = stage, col = trt) |> gtsummary::add_p(test = "chisq.test", test.args = list(correct = TRUE), pvalue_fun = gtsummary::label_style_pvalue(digits = 3))
+  )
+  lt_sn <- l_cross(gtrial, row = trt, col = response) |> add_p(source_note = TRUE)
+  gt_sn <- g_cross(gtrial, row = trt, col = response) |> gtsummary::add_p(source_note = TRUE)
+  expect_parity(lt_sn, gt_sn)
+  expect_equal(finalize_styling(lt_sn)$source_note$source_note, gt_sn$table_styling$source_note$source_note)
+  for (args in list(
+    list(row_level = "Drug A", col_level = "1"),
+    list(row_level = "Total", col_level = "Unknown"),
+    list(col_level = "p.value"),
+    list(row_level = "Drug B", col_level = "stat_0")
+  )) {
+    expect_equal(
+      as.character(do.call(inline_text, c(list(lt_sn), args))),
+      as.character(do.call(gtsummary::inline_text, c(list(gt_sn), args)))
+    )
+  }
+})
+
 test_that("regression tables match gtsummary", {
   # gtsummary's tbl_regression() tidies through broom.helpers
   skip_if_not_installed("broom.helpers", "1.20.0")

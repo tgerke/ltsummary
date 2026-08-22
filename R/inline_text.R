@@ -1,15 +1,15 @@
 #' Report statistics from tables inline
 #'
-#' Extracts and returns statistics from a [tbl_summary()], [tbl_regression()]
-#' or [tbl_uvregression()] table for inline reporting in a Quarto or R
-#' Markdown document, so the sentence "The median age was
+#' Extracts and returns statistics from a [tbl_summary()], [tbl_cross()],
+#' [tbl_regression()] or [tbl_uvregression()] table for inline reporting in a
+#' Quarto or R Markdown document, so the sentence "The median age was
 #' `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
 #' updates with the data. See the
 #' [inline_text() tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
 #' for detailed examples.
 #'
 #' @param x (`ltsummary`)\cr A table created with [tbl_summary()],
-#'   [tbl_regression()] or [tbl_uvregression()].
+#'   [tbl_cross()], [tbl_regression()] or [tbl_uvregression()].
 #' @param variable ([selector][select_helpers])\cr A single variable of the
 #'   table.
 #' @param column ([selector][select_helpers])\cr For `tbl_summary` tables,
@@ -32,7 +32,16 @@
 #' @param pvalue_fun (`function`)\cr Function that formats p-values. Default is
 #'   `label_style_pvalue(prepend_p = TRUE)`, which gives `"p=0.12"` and
 #'   `"p<0.001"`.
-#' @param ... Not used.
+#' @param ... Arguments of the method for cross tables, described below.
+#'
+#' @section Cross tables:
+#' For a table created with [tbl_cross()], cells are selected by the levels
+#' of the two variables instead of `variable` and `column`:
+#' `inline_text(x, col_level, row_level = NULL, pvalue_fun = label_style_pvalue(prepend_p = TRUE))`.
+#' `col_level` is a level of the `col` variable, `"stat_0"` for the total
+#' column, or `"p.value"` for the p-value added by [add_p()]; `row_level` is
+#' a level of the `row` variable or the margin text (`"Total"`), and defaults
+#' to the row of the p-value.
 #'
 #' @return A string.
 #' @family output
@@ -63,6 +72,15 @@
 #'   tbl_regression(exponentiate = TRUE)
 #' inline_text(t2, variable = age)
 #' inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
+#'
+#' # Example 5 ----------------------------------
+#' # a cross table: cells by level, the total row, and the p-value
+#' t3 <- trial |>
+#'   tbl_cross(row = trt, col = response) |>
+#'   add_p()
+#' inline_text(t3, row_level = "Drug A", col_level = "1")
+#' inline_text(t3, row_level = "Total", col_level = "1")
+#' inline_text(t3, col_level = "p.value")
 inline_text <- function(x,
                         variable,
                         column = NULL,
@@ -186,7 +204,12 @@ lts_inline_text.tbl_summary <- function(x,
   if (!length(column) && is.null(pattern)) {
     abort("Arguments `column` and `pattern` cannot both be empty.")
   }
+  inline_text_summary(x, variable, column, level, pattern, pvalue_fun)
+}
 
+# Standard-evaluation core shared with the tbl_cross method: `variable` and
+# `column` are resolved names (`column` may be empty when `pattern` is given).
+inline_text_summary <- function(x, variable, column, level, pattern, pvalue_fun) {
   for (col in intersect(c("p.value", "q.value"), names(x$table_body))) {
     x <- .modify_table_styling(x, col, fmt_fun = pvalue_fun)
   }

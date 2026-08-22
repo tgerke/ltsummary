@@ -44,6 +44,10 @@ reference:
   - add_n
   - add_stat_label
   - tests
+- title: Cross tables
+  contents:
+  - tbl_cross
+  - add_p_cross
 - title: Regression model summary tables
   contents:
   - tbl_regression

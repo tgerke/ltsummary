@@ -17,7 +17,7 @@ inline_text(
 }
 \arguments{
 \item{x}{(\code{ltsummary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}},
-\code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}}.}
+\code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}}.}
 
 \item{variable}{(\link[=select_helpers]{selector})\cr A single variable of the
 table.}
@@ -47,20 +47,31 @@ regression tables the columns of the row are available, plus
 that formats the estimate and confidence limits. Default is the function
 the table was built with.}
 
-\item{...}{Not used.}
+\item{...}{Arguments of the method for cross tables, described below.}
 }
 \value{
 A string.
 }
 \description{
-Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_regression]{tbl_regression()}}
-or \code{\link[=tbl_uvregression]{tbl_uvregression()}} table for inline reporting in a Quarto or R
-Markdown document, so the sentence "The median age was
+Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_cross]{tbl_cross()}},
+\code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}} table for inline reporting in a
+Quarto or R Markdown document, so the sentence "The median age was
 \code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
 updates with the data. See the
 \href{https://tgerke.github.io/ltsummary/articles/inline_text.html}{inline_text() tutorial}
 for detailed examples.
 }
+\section{Cross tables}{
+
+For a table created with \code{\link[=tbl_cross]{tbl_cross()}}, cells are selected by the levels
+of the two variables instead of \code{variable} and \code{column}:
+\code{inline_text(x, col_level, row_level = NULL, pvalue_fun = label_style_pvalue(prepend_p = TRUE))}.
+\code{col_level} is a level of the \code{col} variable, \code{"stat_0"} for the total
+column, or \code{"p.value"} for the p-value added by \code{\link[=add_p]{add_p()}}; \code{row_level} is
+a level of the \code{row} variable or the margin text (\code{"Total"}), and defaults
+to the row of the p-value.
+}
+
 \examples{
 t1 <- trial |>
   tbl_summary(by = trt, include = c(age, grade)) |>
@@ -87,6 +98,15 @@ t2 <- glm(response ~ age + grade, trial, family = binomial) |>
   tbl_regression(exponentiate = TRUE)
 inline_text(t2, variable = age)
 inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
+
+# Example 5 ----------------------------------
+# a cross table: cells by level, the total row, and the p-value
+t3 <- trial |>
+  tbl_cross(row = trt, col = response) |>
+  add_p()
+inline_text(t3, row_level = "Drug A", col_level = "1")
+inline_text(t3, row_level = "Total", col_level = "1")
+inline_text(t3, col_level = "p.value")
 }
 \seealso{
 Other output:

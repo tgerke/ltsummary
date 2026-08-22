@@ -1,3 +1,9 @@
+# ltsummary 0.3.0
+
+Cross tables, survival tables, differences and confidence intervals, with the interface of gtsummary 2.5.1.
+
+* `tbl_cross()` builds a cross table of two categorical variables with the `row`, `col`, `label`, `statistic`, `digits`, `percent`, `margin`, `missing`, `missing_text` and `margin_text` arguments. `add_p()` on a cross table compares the two variables, with `source_note = TRUE` to report the p-value below the table; `inline_text()` selects cells with `row_level` and `col_level`.
+
 # ltsummary 0.2.0
 
 Regression tables, with the interface of gtsummary 2.5.1 and the tidying done in base R.
