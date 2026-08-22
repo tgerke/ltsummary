@@ -10,7 +10,8 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Presentation-Ready Summary Tables Rendered with lt">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="Presentation-Ready Summary Tables Rendered with lt">
 <meta name="description" content="Builds presentation-ready tables of descriptive statistics for clinical and epidemiological research, following the interface of gtsummary while computing everything in base R. Tables are rendered with lt, a lightweight grammar of tables whose small JavaScript runtime builds the HTML in the browser, so they display in knitr, Quarto and litedown documents and can be exported to static HTML, PDF and PNG.">
 <meta property="og:description" content="Builds presentation-ready tables of descriptive statistics for clinical and epidemiological research, following the interface of gtsummary while computing everything in base R. Tables are rendered with lt, a lightweight grammar of tables whose small JavaScript runtime builds the HTML in the browser, so they display in knitr, Quarto and litedown documents and can be exported to static HTML, PDF and PNG.">
 </head>
@@ -22,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,10 +38,11 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/tbl_summary.html">tbl_summary() tutorial</a></li>
+    <li><a class="dropdown-item" href="articles/tbl_regression.html">tbl_regression() tutorial</a></li>
     <li><a class="dropdown-item" href="articles/inline_text.html">inline_text() tutorial</a></li>
     <li><a class="dropdown-item" href="articles/modify-functions.html">Modifier functions</a></li>
-    <li><a class="dropdown-item" href="articles/gallery.html">FAQ + gallery</a></li>
-    <li><a class="dropdown-item" href="articles/quarto.html">ltsummary + Quarto/R Markdown</a></li>
+    <li><a class="dropdown-item" href="articles/gallery.html">FAQ and gallery</a></li>
+    <li><a class="dropdown-item" href="articles/quarto.html">Quarto and R Markdown</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
     <li><a class="dropdown-item" href="articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
@@ -66,13 +68,20 @@
 <!-- badges: start -->
 
 <p>ltsummary builds the summary tables that clinical and epidemiological papers open with: descriptive statistics by treatment arm, with p-values, overall columns and footnotes. It follows the interface of <a href="https://www.danieldsjoberg.com/gtsummary/" class="external-link">gtsummary</a>, so <code>tbl_summary(trial, by = trt) |&gt; add_p() |&gt; bold_labels()</code> works the way you expect, and it renders the result with <a href="https://github.com/yihui/lt" class="external-link">lt</a>, Yihui Xie’s lightweight grammar of tables.</p>
-<p>The point is the footprint. Installing ltsummary pulls in two packages beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it renders through gt, which needs sass, V8 and htmlwidgets. Every statistic in ltsummary is computed in base R, and the formatted output is checked against gtsummary 2.5.1 in the test suite.</p>
+<p>The point is the footprint. Installing ltsummary pulls in two packages beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it renders through gt, which needs sass, V8 and htmlwidgets. Every statistic in ltsummary is computed in base R, and the formatted output is checked against gtsummary 2.5.1 in the test suite whenever gtsummary and broom are installed.</p>
+<p>ltsummary is an independent re-implementation of the interface designed by Daniel D. Sjoberg and the gtsummary authors. Function names, arguments, defaults and output strings follow gtsummary deliberately, and so do the wording of the reference pages and the structure of the articles, so that gtsummary’s documentation applies here too. ltsummary is not affiliated with or endorsed by the gtsummary project.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>ltsummary is not on CRAN yet. Install it from GitHub with pak or remotes; R 4.1 or later is required, because every example uses the native pipe.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"tgerke/ltsummary"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"tgerke/ltsummary"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># or</span></span>
+<span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"tgerke/ltsummary"</span><span class="op">)</span></span></code></pre></div>
+<p>The package is marked experimental because functions are still being added. The functions that exist mirror gtsummary 2.5.1, and their signatures are not expected to move.</p>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
@@ -95,8 +104,15 @@
 <span><span class="co">#&gt; [1] "43 (41%)"</span></span>
 <span><span class="fu"><a href="reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl</span>, variable <span class="op">=</span> <span class="va">age</span>, column <span class="op">=</span> <span class="va">p.value</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "p=0.043"</span></span></code></pre></div>
-<p><code><a href="reference/as_lt.html">as_lt()</a></code> returns the lt object itself, so the lt verbs keep working after the ltsummary ones:</p>
+<p>Regression models get the same treatment: <code><a href="reference/tbl_regression.html">tbl_regression()</a></code> summarizes a fitted <code>lm</code>, <code>glm</code> or <code>coxph</code> model, and <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code> fits and stacks one model per variable.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">response</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">grade</span> <span class="op">+</span> <span class="va">trt</span>, <span class="va">trial</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span>exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/add_global_p.html">add_global_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-regression.png" alt="" width="100%"></p>
+<p><code><a href="reference/as_lt.html">as_lt()</a></code> returns the lt object itself, so the lt verbs keep working after the ltsummary ones:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_width.html" class="external-link">lt_width</a></span><span class="op">(</span><span class="st">"70%"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="st">"table1.pdf"</span><span class="op">)</span></span></code></pre></div>
@@ -104,25 +120,41 @@
 <div class="section level2">
 <h2 id="what-is-implemented">What is implemented<a class="anchor" aria-label="anchor" href="#what-is-implemented"></a>
 </h2>
-<p>Version 0.1 covers descriptive tables: <code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments; <code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>; the <code>modify_*()</code> family for headers, spanning headers, footnotes, abbreviations, captions, source notes, column visibility, alignment, indentation, merging and formatting; <code><a href="reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">bold_levels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_levels()</a></code> and <code><a href="reference/bold_p.html">bold_p()</a></code>; <code><a href="reference/remove_row_type.html">remove_row_type()</a></code>; the <code>style_*()</code> formatters; <code><a href="reference/inline_text.html">inline_text()</a></code>; and <code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</p>
-<p>Regression tables (<code>tbl_regression()</code>, <code>tbl_uvregression()</code>), cross tables, survival tables and the stack/merge/strata functions are planned for later releases, in that order.</p>
+<p>Version 0.2 covers descriptive and regression tables:</p>
+<ul>
+<li>
+<code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>missing_text</code>, <code>missing_stat</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments;</li>
+<li>
+<code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>;</li>
+<li>
+<code><a href="reference/tbl_regression.html">tbl_regression()</a></code> for <code>lm</code>, <code>glm</code> and <code>coxph</code> models (and any model with a tidier) and <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code>, with <code><a href="reference/add_global_p.html">add_global_p()</a></code>, <code><a href="reference/add_nevent.html">add_nevent()</a></code>, <code><a href="reference/add_glance_table.html">add_glance_table()</a></code> and <code><a href="reference/add_glance_table.html">add_glance_source_note()</a></code>;</li>
+<li>
+<code><a href="reference/add_q.html">add_q()</a></code>, <code><a href="reference/sort_p.html">sort_p()</a></code> and <code><a href="reference/sort_p.html">filter_p()</a></code>;</li>
+<li>the <code>modify_*()</code> family for headers, spanning headers, footnotes, abbreviations, captions, source notes, column visibility, alignment, indentation, merging and formatting;</li>
+<li>
+<code><a href="reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">bold_levels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_levels()</a></code> and <code><a href="reference/bold_p.html">bold_p()</a></code>, and <code><a href="reference/remove_row_type.html">remove_row_type()</a></code>;</li>
+<li>the <code>style_*()</code> formatters and <code><a href="reference/inline_text.html">inline_text()</a></code>;</li>
+<li>
+<code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</li>
+</ul>
+<p>Cross tables, survival tables and the stack/merge/strata functions come in later releases; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists the order.</p>
 </div>
 <div class="section level2">
 <h2 id="differences-from-gtsummary">Differences from gtsummary<a class="anchor" aria-label="anchor" href="#differences-from-gtsummary"></a>
 </h2>
-<p>Function names, arguments, defaults and output strings follow gtsummary 2.5.1. Functions that gtsummary has deprecated (<code><a href="reference/modify_footnote.html">modify_footnote()</a></code>, <code>modify_column_indent()</code>, <code>tbl_split()</code>) are not mirrored. Beyond that:</p>
+<p>Function names, arguments, defaults and output strings follow gtsummary 2.5.1. Functions that gtsummary has deprecated (<code>modify_footnote()</code>, <code>modify_column_indent()</code>, <code>tbl_split()</code>) are not mirrored. Beyond that:</p>
 <ul>
 <li>
 <code><a href="reference/as_lt.html">as_lt()</a></code> replaces <code>as_gt()</code>, and there are no converters for flextable, huxtable or kable.</li>
 <li>Header and footnote text supports a markdown subset (<code>**bold**</code>, <code>_italic_</code>, line breaks) instead of full markdown. Pass HTML with <code>text_interpret = "html"</code> for anything else.</li>
 <li>Column selection uses a base R implementation of the common tidyselect forms (<code>c(age, grade)</code>, <code>-trt</code>, <code>starts_with("a")</code>, <code><a href="reference/select_helpers.html">all_continuous()</a></code>) rather than tidyselect itself.</li>
-<li>Themes are not implemented yet. Decimal and big marks can be set with <code>options(ltsummary.decimal.mark = ",")</code>.</li>
+<li>Themes are not implemented yet. A few defaults, such as the decimal mark, can be set with options; the <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options">tbl_summary() tutorial</a> lists them.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="design-notes">Design notes<a class="anchor" aria-label="anchor" href="#design-notes"></a>
 </h2>
-<p>Decisions that are not obvious from the code (why base R, how the object model mirrors gtsummary, the testing policy, which gtsummary version is the reference) are recorded in <a href="decisions/"><code>decisions/</code></a>.</p>
+<p>Decisions that are not obvious from the code (why base R, how the object model mirrors gtsummary, the testing policy, which gtsummary version is the reference) are recorded in <a href="https://github.com/tgerke/ltsummary/tree/main/decisions" class="external-link"><code>decisions/</code></a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -153,6 +185,7 @@
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
 <li>Travis Gerke <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
+<li><a href="authors.html">More about authors...</a></li>
 </ul>
 </div>
 

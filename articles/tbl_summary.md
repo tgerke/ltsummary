@@ -2,6 +2,8 @@
 
 ## Introduction
 
+This article follows gtsummary’s article of the same name.
+
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
 calculates descriptive statistics for continuous, categorical and
 dichotomous variables and presents them in a summary table ready for
@@ -165,8 +167,8 @@ the details.
 | Function | Description |
 |:---|:---|
 | [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) | update column headers |
-| [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md) | update column header footnotes |
-| [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md) | update table body footnotes |
+| [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md) | update column header footnotes |
+| [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md) | update table body footnotes |
 | [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) | update spanning headers |
 | [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md) | update the table caption |
 | [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md) | bold variable labels |
@@ -209,7 +211,7 @@ trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
   add_n() |>
   as_lt() |>
-  lt::lt_note("This data is simulated") |>
+  lt::lt_note("Data are simulated") |>
   lt::lt_width("70%")
 ```
 
@@ -328,7 +330,7 @@ alignment applies, and then an lt function adds a note.
 
 tbl_summary(trial, by = trt, include = c(age, grade)) |>
   as_lt(include = -lt_align) |>
-  lt::lt_note("This data is simulated")
+  lt::lt_note("Data are simulated")
 ```
 
 The [object definition

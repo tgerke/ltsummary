@@ -63,6 +63,7 @@ Other add statistics:
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+[`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
 [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md)
 
 ## Examples

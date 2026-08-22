@@ -99,9 +99,10 @@ Other modify and format:
 [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
 [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md),
 [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md),
-[`modify_footnote`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
+[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
 [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md),
-[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md)
+[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md),
+[`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
 
 ## Examples
 
@@ -1550,7 +1551,7 @@ th, td{ padding: 5px; }
 # a spanning header over the arms only, and the total N in the caption
 tbl |>
   add_overall() |>
-  modify_spanning_header(c(stat_1, stat_2) ~ "**Randomised arm**") |>
+  modify_spanning_header(c(stat_1, stat_2) ~ "**Randomized arm**") |>
   modify_caption("**Table 1. Patient characteristics (N = {N})**")
 
 
@@ -1655,7 +1656,7 @@ th, td{ padding: 5px; }
   "auto_label": false,
   "spanners": [
     {
-      "label": ["<strong>Randomised arm</strong>"],
+      "label": ["<strong>Randomized arm</strong>"],
       "columns": ["stat_1", "stat_2"]
     }
   ],

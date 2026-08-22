@@ -1,4 +1,4 @@
-# ltsummary + Quarto/R Markdown
+# Quarto and R Markdown
 
 ltsummary tables are rendered by the lt package, which builds the HTML
 table in the browser from a small JSON specification. That makes HTML

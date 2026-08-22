@@ -10,18 +10,38 @@ you expect, and it renders the result with
 tables.
 
 The point is the footprint. Installing ltsummary pulls in two packages
-beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it
+beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it
 renders through gt, which needs sass, V8 and htmlwidgets. Every
 statistic in ltsummary is computed in base R, and the formatted output
-is checked against gtsummary 2.5.1 in the test suite.
+is checked against gtsummary 2.5.1 in the test suite whenever gtsummary
+and broom are installed.
+
+ltsummary is an independent re-implementation of the interface designed
+by Daniel D. Sjoberg and the gtsummary authors. Function names,
+arguments, defaults and output strings follow gtsummary deliberately,
+and so do the wording of the reference pages and the structure of the
+articles, so that gtsummary’s documentation applies here too. ltsummary
+is not affiliated with or endorsed by the gtsummary project.
 
 ## Installation
+
+ltsummary is not on CRAN yet. Install it from GitHub with pak or
+remotes; R 4.1 or later is required, because every example uses the
+native pipe.
 
 ``` r
 
 # install.packages("pak")
 pak::pak("tgerke/ltsummary")
+
+# or
+# install.packages("remotes")
+remotes::install_github("tgerke/ltsummary")
 ```
+
+The package is marked experimental because functions are still being
+added. The functions that exist mirror gtsummary 2.5.1, and their
+signatures are not expected to move.
 
 ## Example
 
@@ -55,6 +75,22 @@ inline_text(tbl, variable = age, column = p.value)
 #> [1] "p=0.043"
 ```
 
+Regression models get the same treatment:
+[`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+summarizes a fitted `lm`, `glm` or `coxph` model, and
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
+fits and stacks one model per variable.
+
+``` r
+
+tbl2 <- glm(response ~ age + grade + trt, trial, family = binomial) |>
+  tbl_regression(exponentiate = TRUE) |>
+  add_global_p() |>
+  bold_labels()
+```
+
+![](reference/figures/README-regression.png)
+
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
 returns the lt object itself, so the lt verbs keep working after the
 ltsummary ones:
@@ -68,38 +104,54 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.1 covers descriptive tables:
-[`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
-with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
-`missing`, `sort`, `percent` and `include` arguments;
-[`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
-[`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
-[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
-[`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md);
-the `modify_*()` family for headers, spanning headers, footnotes,
-abbreviations, captions, source notes, column visibility, alignment,
-indentation, merging and formatting;
-[`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-[`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-[`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-[`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
-and
-[`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md);
-[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md);
-the `style_*()` formatters;
-[`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md);
-and [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
-with print, knitr and data frame methods.
+Version 0.2 covers descriptive and regression tables:
 
-Regression tables (`tbl_regression()`, `tbl_uvregression()`), cross
-tables, survival tables and the stack/merge/strata functions are planned
-for later releases, in that order.
+- [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+  with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
+  `missing`, `missing_text`, `missing_stat`, `sort`, `percent` and
+  `include` arguments;
+- [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
+  [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md);
+- [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+  for `lm`, `glm` and `coxph` models (and any model with a tidier) and
+  [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md),
+  with
+  [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md),
+  [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md),
+  [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
+  and
+  [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md);
+- [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
+  [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
+  and
+  [`filter_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md);
+- the `modify_*()` family for headers, spanning headers, footnotes,
+  abbreviations, captions, source notes, column visibility, alignment,
+  indentation, merging and formatting;
+- [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+  [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+  [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+  [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
+  and
+  [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
+  and
+  [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md);
+- the `style_*()` formatters and
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md);
+- [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
+  with print, knitr and data frame methods.
+
+Cross tables, survival tables and the stack/merge/strata functions come
+in later releases; the [migration
+article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
+lists the order.
 
 ## Differences from gtsummary
 
 Function names, arguments, defaults and output strings follow gtsummary
-2.5.1. Functions that gtsummary has deprecated
-([`modify_footnote()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
+2.5.1. Functions that gtsummary has deprecated (`modify_footnote()`,
 `modify_column_indent()`, `tbl_split()`) are not mirrored. Beyond that:
 
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
@@ -112,12 +164,14 @@ Function names, arguments, defaults and output strings follow gtsummary
   forms (`c(age, grade)`, `-trt`, `starts_with("a")`,
   [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md))
   rather than tidyselect itself.
-- Themes are not implemented yet. Decimal and big marks can be set with
-  `options(ltsummary.decimal.mark = ",")`.
+- Themes are not implemented yet. A few defaults, such as the decimal
+  mark, can be set with options; the [tbl_summary()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
+  lists them.
 
 ## Design notes
 
 Decisions that are not obvious from the code (why base R, how the object
 model mirrors gtsummary, the testing policy, which gtsummary version is
 the reference) are recorded in
-[`decisions/`](https://tgerke.github.io/ltsummary/decisions/).
+[`decisions/`](https://github.com/tgerke/ltsummary/tree/main/decisions).

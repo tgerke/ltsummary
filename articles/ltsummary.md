@@ -16,7 +16,7 @@ library(ltsummary)
 
 The package ships `trial`, a simulated data set of 200 patients with the
 same columns as gtsummary’s example data: treatment arm, age, a tumor
-marker, stage, grade, response and survival time.
+marker, stage, grade, response, death and survival time.
 
 ``` r
 
@@ -176,8 +176,8 @@ tbl |>
   modify_header(label = "**Variable**", all_stat_cols() ~ "**{level}**  \nn = {n} ({style_percent(p)}%)") |>
   modify_spanning_header(c(stat_1, stat_2) ~ "**Treatment arm**") |>
   modify_caption("**Table 1. Baseline characteristics (N = {N})**") |>
-  modify_footnote_header("Randomised 1:1", columns = c(stat_1, stat_2)) |>
-  modify_abbreviation("IQR = interquartile range") |>
+  modify_footnote_header("Randomized 1:1", columns = c(stat_1, stat_2)) |>
+  modify_abbreviation(c("Q1 = first quartile", "Q3 = third quartile")) |>
   modify_source_note("Simulated data.") |>
   bold_labels() |>
   italicize_levels() |>
@@ -237,6 +237,8 @@ which is how to quote two arms and their p-value in one go. `column`
 defaults to the overall column when the table has one, so this form
 needs a table without
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md).
+The p-value sits on the variable’s label row, so pair it with `variable`
+alone; a `level` row has the counts but no p-value.
 
 ``` r
 
@@ -244,8 +246,10 @@ tbl_arms <- trial |>
   tbl_summary(by = trt, include = c(age, grade)) |>
   add_p()
 
-inline_text(tbl_arms, variable = grade, level = "III", pattern = "{stat_1} vs. {stat_2} ({p.value})")
-#> [1] "30 (32%) vs. 25 (24%) (NA)"
+inline_text(tbl_arms, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
+#> [1] "59 (51, 66) vs. 62 (54, 71) (p=0.043)"
+inline_text(tbl_arms, variable = grade, level = "III", pattern = "{stat_1} vs. {stat_2}")
+#> [1] "30 (32%) vs. 25 (24%)"
 ```
 
 In a Quarto or R Markdown document these calls go in inline code, so the
@@ -290,12 +294,24 @@ as.data.frame(tbl)[1:4, 1:4]
 
 ## Further reading
 
-The [tbl_summary()
-tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
-goes through every argument with an example, the [modifier functions
-article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
-covers the formatting functions one by one, the [FAQ and
-gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
-collects recipes, and the [Quarto and R Markdown
-article](https://tgerke.github.io/ltsummary/articles/quarto.html)
-explains the output formats.
+- The [tbl_summary()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
+  goes through every argument with an example.
+- The [inline_text()
+  tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
+  covers quoting cells and patterns in report text.
+- The [modifier functions
+  article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
+  covers the formatting functions one by one.
+- The [FAQ and
+  gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
+  collects recipes.
+- The [Quarto and R Markdown
+  article](https://tgerke.github.io/ltsummary/articles/quarto.html)
+  explains the output formats.
+- [Migrating from
+  gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
+  lists what carries over, what is planned and where behavior differs.
+- [Definition of an ltsummary
+  object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html)
+  documents the object for people who build on it.

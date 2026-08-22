@@ -50,7 +50,8 @@ An ltsummary object.
 1.  Calling this function only records the instruction to merge. The
     merging happens when the table is printed or converted with
     [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
-    or [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html),
+    or
+    [`as.data.frame.ltsummary()`](https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.md),
     after the formatting functions have been applied to each column, so
     [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md)
     still works on the individual columns.

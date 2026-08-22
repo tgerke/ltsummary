@@ -249,17 +249,17 @@ x |>
 
 ## Footnote modifiers
 
-- [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+- [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
   and
-  [`remove_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md):
+  [`remove_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md):
   footnotes on cells of the table body
-- [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+- [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
   and
-  [`remove_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md):
+  [`remove_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md):
   footnotes on column headers
-- [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+- [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
   and
-  [`remove_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md):
+  [`remove_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md):
   footnotes on spanning headers
 
 Each function handles the footnotes of one part of the table. Footnotes
@@ -331,7 +331,7 @@ x |>
 
 Three kinds of notes appear under a table, each with its own functions.
 
-- [Footnotes](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+- [Footnotes](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
   carry a marker in the table, and the marker appears again next to the
   note below the table: a standard footnote.
 - [Source

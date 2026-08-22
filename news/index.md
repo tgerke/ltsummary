@@ -1,20 +1,83 @@
 # Changelog
 
-## ltsummary (development version)
+## ltsummary 0.2.0
 
-- Documentation rewritten to the depth of gtsummary’s: every reference
-  page has argument sections where they help
+Regression tables, with the interface of gtsummary 2.5.1 and the tidying
+done in base R.
+
+- [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+  summarizes `lm`, `glm` and `coxph` models: estimates, confidence
+  intervals and p-values, with label rows, reference rows and indented
+  levels for categorical variables, interaction terms labelled by their
+  parts, and the `label`, `exponentiate`, `include`, `show_single_row`,
+  `conf.level`, `intercept`, `estimate_fun`, `pvalue_fun`, `tidy_fun`,
+  `add_estimate_to_reference_rows` and `conf.int` arguments. Other model
+  classes are tidied with
+  [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) or a
+  `tidy_fun`. The intervals are the ones broom reports: t-based for
+  `lm`, profile likelihood for `glm`, Wald for `coxph`.
+- [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
+  fits one model per variable, with `y` or `x`, and stacks the results.
+- [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md)
+  adds one p-value per variable from the type III tests of
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html), computed in
+  base R by
+  [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md);
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) and
+  [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
+  add observation and event counts on label or level rows;
+  [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
+  and
+  [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
+  add model statistics, computed in base R by
+  [`glance_fun_s3()`](https://tgerke.github.io/ltsummary/reference/glance_fun_s3.md)
+  for the three model classes.
+- [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md)
+  adds q-values adjusted for multiple comparisons,
+  [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
+  and
+  [`filter_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
+  order and subset a table by p-value; all three work on summary tables
+  too.
+- [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  gains methods for regression tables, with the `estimate_fun` argument
+  and the pattern
+  `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`.
+- The selectors
+  [`all_interaction()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md),
+  [`all_intercepts()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
+  and
+  [`all_contrasts()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md);
+  `{N_event}` in headers;
+  [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
+  lists `N_event*` when a table has events.
+- The output of every regression function is checked cell for cell
+  against gtsummary 2.5.1 in the test suite when gtsummary,
+  broom.helpers, car and parameters are installed. See
+  [decisions/0010](https://github.com/tgerke/ltsummary/blob/main/decisions/0010-regression-tidying.md)
+  for the design.
+- gtsummary’s authors are credited in the README, `DESCRIPTION` and
+  `LICENSE.md`: ltsummary re-implements the interface they designed, and
+  its documentation follows theirs.
+
+Changes to the descriptive tables since 0.1.0:
+
+- Documentation rewritten to the depth of gtsummary’s. Reference pages
+  have argument sections where they help
   ([`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
   [`modify_table_styling()`](https://tgerke.github.io/ltsummary/reference/modify_table_styling.md),
-  `tests`) and numbered examples that render as tables, the reference
-  index follows gtsummary’s grouping, and six articles were added: the
-  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
-  and
-  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
-  tutorials, the modifier functions walkthrough, the FAQ and gallery,
-  ltsummary with Quarto and R Markdown, and the definition of an
-  ltsummary object.
+  `tests`) and numbered examples that render as tables; the reference
+  index follows gtsummary’s grouping; six articles were added:
+  - the
+    [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+    and
+    [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+    tutorials,
+  - the modifier functions walkthrough,
+  - the FAQ and gallery,
+  - Quarto and R Markdown,
+  - the definition of an ltsummary object.
 - Column selections combine positive and negative elements the way
   tidyselect does, e.g. `include = c(age:grade, -marker)` and
   `statistic = c(everything(), -grade) ~ "{n}"`.
@@ -26,7 +89,17 @@
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   renders a single row of spanning headers, the most lt can show;
   `modify_spanning_header(level = 2)` stores the header and says so. See
-  `decisions/0009-single-spanner-row.md`.
+  [decisions/0009](https://github.com/tgerke/ltsummary/blob/main/decisions/0009-single-spanner-row.md).
+- The parity tests against gtsummary also need broom, which gtsummary’s
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md)
+  uses; broom is listed in `Suggests` and the tests skip without it.
+- A
+  [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+  whose `rows` matched no rows made the table fail to render; it is now
+  ignored.
+- A logical vector inside [`c()`](https://rdrr.io/r/base/c.html) in a
+  column selection is treated as one mask, so the error for a vector of
+  the wrong length reports that vector’s length.
 
 ## ltsummary 0.1.0
 
@@ -43,42 +116,46 @@ gtsummary 2.5.1, computed in base R and rendered with lt.
   with twelve tests from the stats package and support for custom test
   functions, and
   [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md).
-- [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
-  [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
-  [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
-  [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md);
-  [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
-  [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
-  [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
-  and their `remove_*()` counterparts;
-  [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md)
-  (vectorised, with `prefix`, `sep1` and `sep2`) and
-  [`remove_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md);
-  [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md),
-  [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md)
-  and
-  [`remove_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md);
-  [`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md),
-  [`modify_column_unhide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md),
-  [`modify_column_alignment()`](https://tgerke.github.io/ltsummary/reference/modify_column_alignment.md),
-  [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_indent.md),
-  [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md),
-  [`remove_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md),
-  [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md),
-  [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md)
-  and
-  [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md);
-  [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-  [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-  [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-  [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-  [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
-  [`modify_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md),
-  [`modify_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md),
-  [`remove_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md)
-  and
-  [`remove_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md);
-  [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md).
+- The modifier functions:
+  - headers:
+    [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
+    [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
+    [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
+    [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md);
+  - footnotes:
+    [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
+    [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
+    [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+    and their `remove_*()` counterparts;
+  - notes:
+    [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md)
+    (vectorized, with `prefix`, `sep1` and `sep2`),
+    [`remove_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md),
+    [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md),
+    [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md),
+    [`remove_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md);
+  - columns and cells:
+    [`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md),
+    [`modify_column_unhide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md),
+    [`modify_column_alignment()`](https://tgerke.github.io/ltsummary/reference/modify_column_alignment.md),
+    [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_indent.md),
+    [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md),
+    [`remove_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md),
+    [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md),
+    [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md),
+    [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md);
+  - emphasis:
+    [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+    [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+    [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+    [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+    [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
+    [`modify_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md),
+    [`modify_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md),
+    [`remove_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md),
+    [`remove_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md);
+  - rows:
+    [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md).
 - [`style_number()`](https://tgerke.github.io/ltsummary/reference/style_number.md),
   [`style_percent()`](https://tgerke.github.io/ltsummary/reference/style_percent.md),
   [`style_pvalue()`](https://tgerke.github.io/ltsummary/reference/style_pvalue.md),
@@ -100,4 +177,4 @@ gtsummary 2.5.1, computed in base R and rendered with lt.
 - The simulated `trial` data set, with the same columns and labels as
   gtsummary’s.
 - Formatted output is checked against gtsummary 2.5.1 in the test suite
-  when gtsummary is installed.
+  when gtsummary and broom are installed.

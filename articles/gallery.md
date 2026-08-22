@@ -1,10 +1,9 @@
-# FAQ + gallery
+# FAQ and gallery
 
 Answers to the questions that come up most, each with a table showing
-the result. The questions follow gtsummary’s FAQ; the ones that need
-functions not yet in ltsummary (`add_difference()`, `add_ci()`,
-`tbl_merge()`, `tbl_strata()`) are listed at the end with the release
-they are planned for.
+the result. This article follows gtsummary’s article of the same name,
+so the questions are gtsummary’s; the ones that need functions not yet
+in ltsummary are listed at the end.
 
 ``` r
 
@@ -285,6 +284,12 @@ trial |>
   )
 ```
 
+``` r
+
+
+trial <- ltsummary::trial
+```
+
 ------------------------------------------------------------------------
 
 Show one level of a categorical variable on a single row with the
@@ -399,16 +404,16 @@ trial |>
 
 ## Not yet available
 
-These gtsummary recipes need functions that are on the ltsummary
-roadmap:
+These gtsummary recipes need functions that ltsummary does not have yet;
+the [migration
+article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md)
+lists the order they are planned in:
 
 - the difference between two groups with a confidence interval
-  (`add_difference()`, planned for 0.3.0);
-- a confidence interval around the mean as an extra column (`add_ci()`,
-  planned for 0.3.0);
+  (`add_difference()`);
+- a confidence interval around the mean as an extra column (`add_ci()`);
 - p-values comparing each group with a single reference group, which
-  merges three tables (`tbl_merge()`, planned for 0.4.0);
-- a summary table stratified by a second variable (`tbl_strata()`,
-  planned for 0.4.0);
+  merges three tables (`tbl_merge()`);
+- a summary table stratified by a second variable (`tbl_strata()`);
 - a continuous variable summarized by two categorical variables
-  (`tbl_continuous()`, planned for 0.5.0).
+  (`tbl_continuous()`).

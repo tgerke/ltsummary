@@ -44,7 +44,7 @@ An ltsummary object.
 
 ## See also
 
-[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
 for numbered footnotes and
 [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md)
 for the abbreviations note; the [modifier functions
@@ -56,9 +56,10 @@ Other modify and format:
 [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
 [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md),
 [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md),
-[`modify_footnote`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
+[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
 [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
-[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md)
+[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md),
+[`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
 
 ## Examples
 

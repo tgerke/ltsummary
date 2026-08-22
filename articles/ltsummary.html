@@ -10,7 +10,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting started with ltsummary">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Getting started with ltsummary">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -20,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,10 +36,11 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/tbl_summary.html">tbl_summary() tutorial</a></li>
+    <li><a class="dropdown-item" href="../articles/tbl_regression.html">tbl_regression() tutorial</a></li>
     <li><a class="dropdown-item" href="../articles/inline_text.html">inline_text() tutorial</a></li>
     <li><a class="dropdown-item" href="../articles/modify-functions.html">Modifier functions</a></li>
-    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ + gallery</a></li>
-    <li><a class="dropdown-item" href="../articles/quarto.html">ltsummary + Quarto/R Markdown</a></li>
+    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ and gallery</a></li>
+    <li><a class="dropdown-item" href="../articles/quarto.html">Quarto and R Markdown</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
     <li><a class="dropdown-item" href="../articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
@@ -83,7 +85,8 @@ first draft to the sentence in the results section that quotes it.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tgerke/ltsummary" class="external-link">ltsummary</a></span><span class="op">)</span></span></code></pre></div>
 <p>The package ships <code>trial</code>, a simulated data set of 200
 patients with the same columns as gtsummary’s example data: treatment
-arm, age, a tumor marker, stage, grade, response and survival time.</p>
+arm, age, a tumor marker, stage, grade, response, death and survival
+time.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      trt age marker stage grade response death ttdeath</span></span>
@@ -1169,8 +1172,8 @@ label. Text supports a small markdown subset, <code>**bold**</code>,
 <span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"**Variable**"</span>, <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**{level}**  \nn = {n} ({style_percent(p)}%)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_header.html">modify_spanning_header</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">stat_1</span>, <span class="va">stat_2</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**Treatment arm**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_caption.html">modify_caption</a></span><span class="op">(</span><span class="st">"**Table 1. Baseline characteristics (N = {N})**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_footnote.html">modify_footnote_header</a></span><span class="op">(</span><span class="st">"Randomised 1:1"</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">stat_1</span>, <span class="va">stat_2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_abbreviation.html">modify_abbreviation</a></span><span class="op">(</span><span class="st">"IQR = interquartile range"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_header</a></span><span class="op">(</span><span class="st">"Randomized 1:1"</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">stat_1</span>, <span class="va">stat_2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_abbreviation.html">modify_abbreviation</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Q1 = first quartile"</span>, <span class="st">"Q3 = third quartile"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_source_note.html">modify_source_note</a></span><span class="op">(</span><span class="st">"Simulated data."</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/bold_italicize_labels_levels.html">italicize_levels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1244,7 +1247,7 @@ label. Text supports a small markdown subset, <code>**bold**</code>,
   },
   "footnotes": [
     {
-      "text": ["Randomised 1:1"],
+      "text": ["Randomized 1:1"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_1", "stat_2"]
@@ -1259,7 +1262,7 @@ label. Text supports a small markdown subset, <code>**bold**</code>,
     }
   ],
   "notes": [
-    ["Abbreviation: IQR = interquartile range"],
+    ["Abbreviations: Q1 = first quartile, Q3 = third quartile"],
     ["Simulated data."]
   ]
 }
@@ -1349,14 +1352,19 @@ arrangement:</p>
 <p>Without <code>column</code>, the pattern works on the columns of the
 row instead, which is how to quote two arms and their p-value in one go.
 <code>column</code> defaults to the overall column when the table has
-one, so this form needs a table without <code><a href="../reference/add_overall.html">add_overall()</a></code>.</p>
+one, so this form needs a table without <code><a href="../reference/add_overall.html">add_overall()</a></code>. The
+p-value sits on the variable’s label row, so pair it with
+<code>variable</code> alone; a <code>level</code> row has the counts but
+no p-value.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_arms</span> <span class="op">&lt;-</span> <span class="va">trial</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl_arms</span>, variable <span class="op">=</span> <span class="va">grade</span>, level <span class="op">=</span> <span class="st">"III"</span>, pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2} ({p.value})"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "30 (32%) vs. 25 (24%) (NA)"</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl_arms</span>, variable <span class="op">=</span> <span class="va">age</span>, pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2} ({p.value})"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "59 (51, 66) vs. 62 (54, 71) (p=0.043)"</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl_arms</span>, variable <span class="op">=</span> <span class="va">grade</span>, level <span class="op">=</span> <span class="st">"III"</span>, pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2}"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "30 (32%) vs. 25 (24%)"</span></span></code></pre></div>
 <p>In a Quarto or R Markdown document these calls go in inline code, so
 the sentence “Median age was
 <code>`r inline_text(tbl, variable = age, column = "Drug A")`</code>
@@ -1393,11 +1401,26 @@ code that works with <code>x$table_body</code> carries over.</p>
 <div class="section level2">
 <h2 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>
 </h2>
-<p>The <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html">tbl_summary()
-tutorial</a> goes through every argument with an example, the <a href="https://tgerke.github.io/ltsummary/articles/modify-functions.html">modifier
-functions article</a> covers the formatting functions one by one, the <a href="https://tgerke.github.io/ltsummary/articles/gallery.html">FAQ and
-gallery</a> collects recipes, and the <a href="https://tgerke.github.io/ltsummary/articles/quarto.html">Quarto
-and R Markdown article</a> explains the output formats.</p>
+<ul>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html">tbl_summary()
+tutorial</a> goes through every argument with an example.</li>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/inline_text.html">inline_text()
+tutorial</a> covers quoting cells and patterns in report text.</li>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/modify-functions.html">modifier
+functions article</a> covers the formatting functions one by one.</li>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/gallery.html">FAQ and
+gallery</a> collects recipes.</li>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/quarto.html">Quarto
+and R Markdown article</a> explains the output formats.</li>
+<li>
+<a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">Migrating
+from gtsummary</a> lists what carries over, what is planned and where
+behavior differs.</li>
+<li>
+<a href="https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html">Definition
+of an ltsummary object</a> documents the object for people who build on
+it.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

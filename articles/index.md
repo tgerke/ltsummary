@@ -6,13 +6,15 @@
   ltsummary](https://tgerke.github.io/ltsummary/articles/ltsummary.md):
 - [tbl_summary()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.md):
+- [tbl_regression()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.md):
 - [inline_text()
   tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.md):
 - [Modifier
   functions](https://tgerke.github.io/ltsummary/articles/modify-functions.md):
-- [FAQ +
+- [FAQ and
   gallery](https://tgerke.github.io/ltsummary/articles/gallery.md):
-- [ltsummary + Quarto/R
+- [Quarto and R
   Markdown](https://tgerke.github.io/ltsummary/articles/quarto.md):
 
 ### Under the hood

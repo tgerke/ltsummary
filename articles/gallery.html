@@ -5,12 +5,13 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>FAQ + gallery • ltsummary</title>
+<title>FAQ and gallery • ltsummary</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="FAQ + gallery">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="FAQ and gallery">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -20,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,10 +36,11 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/tbl_summary.html">tbl_summary() tutorial</a></li>
+    <li><a class="dropdown-item" href="../articles/tbl_regression.html">tbl_regression() tutorial</a></li>
     <li><a class="dropdown-item" href="../articles/inline_text.html">inline_text() tutorial</a></li>
     <li><a class="dropdown-item" href="../articles/modify-functions.html">Modifier functions</a></li>
-    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ + gallery</a></li>
-    <li><a class="dropdown-item" href="../articles/quarto.html">ltsummary + Quarto/R Markdown</a></li>
+    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ and gallery</a></li>
+    <li><a class="dropdown-item" href="../articles/quarto.html">Quarto and R Markdown</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
     <li><a class="dropdown-item" href="../articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
@@ -64,7 +66,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>FAQ + gallery</h1>
+      <h1>FAQ and gallery</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/gallery.Rmd" class="external-link"><code>vignettes/articles/gallery.Rmd</code></a></small>
@@ -74,11 +76,9 @@
     
     
 <p>Answers to the questions that come up most, each with a table showing
-the result. The questions follow gtsummary’s FAQ; the ones that need
-functions not yet in ltsummary (<code>add_difference()</code>,
-<code>add_ci()</code>, <code>tbl_merge()</code>,
-<code>tbl_strata()</code>) are listed at the end with the release they
-are planned for.</p>
+the result. This article follows gtsummary’s article of the same name,
+so the questions are gtsummary’s; the ones that need functions not yet
+in ltsummary are listed at the end.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tgerke/ltsummary" class="external-link">ltsummary</a></span><span class="op">)</span></span></code></pre></div>
 <hr>
@@ -1322,7 +1322,7 @@ dichotomous variable.</p>
 <span>    missing <span class="op">=</span> <span class="st">"no"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span><span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**{level}**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_footnote.html">modify_footnote_header</a></span><span class="op">(</span><span class="st">"Row percentages"</span>, columns <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_header</a></span><span class="op">(</span><span class="st">"Row percentages"</span>, columns <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
@@ -1423,12 +1423,15 @@ the reverse works as well.</p>
     }
   ]
 }
-})</script><hr>
+})</script><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu">ltsummary</span><span class="fu">::</span><span class="va"><a href="../reference/trial.html">trial</a></span></span></code></pre></div>
+<hr>
 <p><a id="dichotomous"></a></p>
 <p>Show one level of a categorical variable on a single row with the
 <code>value</code> argument, which turns the variable into a dichotomous
 one.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span></span>
 <span>    by <span class="op">=</span> <span class="va">trt</span>,</span>
@@ -1479,7 +1482,7 @@ one.</p>
 <p><a id="decimal-comma"></a></p>
 <p>Use a decimal comma throughout. When the decimal mark is a comma, the
 thousands separator defaults to a thin space, as in gtsummary.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ltsummary.decimal.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">trial</span> <span class="op">|&gt;</span></span>
@@ -1538,7 +1541,7 @@ thousands separator defaults to a thin space, as in gtsummary.</p>
     }
   ]
 }
-})</script><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+})</script><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ltsummary.decimal.mark <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
 <hr>
@@ -1551,7 +1554,7 @@ thousands separator defaults to a thin space, as in gtsummary.</p>
 to a test with <code>test.args</code>; <code><a href="../reference/select_helpers.html">all_tests()</a></code> selects
 every variable compared with a given test. The <a href="../reference/tests.html">tests reference</a> lists the built-in
 tests with the code each one runs.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">marker</span>, <span class="va">grade</span><span class="op">)</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span></span>
@@ -1616,7 +1619,7 @@ tests with the code each one runs.</p>
 <p>Paired t-test and McNemar’s test. The data are expected in long
 format, one row per participant and treatment, with complete pairs
 only.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># imagine that each patient received Drug A and Drug B: `id` links the two rows</span></span>
 <span><span class="va">trial_paired</span> <span class="op">&lt;-</span> <span class="va">trial</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"trt"</span>, <span class="st">"marker"</span>, <span class="st">"response"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">trial_paired</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">trial_paired</span><span class="op">)</span><span class="op">)</span>, <span class="va">trial_paired</span><span class="op">$</span><span class="va">trt</span>, FUN <span class="op">=</span> <span class="va">seq_along</span><span class="op">)</span></span>
@@ -1690,7 +1693,7 @@ only.</p>
 list or one-row data frame with a <code>p.value</code> element. A
 <code>method</code> element is shown in the footnote. The <a href="../reference/tests.html#custom-functions">tests reference</a>
 describes the arguments the function receives.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ansari</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">variable</span>, <span class="va">by</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ansari.test.html" class="external-link">ansari.test</a></span><span class="op">(</span><span class="va">data</span><span class="op">[[</span><span class="va">variable</span><span class="op">]</span><span class="op">]</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="va">data</span><span class="op">[[</span><span class="va">by</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>p.value <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">p.value</span>, method <span class="op">=</span> <span class="st">"Ansari-Bradley test"</span><span class="op">)</span></span>
@@ -1752,19 +1755,20 @@ describes the arguments the function receives.</p>
 <div class="section level2">
 <h2 id="not-yet-available">Not yet available<a class="anchor" aria-label="anchor" href="#not-yet-available"></a>
 </h2>
-<p>These gtsummary recipes need functions that are on the ltsummary
-roadmap:</p>
+<p>These gtsummary recipes need functions that ltsummary does not have
+yet; the <a href="migrating-from-gtsummary.html">migration article</a>
+lists the order they are planned in:</p>
 <ul>
 <li>the difference between two groups with a confidence interval
-(<code>add_difference()</code>, planned for 0.3.0);</li>
+(<code>add_difference()</code>);</li>
 <li>a confidence interval around the mean as an extra column
-(<code>add_ci()</code>, planned for 0.3.0);</li>
+(<code>add_ci()</code>);</li>
 <li>p-values comparing each group with a single reference group, which
-merges three tables (<code>tbl_merge()</code>, planned for 0.4.0);</li>
+merges three tables (<code>tbl_merge()</code>);</li>
 <li>a summary table stratified by a second variable
-(<code>tbl_strata()</code>, planned for 0.4.0);</li>
+(<code>tbl_strata()</code>);</li>
 <li>a continuous variable summarized by two categorical variables
-(<code>tbl_continuous()</code>, planned for 0.5.0).</li>
+(<code>tbl_continuous()</code>).</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -18,6 +18,14 @@ choosing variables of a summary table (and columns of its body).
 - `all_stat_cols()` selects the columns of a `tbl_summary` table that
   hold summary statistics (`"stat_0"`, `"stat_1"`, `"stat_2"`, ...)
 
+- `all_interaction()` selects the interaction terms of a regression
+  table
+
+- `all_intercepts()` selects the intercept of a regression table
+
+- `all_contrasts()` selects the categorical variables of a regression
+  table by the type of contrast they were coded with
+
 They are resolved against the table's variables, so they only work
 inside ltsummary functions. Alongside them, the common tidyselect forms
 are accepted: bare names, strings,
@@ -42,6 +50,14 @@ all_dichotomous()
 all_stat_cols(stat_0 = TRUE)
 
 all_tests(tests)
+
+all_interaction()
+
+all_intercepts()
+
+all_contrasts(
+  contrasts_type = c("treatment", "sum", "poly", "helmert", "sdif", "other")
+)
 ```
 
 ## Arguments
@@ -70,6 +86,12 @@ all_tests(tests)
   Names of tests, e.g. `"t.test"`; selects the variables compared with
   one of those tests in
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md).
+
+- contrasts_type:
+
+  (`character`)  
+  One or more of `"treatment"`, `"sum"`, `"poly"`, `"helmert"`, `"sdif"`
+  and `"other"`. Default selects every type.
 
 ## Value
 

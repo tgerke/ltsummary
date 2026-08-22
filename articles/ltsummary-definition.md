@@ -159,6 +159,21 @@ tbl_summary_ex$table_styling$header
 #> 12              <NA>           200            NA            NA
 #> 13              <NA>           200            NA            NA
 #> 14              <NA>           200            NA            NA
+#>    modify_stat_N_event
+#> 1                   NA
+#> 2                   NA
+#> 3                   NA
+#> 4                   NA
+#> 5                   NA
+#> 6                   NA
+#> 7                   NA
+#> 8                   NA
+#> 9                   NA
+#> 10                  NA
+#> 11                  NA
+#> 12                  NA
+#> 13                  NA
+#> 14                  NA
 ```
 
 **`spanning_header`**

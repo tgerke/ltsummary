@@ -15,10 +15,38 @@
 - [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md) :
   Tests available in add_p()
 
+## Regression model summary tables
+
+- [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+  : Regression model summary table
+- [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
+  : Univariable regression tables
+- [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md)
+  : Add a global p-value for each variable
+- [`add_n_regression`](https://tgerke.github.io/ltsummary/reference/add_n_regression.md)
+  : Add N to regression tables
+- [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
+  : Add number of events to regression tables
+- [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
+  [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
+  : Add model statistics
+- [`glance_fun_s3()`](https://tgerke.github.io/ltsummary/reference/glance_fun_s3.md)
+  : Model statistics for add_glance_table()
+- [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md)
+  : Global p-values in base R
+
 ## Inline reporting
 
 - [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
-  : Report statistics from summary tables inline
+  : Report statistics from tables inline
+
+## Multiple comparisons and p-values
+
+- [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md) :
+  Add a column of q-values to account for multiple comparisons
+- [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
+  [`filter_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
+  : Sort and filter by p-value
 
 ## Output types
 
@@ -40,12 +68,12 @@
   [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
   [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md)
   : Modify column headers and spanning headers
-- [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
-  [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
-  [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
-  [`remove_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
-  [`remove_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
-  [`remove_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md)
+- [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+  [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+  [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+  [`remove_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+  [`remove_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+  [`remove_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
   : Modify footnotes
 - [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md)
   [`remove_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md)
@@ -118,6 +146,9 @@
   [`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
   [`all_stat_cols()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
   [`all_tests()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
+  [`all_interaction()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
+  [`all_intercepts()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
+  [`all_contrasts()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
   : Select helper functions
 - [`syntax`](https://tgerke.github.io/ltsummary/reference/syntax.md) :
   Syntax and notation

@@ -10,7 +10,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Migrating from gtsummary">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Migrating from gtsummary">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -20,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,10 +36,11 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/tbl_summary.html">tbl_summary() tutorial</a></li>
+    <li><a class="dropdown-item" href="../articles/tbl_regression.html">tbl_regression() tutorial</a></li>
     <li><a class="dropdown-item" href="../articles/inline_text.html">inline_text() tutorial</a></li>
     <li><a class="dropdown-item" href="../articles/modify-functions.html">Modifier functions</a></li>
-    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ + gallery</a></li>
-    <li><a class="dropdown-item" href="../articles/quarto.html">ltsummary + Quarto/R Markdown</a></li>
+    <li><a class="dropdown-item" href="../articles/gallery.html">FAQ and gallery</a></li>
+    <li><a class="dropdown-item" href="../articles/quarto.html">Quarto and R Markdown</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
     <li><a class="dropdown-item" href="../articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
@@ -1364,11 +1366,11 @@ N = 102</span><span class="gt_footnote_marks" style="white-space:nowrap;font-sty
 </tfoot>
 </table>
 </div>
-<p>The test suite checks this agreement for every argument of
-<code><a href="../reference/tbl_summary.html">tbl_summary()</a></code>, the <code>add_*()</code> functions, the
-<code>style_*()</code> formatters and <code><a href="../reference/inline_text.html">inline_text()</a></code>
-whenever gtsummary is installed, so differences are treated as bugs
-unless a change in gtsummary is deliberate.</p>
+<p>The test suite checks this agreement over a matrix of
+<code><a href="../reference/tbl_summary.html">tbl_summary()</a></code> settings, the <code>add_*()</code> functions,
+the <code>style_*()</code> formatters and <code><a href="../reference/inline_text.html">inline_text()</a></code>
+whenever gtsummary and broom are installed, so differences are treated
+as bugs unless a change in gtsummary is deliberate.</p>
 <div class="section level2">
 <h2 id="what-carries-over">What carries over<a class="anchor" aria-label="anchor" href="#what-carries-over"></a>
 </h2>
@@ -1406,9 +1408,9 @@ mirrored.</p>
 </tr>
 <tr class="even">
 <td>
-<code><a href="../reference/modify_footnote.html">modify_footnote_header()</a></code>,
-<code><a href="../reference/modify_footnote.html">modify_footnote_body()</a></code>,
-<code><a href="../reference/modify_footnote.html">modify_footnote_spanning_header()</a></code> and the
+<code><a href="../reference/modify_footnote_header.html">modify_footnote_header()</a></code>,
+<code><a href="../reference/modify_footnote_header.html">modify_footnote_body()</a></code>,
+<code><a href="../reference/modify_footnote_header.html">modify_footnote_spanning_header()</a></code> and the
 <code>remove_footnote_*()</code> functions</td>
 <td>same</td>
 </tr>
@@ -1455,6 +1457,38 @@ mirrored.</p>
 </tr>
 <tr class="even">
 <td>
+<code><a href="../reference/tbl_regression.html">tbl_regression()</a></code>, <code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code>
+</td>
+<td>same, for <code>lm</code>, <code>glm</code> and <code>coxph</code>
+models; other classes through <code>tidy_fun</code> or
+<code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td>
+<code><a href="../reference/add_global_p.html">add_global_p()</a></code>, <code><a href="../reference/add_nevent.html">add_nevent()</a></code>,
+<code><a href="../reference/add_n.html">add_n()</a></code> on regression tables,
+<code><a href="../reference/add_glance_table.html">add_glance_table()</a></code>, <code><a href="../reference/add_glance_table.html">add_glance_source_note()</a></code>,
+<code><a href="../reference/glance_fun_s3.html">glance_fun_s3()</a></code>
+</td>
+<td>same</td>
+</tr>
+<tr class="even">
+<td>
+<code><a href="../reference/add_q.html">add_q()</a></code>, <code><a href="../reference/sort_p.html">sort_p()</a></code>,
+<code><a href="../reference/sort_p.html">filter_p()</a></code>
+</td>
+<td>same</td>
+</tr>
+<tr class="odd">
+<td>
+<code><a href="../reference/select_helpers.html">all_interaction()</a></code>, <code><a href="../reference/select_helpers.html">all_intercepts()</a></code>,
+<code><a href="../reference/select_helpers.html">all_contrasts()</a></code>
+</td>
+<td>same</td>
+</tr>
+<tr class="even">
+<td>
 <code><a href="../reference/style_number.html">style_number()</a></code>, <code><a href="../reference/style_percent.html">style_percent()</a></code>,
 <code><a href="../reference/style_pvalue.html">style_pvalue()</a></code>, <code><a href="../reference/style_sigfig.html">style_sigfig()</a></code>,
 <code><a href="../reference/style_ratio.html">style_ratio()</a></code> and the <code>label_style_*()</code>
@@ -1494,22 +1528,23 @@ factories</td>
 </tr>
 <tr class="even">
 <td>
-<code><a href="../reference/modify_footnote.html">modify_footnote()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">modify_column_indent()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html" class="external-link">modify_footnote()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">modify_column_indent()</a></code>,
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">tbl_split()</a></code> (deprecated in gtsummary)</td>
 <td>not mirrored; use the replacements gtsummary recommends</td>
 </tr>
 </tbody>
 </table>
-<p>Planned, in this order: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_regression.html" class="external-link">tbl_regression()</a></code> and
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_uvregression.html" class="external-link">tbl_uvregression()</a></code> for lm, glm and coxph models;
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_cross.html" class="external-link">tbl_cross()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_survfit.html" class="external-link">tbl_survfit()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_difference.html" class="external-link">add_difference()</a></code> and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_ci.html" class="external-link">add_ci()</a></code>;
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_stack.html" class="external-link">tbl_stack()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_merge.html" class="external-link">tbl_merge()</a></code> and
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_strata.html" class="external-link">tbl_strata()</a></code>; themes.</p>
+<p>Planned, in this order: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_cross.html" class="external-link">tbl_cross()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_survfit.html" class="external-link">tbl_survfit()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_difference.html" class="external-link">add_difference()</a></code> and
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_ci.html" class="external-link">add_ci()</a></code>; <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_stack.html" class="external-link">tbl_stack()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_merge.html" class="external-link">tbl_merge()</a></code> and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_strata.html" class="external-link">tbl_strata()</a></code>;
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html" class="external-link">tbl_continuous()</a></code> and themes.</p>
 <p>Not planned: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code> and the survey functions,
-the ARD-based <code>tbl_ard_*()</code> builders,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_table()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code> and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code>.</p>
+the ARD-based <code>tbl_ard_*()</code> builders, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html" class="external-link">add_vif()</a></code>
+(its variance inflation factors come from car), regression models that
+need lme4, mice or other packages to tidy, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_table()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code> and
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="where-behavior-differs">Where behavior differs<a class="anchor" aria-label="anchor" href="#where-behavior-differs"></a>
@@ -1533,6 +1568,23 @@ and line breaks. Every default header in gtsummary falls within the
 subset. For links, code or anything else, pass HTML and set
 <code>text_interpret = "html"</code>;
 <code>text_interpret = "none"</code> shows the text verbatim.</p>
+<p><strong>Regression models.</strong> gtsummary tidies models with
+broom.helpers; ltsummary tidies <code>lm</code>, <code>glm</code> and
+<code>coxph</code> models in base R and reproduces broom.helpers’ rules
+for variables, levels, reference rows and interactions. The intervals
+are the ones broom reports: t-based for <code>lm</code>, profile
+likelihood for <code>glm</code> (<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">stats::confint()</a></code>, from
+MASS on R older than 4.4) and Wald for <code>coxph</code>.
+<code><a href="../reference/add_global_p.html">add_global_p()</a></code> computes
+<code>car::Anova(type = "III")</code>’s tests in base R, and
+<code><a href="../reference/add_glance_table.html">add_glance_table()</a></code> computes <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">broom::glance()</a></code>’s
+statistics in base R for the three model classes. Other model classes
+are tidied by <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> when broom is installed, or by
+a <code>tidy_fun</code> you supply, and get one row per coefficient when
+the class has no model matrix. <code><a href="../reference/tbl_regression.html">tbl_regression()</a></code>,
+<code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code> and <code><a href="../reference/glance_fun_s3.html">glance_fun_s3()</a></code> are
+plain functions rather than S3 generics, so that gtsummary’s generics of
+the same names keep working when both packages are attached.</p>
 <p><strong>Column selection.</strong> gtsummary uses tidyselect.
 ltsummary implements the common forms in base R: bare names, strings,
 <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> including mixed selections such as
@@ -1546,9 +1598,12 @@ selectors and <code><a href="https://tidyselect.r-lib.org/reference/everything.h
 <code>&amp;</code>, <code>|</code>) are not supported.</p>
 <p><strong>Themes and languages.</strong>
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">set_gtsummary_theme()</a></code> and <code>theme_gtsummary_*()</code>
-have no counterpart yet. The big mark, decimal mark and categorical
-threshold can be set with
-<code>options(ltsummary.big.mark = , ltsummary.decimal.mark = , ltsummary.cat_threshold = )</code>.</p>
+have no counterpart yet. A few defaults can be set with options
+(<code>ltsummary.big.mark</code>, <code>ltsummary.decimal.mark</code>,
+<code>ltsummary.cat_threshold</code>,
+<code>ltsummary.default_con_type</code>,
+<code>ltsummary.print_engine</code>); the <a href="tbl_summary.html#options">tbl_summary() tutorial</a> lists
+them.</p>
 <p><strong>Adjusted comparisons.</strong> <code>add_p(adj.vars =)</code>
 is not supported, and neither are the tests that need extra packages
 (<code>lme4</code>, <code>emmeans</code>, <code>ancova</code>). The

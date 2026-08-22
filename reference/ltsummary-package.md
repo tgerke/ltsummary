@@ -9,10 +9,14 @@ and add to it with
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) and
-[`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md).
+[`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
+or summarize a model with
+[`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+and
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
 Change the appearance with
 [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
-[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
+[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
 [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
 and the other `modify_*()` functions, quote results in text with
 [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md),
@@ -21,7 +25,9 @@ and hand the table to lt with
 
 The [tbl_summary()
 tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
-walks through a complete table, and the [FAQ and
+and the [tbl_regression()
+tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html)
+walk through a complete table each, and the [FAQ and
 gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
 collects recipes. Users of gtsummary will find the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
@@ -45,3 +51,8 @@ holder\]
 Authors:
 
 - Travis Gerke <travisgerke@gmail.com> \[copyright holder\]
+
+Other contributors:
+
+- gtsummary authors (interface and documentation that ltsummary follows)
+  \[copyright holder\]

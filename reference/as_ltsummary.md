@@ -44,7 +44,7 @@ Other building blocks:
 
 ``` r
 # Example 1 ----------------------------------
-mtcars[1:3, 1:3] |>
+data.frame(label = c("Age", "Grade"), stat_0 = c("47 (38, 57)", "62 (31%)")) |>
   as_ltsummary()
 
 
@@ -112,22 +112,25 @@ th, td{ padding: 5px; }
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "mpg": ["21", "21", "22.8"],
-    "cyl": ["6", "6", "4"],
-    "disp": ["160", "160", "108"]
+    "label": ["Age", "Grade"],
+    "stat_0": ["47 (38, 57)", "62 (31%)"]
   },
   "ops": [
     {
       "type": "label",
       "labels": {
-        "mpg": ["mpg"],
-        "cyl": ["cyl"],
-        "disp": ["disp"]
+        "label": ["label"],
+        "stat_0": ["stat_0"]
       }
     },
     {
       "type": "align",
-      "columns": ["mpg", "cyl", "disp"],
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_0"],
       "align": "center"
     }
   ],

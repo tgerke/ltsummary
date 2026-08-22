@@ -1,7 +1,10 @@
-# Report statistics from summary tables inline
+# Report statistics from tables inline
 
 Extracts and returns statistics from a
-[`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+[`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
+[`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+or
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
 table for inline reporting in a Quarto or R Markdown document, so the
 sentence "The median age was
 `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
@@ -19,6 +22,7 @@ inline_text(
   level = NULL,
   pattern = NULL,
   pvalue_fun = label_style_pvalue(prepend_p = TRUE),
+  estimate_fun = NULL,
   ...
 )
 ```
@@ -27,9 +31,12 @@ inline_text(
 
 - x:
 
-  (`tbl_summary`)  
+  (`ltsummary`)  
   A table created with
-  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md).
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
+  [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+  or
+  [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
 
 - variable:
 
@@ -39,10 +46,10 @@ inline_text(
 - column:
 
   ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
-  The column of `x$table_body` to return, e.g. `stat_1` or `p.value`.
-  The level of the `by` variable can be passed instead of the column
-  name, e.g. `"Drug A"`. Defaults to the overall column `stat_0` when
-  the table has one.
+  For `tbl_summary` tables, the column of `x$table_body` to return, e.g.
+  `stat_1` or `p.value`. The level of the `by` variable can be passed
+  instead of the column name, e.g. `"Drug A"`. Defaults to the overall
+  column `stat_0` when the table has one.
 
 - level:
 
@@ -52,11 +59,14 @@ inline_text(
 - pattern:
 
   (`string`)  
-  A glue-style pattern with statistic names in curly braces. With
-  `column`, the statistics computed for that cell are available, e.g.
-  `"{median} ({p25}, {p75})"` or `"{n}/{N} ({p}%)"`. Without `column`,
-  the columns of the table row are available instead, e.g.
-  `"{stat_1} vs. {stat_2} ({p.value})"`.
+  A glue-style pattern with statistic names in curly braces. For
+  `tbl_summary` tables with `column`, the statistics computed for that
+  cell are available, e.g. `"{median} ({p25}, {p75})"` or
+  `"{n}/{N} ({p}%)"`. Without `column`, the columns of the table row are
+  available instead, e.g. `"{stat_1} vs. {stat_2} ({p.value})"`. For
+  regression tables the columns of the row are available, plus
+  `conf.level`; the default pattern is
+  `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`.
 
 - pvalue_fun:
 
@@ -64,6 +74,12 @@ inline_text(
   Function that formats p-values. Default is
   `label_style_pvalue(prepend_p = TRUE)`, which gives `"p=0.12"` and
   `"p<0.001"`.
+
+- estimate_fun:
+
+  (`function`)  
+  For regression tables, the function that formats the estimate and
+  confidence limits. Default is the function the table was built with.
 
 - ...:
 
@@ -107,4 +123,13 @@ inline_text(t1, variable = age, column = "Drug B", pattern = "median {median} (I
 # a pattern of the columns of a row
 inline_text(t1, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
 #> [1] "59 (51, 66) vs. 62 (54, 71) (p=0.043)"
+
+# Example 4 ----------------------------------
+# a regression table: the estimate, interval and p-value of a term
+t2 <- glm(response ~ age + grade, trial, family = binomial) |>
+  tbl_regression(exponentiate = TRUE)
+inline_text(t2, variable = age)
+#> [1] "1.00 (95% CI 0.97, 1.03; p=0.9)"
+inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
+#> [1] "OR 2.45; p=0.058"
 ```

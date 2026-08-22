@@ -2,6 +2,8 @@
 
 ## Introduction
 
+This article follows gtsummary’s article of the same name.
+
 A reproducible report quotes its tables in the text, and the numbers in
 the text must match the numbers in the table.
 [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)

@@ -51,9 +51,10 @@ Other modify and format:
 [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
 [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md),
 [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md),
-[`modify_footnote`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
+[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
 [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
-[`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md)
+[`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md),
+[`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
 
 ## Examples
 

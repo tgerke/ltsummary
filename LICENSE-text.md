@@ -1,4 +1,4 @@
 # License
 
     YEAR: 2026
-    COPYRIGHT HOLDER: Travis Gerke
+    COPYRIGHT HOLDER: Travis Gerke, gtsummary authors

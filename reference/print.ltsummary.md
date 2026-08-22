@@ -12,8 +12,8 @@ HTML. The methods for
 are registered when those packages are loaded.
 
 The `"data.frame"` print engine prints the formatted data frame from
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) instead,
-which is useful in the console and in plain text output.
+[`as.data.frame.ltsummary()`](https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.md)
+instead, which is useful in the console and in plain text output.
 
 ## Usage
 

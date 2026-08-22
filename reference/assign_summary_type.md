@@ -8,7 +8,8 @@ variable with a `value` is dichotomous; logicals, `0/1` numerics and
 two-level yes/no variables are dichotomous; factors and characters are
 categorical; numeric, date and time variables with fewer than
 `cat_threshold` distinct values are categorical and otherwise
-continuous.
+continuous. Continuous variables get the type `"continuous"` unless
+`options(ltsummary.default_con_type = "continuous2")` is set.
 
 ## Usage
 
