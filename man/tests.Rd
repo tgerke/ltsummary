@@ -2,16 +2,17 @@
 % Please edit documentation in R/tests.R
 \name{tests}
 \alias{tests}
-\title{Tests available in add_p()}
+\title{Tests and methods available in add_p() and add_difference()}
 \description{
-The tests below are available in \code{\link[=add_p]{add_p()}}, by name. They all come from the
-stats package, so nothing beyond base R is needed to run them. Tests listed
-with \code{...} accept additional arguments through \code{add_p(test.args =)}; for
-example, to compute a p-value from \code{t.test()} assuming equal variances, use
+The tests below are available in \code{\link[=add_p]{add_p()}} and \code{\link[=add_difference]{add_difference()}}, by
+name. They are computed with the stats package (and survival for survival
+tables), so nothing beyond base R is needed to run them. Tests listed
+with \code{...} accept additional arguments through \code{test.args}; for example,
+to compute a p-value from \code{t.test()} assuming equal variances, use
 \code{tbl_summary(trial, by = trt) |> add_p(age ~ "t.test", test.args = age ~ list(var.equal = TRUE))}.
 
-The \code{test} argument of \code{add_p()} also accepts the name of a function in
-your session, or a function itself; see the section on custom functions.
+The \code{test} argument also accepts the name of a function in your session,
+or a function itself; see the section on custom functions.
 }
 \section{\code{tbl_summary() |> add_p()}}{
 \tabular{llll}{
@@ -28,12 +29,42 @@ your session, or a function itself; see the section on custom functions.
    \code{"fisher.test"} \tab Fisher's exact test \tab \code{fisher.test(x = data[[variable]], y = data[[by]], conf.level = 0.95, ...)} \tab For large tables pass \code{test.args = list(simulate.p.value = TRUE)}. \cr
    \code{"prop.test"} \tab Test for equality of proportions \tab \verb{prop.test(x = successes by level, n = observations by level, conf.level = 0.95, ...)} \tab Dichotomous variables only; \code{by} must have two levels. \cr
    \code{"mcnemar.test"} \tab McNemar's test \tab \verb{mcnemar.test(x = table(variable in by level 1, variable in by level 2), ...)} \tab Observations are paired on \code{group}. \cr
+   \code{"ancova"} \tab ANCOVA \tab \code{lm(variable ~ by + adj.vars, data = data)} \tab \code{by} must have two levels; the estimate is the difference between its first and second level, adjusted for \code{adj.vars}. \cr
 }
 
 
 The method names reported in the footnote are R's, with three shortened:
 \code{"Wilcoxon rank sum test"}, \code{"Pearson's Chi-squared test"} and
 \code{"Fisher's exact test"}.
+}
+
+\section{\code{tbl_summary() |> add_difference()}}{
+\tabular{llll}{
+   \strong{alias} \tab \strong{description} \tab \strong{pseudo-code} \tab \strong{details} \cr
+   \code{"t.test"} \tab t-test \tab \code{t.test(variable ~ as.factor(by), data = data, conf.level = conf.level, ...)} \tab The difference in means. \cr
+   \code{"wilcox.test"} \tab Wilcoxon rank sum test \tab \code{wilcox.test(as.numeric(variable) ~ as.factor(by), data = data, conf.int = TRUE, conf.level = conf.level, ...)} \tab The Hodges-Lehmann estimate of the difference in location. \cr
+   \code{"paired.t.test"} \tab Paired t-test \tab \verb{t.test(x = variable in by level 1, y = variable in by level 2, paired = TRUE, conf.level = conf.level, ...)} \tab Observations are paired on \code{group}. \cr
+   \code{"prop.test"} \tab Test for equality of proportions \tab \verb{prop.test(x = successes by level, n = observations by level, conf.level = conf.level, ...)} \tab Dichotomous variables only; the difference in proportions. \cr
+   \code{"ancova"} \tab ANCOVA \tab \code{lm(variable ~ by + adj.vars, data = data)} \tab The adjusted difference in means, with \code{confint()}'s interval. "One-way ANOVA" in the footnote without \code{adj.vars}. \cr
+   \code{"smd"} \tab Standardized mean difference \tab \code{smd::smd(x = data[[variable]], g = data[[by]], std.error = TRUE)}, computed in base R \tab Continuous variables use the population variance of each group; factors use the multinomial covariance of the level proportions (Yang and Dalton, 2012). The interval is normal. No p-value. \cr
+}
+
+
+Not available in ltsummary: \code{"cohens_d"}, \code{"hedges_g"} and their paired
+forms (effectsize), \code{"emmeans"} (emmeans), \code{"lme4"} and \code{"ancova_lme4"}
+(lme4).
+}
+
+\section{\code{tbl_survfit() |> add_p()}}{
+\tabular{lll}{
+   \strong{alias} \tab \strong{description} \tab \strong{pseudo-code} \cr
+   \code{"logrank"} \tab Log-rank test \tab \code{survival::survdiff(Surv(.) ~ variable, data, rho = 0)} \cr
+   \code{"petopeto_gehanwilcoxon"} \tab Peto & Peto modification of Gehan-Wilcoxon test \tab \code{survival::survdiff(Surv(.) ~ variable, data, rho = 1)} \cr
+   \code{"survdiff"} \tab G-rho family test \tab \code{survival::survdiff(Surv(.) ~ variable, data, ...)} \cr
+   \code{"coxph_lrt"} \tab Cox regression (LRT) \tab \code{survival::coxph(Surv(.) ~ variable, data, ...)}, the likelihood ratio test of \code{summary()} \cr
+   \code{"coxph_wald"} \tab Cox regression (Wald) \tab \code{survival::coxph(Surv(.) ~ variable, data, ...)}, the Wald test of \code{summary()} \cr
+   \code{"coxph_score"} \tab Cox regression (Score) \tab \code{survival::coxph(Surv(.) ~ variable, data, ...)}, the score test of \code{summary()} \cr
+}
 }
 
 \section{Custom functions}{
@@ -64,7 +95,7 @@ The function can be passed by name, as above, or as the function object,
 \subsection{Function arguments}{
 
 The custom function is called with the arguments
-\code{fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =)}.
+\code{fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =, adj.vars =)}.
 A function that accepts \code{...} receives all of them; otherwise only the
 arguments it declares are passed, so \verb{function(data, variable, by)} is
 enough for most tests. Include \code{...} to stay compatible with arguments
@@ -77,8 +108,9 @@ added in the future.\tabular{ll}{
    \verb{type=} \tab String, the summary type of the variable \cr
    \verb{value=} \tab The level shown for a dichotomous variable, or \code{NULL} \cr
    \verb{test.args=} \tab The list given for the variable in \code{add_p(test.args =)}, or an empty list \cr
-   \verb{conf.level=} \tab Confidence level, \code{0.95} \cr
+   \verb{conf.level=} \tab Confidence level, \code{0.95} in \code{add_p()} and \code{add_difference(conf.level =)} \cr
    \verb{tbl=} \tab The \code{tbl_summary} object \cr
+   \verb{adj.vars=} \tab Character vector, the \code{adj.vars} variable names, or \code{NULL} \cr
 }
 
 
@@ -123,9 +155,10 @@ trial |>
   add_p(test = all_continuous() ~ ttest_common_variance)
 }
 \seealso{
-\code{\link[=add_p]{add_p()}}, \code{\link[=all_tests]{all_tests()}}
+\code{\link[=add_p]{add_p()}}, \code{\link[=add_difference]{add_difference()}}, \code{\link[=all_tests]{all_tests()}}
 
 Other add statistics:
+\code{\link[=add_difference]{add_difference()}},
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_p]{add_p()}},

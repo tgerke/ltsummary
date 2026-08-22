@@ -40,8 +40,10 @@ p-value for. Default is \code{everything()}.}
 the tests, as a named list per variable. To assume equal variances in
 every t-test, use \code{test.args = all_tests("t.test") ~ list(var.equal = TRUE)}.}
 
-\item{adj.vars}{Not supported. Adjusted comparisons (ANCOVA) are not
-available in ltsummary; passing a value is an error.}
+\item{adj.vars}{(\link[=select_helpers]{selector})\cr Variables to adjust for
+in an ANCOVA: with \code{adj.vars}, the default test for a continuous
+variable when \code{by} has two levels is \code{"ancova"},
+\code{lm(variable ~ by + adj.vars)}. Default is \code{NULL}.}
 
 \item{...}{Not used.}
 }
@@ -68,10 +70,13 @@ levels.
 \item \code{"chisq.test.no.correct"} for categorical and dichotomous variables when
 every expected cell count is 5 or more, and \code{"fisher.test"} when any
 expected cell count is below 5.
+\item \code{"ancova"} for continuous variables when \code{adj.vars} is given and \code{by}
+has two levels.
 }
 
-There is no default for paired data. When \code{group} is specified, name the
-test for every variable, e.g. \code{test = everything() ~ "paired.t.test"}.
+There is no default for paired data, nor for categorical variables with
+\code{adj.vars}. When \code{group} is specified, name the test for every variable,
+e.g. \code{test = everything() ~ "paired.t.test"}.
 
 The test used for each variable is recorded in the \code{test_name} column of
 \code{x$table_body}, and the method names appear in the footnote of the
@@ -120,6 +125,7 @@ highlight small p-values, and \code{\link[=all_tests]{all_tests()}} to select va
 \link{add_p_cross} for the arguments of \code{add_p()} on a cross table.
 
 Other add statistics:
+\code{\link[=add_difference]{add_difference()}},
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_q]{add_q()}},

@@ -21,8 +21,10 @@
 #' @param test.args ([formula-list][syntax])\cr Additional arguments passed to
 #'   the tests, as a named list per variable. To assume equal variances in
 #'   every t-test, use `test.args = all_tests("t.test") ~ list(var.equal = TRUE)`.
-#' @param adj.vars Not supported. Adjusted comparisons (ANCOVA) are not
-#'   available in ltsummary; passing a value is an error.
+#' @param adj.vars ([selector][select_helpers])\cr Variables to adjust for
+#'   in an ANCOVA: with `adj.vars`, the default test for a continuous
+#'   variable when `by` has two levels is `"ancova"`,
+#'   `lm(variable ~ by + adj.vars)`. Default is `NULL`.
 #' @param ... Not used.
 #'
 #' @section test argument:
@@ -37,9 +39,12 @@
 #' - `"chisq.test.no.correct"` for categorical and dichotomous variables when
 #'   every expected cell count is 5 or more, and `"fisher.test"` when any
 #'   expected cell count is below 5.
+#' - `"ancova"` for continuous variables when `adj.vars` is given and `by`
+#'   has two levels.
 #'
-#' There is no default for paired data. When `group` is specified, name the
-#' test for every variable, e.g. `test = everything() ~ "paired.t.test"`.
+#' There is no default for paired data, nor for categorical variables with
+#' `adj.vars`. When `group` is specified, name the test for every variable,
+#' e.g. `test = everything() ~ "paired.t.test"`.
 #'
 #' The test used for each variable is recorded in the `test_name` column of
 #' `x$table_body`, and the method names appear in the footnote of the
@@ -117,42 +122,51 @@ lts_add_p.tbl_summary <- function(x,
   if (is.null(x$inputs$by)) {
     abort("Cannot run `add_p()` when the `tbl_summary(by)` argument was not included.")
   }
-  if (!is.null(adj.vars)) {
-    abort("The `adj.vars` argument is not supported in ltsummary.")
-  }
   check_function(pvalue_fun)
   data <- x$inputs$data
   include <- eval_select(substitute(include), x$inputs$include, env = env, meta = table_meta(x), arg = "include")
-  group <- eval_select(substitute(group), names(data), env = env, data = data, arg = "group")
-  if (length(group) > 1L) {
-    abort("The `group` argument must select a single column.")
-  }
-  group <- if (length(group)) group else NULL
+  group <- select_group(substitute(group), data, env)
+  adj.vars <- select_adj_vars(substitute(adj.vars), data, env)
 
   x <- add_p_impl(x, include = include, test = test, test.args = test.args, group = group,
-                  pvalue_fun = pvalue_fun, env = env)
+                  adj.vars = adj.vars, pvalue_fun = pvalue_fun, env = env)
   x$call_list <- updated_call_list
   x
 }
 
-# Standard-evaluation core shared with the tbl_cross method: `include` and
-# `group` are resolved column names, `test` and `test.args` are as the user
-# passed them.
-add_p_impl <- function(x, include, test, test.args, group, pvalue_fun, env, calling_fun = "add_p") {
+select_group <- function(expr, data, env) {
+  group <- eval_select(expr, names(data), env = env, data = data, arg = "group")
+  if (length(group) > 1L) {
+    abort("The `group` argument must select a single column.")
+  }
+  if (length(group)) group else NULL
+}
+
+select_adj_vars <- function(expr, data, env) {
+  adj.vars <- eval_select(expr, names(data), env = env, data = data, arg = "adj.vars")
+  if (length(adj.vars)) adj.vars else NULL
+}
+
+# Standard-evaluation core shared with add_difference() and the tbl_cross
+# method: `include`, `group` and `adj.vars` are resolved column names,
+# `test`, `test.args` and `estimate_fun` are as the user passed them.
+add_p_impl <- function(x, include, test, test.args, group, adj.vars = NULL, pvalue_fun, env,
+                       conf.level = 0.95, estimate_fun = NULL, calling_fun = "add_p") {
   data <- x$inputs$data
   by <- x$inputs$by
   meta <- table_meta(x)
   test <- resolve_formula_list(test, include, env = env, arg = "test", meta = meta, data = data)
 
   tests <- lapply(include, function(variable) {
-    value <- test[[variable]] %||% default_test(data, variable, by, group, x$inputs$type[[variable]])
+    value <- test[[variable]] %||%
+      default_test(data, variable, by, group, x$inputs$type[[variable]], adj.vars, calling_fun)
     if (is.null(value)) {
       abort(
         "There is no default test for variable \"", variable, "\". Set a value in the `test` ",
         "argument or exclude it with `include = -", variable, "`."
       )
     }
-    resolve_test(value, variable, env)
+    resolve_test(value, variable, env, calling_fun)
   })
   names(tests) <- include
   test_names <- vapply(tests, function(f) attr(f, "test_name") %||% NA_character_, character(1))
@@ -171,22 +185,32 @@ add_p_impl <- function(x, include, test, test.args, group, pvalue_fun, env, call
     "a named list"
   )
 
+  # estimate_fun may select by test, so it is resolved after the test names
+  if (!is.null(estimate_fun)) {
+    estimate_fun <- resolve_formula_list(estimate_fun, include, env = env, arg = "estimate_fun",
+                                         meta = table_meta(x), data = data)
+    check_formula_list_values(estimate_fun, "estimate_fun", is.function, "a function")
+  }
+
   results <- lapply(include, function(variable) {
     run_test(
       tests[[variable]], data = data, variable = variable, by = by, group = group,
       type = x$inputs$type[[variable]], value = x$inputs$value[[variable]],
-      test.args = test.args[[variable]], conf.level = 0.95, tbl = x
+      test.args = test.args[[variable]], conf.level = conf.level, tbl = x, adj.vars = adj.vars
     )
   })
   names(results) <- include
-  add_test_results(x, results, pvalue_fun, calling_fun)
+  add_test_results(x, results, pvalue_fun, calling_fun, conf.level = conf.level, adj.vars = adj.vars,
+                   estimate_fun = estimate_fun)
 }
 
 test_result_columns <- c("estimate", "std.error", "parameter", "statistic", "conf.low", "conf.high", "p.value")
 
 # Join test results to the label rows, style the new columns, and record
-# the raw results in x$stats.
-add_test_results <- function(x, results, pvalue_fun, calling_fun, conf.level = 0.95) {
+# the raw results in x$stats. For add_difference(), the estimate and the
+# merged interval are shown and formatted per variable with `estimate_fun`.
+add_test_results <- function(x, results, pvalue_fun, calling_fun, conf.level = 0.95, adj.vars = NULL,
+                             estimate_fun = NULL) {
   include <- names(results)
   df_results <- lapply(include, function(variable) {
     res <- results[[variable]]$result
@@ -197,8 +221,9 @@ add_test_results <- function(x, results, pvalue_fun, calling_fun, conf.level = 0
     out
   })
   df_results <- do.call(rbind, df_results)
-  present <- test_result_columns[vapply(test_result_columns, function(col) any(!is.na(df_results[[col]])), logical(1))]
-  present <- union(present, "p.value")
+  # a column is added when any method returned the statistic, even as NA
+  returned <- unique(unlist(lapply(results, function(r) names(r$result))))
+  present <- intersect(test_result_columns, returned)
   new_columns <- setdiff(present, names(x$table_body))
   if (!length(new_columns)) {
     abort(
@@ -228,7 +253,8 @@ add_test_results <- function(x, results, pvalue_fun, calling_fun, conf.level = 0
   if ("estimate" %in% new_columns) {
     x <- .modify_table_styling(
       x, "estimate", hide = calling_fun == "add_p",
-      label = paste0("**", translate_string("Difference"), "**"), footnote = footnote
+      label = paste0("**", translate_string(if (is.null(adj.vars)) "Difference" else "Adjusted Difference"), "**"),
+      footnote = footnote
     )
   }
   if ("std.error" %in% new_columns) {
@@ -249,6 +275,19 @@ add_test_results <- function(x, results, pvalue_fun, calling_fun, conf.level = 0
       x, "conf.low", hide = calling_fun == "add_p",
       label = paste0("**", conf.level * 100, "% ", translate_string("CI"), "**"),
       footnote = footnote, footnote_abbrev = translate_string("CI = Confidence Interval")
+    )
+  }
+  if (calling_fun == "add_difference" && all(c("conf.low", "conf.high") %in% new_columns)) {
+    x <- .modify_table_styling(
+      x, "conf.low", rows = rows_predicate(quote(!is.na(conf.low))),
+      cols_merge_pattern = "{conf.low}, {conf.high}"
+    )
+  }
+  estimate_columns <- intersect(c("estimate", "conf.low", "conf.high"), new_columns)
+  for (variable in names(estimate_fun)) {
+    x <- .modify_table_styling(
+      x, estimate_columns, rows = rows_predicate(bquote(variable %in% .(variable))),
+      fmt_fun = estimate_fun[[variable]]
     )
   }
   x <- fill_header_stats(x)

@@ -74,6 +74,7 @@ trial |>
 }
 \seealso{
 Other add statistics:
+\code{\link[=add_difference]{add_difference()}},
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_p]{add_p()}},
 \code{\link[=add_q]{add_q()}},

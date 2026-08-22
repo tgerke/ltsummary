@@ -1,14 +1,15 @@
-#' Tests available in add_p()
+#' Tests and methods available in add_p() and add_difference()
 #'
 #' @description
-#' The tests below are available in [add_p()], by name. They all come from the
-#' stats package, so nothing beyond base R is needed to run them. Tests listed
-#' with `...` accept additional arguments through `add_p(test.args =)`; for
-#' example, to compute a p-value from `t.test()` assuming equal variances, use
+#' The tests below are available in [add_p()] and [add_difference()], by
+#' name. They are computed with the stats package (and survival for survival
+#' tables), so nothing beyond base R is needed to run them. Tests listed
+#' with `...` accept additional arguments through `test.args`; for example,
+#' to compute a p-value from `t.test()` assuming equal variances, use
 #' `tbl_summary(trial, by = trt) |> add_p(age ~ "t.test", test.args = age ~ list(var.equal = TRUE))`.
 #'
-#' The `test` argument of `add_p()` also accepts the name of a function in
-#' your session, or a function itself; see the section on custom functions.
+#' The `test` argument also accepts the name of a function in your session,
+#' or a function itself; see the section on custom functions.
 #'
 #' @section `tbl_summary() |> add_p()`:
 #'
@@ -26,10 +27,37 @@
 #' | `"fisher.test"` | Fisher's exact test | `fisher.test(x = data[[variable]], y = data[[by]], conf.level = 0.95, ...)` | For large tables pass `test.args = list(simulate.p.value = TRUE)`. |
 #' | `"prop.test"` | Test for equality of proportions | `prop.test(x = successes by level, n = observations by level, conf.level = 0.95, ...)` | Dichotomous variables only; `by` must have two levels. |
 #' | `"mcnemar.test"` | McNemar's test | `mcnemar.test(x = table(variable in by level 1, variable in by level 2), ...)` | Observations are paired on `group`. |
+#' | `"ancova"` | ANCOVA | `lm(variable ~ by + adj.vars, data = data)` | `by` must have two levels; the estimate is the difference between its first and second level, adjusted for `adj.vars`. |
 #'
 #' The method names reported in the footnote are R's, with three shortened:
 #' `"Wilcoxon rank sum test"`, `"Pearson's Chi-squared test"` and
 #' `"Fisher's exact test"`.
+#'
+#' @section `tbl_summary() |> add_difference()`:
+#'
+#' | **alias** | **description** | **pseudo-code** | **details** |
+#' |---|---|---|---|
+#' | `"t.test"` | t-test | `t.test(variable ~ as.factor(by), data = data, conf.level = conf.level, ...)` | The difference in means. |
+#' | `"wilcox.test"` | Wilcoxon rank sum test | `wilcox.test(as.numeric(variable) ~ as.factor(by), data = data, conf.int = TRUE, conf.level = conf.level, ...)` | The Hodges-Lehmann estimate of the difference in location. |
+#' | `"paired.t.test"` | Paired t-test | `t.test(x = variable in by level 1, y = variable in by level 2, paired = TRUE, conf.level = conf.level, ...)` | Observations are paired on `group`. |
+#' | `"prop.test"` | Test for equality of proportions | `prop.test(x = successes by level, n = observations by level, conf.level = conf.level, ...)` | Dichotomous variables only; the difference in proportions. |
+#' | `"ancova"` | ANCOVA | `lm(variable ~ by + adj.vars, data = data)` | The adjusted difference in means, with `confint()`'s interval. "One-way ANOVA" in the footnote without `adj.vars`. |
+#' | `"smd"` | Standardized mean difference | `smd::smd(x = data[[variable]], g = data[[by]], std.error = TRUE)`, computed in base R | Continuous variables use the population variance of each group; factors use the multinomial covariance of the level proportions (Yang and Dalton, 2012). The interval is normal. No p-value. |
+#'
+#' Not available in ltsummary: `"cohens_d"`, `"hedges_g"` and their paired
+#' forms (effectsize), `"emmeans"` (emmeans), `"lme4"` and `"ancova_lme4"`
+#' (lme4).
+#'
+#' @section `tbl_survfit() |> add_p()`:
+#'
+#' | **alias** | **description** | **pseudo-code** |
+#' |---|---|---|
+#' | `"logrank"` | Log-rank test | `survival::survdiff(Surv(.) ~ variable, data, rho = 0)` |
+#' | `"petopeto_gehanwilcoxon"` | Peto & Peto modification of Gehan-Wilcoxon test | `survival::survdiff(Surv(.) ~ variable, data, rho = 1)` |
+#' | `"survdiff"` | G-rho family test | `survival::survdiff(Surv(.) ~ variable, data, ...)` |
+#' | `"coxph_lrt"` | Cox regression (LRT) | `survival::coxph(Surv(.) ~ variable, data, ...)`, the likelihood ratio test of `summary()` |
+#' | `"coxph_wald"` | Cox regression (Wald) | `survival::coxph(Surv(.) ~ variable, data, ...)`, the Wald test of `summary()` |
+#' | `"coxph_score"` | Cox regression (Score) | `survival::coxph(Surv(.) ~ variable, data, ...)`, the score test of `summary()` |
 #'
 #' @section Custom functions:
 #'
@@ -60,7 +88,7 @@
 #' ### Function arguments
 #'
 #' The custom function is called with the arguments
-#' `fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =)`.
+#' `fun(data =, variable =, by =, group =, type =, value =, test.args =, conf.level =, tbl =, adj.vars =)`.
 #' A function that accepts `...` receives all of them; otherwise only the
 #' arguments it declares are passed, so `function(data, variable, by)` is
 #' enough for most tests. Include `...` to stay compatible with arguments
@@ -75,15 +103,16 @@
 #' | `type=` | String, the summary type of the variable |
 #' | `value=` | The level shown for a dichotomous variable, or `NULL` |
 #' | `test.args=` | The list given for the variable in `add_p(test.args =)`, or an empty list |
-#' | `conf.level=` | Confidence level, `0.95` |
+#' | `conf.level=` | Confidence level, `0.95` in `add_p()` and `add_difference(conf.level =)` |
 #' | `tbl=` | The `tbl_summary` object |
+#' | `adj.vars=` | Character vector, the `adj.vars` variable names, or `NULL` |
 #'
 #' Warnings and errors raised by a test are collected, reported once after all
 #' tests have run, and the p-value is left `NA`.
 #'
 #' @name tests
 #' @family add statistics
-#' @seealso [add_p()], [all_tests()]
+#' @seealso [add_p()], [add_difference()], [all_tests()]
 #' @examples
 #' # Example 1 ----------------------------------
 #' # pass arguments to a built-in test
@@ -125,20 +154,25 @@ NULL
 # `test.args`, and returns a one-row data frame with any of the columns
 # estimate, std.error, parameter, statistic, conf.low, conf.high, p.value,
 # method.
+# `add_p` and `add_difference` say which function the test is built in for,
+# as in gtsummary: a name that is not built in for the calling function is
+# looked up as a user function.
 test_registry <- function() {
   list(
-    t.test = list(fun = test_t_test, base = stats::t.test),
-    paired.t.test = list(fun = test_paired_t_test, base = NULL),
-    oneway.test = list(fun = test_oneway_test, base = stats::oneway.test),
-    kruskal.test = list(fun = test_kruskal_test, base = stats::kruskal.test),
-    wilcox.test = list(fun = test_wilcox_test, base = stats::wilcox.test),
-    paired.wilcox.test = list(fun = test_paired_wilcox_test, base = NULL),
-    mood.test = list(fun = test_mood_test, base = stats::mood.test),
-    chisq.test = list(fun = test_chisq_test, base = stats::chisq.test),
-    chisq.test.no.correct = list(fun = test_chisq_test_no_correct, base = NULL),
-    fisher.test = list(fun = test_fisher_test, base = stats::fisher.test),
-    prop.test = list(fun = test_prop_test, base = stats::prop.test),
-    mcnemar.test = list(fun = test_mcnemar_test, base = stats::mcnemar.test)
+    t.test = list(fun = test_t_test, base = stats::t.test, add_p = TRUE, add_difference = TRUE),
+    paired.t.test = list(fun = test_paired_t_test, base = NULL, add_p = TRUE, add_difference = TRUE),
+    oneway.test = list(fun = test_oneway_test, base = stats::oneway.test, add_p = TRUE, add_difference = FALSE),
+    kruskal.test = list(fun = test_kruskal_test, base = stats::kruskal.test, add_p = TRUE, add_difference = FALSE),
+    wilcox.test = list(fun = test_wilcox_test, base = stats::wilcox.test, add_p = TRUE, add_difference = TRUE),
+    paired.wilcox.test = list(fun = test_paired_wilcox_test, base = NULL, add_p = TRUE, add_difference = FALSE),
+    mood.test = list(fun = test_mood_test, base = stats::mood.test, add_p = TRUE, add_difference = FALSE),
+    chisq.test = list(fun = test_chisq_test, base = stats::chisq.test, add_p = TRUE, add_difference = FALSE),
+    chisq.test.no.correct = list(fun = test_chisq_test_no_correct, base = NULL, add_p = TRUE, add_difference = FALSE),
+    fisher.test = list(fun = test_fisher_test, base = stats::fisher.test, add_p = TRUE, add_difference = FALSE),
+    prop.test = list(fun = test_prop_test, base = stats::prop.test, add_p = TRUE, add_difference = TRUE),
+    mcnemar.test = list(fun = test_mcnemar_test, base = stats::mcnemar.test, add_p = TRUE, add_difference = FALSE),
+    ancova = list(fun = test_ancova, base = NULL, add_p = TRUE, add_difference = TRUE),
+    smd = list(fun = test_smd, base = NULL, add_p = FALSE, add_difference = TRUE)
   )
 }
 
@@ -286,10 +320,106 @@ test_mcnemar_test <- function(data, variable, by, group = NULL, test.args = list
   htest_to_df(do.call(stats::mcnemar.test, args))
 }
 
+# Arguments a test does not use are an error, as in gtsummary; the error is
+# captured by run_test() and reported with the variable.
+check_unused_args <- function(test_name, ...) {
+  args <- list(...)
+  for (nm in names(args)) {
+    if (!is.null(args[[nm]]) && length(args[[nm]])) {
+      abort("The `", nm, "` argument is not used for the \"", test_name, "\" test.")
+    }
+  }
+  invisible(NULL)
+}
+
+# lm(variable ~ by + adj.vars), with the levels of `by` reversed so the
+# estimate is level 1 minus level 2; the interval is confint()'s, the one
+# broom reports.
+test_ancova <- function(data, variable, by, adj.vars = NULL, group = NULL, test.args = list(),
+                        conf.level = 0.95, ...) {
+  check_unused_args("ancova", group = group, test.args = test.args)
+  check_two_levels(data, by, "ancova")
+  d <- data[c(variable, by, adj.vars)]
+  d[[by]] <- factor(as.character(d[[by]]), levels = rev(levels(as_factor_full(d[[by]]))))
+  formula <- stats::reformulate(backtick(c(by, adj.vars)), response = backtick(variable))
+  fit <- stats::lm(formula, data = d)
+  # the coefficient of `by`, the first term of the model
+  i <- which(attr(stats::model.matrix(fit), "assign") == 1L)
+  coefs <- summary(fit)$coefficients
+  ci <- stats::confint(fit, level = conf.level)
+  data.frame(
+    estimate = unname(coefs[i, "Estimate"]), std.error = unname(coefs[i, "Std. Error"]),
+    statistic = unname(coefs[i, "t value"]), p.value = unname(coefs[i, "Pr(>|t|)"]),
+    conf.low = unname(ci[i, 1]), conf.high = unname(ci[i, 2]),
+    method = if (is.null(adj.vars)) "One-way ANOVA" else "ANCOVA",
+    stringsAsFactors = FALSE
+  )
+}
+
+# smd::smd(x, g, std.error = TRUE) in base R: numeric variables use the
+# population variance of each group, factors and characters the multinomial
+# covariance of the level proportions, and the distance uses the
+# Moore-Penrose inverse of the average covariance (Yang and Dalton, 2012).
+# The standard error is Hedges and Olkin's, and the limits are normal.
+test_smd <- function(data, variable, by, group = NULL, adj.vars = NULL, test.args = list(),
+                     conf.level = 0.95, ...) {
+  check_unused_args("smd", group = group, adj.vars = adj.vars, test.args = test.args)
+  check_two_levels(data, by, "smd")
+  keep <- !is.na(data[[variable]]) & !is.na(data[[by]])
+  x <- data[[variable]][keep]
+  g <- droplevels(as_factor_full(data[[by]][keep]))
+  if (is.integer(x)) {
+    values <- sort(unique(x))
+    if (length(values) == 2L && all(values != c(0, 1))) {
+      warning(
+        "x has two levels, but they are not code as 0/1. SMD is being computed based on the values ",
+        paste(values, collapse = ","), ".", call. = FALSE
+      )
+    }
+  }
+  moments <- function(v) {
+    if (is.factor(v) || is.character(v)) {
+      p <- as.vector(prop.table(table(factor(v, levels = levels(as.factor(x))))))
+      list(n = length(v), mean = p, var = diag(p, nrow = length(p)) - outer(p, p))
+    } else {
+      v <- as.numeric(v)
+      m <- sum(v) / length(v)
+      list(n = length(v), mean = m, var = matrix(sum((v - m)^2) / length(v)))
+    }
+  }
+  parts <- lapply(split(x, g), moments)
+  D <- parts[[1]]$mean - parts[[2]]$mean
+  S <- (parts[[1]]$var + parts[[2]]$var) / 2
+  d <- sqrt(drop(t(D) %*% pseudo_inverse(S) %*% D))
+  if (length(D) == 1L) d <- d * sign(D)
+  n <- c(parts[[1]]$n, parts[[2]]$n)
+  std.error <- sqrt(sum(n) / prod(n) + d^2 / (2 * sum(n)))
+  z <- stats::qnorm((1 - conf.level) / 2)
+  data.frame(
+    estimate = d, std.error = std.error, conf.low = d + z * std.error, conf.high = d - z * std.error,
+    method = "Standardized Mean Difference", stringsAsFactors = FALSE
+  )
+}
+
+# MASS::ginv() without MASS: the Moore-Penrose inverse from the singular
+# value decomposition, with the same tolerance.
+pseudo_inverse <- function(X, tol = sqrt(.Machine$double.eps)) {
+  s <- svd(X)
+  positive <- s$d > max(tol * s$d[1L], 0)
+  if (all(positive)) {
+    s$v %*% (1 / s$d * t(s$u))
+  } else if (!any(positive)) {
+    array(0, dim(X)[2L:1L])
+  } else {
+    s$v[, positive, drop = FALSE] %*% ((1 / s$d[positive]) * t(s$u[, positive, drop = FALSE]))
+  }
+}
+
 # Resolve a user-supplied `test` value to a function carrying a `test_name`
-# attribute when it corresponds to a built-in test.
-resolve_test <- function(test, variable, env) {
+# attribute when it corresponds to a built-in test of `calling_fun`.
+resolve_test <- function(test, variable, env, calling_fun = "add_p") {
   registry <- test_registry()
+  registry <- registry[vapply(registry, function(r) isTRUE(r[[calling_fun]]), logical(1))]
   if (is.character(test) && length(test) == 1L) {
     if (test %in% names(registry)) {
       return(structure(registry[[test]]$fun, test_name = test))
@@ -319,12 +449,31 @@ resolve_test <- function(test, variable, env) {
   )
 }
 
-default_test <- function(data, variable, by, group, type) {
+default_test <- function(data, variable, by, group, type, adj.vars = NULL, calling_fun = "add_p") {
   n_levels <- length(unique(stats::na.omit(data[[by]])))
+  continuous <- type %in% c("continuous", "continuous2")
+  if (calling_fun == "add_difference") {
+    if (!is.null(group)) {
+      return(NULL)
+    }
+    if (continuous) {
+      return(if (is.null(adj.vars)) "t.test" else "ancova")
+    }
+    if (is.null(adj.vars) && type == "dichotomous") {
+      return("prop.test")
+    }
+    if (is.null(adj.vars) && type == "categorical") {
+      return("smd")
+    }
+    return(NULL)
+  }
   if (!is.null(group)) {
     return(NULL)
   }
-  if (type %in% c("continuous", "continuous2")) {
+  if (!is.null(adj.vars)) {
+    return(if (continuous && n_levels == 2L) "ancova" else NULL)
+  }
+  if (continuous) {
     return(if (n_levels == 2L) "wilcox.test" else "kruskal.test")
   }
   # expected cell counts decide between chi-squared and Fisher's exact test
@@ -341,10 +490,11 @@ default_test <- function(data, variable, by, group, type) {
 }
 
 # Run one test, collecting warnings and errors instead of failing.
-run_test <- function(fun, data, variable, by, group, type, value, test.args, conf.level, tbl) {
+run_test <- function(fun, data, variable, by, group, type, value, test.args, conf.level, tbl,
+                     adj.vars = NULL) {
   args <- list(
     data = data, variable = variable, by = by, group = group, type = type, value = value,
-    test.args = test.args %||% list(), conf.level = conf.level, tbl = tbl
+    test.args = test.args %||% list(), conf.level = conf.level, tbl = tbl, adj.vars = adj.vars
   )
   formals_fun <- names(formals(fun))
   if (!"..." %in% formals_fun) {
@@ -355,12 +505,14 @@ run_test <- function(fun, data, variable, by, group, type, value, test.args, con
   if (!is.data.frame(value) && is.list(value)) {
     value <- as.data.frame(value[lengths(value) == 1L], stringsAsFactors = FALSE)
   }
+  # a failed test leaves every statistic missing, as gtsummary does
+  na_result <- as.data.frame(rep_named(test_result_columns, list(NA_real_)))
   if (!is.data.frame(value)) {
-    value <- data.frame(p.value = NA_real_)
+    value <- na_result
     if (is.na(res$error)) res$error <- "The test function did not return a data frame or list."
   }
   if (nrow(value) != 1L) {
-    value <- data.frame(p.value = NA_real_)
+    value <- na_result
     res$error <- "The test function must return exactly one row."
   }
   list(result = value, warning = res$warning, error = res$error)

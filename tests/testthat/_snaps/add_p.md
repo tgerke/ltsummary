@@ -78,7 +78,7 @@
       add_p(tbl, adj.vars = "age")
     Condition
       Error:
-      ! The `adj.vars` argument is not supported in ltsummary.
+      ! There is no default test for variable "grade". Set a value in the `test` argument or exclude it with `include = -grade`.
 
 ---
 

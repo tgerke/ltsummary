@@ -137,8 +137,10 @@ test_that("warnings and errors from tests are reported and leave NA p-values", {
   no_p <- function(data, variable, by, ...) stop("nothing to report")
   expect_snapshot(v <- add_p(tbl, include = age, test = age ~ no_p))
   expect_true(is.na(v$table_body$p.value[1]))
-  expect_equal(v$stats$add_p$error, "nothing to report")
-  expect_equal(v$stats$add_p$stat_name, "p.value")
+  # a failed test leaves every statistic missing, as in gtsummary
+  expect_equal(unique(v$stats$add_p$error), "nothing to report")
+  expect_equal(v$stats$add_p$stat_name, c("estimate", "std.error", "parameter", "statistic", "conf.low", "conf.high", "p.value"))
+  expect_true(all(c("estimate", "conf.low", "p.value") %in% names(v$table_body)))
 })
 
 test_that("all_tests() selects variables by the test used", {
@@ -154,6 +156,7 @@ test_that("all_tests() selects variables by the test used", {
 
 test_that("add_p() validates its input", {
   expect_snapshot(add_p(tbl_summary(trial, include = age)), error = TRUE)
+  # adj.vars has no default test for a categorical variable
   expect_snapshot(add_p(tbl, adj.vars = "age"), error = TRUE)
   expect_snapshot(add_p(tbl, test = age ~ "nope.test"), error = TRUE)
   expect_snapshot(add_p(tbl, test = age ~ 1), error = TRUE)

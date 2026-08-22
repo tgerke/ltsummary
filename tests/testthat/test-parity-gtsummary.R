@@ -398,6 +398,104 @@ test_that("tbl_survfit() matches gtsummary", {
   )
 })
 
+test_that("add_difference() matches gtsummary", {
+  expect_difference_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+    num <- intersect(c("estimate", "std.error", "statistic", "parameter", "conf.low", "conf.high", "p.value"), names(lt_tbl$table_body))
+    expect_equal(as.data.frame(lt_tbl$table_body[num]), as.data.frame(gt_tbl$table_body[num]), ignore_attr = TRUE, tolerance = 1e-8)
+    # the method footnote, read from a column both tables show
+    col <- if ("p.value" %in% names(lt_tbl$table_body)) "p.value" else "estimate"
+    gt_fh <- gt_tbl$table_styling$footnote_header
+    lt_fh <- finalize_styling(lt_tbl)$footnote_header
+    expect_equal(lt_fh$footnote[lt_fh$column == col], gt_fh$footnote[gt_fh$column == col & !gt_fh$remove])
+  }
+  g_diff <- function(...) suppressMessages(gtsummary::add_difference(...))
+  l_diff <- function(...) suppressMessages(add_difference(...))
+
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker, response, death), statistic = list(all_continuous() ~ "{mean} ({sd})", all_dichotomous() ~ "{p}%"), missing = "no") |> add_n() |> l_diff(),
+    g_summary(gtrial, by = trt, include = c(age, marker, response, death), statistic = list(gtsummary::all_continuous() ~ "{mean} ({sd})", gtsummary::all_dichotomous() ~ "{p}%"), missing = "no") |> gtsummary::add_n() |> g_diff()
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> l_diff(test = everything() ~ "wilcox.test", estimate_fun = age ~ label_style_number(digits = 2), conf.level = 0.9),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> g_diff(test = gtsummary::everything() ~ "wilcox.test", estimate_fun = age ~ gtsummary::label_style_number(digits = 2), conf.level = 0.9)
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> l_diff(test = everything() ~ "t.test", test.args = everything() ~ list(var.equal = TRUE), pvalue_fun = label_style_pvalue(digits = 3)),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> g_diff(test = gtsummary::everything() ~ "t.test", test.args = gtsummary::everything() ~ list(var.equal = TRUE), pvalue_fun = gtsummary::label_style_pvalue(digits = 3))
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, response, grade), missing = "no") |> l_diff(include = c(age, response)),
+    g_summary(gtrial, by = trt, include = c(age, response, grade), missing = "no") |> g_diff(include = c(age, response))
+  )
+  paired <- gtrial[c("trt", "marker", "response")]
+  paired$id <- stats::ave(seq_len(nrow(paired)), paired$trt, FUN = seq_along)
+  paired <- paired[stats::complete.cases(paired), ]
+  paired <- paired[paired$id %in% names(which(table(paired$id) == 2)), ]
+  expect_difference_parity(
+    l_summary(paired, by = trt, include = marker, missing = "no") |> l_diff(test = marker ~ "paired.t.test", group = id),
+    g_summary(paired, by = trt, include = marker, missing = "no") |> g_diff(test = marker ~ "paired.t.test", group = id)
+  )
+  lt_d <- l_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> l_diff()
+  gt_d <- g_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> g_diff()
+  for (args in list(
+    list(variable = "age", column = "estimate"),
+    list(variable = "age", column = "conf.low"),
+    list(variable = "age", pattern = "{estimate} ({conf.low}, {conf.high}); {p.value}"),
+    list(variable = "response", column = "estimate")
+  )) {
+    expect_equal(
+      as.character(do.call(inline_text, c(list(lt_d), args))),
+      as.character(do.call(gtsummary::inline_text, c(list(gt_d), args)))
+    )
+  }
+  expect_parity(
+    lt_d |> add_q() |> bold_p() |> sort_p(),
+    gt_d |> gtsummary::add_q() |> gtsummary::bold_p() |> gtsummary::sort_p()
+  )
+
+  # the standardized mean difference comes from smd in gtsummary; ltsummary
+  # honours conf.level where gtsummary's smd interval is always 95%
+  skip_if_not_installed("smd")
+  d <- gtrial
+  d$resp_f <- factor(ifelse(d$response == 1, "yes", "no"))
+  d$resp_l <- d$response == 1
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no") |> l_diff(),
+    g_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no") |> g_diff()
+  )
+  expect_difference_parity(
+    l_summary(d, by = trt, include = c(resp_f, resp_l, response, grade), missing = "no") |> l_diff(test = everything() ~ "smd"),
+    g_summary(d, by = trt, include = c(resp_f, resp_l, response, grade), missing = "no") |> g_diff(test = gtsummary::everything() ~ "smd")
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> l_diff(estimate_fun = everything() ~ label_style_number(digits = 3)),
+    g_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> g_diff(estimate_fun = gtsummary::everything() ~ gtsummary::label_style_number(digits = 3))
+  )
+
+  # ANCOVA goes through broom.helpers in gtsummary
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> l_diff(adj.vars = c(grade, stage)),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> g_diff(adj.vars = c(grade, stage))
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> l_diff(test = everything() ~ "ancova"),
+    g_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> g_diff(test = gtsummary::everything() ~ "ancova")
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> add_p(adj.vars = grade),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> gtsummary::add_p(adj.vars = grade)
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> add_p(adj.vars = c(grade, stage), test = age ~ "ancova"),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> gtsummary::add_p(adj.vars = c(grade, stage), test = age ~ "ancova")
+  )
+})
+
 test_that("regression tables match gtsummary", {
   # gtsummary's tbl_regression() tidies through broom.helpers
   skip_if_not_installed("broom.helpers", "1.20.0")
