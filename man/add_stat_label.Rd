@@ -73,11 +73,13 @@ trial |>
 }
 \seealso{
 Other add statistics:
+\code{\link[=add_ci]{add_ci()}},
 \code{\link[=add_difference]{add_difference()}},
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_p]{add_p()}},
 \code{\link[=add_q]{add_q()}},
+\code{\link[=add_stat]{add_stat()}},
 \code{\link{tests}}
 }
 \concept{add statistics}

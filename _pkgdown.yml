@@ -41,9 +41,11 @@ reference:
   - tbl_summary
   - add_p
   - add_difference
+  - add_ci
   - add_overall
   - add_n
   - add_stat_label
+  - add_stat
   - tests
 - title: Cross tables
   contents:

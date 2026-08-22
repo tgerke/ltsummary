@@ -125,10 +125,12 @@ highlight small p-values, and \code{\link[=all_tests]{all_tests()}} to select va
 \link{add_p_cross} for the arguments of \code{add_p()} on a cross table.
 
 Other add statistics:
+\code{\link[=add_ci]{add_ci()}},
 \code{\link[=add_difference]{add_difference()}},
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_q]{add_q()}},
+\code{\link[=add_stat]{add_stat()}},
 \code{\link[=add_stat_label]{add_stat_label()}},
 \code{\link{tests}}
 }

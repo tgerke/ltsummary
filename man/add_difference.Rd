@@ -125,14 +125,16 @@ trial |>
   )
 }
 \seealso{
-\code{\link[=add_p]{add_p()}} for p-values alone, \code{\link[gtsummary:add_ci]{add_ci()}} for an interval around
+\code{\link[=add_p]{add_p()}} for p-values alone, \code{\link[=add_ci]{add_ci()}} for an interval around
 each statistic, \link{tests} for the methods.
 
 Other add statistics:
+\code{\link[=add_ci]{add_ci()}},
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_p]{add_p()}},
 \code{\link[=add_q]{add_q()}},
+\code{\link[=add_stat]{add_stat()}},
 \code{\link[=add_stat_label]{add_stat_label()}},
 \code{\link{tests}}
 }

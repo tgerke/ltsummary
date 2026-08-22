@@ -496,6 +496,81 @@ test_that("add_difference() matches gtsummary", {
   )
 })
 
+test_that("add_ci() and add_stat() match gtsummary", {
+  g_ci <- function(...) suppressMessages(gtsummary::add_ci(...))
+  l_ci <- function(...) suppressMessages(add_ci(...))
+  expect_ci_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+  }
+  expect_ci_parity(
+    l_summary(gtrial, missing = "no", statistic = all_continuous() ~ "{mean} ({sd})", include = c(marker, response, trt, grade)) |> l_ci(),
+    g_summary(gtrial, missing = "no", statistic = gtsummary::all_continuous() ~ "{mean} ({sd})", include = c(marker, response, trt, grade)) |> g_ci()
+  )
+  expect_ci_parity(
+    l_summary(gtrial, by = trt, missing = "no", include = c(age, response, grade), statistic = all_continuous() ~ "{mean} ({sd})") |> add_overall() |> l_ci(pattern = "{stat} ({ci})"),
+    g_summary(gtrial, by = trt, missing = "no", include = c(age, response, grade), statistic = gtsummary::all_continuous() ~ "{mean} ({sd})") |> gtsummary::add_overall() |> g_ci(pattern = "{stat} ({ci})")
+  )
+  expect_ci_parity(
+    l_summary(gtrial, by = trt, missing = "no", include = c(age, marker, response, grade)) |>
+      l_ci(method = list(all_continuous() ~ "wilcox.test", response ~ "exact", grade ~ "jeffreys"), statistic = list(all_continuous() ~ "{conf.low} to {conf.high}"), conf.level = 0.9, style_fun = list(all_continuous() ~ label_style_number(digits = 1))),
+    g_summary(gtrial, by = trt, missing = "no", include = c(age, marker, response, grade)) |>
+      g_ci(method = list(gtsummary::all_continuous() ~ "wilcox.test", response ~ "exact", grade ~ "jeffreys"), statistic = list(gtsummary::all_continuous() ~ "{conf.low} to {conf.high}"), conf.level = 0.9, style_fun = list(gtsummary::all_continuous() ~ gtsummary::label_style_number(digits = 1)))
+  )
+  for (pct in c("column", "row", "cell")) {
+    expect_ci_parity(
+      l_summary(gtrial, by = trt, missing = "no", include = c(age, marker, grade, response), percent = pct) |> l_ci(),
+      g_summary(gtrial, by = trt, missing = "no", include = c(age, marker, grade, response), percent = pct) |> g_ci()
+    )
+    expect_ci_parity(
+      l_summary(gtrial, missing = "no", include = c(grade, response), percent = pct) |> l_ci(),
+      g_summary(gtrial, missing = "no", include = c(grade, response), percent = pct) |> g_ci()
+    )
+    expect_ci_parity(
+      l_summary(gtrial, by = trt, missing = "no", include = c(grade, response), percent = pct) |> add_overall() |> l_ci(),
+      g_summary(gtrial, by = trt, missing = "no", include = c(grade, response), percent = pct) |> gtsummary::add_overall() |> g_ci()
+    )
+  }
+  for (method in c("wilson", "wilson.no.correct", "exact", "wald", "wald.no.correct", "agresti.coull", "jeffreys")) {
+    lt_tbl <- l_summary(gtrial, include = c(response, grade), missing = "no") |> l_ci(method = ~ method)
+    gt_tbl <- g_summary(gtrial, include = c(response, grade), missing = "no") |> g_ci(method = ~ method)
+    expect_ci_parity(lt_tbl, gt_tbl)
+    lt_stats <- lt_tbl$stats$add_ci
+    gt_card <- gt_tbl$cards$add_ci
+    expect_equal(
+      sort(unlist(lt_stats$stat[lt_stats$stat_name %in% c("conf.low", "conf.high")])),
+      sort(unlist(gt_card$stat[gt_card$stat_name %in% c("conf.low", "conf.high")])),
+      tolerance = 1e-10
+    )
+  }
+  expect_ci_parity(
+    l_summary(gtrial, include = c(age, grade), type = age ~ "continuous2", statistic = age ~ c("{mean} ({sd})", "{median}"), value = grade ~ "III", missing = "no") |> l_ci(),
+    g_summary(gtrial, include = c(age, grade), type = age ~ "continuous2", statistic = age ~ c("{mean} ({sd})", "{median}"), value = grade ~ "III", missing = "no") |> g_ci()
+  )
+  expect_ci_parity(
+    l_summary(gtrial, by = trt, include = c(age, grade), sort = grade ~ "frequency", missing = "no") |> l_ci(include = grade),
+    g_summary(gtrial, by = trt, include = c(age, grade), sort = gtsummary::all_categorical() ~ "frequency", missing = "no") |> g_ci(include = grade)
+  )
+  lt_tbl <- l_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> l_ci() |> add_p()
+  gt_tbl <- g_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> g_ci() |> gtsummary::add_p()
+  expect_ci_parity(lt_tbl, gt_tbl)
+  expect_equal(inline_text(lt_tbl, variable = "age", column = "ci_stat_1"), as.character(gtsummary::inline_text(gt_tbl, variable = "age", column = "ci_stat_1")))
+
+  my_stat <- function(data, variable, by, ...) stats::kruskal.test(data[[variable]] ~ as.factor(data[[by]]))$p.value
+  two <- function(data, variable, by, ...) data.frame(p.value = 0.5, zz = 3)
+  lev <- function(data, variable, by, ...) seq_along(levels(data[[variable]]))
+  lt_base <- l_summary(gtrial, by = trt, include = c(age, grade, response), missing = "no")
+  gt_base <- g_summary(gtrial, by = trt, include = c(age, grade, response), missing = "no")
+  expect_ci_parity(add_stat(lt_base, fns = all_continuous() ~ my_stat), gtsummary::add_stat(gt_base, fns = gtsummary::all_continuous() ~ my_stat))
+  expect_ci_parity(add_stat(lt_base, fns = everything() ~ two), gtsummary::add_stat(gt_base, fns = gtsummary::everything() ~ two))
+  expect_ci_parity(
+    add_stat(lt_base, fns = grade ~ lev, location = grade ~ "level") |> add_stat(fns = age ~ my_stat),
+    gtsummary::add_stat(gt_base, fns = grade ~ lev, location = grade ~ "level") |> gtsummary::add_stat(fns = age ~ my_stat)
+  )
+})
+
 test_that("regression tables match gtsummary", {
   # gtsummary's tbl_regression() tidies through broom.helpers
   skip_if_not_installed("broom.helpers", "1.20.0")
