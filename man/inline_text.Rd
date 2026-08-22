@@ -17,7 +17,8 @@ inline_text(
 }
 \arguments{
 \item{x}{(\code{ltsummary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}},
-\code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}}.}
+\code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
+\code{\link[=tbl_uvregression]{tbl_uvregression()}}.}
 
 \item{variable}{(\link[=select_helpers]{selector})\cr A single variable of the
 table.}
@@ -47,20 +48,33 @@ regression tables the columns of the row are available, plus
 that formats the estimate and confidence limits. Default is the function
 the table was built with.}
 
-\item{...}{Arguments of the method for cross tables, described below.}
+\item{...}{Arguments of the methods for cross tables and survival tables,
+described below.}
 }
 \value{
 A string.
 }
 \description{
 Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_cross]{tbl_cross()}},
-\code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}} table for inline reporting in a
-Quarto or R Markdown document, so the sentence "The median age was
+\code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}} table for
+inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
 \code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
 updates with the data. See the
 \href{https://tgerke.github.io/ltsummary/articles/inline_text.html}{inline_text() tutorial}
 for detailed examples.
 }
+\section{Survival tables}{
+
+For a table created with \code{\link[=tbl_survfit]{tbl_survfit()}}, the column is selected by its
+time or probability:
+\code{inline_text(x, variable = NULL, level = NULL, pattern = NULL, time = NULL, prob = NULL, column = NULL, estimate_fun = x$inputs$estimate_fun, pvalue_fun = label_style_pvalue(prepend_p = TRUE))}.
+Exactly one of \code{time}, \code{prob} and \code{column} (e.g. \code{column = p.value}) is
+given; \code{variable} defaults to the first model of the table. The
+statistics available in \code{pattern} are \code{estimate}, \code{conf.low},
+\code{conf.high}, and with \code{times} also \code{n.risk} and \code{std.error}, formatted by
+\code{estimate_fun}; \code{p.value} is available after \code{\link[=add_p]{add_p()}}.
+}
+
 \section{Cross tables}{
 
 For a table created with \code{\link[=tbl_cross]{tbl_cross()}}, cells are selected by the levels
@@ -107,6 +121,17 @@ t3 <- trial |>
 inline_text(t3, row_level = "Drug A", col_level = "1")
 inline_text(t3, row_level = "Total", col_level = "1")
 inline_text(t3, col_level = "p.value")
+
+# Example 6 ----------------------------------
+# a survival table: the estimate at a time, and the p-value
+if (requireNamespace("survival", quietly = TRUE)) {
+  t4 <- survival::survfit(survival::Surv(ttdeath, death) ~ trt, trial) |>
+    tbl_survfit(times = c(12, 24)) |>
+    add_p()
+  inline_text(t4, time = 24, level = "Drug B")
+  inline_text(t4, time = 24, level = "Drug B", pattern = "{estimate} [{conf.low}, {conf.high}]")
+  inline_text(t4, column = p.value)
+}
 }
 \seealso{
 Other output:

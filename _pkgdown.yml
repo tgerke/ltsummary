@@ -48,6 +48,13 @@ reference:
   contents:
   - tbl_cross
   - add_p_cross
+- title: Survival tables
+  contents:
+  - tbl_survfit
+  - add_p_survfit
+  - add_n_survfit
+  - add_nevent_survfit
+  - tbl_survfit_errors
 - title: Regression model summary tables
   contents:
   - tbl_regression

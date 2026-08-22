@@ -3,6 +3,7 @@
 Cross tables, survival tables, differences and confidence intervals, with the interface of gtsummary 2.5.1.
 
 * `tbl_cross()` builds a cross table of two categorical variables with the `row`, `col`, `label`, `statistic`, `digits`, `percent`, `margin`, `missing`, `missing_text` and `margin_text` arguments. `add_p()` on a cross table compares the two variables, with `source_note = TRUE` to report the p-value below the table; `inline_text()` selects cells with `row_level` and `col_level`.
+* `tbl_survfit()` summarizes `survival::survfit()` curves, from a `survfit` object, a list of them, or a data frame with `y` and `include`: survival probabilities at `times` or survival quantiles at `probs`, with `statistic`, `label`, `label_header` (where `{time}` and `{prob}` are available, as they are in `modify_header()`), `estimate_fun`, `missing` and `type`. Competing-risks models show the probability of the first state. `add_p()` on a survival table computes the log-rank, G-rho family and Cox regression tests from the formula and data of the `survfit()` call, `add_n()` and `add_nevent()` add the counts, and `inline_text()` selects a column by `time` or `prob`. See [decisions/0011](https://github.com/tgerke/ltsummary/blob/main/decisions/0011-survival-tables.md).
 
 # ltsummary 0.2.0
 

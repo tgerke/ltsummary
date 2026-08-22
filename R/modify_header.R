@@ -136,18 +136,18 @@ resolve_header_dots <- function(x, dots, env, allow_na = FALSE) {
   lapply(dots, as.character)
 }
 
-# Substitute {N}, {n}, {p}, {level} and package functions into header text.
+# Substitute {N}, {n}, {p}, {level}, {N_event} (and {time} or {prob} in a
+# survival table) and package functions into header text: every
+# `modify_stat_*` column of the header is available under its suffix.
 evaluate_header_glue <- function(x, dots) {
   header <- x$table_styling$header
+  stat_cols <- grep("^modify_stat_", names(header), value = TRUE)
   for (column in names(dots)) {
     value <- dots[[column]]
     if (is.na(value)) next
     i <- match(column, header$column)
-    data <- list(
-      N = header$modify_stat_N[i], n = header$modify_stat_n[i],
-      p = header$modify_stat_p[i], level = header$modify_stat_level[i],
-      N_event = header$modify_stat_N_event[i]
-    )
+    data <- lapply(stat_cols, function(col) header[[col]][i])
+    names(data) <- sub("^modify_stat_", "", stat_cols)
     dots[[column]] <- tryCatch(
       glue_lite(value, data = data, env = asNamespace("ltsummary")),
       error = function(e) {
@@ -182,8 +182,11 @@ show_header_names <- function(x, show_hidden = FALSE) {
     `N_event*` = fmt_stat(header$modify_stat_N_event, style_number),
     check.names = FALSE, stringsAsFactors = FALSE
   )
+  for (col in intersect(c("modify_stat_time", "modify_stat_prob"), names(header))) {
+    df[[paste0(sub("^modify_stat_", "", col), "*")]] <- fmt_stat(header[[col]], as.character)
+  }
   # columns with no values at all are left out, e.g. N_event* for a summary table
-  stats <- c("level*", "n*", "p*", "N_event*")
+  stats <- c("level*", "N*", "n*", "p*", "N_event*", "time*", "prob*")
   df <- df[, !(names(df) %in% stats & vapply(df, function(v) all(v == ""), logical(1))), drop = FALSE]
   print(df, row.names = FALSE, right = FALSE)
   cat("\n* These values may be placed into headers with `modify_header()`, e.g. \"**{level}**, N = {n}\".\n")

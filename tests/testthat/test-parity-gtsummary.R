@@ -283,6 +283,121 @@ test_that("tbl_cross() matches gtsummary", {
   }
 })
 
+test_that("tbl_survfit() matches gtsummary", {
+  skip_if_not_installed("survival")
+  # gtsummary reads the variable labels by evaluating the call's `data` from
+  # its own namespace, so the data frame is referenced by a global name
+  f_trt <- survival::survfit(survival::Surv(ttdeath, death) ~ trt, gtsummary::trial)
+  f_1 <- survival::survfit(survival::Surv(ttdeath, death) ~ 1, gtsummary::trial)
+  f_grade <- survival::survfit(survival::Surv(ttdeath, death) ~ grade, gtsummary::trial)
+  f_fct <- survival::survfit(survival::Surv(ttdeath, death) ~ factor(grade), gtsummary::trial)
+  expect_header_parity <- function(lt_tbl, gt_tbl) {
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+  }
+  cases <- list(
+    list(f_trt, times = c(12, 24), label_header = "**{time} Month**"),
+    list(list(f_1, f_trt), times = c(12, 24)),
+    list(f_grade, times = c(12, 24, 60), type = "risk"),
+    list(f_grade, times = c(12, 24), type = "cumhaz"),
+    list(f_grade, probs = c(0.25, 0.5, 0.75)),
+    list(f_grade, probs = 0.5, missing = "NR"),
+    list(f_trt, times = c(12, 24), statistic = "{estimate} [{n.risk} at risk]"),
+    list(f_trt, times = c(12, 24), statistic = "{estimate} ({std.error})"),
+    list(list(f_1, f_trt), times = 12, label = ~ "Everything"),
+    list(f_trt, times = 12, label = "Treatment", missing = "NR"),
+    list(f_fct, times = 12)
+  )
+  for (args in cases) {
+    lt_tbl <- do.call(tbl_survfit, args)
+    gt_tbl <- do.call(gtsummary::tbl_survfit, args)
+    expect_parity(lt_tbl, gt_tbl)
+    expect_header_parity(lt_tbl, gt_tbl)
+  }
+  expect_parity(
+    tbl_survfit(f_trt, times = c(12, 24), label = list(trt = "TRT"), estimate_fun = label_style_sigfig(digits = 3)),
+    gtsummary::tbl_survfit(f_trt, times = c(12, 24), label = list(trt = "TRT"), estimate_fun = gtsummary::label_style_sigfig(digits = 3))
+  )
+  expect_parity(
+    tbl_survfit(gtrial, y = "Surv(ttdeath, death)", include = c(trt, grade), probs = 0.5, label_header = "**Median Survival**"),
+    gtsummary::tbl_survfit(gtrial, y = "Surv(ttdeath, death)", include = c(trt, grade), probs = 0.5, label_header = "**Median Survival**")
+  )
+  expect_parity(
+    tbl_survfit(gtrial, y = survival::Surv(ttdeath, death), include = c(trt, grade), times = 12, conf.level = 0.9),
+    gtsummary::tbl_survfit(gtrial, y = survival::Surv(ttdeath, death), include = c(trt, grade), times = 12, conf.level = 0.9)
+  )
+
+  # a competing-risks model
+  set.seed(1123)
+  trial2 <- gtrial
+  trial2$death_cr <- factor(ifelse(trial2$death == 0, "censor", ifelse(stats::runif(nrow(trial2)) < 0.5, "death from cancer", "death other causes")))
+  f_ms <- survival::survfit(survival::Surv(ttdeath, death_cr) ~ grade, data = trial2)
+  expect_parity(
+    suppressMessages(tbl_survfit(f_ms, times = c(12, 24), label = "Tumor Grade")),
+    suppressMessages(gtsummary::tbl_survfit(f_ms, times = c(12, 24), label = "Tumor Grade"))
+  )
+
+  # add_p(), add_n(), add_nevent()
+  lt_tbl <- tbl_survfit(list(f_1, f_trt), times = c(12, 24)) |> add_p() |> add_n() |> add_nevent()
+  gt_tbl <- gtsummary::tbl_survfit(list(f_1, f_trt), times = c(12, 24)) |> gtsummary::add_p() |> gtsummary::add_n() |> gtsummary::add_nevent()
+  expect_parity(lt_tbl, gt_tbl)
+  expect_header_parity(lt_tbl, gt_tbl)
+  expect_equal(lt_tbl$table_body$p.value, unname(gt_tbl$table_body$p.value))
+  for (test in c("logrank", "survdiff", "petopeto_gehanwilcoxon", "coxph_lrt", "coxph_wald", "coxph_score")) {
+    lt_p <- tbl_survfit(f_trt, times = 12) |> add_p(test = test)
+    gt_p <- gtsummary::tbl_survfit(f_trt, times = 12) |> gtsummary::add_p(test = test)
+    expect_parity(lt_p, gt_p)
+    expect_equal(lt_p$table_body$p.value[1], unname(gt_p$table_body$p.value[1]))
+    expect_equal(lt_p$table_body$statistic[1], unname(gt_p$table_body$statistic[1]))
+    gt_fh <- gt_p$table_styling$footnote_header
+    expect_equal(
+      finalize_styling(lt_p)$footnote_header$footnote[1],
+      gt_fh$footnote[gt_fh$column == "p.value" & !gt_fh$remove][1]
+    )
+  }
+  lt_rho <- tbl_survfit(f_trt, times = 12) |> add_p(test = "survdiff", test.args = list(rho = 0.5))
+  gt_rho <- gtsummary::tbl_survfit(f_trt, times = 12) |> gtsummary::add_p(test = "survdiff", test.args = list(rho = 0.5))
+  expect_parity(lt_rho, gt_rho)
+  expect_equal(lt_rho$table_body$p.value[1], unname(gt_rho$table_body$p.value[1]))
+  expect_parity(
+    tbl_survfit(list(f_grade, f_trt), times = 12) |> add_p(test = list(trt ~ "logrank", grade ~ "coxph_lrt"), pvalue_fun = label_style_pvalue(digits = 3)),
+    gtsummary::tbl_survfit(list(f_grade, f_trt), times = 12) |> gtsummary::add_p(test = list(trt ~ "logrank", grade ~ "coxph_lrt"), pvalue_fun = gtsummary::label_style_pvalue(digits = 3))
+  )
+  expect_parity(
+    tbl_survfit(list(f_grade, f_trt), times = 12) |> add_p(include = grade),
+    gtsummary::tbl_survfit(list(f_grade, f_trt), times = 12) |> gtsummary::add_p(include = grade)
+  )
+
+  # inline_text()
+  lt_in <- tbl_survfit(f_trt, times = c(12, 24), label = ~ "Treatment", label_header = "**{time} Month**") |> add_p()
+  gt_in <- gtsummary::tbl_survfit(f_trt, times = c(12, 24), label = ~ "Treatment", label_header = "**{time} Month**") |> gtsummary::add_p()
+  for (args in list(
+    list(time = 24, level = "Drug B"),
+    list(time = 24, level = "Drug B", pattern = "{estimate} [95% CI {conf.low}, {conf.high}]"),
+    list(time = 12, level = "Drug A", pattern = "{estimate} / {n.risk}"),
+    list(column = "p.value")
+  )) {
+    expect_equal(
+      as.character(do.call(inline_text, c(list(lt_in), args))),
+      as.character(do.call(gtsummary::inline_text, c(list(gt_in), args)))
+    )
+  }
+  expect_equal(
+    inline_text(lt_in, time = 12, level = "Drug A", estimate_fun = label_style_sigfig(digits = 3), pattern = "{estimate}"),
+    as.character(gtsummary::inline_text(gt_in, time = 12, level = "Drug A", estimate_fun = gtsummary::label_style_sigfig(digits = 3), pattern = "{estimate}"))
+  )
+  lt_med <- tbl_survfit(f_1, probs = 0.5, label_header = "**Median Survival**")
+  gt_med <- gtsummary::tbl_survfit(f_1, probs = 0.5, label_header = "**Median Survival**")
+  expect_equal(inline_text(lt_med, prob = 0.5), gtsummary::inline_text(gt_med, prob = 0.5))
+
+  # the modifier functions
+  expect_parity(
+    lt_in |> bold_labels() |> bold_p(t = 0.5) |> modify_header(stat_1 = "**{time} months**") |> add_q(),
+    gt_in |> gtsummary::bold_labels() |> gtsummary::bold_p(t = 0.5) |> gtsummary::modify_header(stat_1 = "**{time} months**") |> gtsummary::add_q()
+  )
+})
+
 test_that("regression tables match gtsummary", {
   # gtsummary's tbl_regression() tidies through broom.helpers
   skip_if_not_installed("broom.helpers", "1.20.0")

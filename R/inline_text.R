@@ -1,15 +1,16 @@
 #' Report statistics from tables inline
 #'
 #' Extracts and returns statistics from a [tbl_summary()], [tbl_cross()],
-#' [tbl_regression()] or [tbl_uvregression()] table for inline reporting in a
-#' Quarto or R Markdown document, so the sentence "The median age was
+#' [tbl_survfit()], [tbl_regression()] or [tbl_uvregression()] table for
+#' inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
 #' `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
 #' updates with the data. See the
 #' [inline_text() tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
 #' for detailed examples.
 #'
 #' @param x (`ltsummary`)\cr A table created with [tbl_summary()],
-#'   [tbl_cross()], [tbl_regression()] or [tbl_uvregression()].
+#'   [tbl_cross()], [tbl_survfit()], [tbl_regression()] or
+#'   [tbl_uvregression()].
 #' @param variable ([selector][select_helpers])\cr A single variable of the
 #'   table.
 #' @param column ([selector][select_helpers])\cr For `tbl_summary` tables,
@@ -32,7 +33,18 @@
 #' @param pvalue_fun (`function`)\cr Function that formats p-values. Default is
 #'   `label_style_pvalue(prepend_p = TRUE)`, which gives `"p=0.12"` and
 #'   `"p<0.001"`.
-#' @param ... Arguments of the method for cross tables, described below.
+#' @param ... Arguments of the methods for cross tables and survival tables,
+#'   described below.
+#'
+#' @section Survival tables:
+#' For a table created with [tbl_survfit()], the column is selected by its
+#' time or probability:
+#' `inline_text(x, variable = NULL, level = NULL, pattern = NULL, time = NULL, prob = NULL, column = NULL, estimate_fun = x$inputs$estimate_fun, pvalue_fun = label_style_pvalue(prepend_p = TRUE))`.
+#' Exactly one of `time`, `prob` and `column` (e.g. `column = p.value`) is
+#' given; `variable` defaults to the first model of the table. The
+#' statistics available in `pattern` are `estimate`, `conf.low`,
+#' `conf.high`, and with `times` also `n.risk` and `std.error`, formatted by
+#' `estimate_fun`; `p.value` is available after [add_p()].
 #'
 #' @section Cross tables:
 #' For a table created with [tbl_cross()], cells are selected by the levels
@@ -81,6 +93,17 @@
 #' inline_text(t3, row_level = "Drug A", col_level = "1")
 #' inline_text(t3, row_level = "Total", col_level = "1")
 #' inline_text(t3, col_level = "p.value")
+#'
+#' # Example 6 ----------------------------------
+#' # a survival table: the estimate at a time, and the p-value
+#' if (requireNamespace("survival", quietly = TRUE)) {
+#'   t4 <- survival::survfit(survival::Surv(ttdeath, death) ~ trt, trial) |>
+#'     tbl_survfit(times = c(12, 24)) |>
+#'     add_p()
+#'   inline_text(t4, time = 24, level = "Drug B")
+#'   inline_text(t4, time = 24, level = "Drug B", pattern = "{estimate} [{conf.low}, {conf.high}]")
+#'   inline_text(t4, column = p.value)
+#' }
 inline_text <- function(x,
                         variable,
                         column = NULL,

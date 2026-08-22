@@ -156,12 +156,15 @@ update_table_styling <- function(x) {
   }
   added <- setdiff(names(x$table_body), header$column)
   if (length(added)) {
-    header <- rbind(header, data.frame(
-      column = added, hide = TRUE, align = "center", interpret_label = "md", label = added,
-      modify_stat_level = NA_character_, modify_stat_N = NA_real_, modify_stat_n = NA_real_,
-      modify_stat_p = NA_real_,
-      modify_stat_N_event = NA_real_, stringsAsFactors = FALSE
-    ))
+    # an all-NA row per column keeps any extra modify_stat_* columns a table
+    # class has added (time and prob for survival tables)
+    new_rows <- header[rep(NA_integer_, length(added)), , drop = FALSE]
+    new_rows$column <- added
+    new_rows$hide <- TRUE
+    new_rows$align <- "center"
+    new_rows$interpret_label <- "md"
+    new_rows$label <- added
+    header <- rbind(header, new_rows)
   }
   header <- header[match(names(x$table_body), header$column), , drop = FALSE]
   rownames(header) <- NULL
