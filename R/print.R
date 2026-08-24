@@ -40,7 +40,9 @@
 #' }
 print.ltsummary <- function(x, print_engine = c("lt", "data.frame"), ...) {
   if (missing(print_engine)) {
-    print_engine <- getOption("ltsummary.print_engine", "lt")
+    print_engine <- theme_element(
+      "pkgwide-str:print_engine", getOption("ltsummary.print_engine", "lt")
+    )
   }
   print_engine <- arg_match(print_engine, c("lt", "data.frame"))
   if (print_engine == "data.frame") {

@@ -182,7 +182,8 @@ stack_tables <- function(tbls,
   res <- update_table_styling(res)
   if (!is.null(group_header)) {
     res <- .modify_table_styling(
-      res, "groupname_col", label = paste0("**", translate_string("Group"), "**"),
+      res, "groupname_col",
+      label = theme_element("tbl_stack-str:group_header", paste0("**", translate_string("Group"), "**")),
       align = "left", hide = FALSE
     )
   }

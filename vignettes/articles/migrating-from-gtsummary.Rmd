@@ -103,7 +103,17 @@ Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard
 
 **Column selection.** gtsummary uses tidyselect. ltsummary implements the common forms in base R: bare names, strings, `c()` including mixed selections such as `c(age:grade, -marker)`, `-` for exclusion, ranges, character vectors held in a variable, the `all_*()` selectors and `everything()`, `all_of()`, `any_of()`, `starts_with()`, `ends_with()`, `contains()`, `matches()`, `where()` and `last_col()`. Boolean operators (`!`, `&`, `|`) are not supported.
 
-**Themes and languages.** `set_gtsummary_theme()` and `theme_gtsummary_*()` have no counterpart yet. A few defaults can be set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`, `ltsummary.cat_threshold`, `ltsummary.default_con_type`, `ltsummary.print_engine`); the [tbl_summary() tutorial](tbl_summary.html#options) lists them.
+**Themes and languages.** The theme functions exist with the ltsummary name, the one place a function name differs between the packages:
+
+| gtsummary | ltsummary |
+|---|---|
+| `set_gtsummary_theme()`, `get_gtsummary_theme()`, `reset_gtsummary_theme()`, `check_gtsummary_theme()`, `with_gtsummary_theme()` | `set_ltsummary_theme()` and so on; the deprecated `quiet` argument is not mirrored |
+| `theme_gtsummary_compact()`, `theme_gtsummary_journal()`, `theme_gtsummary_language()`, `theme_gtsummary_continuous2()`, `theme_gtsummary_mean_sd()`, `theme_gtsummary_eda()` | `theme_ltsummary_compact()` and so on |
+| `theme_gtsummary_printer()` | not mirrored; use `options(ltsummary.print_engine =)` or the `pkgwide-str:print_engine` element |
+
+The element names inside a theme are gtsummary's (`"tbl_summary-arg:statistic"`, `"pkgwide-str:language"`, ...), so a theme list written for gtsummary passes to `set_ltsummary_theme()` element by element; elements for functions ltsummary does not have (the survey family, the print-engine `addl_cmds`) are rejected by name, and `"as_lt-lst:table_style"` styles the rendered table in their place. See [decisions/0015](https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md) for the accepted list.
+
+A few defaults can also be set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`, `ltsummary.cat_threshold`, `ltsummary.default_con_type`, `ltsummary.print_engine`); the [tbl_summary() tutorial](tbl_summary.html#options) lists them. A theme outranks the options, and an argument passed explicitly outranks both.
 
 **Comparison methods.** The built-in tests come from the stats package, and two of gtsummary's methods are re-implemented in base R: `ancova` (an `lm()` fit, so `add_p(adj.vars =)` and `add_difference(adj.vars =)` work) and `smd`, which reproduces `smd::smd()` including its standard error. The standardized mean difference uses `conf.level`, where gtsummary always reports 95% limits. The methods that need effectsize, emmeans or lme4 are not available; see `?tests` for the full list.
 

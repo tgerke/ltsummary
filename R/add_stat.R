@@ -137,7 +137,9 @@ add_stat_columns <- function(x, results, updated_call_list) {
   }
   p_columns <- intersect(c("p.value", "q.value"), numeric_columns)
   if (length(p_columns)) {
-    x <- .modify_table_styling(x, p_columns, fmt_fun = label_style_pvalue())
+    x <- .modify_table_styling(
+      x, p_columns, fmt_fun = theme_element("pkgwide-fn:pvalue_fun", label_style_pvalue())
+    )
   }
   x <- fill_header_stats(x)
   x$call_list <- updated_call_list

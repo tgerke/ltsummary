@@ -183,6 +183,19 @@ tbl_summary <- function(data,
   env <- parent.frame()
   by <- eval_select(substitute(by), names(data), env = env, data = data, arg = "by")
   include <- eval_select(substitute(include), names(data), env = env, data = data, arg = "include")
+  # an active theme supplies the default of every argument the user left out;
+  # only the default of missing_text is translated, as in gtsummary
+  if (missing(statistic)) statistic <- theme_element("tbl_summary-arg:statistic", statistic)
+  if (missing(digits)) digits <- theme_element("tbl_summary-arg:digits", digits)
+  if (missing(type)) type <- theme_element("tbl_summary-arg:type", type)
+  if (missing(value)) value <- theme_element("tbl_summary-arg:value", value)
+  if (missing(missing)) missing <- theme_element("tbl_summary-arg:missing", missing)
+  if (missing(missing_text)) {
+    missing_text <- theme_element("tbl_summary-arg:missing_text", translate_string(missing_text))
+  }
+  if (missing(missing_stat)) missing_stat <- theme_element("tbl_summary-arg:missing_stat", missing_stat)
+  if (missing(sort)) sort <- theme_element("tbl_summary-arg:sort", sort)
+  if (missing(percent)) percent <- theme_element("tbl_summary-arg:percent", percent)
   if (is.data.frame(percent)) {
     abort("Passing a data frame in the `percent` argument is not supported by ltsummary.")
   }
@@ -193,12 +206,15 @@ tbl_summary <- function(data,
   check_string(missing_text)
   check_string(missing_stat)
 
-  tbl_summary_impl(
+  x <- tbl_summary_impl(
     data = data, by = by, include = include, label = label, statistic = statistic,
     digits = digits, type = type, value = value, missing = missing,
     missing_text = missing_text, missing_stat = missing_stat, sort = sort,
     percent = percent, env = env, call = match.call()
   )
+  # a theme may post-process the finished table; internal rebuilds through
+  # tbl_summary_impl() skip this hook, as gtsummary's do
+  do.call(theme_element("tbl_summary-fn:addnl-fn-to-run", identity), list(x))
 }
 
 # Standard-evaluation core shared with add_overall(): `by` and `include` are
@@ -238,9 +254,15 @@ tbl_summary_impl <- function(data, by, include, label, statistic, digits, type, 
   meta$var_type <- unlist(type)
   value <- assign_default_values(data, include, value, type)
 
+  # a theme's formula-list fills the variables a partial user list left out,
+  # before the built-in defaults, as gtsummary's fill step does
+  theme_statistic <- resolve_formula_list(
+    theme_element("tbl_summary-arg:statistic"), include, env, "statistic", meta = meta, data = data
+  )
   statistic <- resolve_formula_list(statistic, include, env, "statistic", meta = meta, data = data)
   statistic <- fill_formula_defaults(statistic, include, function(v) {
-    if (type[[v]] %in% c("categorical", "dichotomous")) "{n} ({p}%)" else "{median} ({p25}, {p75})"
+    theme_statistic[[v]] %||%
+      if (type[[v]] %in% c("categorical", "dichotomous")) "{n} ({p}%)" else "{median} ({p25}, {p75})"
   })
   for (v in include) {
     ok <- is.character(statistic[[v]]) && !anyNA(statistic[[v]]) &&
@@ -258,13 +280,16 @@ tbl_summary_impl <- function(data, by, include, label, statistic, digits, type, 
   check_formula_list_values(label, "label", function(v) is.character(v) && length(v) == 1L && !is.na(v), "a string")
   label <- fill_formula_defaults(label, include, function(v) attr(data[[v]], "label") %||% v)
 
+  theme_sort <- resolve_formula_list(
+    theme_element("tbl_summary-arg:sort"), include, env, "sort", meta = meta, data = data
+  )
   sort <- resolve_formula_list(sort, include, env, "sort", meta = meta, data = data)
   check_formula_list_values(
     sort, "sort",
     function(v) is.character(v) && length(v) == 1L && v %in% c("alphanumeric", "frequency"),
     "one of \"alphanumeric\" or \"frequency\""
   )
-  sort <- fill_formula_defaults(sort, include, "alphanumeric")
+  sort <- fill_formula_defaults(sort, include, function(v) theme_sort[[v]] %||% "alphanumeric")
 
   if (is.character(missing)) {
     missing <- rep_named(include, list(missing))
@@ -285,7 +310,11 @@ tbl_summary_impl <- function(data, by, include, label, statistic, digits, type, 
     )
   }
 
+  theme_digits <- resolve_formula_list(
+    theme_element("tbl_summary-arg:digits"), include, env, "digits", meta = meta, data = data
+  )
   digits <- resolve_formula_list(digits, include, env, "digits", meta = meta, data = data)
+  digits <- utils::modifyList(theme_digits, digits)
   digits <- assign_summary_digits(data, statistic, type, digits)
 
   for (v in include) {
@@ -462,9 +491,9 @@ add_summary_styling <- function(x, statistic, type, df_by, by, footnote_prefix =
   x <- set_header_stats(x, df_by, by)
   header <- x$table_styling$header
   template <- if (is.null(by)) {
-    "**N = {style_number(N)}**"
+    theme_element("tbl_summary-str:header-noby", "**N = {style_number(N)}**")
   } else {
-    "**{level}**  \nN = {style_number(n)}"
+    theme_element("tbl_summary-str:header-withby", "**{level}**  \nN = {style_number(n)}")
   }
   labels <- vapply(stat_cols, function(col) {
     i <- match(col, header$column)

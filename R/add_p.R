@@ -122,6 +122,8 @@ lts_add_p.tbl_summary <- function(x,
   if (is.null(x$inputs$by)) {
     abort("Cannot run `add_p()` when the `tbl_summary(by)` argument was not included.")
   }
+  if (is.null(test)) test <- theme_element("add_p.tbl_summary-arg:test")
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
   check_function(pvalue_fun)
   data <- x$inputs$data
   include <- eval_select(substitute(include), x$inputs$include, env = env, meta = table_meta(x), arg = "include")
@@ -233,7 +235,7 @@ add_test_results <- function(x, results, pvalue_fun, calling_fun, conf.level = 0
     )
   }
 
-  methods <- unlist(lapply(results, function(r) r$result$method))
+  methods <- translate_string(unlist(lapply(results, function(r) r$result$method)))
   footnote <- if (length(methods)) paste(unique(methods), collapse = "; ")
 
   x <- modify_table_body(x, function(body) {
@@ -280,7 +282,7 @@ add_test_results <- function(x, results, pvalue_fun, calling_fun, conf.level = 0
   if (calling_fun == "add_difference" && all(c("conf.low", "conf.high") %in% new_columns)) {
     x <- .modify_table_styling(
       x, "conf.low", rows = rows_predicate(quote(!is.na(conf.low))),
-      cols_merge_pattern = "{conf.low}, {conf.high}"
+      cols_merge_pattern = paste0("{conf.low}", theme_element("pkgwide-str:ci.sep", ", "), "{conf.high}")
     )
   }
   estimate_columns <- intersect(c("estimate", "conf.low", "conf.high"), new_columns)

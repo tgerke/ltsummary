@@ -117,6 +117,17 @@ tbl_regression <- function(x,
   if (missing(x)) {
     abort("The `x` argument cannot be missing.")
   }
+  # theme defaults; estimate_fun evaluates its own default first because it
+  # depends on `exponentiate`
+  if (missing(conf.level)) conf.level <- theme_element("tbl_regression-arg:conf.level", conf.level)
+  if (missing(conf.int)) conf.int <- theme_element("tbl_regression-arg:conf.int", conf.int)
+  if (missing(estimate_fun)) estimate_fun <- theme_element("tbl_regression-arg:estimate_fun", estimate_fun)
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
+  if (missing(add_estimate_to_reference_rows)) {
+    add_estimate_to_reference_rows <- theme_element(
+      "tbl_regression-arg:add_estimate_to_reference_rows", add_estimate_to_reference_rows
+    )
+  }
   check_scalar_logical(exponentiate)
   check_scalar_logical(intercept)
   check_scalar_logical(add_estimate_to_reference_rows)
@@ -180,7 +191,7 @@ tbl_regression <- function(x,
   res <- add_regression_styling(res, estimate_fun, pvalue_fun, conf.level)
   res$table_styling$header$modify_stat_N <- N_obs
   if (!is.null(events)) res$table_styling$header$modify_stat_N_event <- events$N_event
-  res
+  do.call(theme_element("tbl_regression-fn:addnl-fn-to-run", identity), list(res))
 }
 
 check_conf_level <- function(conf.level) {
@@ -208,10 +219,16 @@ tidy_meta <- function(x, tidy) {
 add_regression_styling <- function(x, estimate_fun, pvalue_fun, conf.level) {
   body <- x$table_body
   ref_rows <- rows_predicate(quote(reference_row %in% TRUE))
-  em_dash <- "\u2014"
+  # gtsummary reads the reference-row symbol from the theme, default em dash
+  em_dash <- theme_element("tbl_regression-str:ref_row_text", "\u2014")
   x <- .modify_table_styling(x, "label", label = paste0("**", translate_string("Characteristic"), "**"), hide = FALSE)
 
   label <- body$coefficients_label[1]
+  # the theme's coefficient header only replaces the generic labels, as in
+  # gtsummary's .estimate_column_labels()
+  if (label %in% c("Beta", "exp(Beta)")) {
+    label <- theme_element("tbl_regression-str:coef_header", label)
+  }
   abbrev <- switch(sub("^log\\((.*)\\)$", "\\1", label),
     OR = "OR = Odds Ratio", HR = "HR = Hazard Ratio", RR = "RR = Relative Risk",
     IRR = "IRR = Incidence Rate Ratio", NULL
@@ -236,7 +253,7 @@ add_regression_styling <- function(x, estimate_fun, pvalue_fun, conf.level) {
     x <- .modify_table_styling(x, "conf.low", rows = ref_rows, missing_symbol = em_dash)
     x <- .modify_table_styling(
       x, "conf.low", rows = rows_predicate(quote(!is.na(conf.low))),
-      cols_merge_pattern = "{conf.low}, {conf.high}"
+      cols_merge_pattern = paste0("{conf.low}", theme_element("pkgwide-str:ci.sep", ", "), "{conf.high}")
     )
     x <- .modify_table_styling(x, c("conf.low", "conf.high"), fmt_fun = estimate_fun)
   }

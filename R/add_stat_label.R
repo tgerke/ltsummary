@@ -70,6 +70,7 @@ lts_add_stat_label.tbl_summary <- function(x, location = c("row", "column"), lab
     return(x)
   }
   updated_call_list <- c(x$call_list, list(add_stat_label = match.call()))
+  if (missing(location)) location <- theme_element("add_stat_label-arg:location", location)
   location <- arg_match(location, c("row", "column"))
   include <- x$inputs$include
   type <- x$inputs$type

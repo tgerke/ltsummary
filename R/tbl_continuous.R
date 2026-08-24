@@ -234,7 +234,10 @@ lts_add_overall.tbl_continuous <- function(x, last = FALSE,
   check_scalar_logical(last)
   check_string(col_label)
   if (missing(col_label)) {
-    col_label <- paste0("**", translate_string("Overall"), "**  \nN = {style_number(N)}")
+    col_label <- theme_element(
+      "add_overall.tbl_summary-arg:col_label",
+      paste0("**", translate_string("Overall"), "**  \nN = {style_number(N)}")
+    )
   }
   if (is.null(x$inputs$by)) {
     inform(
@@ -315,6 +318,7 @@ lts_add_p.tbl_continuous <- function(x,
                                      ...) {
   updated_call_list <- c(x$call_list, list(add_p = match.call()))
   env <- parent.frame()
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
   check_function(pvalue_fun)
   data <- x$inputs$data
   include <- eval_select(substitute(include), x$inputs$include, env = env, meta = table_meta(x), arg = "include")
@@ -481,6 +485,7 @@ lts_inline_text.tbl_continuous <- function(x,
   if (missing(variable)) {
     abort("The `variable` argument cannot be missing.")
   }
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:prependpvalue_fun", pvalue_fun)
   # inline_text_from_stats() reads x$stats$tbl_summary; alias the continuous
   # stats the way the tbl_survfit method does
   x$stats$tbl_summary <- x$stats$tbl_continuous

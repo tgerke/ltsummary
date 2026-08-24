@@ -128,6 +128,7 @@ lts_add_ci.tbl_summary <- function(x,
                                    ...) {
   updated_call_list <- c(x$call_list, list(add_ci = match.call()))
   env <- parent.frame()
+  if (missing(method)) method <- theme_element("add_ci.tbl_summary-arg:method", method)
   check_conf_level(conf.level)
   check_string(pattern, allow_null = TRUE)
   if (!is.null(pattern)) {

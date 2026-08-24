@@ -151,6 +151,13 @@ tbl_survfit <- function(x,
   if (!is.null(probs) && (!is.numeric(probs) || anyNA(probs) || any(probs <= 0 | probs >= 1))) {
     abort("The `probs` argument must be a numeric vector with values between 0 and 1.")
   }
+  if (missing(statistic)) {
+    statistic <- theme_element(
+      "tbl_survfit-arg:statistic",
+      paste0("{estimate} ({conf.low}", theme_element("pkgwide-str:ci.sep", ", "), "{conf.high})")
+    )
+  }
+  if (missing(label_header)) label_header <- translate_string(label_header)
   check_string(statistic)
   check_string(label_header)
   check_function(estimate_fun)
@@ -531,6 +538,7 @@ lts_add_p.tbl_survfit <- function(x,
                                   ...) {
   updated_call_list <- c(x$call_list, list(add_p = match.call()))
   env <- parent.frame()
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
   check_function(pvalue_fun)
   stratified <- names(x$models)[vapply(x$models, `[[`, logical(1), "stratified")]
   include <- eval_select(substitute(include), stratified, env = env, meta = table_meta(x), arg = "include")
@@ -729,6 +737,7 @@ lts_inline_text.tbl_survfit <- function(x,
                                         pvalue_fun = label_style_pvalue(prepend_p = TRUE),
                                         ...) {
   env <- parent.frame()
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:prependpvalue_fun", pvalue_fun)
   check_function(pvalue_fun)
   check_function(estimate_fun)
   check_string(pattern, allow_null = TRUE)

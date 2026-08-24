@@ -9,9 +9,23 @@ round5 <- function(x, digits = 0) {
     sign(as.numeric(x))
 }
 
-# Hook for future language themes: every user-facing default string passes
-# through here so a translation table can be added without touching callers.
-translate_string <- function(x) x
+# Every user-facing default string passes through here. With a language
+# theme active (theme_ltsummary_language()), strings with a translation are
+# replaced; everything else, including text from the data, passes unchanged.
+# The table lives in R/sysdata.rda (data-raw/translations.R). Vectorized.
+translate_string <- function(x) {
+  lang <- theme_element("pkgwide-str:language", "en")
+  if (identical(lang, "en") || !length(x)) {
+    return(x)
+  }
+  tab <- lst_translations[[lang]]
+  if (is.null(tab)) {
+    return(x)
+  }
+  hit <- unname(tab[x])
+  x[!is.na(hit)] <- hit[!is.na(hit)]
+  x
+}
 
 # Package errors carry a class so wrappers can tell them apart from errors
 # raised by user code evaluated on their behalf.

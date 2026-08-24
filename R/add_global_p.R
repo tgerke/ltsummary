@@ -54,6 +54,7 @@ lts_add_global_p.tbl_regression <- function(x, include = everything(), keep = FA
                                             anova_fun = global_pvalue_fun, type = "III", ...) {
   updated_call_list <- c(x$call_list, list(add_global_p = match.call()))
   env <- parent.frame()
+  if (missing(type)) type <- theme_element("add_global_p-str:type", type)
   check_scalar_logical(keep)
   check_function(anova_fun)
   if (inherits(x, "tbl_uvregression") && !is.null(x$inputs$x)) {

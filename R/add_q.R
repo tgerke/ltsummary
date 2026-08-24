@@ -35,6 +35,8 @@ add_q <- function(x, method = "fdr", pvalue_fun = NULL) {
   if (!"p.value" %in% names(x$table_body)) {
     abort("There is no p-value column. `x$table_body` must have a column called \"p.value\".")
   }
+  pvalue_fun <- pvalue_fun %||% theme_element("add_q-arg:pvalue_fun") %||%
+    theme_element("pkgwide-fn:pvalue_fun")
   if (is.null(pvalue_fun)) {
     fmt <- x$table_styling$fmt_fun
     fmt <- fmt[fmt$column == "p.value", , drop = FALSE]

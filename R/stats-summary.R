@@ -36,9 +36,16 @@
 assign_summary_type <- function(data, variables, value, type = NULL,
                                 cat_threshold = getOption("ltsummary.cat_threshold", 10L)) {
   check_data_frame(data)
+  # theme > option > built-in default (decisions/0015)
+  if (missing(cat_threshold)) {
+    cat_threshold <- theme_element("assign_summary_type-arg:cat_threshold", cat_threshold)
+  }
   check_scalar_integerish(cat_threshold, min = 1)
   numeric_classes <- c("numeric", "integer", "difftime", "Date", "POSIXt", "double")
-  default_continuous <- getOption("ltsummary.default_con_type", "continuous")
+  default_continuous <- theme_element(
+    "tbl_summary-str:default_con_type",
+    getOption("ltsummary.default_con_type", "continuous")
+  )
   types <- lapply(variables, function(variable) {
     x <- data[[variable]]
     if (!is.null(type[[variable]])) {
@@ -158,13 +165,15 @@ assign_default_values <- function(data, variables, value, type) {
 assign_summary_digits <- function(data, statistic, type, digits = NULL) {
   check_data_frame(data)
   stat_names <- lapply(statistic, function(x) unique(unlist(extract_braces(x))))
+  # gtsummary's percent_fun theme element covers p, p_miss and p_nonmiss
+  percent_fun <- theme_element("tbl_summary-fn:percent_fun", label_style_percent())
   missing_fmt <- c(
     rep_named(c("N_obs", "N_miss", "N_nonmiss"), list(label_style_number())),
-    rep_named(c("p_miss", "p_nonmiss"), list(label_style_percent()))
+    rep_named(c("p_miss", "p_nonmiss"), list(percent_fun))
   )
   cat_fmt <- c(
     rep_named(c("n", "N"), list(label_style_number())),
-    list(p = label_style_percent())
+    list(p = percent_fun)
   )
   out <- lapply(names(statistic), function(variable) {
     user <- digits[[variable]]
@@ -263,7 +272,9 @@ default_stat_labels <- function() {
   )
   percentiles <- stats::setNames(as.list(paste0(0:100, "% Centile")), paste0("p", 0:100))
   labels <- c(labels, percentiles)
-  utils::modifyList(labels, list(p25 = "Q1", p50 = "Q2", p75 = "Q3"))
+  labels <- utils::modifyList(labels, list(p25 = "Q1", p50 = "Q2", p75 = "Q3"))
+  # language themes translate the labels that have a translation
+  lapply(labels, translate_string)
 }
 
 missing_stat_names <- c("N_obs", "N_miss", "N_nonmiss", "p_miss", "p_nonmiss")

@@ -217,6 +217,10 @@ lts_add_p.tbl_cross <- function(x,
                                 test.args = NULL,
                                 ...) {
   updated_call_list <- c(x$call_list, list(add_p = match.call()))
+  # source_note resolves first: the default of pvalue_fun depends on it
+  if (missing(source_note)) source_note <- theme_element("add_p.tbl_cross-arg:source_note", source_note)
+  if (missing(test)) test <- theme_element("add_p.tbl_cross-arg:test", test)
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
   check_scalar_logical(source_note)
   check_function(pvalue_fun)
   check_string(test, allow_null = TRUE)
@@ -256,6 +260,7 @@ lts_inline_text.tbl_cross <- function(x,
                                       pvalue_fun = label_style_pvalue(prepend_p = TRUE),
                                       ...) {
   env <- parent.frame()
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:prependpvalue_fun", pvalue_fun)
   check_function(pvalue_fun)
   if (missing(col_level)) {
     abort("The `col_level` argument cannot be missing.")

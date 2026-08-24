@@ -66,7 +66,10 @@ lts_add_overall.tbl_summary <- function(x, last = FALSE, col_label = "**Overall*
   check_scalar_logical(last)
   check_string(col_label)
   if (missing(col_label)) {
-    col_label <- paste0("**", translate_string("Overall"), "**  \nN = {style_number(N)}")
+    col_label <- theme_element(
+      "add_overall.tbl_summary-arg:col_label",
+      paste0("**", translate_string("Overall"), "**  \nN = {style_number(N)}")
+    )
   }
   if (is.null(x$inputs$by)) {
     inform(

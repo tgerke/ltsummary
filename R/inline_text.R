@@ -136,6 +136,7 @@ lts_inline_text.tbl_regression <- function(x,
                                            pvalue_fun = label_style_pvalue(prepend_p = TRUE),
                                            ...) {
   env <- parent.frame()
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:prependpvalue_fun", pvalue_fun)
   check_function(estimate_fun)
   check_function(pvalue_fun)
   check_string(pattern)
@@ -249,6 +250,7 @@ lts_inline_text.tbl_summary <- function(x,
   if (missing(variable)) {
     abort("The `variable` argument cannot be missing.")
   }
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:prependpvalue_fun", pvalue_fun)
   inline_text_summary_nse(x, substitute(variable), substitute(column), level, pattern,
                           pvalue_fun, env = parent.frame())
 }

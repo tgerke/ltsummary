@@ -54,6 +54,7 @@ as_lt <- function(x, include = everything(), return_calls = FALSE, css = NULL, .
   check_ltsummary(x)
   check_scalar_logical(return_calls)
   check_character(css, allow_null = TRUE)
+  x <- do.call(theme_element("pkgwide-fun:pre_conversion", identity), list(x))
   styling <- finalize_styling(x)
   # a visible group column becomes lt separator rows, not a body column
   groups <- NULL
@@ -212,6 +213,23 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) 
     )
   }
 
+  # theme_ltsummary_compact() stores plain values in the theme; the lt call
+  # is emitted here so every lt:: call stays in this file (decisions/0015)
+  table_style <- theme_element("as_lt-lst:table_style")
+  if (!is.null(table_style)) {
+    rules <- list()
+    if (!is.null(table_style$font_size)) {
+      rules[[".lt-table"]] <- list(fontSize = paste0(table_style$font_size, "px"))
+    }
+    if (!is.null(table_style$cell_padding)) {
+      pad <- paste0(table_style$cell_padding, "px")
+      rules[[".lt-table th, .lt-table td"]] <- list(paddingTop = pad, paddingBottom = pad)
+    }
+    if (length(rules)) {
+      calls[["lt_css_theme"]] <- do.call(lt_call, c(list("lt_css"), rules))
+    }
+  }
+
   if (!is.null(css)) {
     calls[["lt_css"]] <- do.call(lt_call, c(list("lt_css"), as.list(css)))
   }
@@ -285,12 +303,15 @@ flatten_table_body <- function(x, styling = finalize_styling(x), markdown_format
     rows <- pf$row_numbers[[i]]
     body[[col]][rows] <- as.character(pf$fmt_fun[[i]](body[[col]][rows]))
   }
+  # every pattern reads the pre-merge cells, as gtsummary's do: a pattern on
+  # one column may reference another column that is itself merged
   cm <- styling$cols_merge
+  merge_source <- body
   for (i in seq_len(nrow(cm))) {
     col <- cm$column[i]
     rows <- cm$row_numbers[[i]]
     body[[col]][rows] <- vapply(rows, function(r) {
-      glue_lite(cm$pattern[i], data = lapply(body[r, , drop = FALSE], function(v) if (is.na(v)) "NA" else v))
+      glue_lite(cm$pattern[i], data = lapply(merge_source[r, , drop = FALSE], function(v) if (is.na(v)) "NA" else v))
     }, character(1))
   }
   tf <- styling$text_format
@@ -355,6 +376,7 @@ as.data.frame.ltsummary <- function(x, row.names = NULL, optional = FALSE, ...,
                                     col_labels = TRUE, fmt_missing = FALSE) {
   check_scalar_logical(col_labels)
   check_scalar_logical(fmt_missing)
+  x <- do.call(theme_element("pkgwide-fun:pre_conversion", identity), list(x))
   styling <- finalize_styling(x)
   body <- flatten_table_body(x, styling, markdown_format = TRUE, indent = FALSE, fmt_missing = fmt_missing)
   body <- body[, styling$header$column, drop = FALSE]

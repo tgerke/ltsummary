@@ -132,11 +132,14 @@ regression tables, and the functions that combine them:
 - `bold_labels()`, `bold_levels()`, `italicize_labels()`,
   `italicize_levels()` and `bold_p()`, and `remove_row_type()`;
 - the `style_*()` formatters and `inline_text()`;
+- themes: `set_ltsummary_theme()` and the `theme_ltsummary_*()`
+  constructors (compact, journal conventions, mean and SD, exploratory
+  statistics, and sixteen languages);
 - `as_lt()` with print, knitr and data frame methods.
 
-`add_difference_row()` and themes come in later releases; the [migration
+`add_difference_row()` comes in a later release; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-lists the order.
+lists what is planned.
 
 ## Differences from gtsummary
 
@@ -152,10 +155,13 @@ Function names, arguments, defaults and output strings follow gtsummary
 - Column selection uses a base R implementation of the common tidyselect
   forms (`c(age, grade)`, `-trt`, `starts_with("a")`,
   `all_continuous()`) rather than tidyselect itself.
-- Themes are not implemented yet. A few defaults, such as the decimal
-  mark, can be set with options; the [tbl_summary()
+- The theme functions carry the ltsummary name: `set_gtsummary_theme()`
+  is `set_ltsummary_theme()`, `theme_gtsummary_compact()` is
+  `theme_ltsummary_compact()`, and so on. The element names inside a
+  theme are gtsummary’s, so a theme list written for gtsummary carries
+  over. A few defaults can also be set with options; the [tbl_summary()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
-  lists them.
+  lists them, and a theme outranks them.
 
 ## Design notes
 

@@ -1046,3 +1046,109 @@ test_that("tbl_continuous() matches gtsummary", {
     )
   }
 })
+
+test_that("themes match gtsummary", {
+  expect_theme_parity <- function(lt_theme, gt_theme, lt_build, gt_build) {
+    lt_tbl <- with_ltsummary_theme(lt_theme, suppressMessages(suppressWarnings(lt_build())))
+    gt_tbl <- gtsummary::with_gtsummary_theme(gt_theme, suppressMessages(suppressWarnings(gt_build())))
+    expect_parity(lt_tbl, gt_tbl)
+    lt_tbl
+  }
+
+  # mean_sd changes the statistics and the default tests
+  expect_theme_parity(
+    theme_ltsummary_mean_sd(set_theme = FALSE),
+    gtsummary::theme_gtsummary_mean_sd(set_theme = FALSE),
+    function() add_p(tbl_summary(gtrial, by = trt, include = c(age, marker, grade))),
+    function() gtsummary::add_p(gtsummary::tbl_summary(gtrial, by = trt, include = c(age, marker, grade)))
+  )
+  expect_theme_parity(
+    theme_ltsummary_mean_sd(set_theme = FALSE),
+    gtsummary::theme_gtsummary_mean_sd(set_theme = FALSE),
+    function() add_p(tbl_summary(gtrial, by = grade, include = age, missing = "no")),
+    function() gtsummary::add_p(gtsummary::tbl_summary(gtrial, by = grade, include = age, missing = "no"))
+  )
+
+  # continuous2 and eda change the default type and the percent digits
+  expect_theme_parity(
+    theme_ltsummary_continuous2(set_theme = FALSE),
+    gtsummary::theme_gtsummary_continuous2(set_theme = FALSE),
+    function() tbl_summary(gtrial, include = c(age, grade)),
+    function() gtsummary::tbl_summary(gtrial, include = c(age, grade))
+  )
+  expect_theme_parity(
+    theme_ltsummary_eda(set_theme = FALSE),
+    gtsummary::theme_gtsummary_eda(set_theme = FALSE),
+    function() tbl_summary(gtrial, by = trt, include = c(age, grade)),
+    function() gtsummary::tbl_summary(gtrial, by = trt, include = c(age, grade))
+  )
+
+  # jama: en-dash quartiles, row stat labels with IQR, merged difference column
+  expect_theme_parity(
+    theme_ltsummary_journal("jama", set_theme = FALSE),
+    gtsummary::theme_gtsummary_journal("jama", set_theme = FALSE),
+    function() tbl_summary(gtrial, by = trt, include = c(age, grade)),
+    function() gtsummary::tbl_summary(gtrial, by = trt, include = c(age, grade))
+  )
+  expect_theme_parity(
+    theme_ltsummary_journal("jama", set_theme = FALSE),
+    gtsummary::theme_gtsummary_journal("jama", set_theme = FALSE),
+    function() add_difference(tbl_summary(gtrial, by = trt, include = age, missing = "no")),
+    function() gtsummary::add_difference(gtsummary::tbl_summary(gtrial, by = trt, include = age, missing = "no"))
+  )
+
+  # lancet: interpunct decimal mark, journal p-value rounding
+  lt_lancet <- expect_theme_parity(
+    theme_ltsummary_journal("lancet", set_theme = FALSE),
+    gtsummary::theme_gtsummary_journal("lancet", set_theme = FALSE),
+    function() add_p(tbl_summary(gtrial, by = trt, include = c(marker, grade), missing = "no")),
+    function() gtsummary::add_p(gtsummary::tbl_summary(gtrial, by = trt, include = c(marker, grade), missing = "no"))
+  )
+  # nejm: footnote gsub
+  lt_nejm <- with_ltsummary_theme(
+    theme_ltsummary_journal("nejm", set_theme = FALSE),
+    tbl_summary(gtrial, include = age, missing = "no")
+  )
+  gt_nejm <- gtsummary::with_gtsummary_theme(
+    gtsummary::theme_gtsummary_journal("nejm", set_theme = FALSE),
+    gtsummary::tbl_summary(gtrial, include = age, missing = "no")
+  )
+  expect_equal(
+    lt_nejm$table_styling$footnote_header$footnote[1],
+    gt_nejm$table_styling$footnote_header$footnote[1]
+  )
+
+  # language: translated labels, headers, footnotes
+  lt_fr <- expect_theme_parity(
+    theme_ltsummary_language("fr", set_theme = FALSE),
+    gtsummary::theme_gtsummary_language("fr", set_theme = FALSE),
+    function() add_p(tbl_summary(gtrial, by = trt, include = c(age, grade))),
+    function() gtsummary::add_p(gtsummary::tbl_summary(gtrial, by = trt, include = c(age, grade)))
+  )
+  gt_fr <- gtsummary::with_gtsummary_theme(
+    gtsummary::theme_gtsummary_language("fr", set_theme = FALSE),
+    suppressMessages(gtsummary::add_p(gtsummary::tbl_summary(gtrial, by = trt, include = c(age, grade))))
+  )
+  expect_equal(
+    with_ltsummary_theme(
+      theme_ltsummary_language("fr", set_theme = FALSE),
+      {
+        x <- suppressMessages(add_p(tbl_summary(gtrial, by = trt, include = c(age, grade))))
+        fh <- x$table_styling$footnote_header
+        fh$footnote[fh$column == "p.value"]
+      }
+    ),
+    {
+      fh <- gt_fr$table_styling$footnote_header
+      fh$footnote[fh$column == "p.value" & !fh$remove]
+    }
+  )
+
+  # language with a comma decimal mark: marks and separators flow to the cells
+  expect_theme_parity(
+    theme_ltsummary_language("de", decimal.mark = ",", big.mark = ".", set_theme = FALSE),
+    gtsummary::theme_gtsummary_language("de", decimal.mark = ",", big.mark = ".", set_theme = FALSE),
+    function() tbl_summary(gtrial, include = marker, missing = "no"),
+    function() gtsummary::tbl_summary(gtrial, include = marker, missing = "no")
+  )
+})

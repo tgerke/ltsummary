@@ -486,7 +486,12 @@ default_test <- function(data, variable, by, group, type, adj.vars = NULL, calli
     return(if (continuous && n_levels == 2L) "ancova" else NULL)
   }
   if (continuous) {
-    return(if (n_levels == 2L) "wilcox.test" else "kruskal.test")
+    # a theme may replace the default tests, e.g. theme_ltsummary_mean_sd()
+    return(if (n_levels == 2L) {
+      theme_element("add_p.tbl_summary-attr:test.continuous_by2", "wilcox.test")
+    } else {
+      theme_element("add_p.tbl_summary-attr:test.continuous", "kruskal.test")
+    })
   }
   # expected cell counts decide between chi-squared and Fisher's exact test
   min_expected <- tryCatch(
@@ -498,7 +503,11 @@ default_test <- function(data, variable, by, group, type, adj.vars = NULL, calli
     },
     error = function(e) Inf
   )
-  if (isTRUE(min_expected >= 5) || is.nan(min_expected)) "chisq.test.no.correct" else "fisher.test"
+  if (isTRUE(min_expected >= 5) || is.nan(min_expected)) {
+    theme_element("add_p.tbl_summary-attr:test.categorical", "chisq.test.no.correct")
+  } else {
+    theme_element("add_p.tbl_summary-attr:test.categorical.low_count", "fisher.test")
+  }
 }
 
 # Run one test, collecting warnings and errors instead of failing.

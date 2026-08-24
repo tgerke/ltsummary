@@ -126,6 +126,7 @@ lts_add_difference.tbl_summary <- function(x,
   if (is.null(by) || length(unique(stats::na.omit(data[[by]]))) != 2L) {
     abort("Cannot run `add_difference()` when the `tbl_summary(by)` column does not have exactly two levels.")
   }
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
   check_function(pvalue_fun)
   check_conf_level(conf.level)
   include <- eval_select(substitute(include), x$inputs$include, env = env, meta = table_meta(x), arg = "include")
@@ -151,7 +152,7 @@ lts_add_difference.tbl_summary <- function(x,
     calling_fun = "add_difference"
   )
   x$call_list <- updated_call_list
-  x
+  do.call(theme_element("add_difference-fn:addnl-fn-to-run", identity), list(x))
 }
 
 # A formula-list argument as a list, so it can be appended to the defaults;

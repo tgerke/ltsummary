@@ -94,6 +94,16 @@ tbl_uvregression <- function(data,
   if (!is.list(method.args) || (length(method.args) && is.null(names(method.args)))) {
     abort("The `method.args` argument must be a named list.")
   }
+  # the tbl_regression theme defaults apply here too, as in gtsummary
+  if (missing(conf.level)) conf.level <- theme_element("tbl_regression-arg:conf.level", conf.level)
+  if (missing(conf.int)) conf.int <- theme_element("tbl_regression-arg:conf.int", conf.int)
+  if (missing(estimate_fun)) estimate_fun <- theme_element("tbl_regression-arg:estimate_fun", estimate_fun)
+  if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
+  if (missing(add_estimate_to_reference_rows)) {
+    add_estimate_to_reference_rows <- theme_element(
+      "tbl_regression-arg:add_estimate_to_reference_rows", add_estimate_to_reference_rows
+    )
+  }
   check_scalar_logical(exponentiate)
   check_scalar_logical(hide_n)
   check_scalar_logical(add_estimate_to_reference_rows)

@@ -100,6 +100,10 @@ reference:
   - bold_italicize_labels_levels
   - bold_p
   - remove_row_type
+- title: Themes
+  contents:
+  - set_ltsummary_theme
+  - theme_ltsummary
 - title: Style and format numeric vectors
   contents:
   - style_number

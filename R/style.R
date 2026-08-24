@@ -71,12 +71,20 @@ style_number <- function(x,
   ret
 }
 
+# A theme outranks the options (decisions/0015); formatters read the marks
+# when they are created, so tables built under a theme keep its marks.
 default_decimal_mark <- function() {
-  getOption("ltsummary.decimal.mark", getOption("OutDec"))
+  theme_element(
+    "style_number-arg:decimal.mark",
+    getOption("ltsummary.decimal.mark", getOption("OutDec"))
+  )
 }
 
 default_big_mark <- function(decimal.mark) {
-  getOption("ltsummary.big.mark", if (identical(decimal.mark, ",")) "\u2009" else ",")
+  theme_element(
+    "style_number-arg:big.mark",
+    getOption("ltsummary.big.mark", if (identical(decimal.mark, ",")) "\u2009" else ",")
+  )
 }
 
 # sprintf() instead of format(): exact digits, no shared width, and no
