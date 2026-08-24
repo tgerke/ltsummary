@@ -208,6 +208,57 @@ inline_text(tab6, prob = 0.5, level = "Drug B")
 #> [1] "— (—, —)"
 ```
 
+## Stacked and merged tables
+
+A table built with
+[`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
+[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
+or the
+[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
+family is addressed by `variable`, `level` and a column of `table_body`.
+Merging suffixes the columns with the position of the table they came
+from, so the statistic column of the second table is `stat_0_2`.
+
+``` r
+
+tab7 <- tbl_merge(
+  list(
+    trial |> tbl_summary(include = c(age, grade), missing = "no"),
+    trial |> tbl_summary(include = c(age, grade), by = trt, missing = "no") |> add_p()
+  ),
+  tab_spanner = c("**Overall**", "**By treatment**")
+)
+
+inline_text(tab7, variable = age, column = stat_0_1)
+#> [1] "60 (53, 68)"
+inline_text(tab7, variable = grade, level = "II", column = stat_2_2)
+#> [1] "43 (41%)"
+inline_text(tab7, variable = age, column = p.value_2)
+#> [1] "0.043"
+```
+
+Stacking keeps the column names of the inputs, so a variable that
+appears in more than one of the stacked tables is no longer unique.
+[`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+then returns the first match and says so; give the tables distinct
+variables, or reach for the merged table instead, when the message
+appears.
+
+``` r
+
+tab8 <- tbl_stack(
+  list(
+    trial |> tbl_summary(include = age, missing = "no"),
+    trial |> tbl_summary(include = marker, missing = "no")
+  ),
+  group_header = c("Age", "Marker"),
+  quiet = TRUE
+)
+
+inline_text(tab8, variable = marker, column = stat_0)
+#> [1] "0.68 (0.36, 1.19)"
+```
+
 ## Tips
 
 - Variable and column names can be given bare or as strings:

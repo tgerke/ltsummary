@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,7 @@
 <div class="section level2">
 <h2 id="what-is-implemented">What is implemented<a class="anchor" aria-label="anchor" href="#what-is-implemented"></a>
 </h2>
-<p>Version 0.3 covers descriptive, cross, survival and regression tables:</p>
+<p>Version 0.4 covers descriptive, cross, survival and regression tables, and the functions that combine them:</p>
 <ul>
 <li>
 <code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>missing_text</code>, <code>missing_stat</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments;</li>
@@ -133,6 +133,8 @@
 <li>
 <code><a href="reference/tbl_regression.html">tbl_regression()</a></code> for <code>lm</code>, <code>glm</code> and <code>coxph</code> models (and any model with a tidier) and <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code>, with <code><a href="reference/add_global_p.html">add_global_p()</a></code>, <code><a href="reference/add_nevent.html">add_nevent()</a></code>, <code><a href="reference/add_glance_table.html">add_glance_table()</a></code> and <code><a href="reference/add_glance_table.html">add_glance_source_note()</a></code>;</li>
 <li>
+<code><a href="reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="reference/tbl_merge.html">tbl_merge()</a></code>, <code><a href="reference/tbl_strata.html">tbl_strata()</a></code>, <code><a href="reference/tbl_strata.html">tbl_strata2()</a></code> and <code><a href="reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code> to combine tables;</li>
+<li>
 <code><a href="reference/add_q.html">add_q()</a></code>, <code><a href="reference/sort_p.html">sort_p()</a></code> and <code><a href="reference/sort_p.html">filter_p()</a></code>;</li>
 <li>the <code>modify_*()</code> family for headers, spanning headers, footnotes, abbreviations, captions, source notes, column visibility, alignment, indentation, merging and formatting;</li>
 <li>
@@ -141,7 +143,7 @@
 <li>
 <code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</li>
 </ul>
-<p>The stack/merge/strata functions and <code>tbl_continuous()</code> come in later releases; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists the order.</p>
+<p><code>tbl_continuous()</code>, <code>add_difference_row()</code> and themes come in later releases; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists the order.</p>
 </div>
 <div class="section level2">
 <h2 id="differences-from-gtsummary">Differences from gtsummary<a class="anchor" aria-label="anchor" href="#differences-from-gtsummary"></a>

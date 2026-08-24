@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,28 @@
       <small>Source: <a href="https://github.com/tgerke/ltsummary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="ltsummary-040">ltsummary 0.4.0<a class="anchor" aria-label="anchor" href="#ltsummary-040"></a></h2>
+<p>The functions that combine tables, with the interface of gtsummary 2.5.1 and the computations in base R.</p>
+<ul><li>
+<code><a href="../reference/tbl_stack.html">tbl_stack()</a></code> appends two or more tables with the <code>group_header</code>, <code>quiet</code>, <code>attr_order</code>, <code>tbl_ids</code> and <code>tbl_id_lbls</code> arguments. A hidden <code>tbl_id1</code> column records which table each row came from and every stored styling instruction is scoped to it, so the inputs keep their formatting, footnotes and merged columns. Group headers render as full-width lt row groups.</li>
+<li>
+<code><a href="../reference/tbl_merge.html">tbl_merge()</a></code> joins tables side by side with the <code>tab_spanner</code>, <code>merge_vars</code>, <code>tbl_ids</code> and <code>quiet</code> arguments. Each table’s columns are renamed with its position (<code>stat_1_1</code>, <code>estimate_2</code>, …), its styling follows the renamed columns, and the spanning headers accept the <code>{N}</code>-style header statistics.</li>
+<li>
+<code><a href="../reference/tbl_strata.html">tbl_strata()</a></code> and <code><a href="../reference/tbl_strata.html">tbl_strata2()</a></code> build one table per stratum and combine them, with the <code>strata</code>, <code>.tbl_fun</code>, <code>.sep</code>, <code>.combine_with</code>, <code>.combine_args</code> and <code>.header</code> arguments; the strata and their headers are recorded in <code>df_strata</code>. <code><a href="../reference/tbl_strata.html">tbl_strata2()</a></code> passes the evaluated header to <code>.tbl_fun</code> as <code>.y</code>. The deprecated <code>.quiet</code> argument is not mirrored.</li>
+<li>
+<code><a href="../reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code> stacks the per-stratum tables with the strata as nested, indented row headers, with the <code>row_header</code> and <code>quiet</code> arguments. The row headers live in rows with a positive hidden <code>tbl_indent_id1</code> column, so <code>modify_bold(columns = label, rows = tbl_indent_id1 &gt; 0)</code> styles them.</li>
+<li>
+<code><a href="../reference/inline_text.html">inline_text()</a></code> works on stacked and merged tables (and on tables built with <code><a href="../reference/as_ltsummary.html">as_ltsummary()</a></code>): the cell is addressed by <code>variable</code>, <code>level</code> and <code>column</code>, or a <code>pattern</code> is glued over the row.</li>
+<li>
+<code><a href="../reference/modify_header.html">show_header_names()</a></code> lists every header statistic a table carries, whatever its name.</li>
+<li>Every new function is checked cell for cell against gtsummary 2.5.1 in the test suite when gtsummary and broom are installed; the regression examples also need broom.helpers and survival. See <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0013-stack-merge-strata.md" class="external-link">decisions/0013</a>.</li>
+</ul><p>Changes to the regression tables since 0.3.0:</p>
+<ul><li>
+<code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code> is built on the stacking core: its <code>table_body</code> starts with a hidden <code>tbl_id1</code> column and each model’s styling stays scoped to its own rows.</li>
+<li>
+<code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code> and friends on a stacked table with group headers target the label column, not the hidden group column.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="ltsummary-030">ltsummary 0.3.0<a class="anchor" aria-label="anchor" href="#ltsummary-030"></a></h2>
 <p>Cross tables, survival tables, differences between groups and confidence intervals, with the interface of gtsummary 2.5.1 and the computations in base R.</p>

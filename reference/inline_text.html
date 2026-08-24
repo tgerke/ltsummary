@@ -19,7 +19,7 @@ for detailed examples.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,7 +89,13 @@ for detailed examples.</p>
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>(<code>ltsummary</code>)<br> A table created with <code><a href="tbl_summary.html">tbl_summary()</a></code>,
 <code><a href="tbl_cross.html">tbl_cross()</a></code>, <code><a href="tbl_survfit.html">tbl_survfit()</a></code>, <code><a href="tbl_regression.html">tbl_regression()</a></code> or
-<code><a href="tbl_uvregression.html">tbl_uvregression()</a></code>.</p></dd>
+<code><a href="tbl_uvregression.html">tbl_uvregression()</a></code>. Combined tables (<code><a href="tbl_stack.html">tbl_stack()</a></code>, <code><a href="tbl_merge.html">tbl_merge()</a></code>,
+<code><a href="tbl_strata.html">tbl_strata()</a></code>, <code><a href="tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code>) and tables built with
+<code><a href="as_ltsummary.html">as_ltsummary()</a></code> are also accepted: the cell is addressed by <code>variable</code>,
+<code>level</code> and a <code>column</code> of <code>x$table_body</code> (e.g. <code>stat_1_2</code> in a merged
+table), or <code>pattern</code> is glued over the columns of the row. Those tables
+return the cell as the table formatted it, so <code>pvalue_fun</code> and
+<code>estimate_fun</code> do not apply to them.</p></dd>
 
 
 <dt id="arg-variable">variable<a class="anchor" aria-label="anchor" href="#arg-variable"></a></dt>
@@ -114,14 +120,17 @@ one.</p></dd>
 curly braces. For <code>tbl_summary</code> tables with <code>column</code>, the statistics
 computed for that cell are available, e.g. <code>"{median} ({p25}, {p75})"</code> or
 <code>"{n}/{N} ({p}%)"</code>. Without <code>column</code>, the columns of the table row are
-available instead, e.g. <code>"{stat_1} vs. {stat_2} ({p.value})"</code>. For
-regression tables the columns of the row are available, plus
-<code>conf.level</code>; the default pattern is
-<code>"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"</code>.</p></dd>
+available instead, e.g. <code>"{stat_1} vs. {stat_2} ({p.value})"</code>. For a
+<code><a href="tbl_regression.html">tbl_regression()</a></code> or <code><a href="tbl_uvregression.html">tbl_uvregression()</a></code> table the columns of the row
+are available, plus <code>conf.level</code>, and the default pattern is
+<code>"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"</code>;
+combined tables have neither the default nor <code>conf.level</code>, so <code>column</code>
+or <code>pattern</code> must be given.</p></dd>
 
 
 <dt id="arg-pvalue-fun">pvalue_fun<a class="anchor" aria-label="anchor" href="#arg-pvalue-fun"></a></dt>
-<dd><p>(<code>function</code>)<br> Function that formats p-values. Default is
+<dd><p>(<code>function</code>)<br> Function that formats p-values in
+summary, cross, survival and regression tables. Default is
 <code>label_style_pvalue(prepend_p = TRUE)</code>, which gives <code>"p=0.12"</code> and
 <code>"p&lt;0.001"</code>.</p></dd>
 

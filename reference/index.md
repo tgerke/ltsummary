@@ -61,6 +61,18 @@
 - [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md)
   : Global p-values in base R
 
+## Merge, stack, or stratify tables
+
+- [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
+  : Merge tables
+- [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)
+  : Stack tables
+- [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
+  [`tbl_strata2()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
+  : Stratified tables
+- [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md)
+  : Stratified nested stacking
+
 ## Inline reporting
 
 - [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)

@@ -118,7 +118,11 @@ Other cross tables:
 [`add_p_cross`](https://tgerke.github.io/ltsummary/reference/add_p_cross.md)
 
 Other table builders:
+[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
+[`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
+[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
+[`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md),
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
 [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
 [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)

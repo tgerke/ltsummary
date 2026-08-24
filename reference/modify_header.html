@@ -27,7 +27,7 @@ show_header_names() to print them."><!-- dependencies from examples --></head><b
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,9 +141,13 @@ after printing.</p>
 
 
 <p>Header and spanning-header text can include the number of observations as
-<code>{N}</code>. When the table has a <code>by</code> variable, the stratifying columns
-additionally provide <code>{level}</code>, <code>{n}</code> and <code>{p}</code>: the level label, the number
-of observations in that level and its proportion.</p>
+<code>{N}</code>. The statistic columns of a summary table also provide <code>{level}</code>,
+<code>{n}</code> and <code>{p}</code>: the column's label, the number of observations behind it
+and their proportion. With a <code>by</code> variable those describe each level of
+it, and without one they describe the overall column. A regression table
+adds <code>{N_event}</code>, and a survival table <code>{time}</code> or <code>{prob}</code>.</p>
+<p>Which values a column carries depends on how the table was built, and
+<code>show_header_names()</code> prints those available for each one.</p>
 <p>The syntax follows glue, so expressions can be used as well, e.g.
 <code>all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}%)"</code>. The
 functions of this package, such as <code><a href="style_number.html">style_number()</a></code> and <code><a href="style_percent.html">style_percent()</a></code>,

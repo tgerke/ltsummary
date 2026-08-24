@@ -104,7 +104,8 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.3 covers descriptive, cross, survival and regression tables:
+Version 0.4 covers descriptive, cross, survival and regression tables,
+and the functions that combine them:
 
 - [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
   with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
@@ -137,6 +138,13 @@ Version 0.3 covers descriptive, cross, survival and regression tables:
   [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
   and
   [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md);
+- [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
+  [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
+  [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
+  [`tbl_strata2()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
+  and
+  [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md)
+  to combine tables;
 - [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
   [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
   and
@@ -157,7 +165,7 @@ Version 0.3 covers descriptive, cross, survival and regression tables:
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   with print, knitr and data frame methods.
 
-The stack/merge/strata functions and `tbl_continuous()` come in later
+`tbl_continuous()`, `add_difference_row()` and themes come in later
 releases; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists the order.

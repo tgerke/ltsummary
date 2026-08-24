@@ -41,6 +41,18 @@ inline_text(
   [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
   or
   [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
+  Combined tables
+  ([`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
+  [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
+  [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
+  [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md))
+  and tables built with
+  [`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md)
+  are also accepted: the cell is addressed by `variable`, `level` and a
+  `column` of `x$table_body` (e.g. `stat_1_2` in a merged table), or
+  `pattern` is glued over the columns of the row. Those tables return
+  the cell as the table formatted it, so `pvalue_fun` and `estimate_fun`
+  do not apply to them.
 
 - variable:
 
@@ -67,17 +79,22 @@ inline_text(
   `tbl_summary` tables with `column`, the statistics computed for that
   cell are available, e.g. `"{median} ({p25}, {p75})"` or
   `"{n}/{N} ({p}%)"`. Without `column`, the columns of the table row are
-  available instead, e.g. `"{stat_1} vs. {stat_2} ({p.value})"`. For
-  regression tables the columns of the row are available, plus
-  `conf.level`; the default pattern is
-  `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`.
+  available instead, e.g. `"{stat_1} vs. {stat_2} ({p.value})"`. For a
+  [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
+  or
+  [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
+  table the columns of the row are available, plus `conf.level`, and the
+  default pattern is
+  `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`;
+  combined tables have neither the default nor `conf.level`, so `column`
+  or `pattern` must be given.
 
 - pvalue_fun:
 
   (`function`)  
-  Function that formats p-values. Default is
-  `label_style_pvalue(prepend_p = TRUE)`, which gives `"p=0.12"` and
-  `"p<0.001"`.
+  Function that formats p-values in summary, cross, survival and
+  regression tables. Default is `label_style_pvalue(prepend_p = TRUE)`,
+  which gives `"p=0.12"` and `"p<0.001"`.
 
 - estimate_fun:
 

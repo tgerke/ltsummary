@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,6 +109,10 @@ elements:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">tbl_summary_ex</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "table_body"    "table_styling" "stats"         "df_by"        </span></span>
 <span><span class="co">#&gt; [5] "inputs"        "call_list"</span></span></code></pre></div>
+<p>A table built by <code><a href="../reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="../reference/tbl_merge.html">tbl_merge()</a></code>
+or the <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code> family carries <code>.$tbls</code>, the
+list of tables it was built from, and <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code> adds
+<code>.$df_strata</code> recording the strata and their headers.</p>
 <div class="section level4">
 <h4 id="table_body">table_body<a class="anchor" aria-label="anchor" href="#table_body"></a>
 </h4>
@@ -150,6 +154,20 @@ particular), it must include the columns <code>"label"</code>,
 <code>estimate</code> and confidence interval columns are numeric; they
 are formatted when the table is printed, following the instructions in
 <code>.$table_styling</code>.</p>
+<p>Combining tables adds hidden columns with reserved names.
+<code><a href="../reference/tbl_stack.html">tbl_stack()</a></code> (and <code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code>, which is
+built on it) adds <code>tbl_id1</code> holding the position of the table
+each row came from, and a second stacking adds <code>tbl_id2</code>
+outside it; <code>group_header</code> adds <code>groupname_col</code>,
+whose values become the group rows; and
+<code><a href="../reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code> adds <code>tbl_indent_id1</code>,
+which is <code>0</code> for the rows of a stratum’s own table and the
+nesting depth for the row headers above them. They are ordinary columns
+of <code>table_body</code>, so a <code>rows =</code> predicate can
+select on them, which is how the row headers of a nested stack are
+styled:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/modify_bold_italic.html">modify_bold</a></span><span class="op">(</span><span class="va">x</span>, columns <span class="op">=</span> <span class="va">label</span>, rows <span class="op">=</span> <span class="va">tbl_indent_id1</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="table_styling">table_styling<a class="anchor" aria-label="anchor" href="#table_styling"></a>
@@ -167,7 +185,7 @@ and <code>post_fmt_fun</code>; <code>caption</code> and
 <code>modify_*()</code> call adds rows, and the rows are resolved in
 order when the table is printed, so a later instruction for the same
 cells wins.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">table_styling</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "header"                   "spanning_header"         </span></span>
 <span><span class="co">#&gt;  [3] "footnote_header"          "footnote_body"           </span></span>
@@ -227,7 +245,7 @@ survival tables</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">table_styling</span><span class="op">$</span><span class="va">header</span></span>
 <span><span class="co">#&gt;       column  hide  align interpret_label                 label</span></span>
 <span><span class="co">#&gt; 1   variable  TRUE center              md              variable</span></span>
@@ -363,7 +381,7 @@ removed</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">table_styling</span><span class="op">$</span><span class="va">footnote_header</span></span>
 <span><span class="co">#&gt;      column                                           footnote text_interpret</span></span>
 <span><span class="co">#&gt; 1    stat_1                             Median (Q1, Q3); n (%)             md</span></span>
@@ -485,7 +503,7 @@ added</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">table_styling</span><span class="op">$</span><span class="va">text_format</span></span>
 <span><span class="co">#&gt;   column         rows format_type undo_text_format</span></span>
 <span><span class="co">#&gt; 1  label ~, row_t....        bold            FALSE</span></span></code></pre></div>
@@ -572,7 +590,7 @@ afterwards on the formatted text.</p>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">table_styling</span><span class="op">$</span><span class="va">fmt_fun</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 'data.frame':    3 obs. of  3 variables:</span></span>
 <span><span class="co">#&gt;  $ column : chr  "p.value" "parameter" "statistic"</span></span>
@@ -632,7 +650,7 @@ printed, so an instruction such as
 added or removed. <code>resolve_rows()</code> turns each formula into
 row numbers inside <code>finalize_styling()</code>, which also applies
 the last-wins rule and drops instructions for hidden columns.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">table_styling</span><span class="op">$</span><span class="va">text_format</span><span class="op">$</span><span class="va">rows</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; ~row_type == "label"</span></span>
@@ -651,7 +669,7 @@ and level, the <code>by</code> level, the column of
 label, value and formatted value, and any warning or error raised while
 computing it. <code><a href="../reference/inline_text.html">inline_text()</a></code> and
 <code><a href="../reference/add_stat_label.html">add_stat_label()</a></code> read this element.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">stats</span><span class="op">$</span><span class="va">tbl_summary</span>, <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   variable variable_level group_level column context stat_name    stat_label</span></span>
 <span><span class="co">#&gt; 1      age           &lt;NA&gt;      Drug A stat_1 missing     N_obs      No. obs.</span></span>
@@ -682,7 +700,7 @@ included variable. <code><a href="../reference/add_overall.html">add_overall()</
 table without <code>by</code>. <code>.$call_list</code> records the
 calls made on the table, in order, which is how
 <code><a href="../reference/add_stat_label.html">add_stat_label()</a></code> knows it has already run.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">inputs</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "data"         "by"           "include"      "label"        "statistic"   </span></span>
 <span><span class="co">#&gt;  [6] "digits"       "type"         "value"        "missing"      "missing_text"</span></span>
@@ -702,7 +720,7 @@ calls made on the table, in order, which is how
 <code>"label"</code> is printed; <code>"row_type"</code> typically
 decides whether the label is indented, and <code>"variable"</code> is
 used by <code><a href="../reference/inline_text.html">inline_text()</a></code> and the selectors.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_summary_ex</span><span class="op">$</span><span class="va">table_body</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"row_type"</span>, <span class="st">"label"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   variable row_type          label</span></span>
 <span><span class="co">#&gt; 1      age    label            Age</span></span>
@@ -735,7 +753,7 @@ for one or more columns.</p></li>
 afterwards, so the styling stays valid.</p></li>
 </ol>
 <p>A small regression-style table built from scratch:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"grade"</span>, <span class="st">"grade"</span>, <span class="st">"grade"</span><span class="op">)</span>,</span>
 <span>  row_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"label"</span>, <span class="st">"level"</span>, <span class="st">"level"</span><span class="op">)</span>,</span>
@@ -1449,7 +1467,7 @@ which uses <code>.$table_styling</code> to build a list of lt calls
 executed on <code>.$table_body</code>, and the lt table is then printed
 like any other. <code>as_lt(return_calls = TRUE)</code> returns the
 calls.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl_summary_ex</span>, return_calls <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lt"</span>, <span class="st">"lt_label"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $lt</span></span>
 <span><span class="co">#&gt; lt::lt(list(label = c("Age", "Unknown", "Grade", "I", "II", "III", </span></span>

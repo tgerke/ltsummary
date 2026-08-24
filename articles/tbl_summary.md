@@ -391,6 +391,10 @@ article](https://tgerke.github.io/ltsummary/articles/modify-functions.md)
 goes through the formatting functions one by one, and the [FAQ and
 gallery](https://tgerke.github.io/ltsummary/articles/gallery.md)
 collects recipes for common requests, including cross tables with
-[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
-and survival curves with
-[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+survival curves with
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+and tables combined with
+[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
+and
+[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md).

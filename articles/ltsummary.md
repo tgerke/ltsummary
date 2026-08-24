@@ -321,9 +321,13 @@ as.data.frame(tbl)[1:4, 1:4]
 - The [FAQ and
   gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
   collects recipes, including cross tables with
-  [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
-  and survival curves with
-  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).
+  [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+  survival curves with
+  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+  and tables combined with
+  [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
+  and
+  [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md).
 - The [Quarto and R Markdown
   article](https://tgerke.github.io/ltsummary/articles/quarto.html)
   explains the output formats.

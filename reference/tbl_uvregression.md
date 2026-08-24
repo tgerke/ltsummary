@@ -151,7 +151,11 @@ tbl_uvregression(
 
 A `tbl_uvregression` object, an [ltsummary
 object](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md)
-whose `tbls` element holds the `tbl_regression` table of each model.
+whose `tbls` element holds the `tbl_regression` table of each model. The
+table is built with
+[`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)'s
+machinery, so a hidden `tbl_id1` column of `table_body` records which
+model each row came from.
 
 ## Why this is not an S3 generic
 
@@ -181,7 +185,11 @@ Other regression tables:
 
 Other table builders:
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
+[`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
+[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
+[`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md),
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
 [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
 
@@ -293,7 +301,12 @@ th, td{ padding: 5px; }
     },
     {
       "type": "indent",
-      "rows": [3, 4, 5, 7, 8],
+      "rows": [7, 8],
+      "level": 1
+    },
+    {
+      "type": "indent",
+      "rows": [3, 4, 5],
       "level": 1
     }
   ],

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1480,6 +1480,20 @@ and data frames</td>
 </tr>
 <tr class="odd">
 <td>
+<code><a href="../reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="../reference/tbl_merge.html">tbl_merge()</a></code>
+</td>
+<td>same</td>
+</tr>
+<tr class="even">
+<td>
+<code><a href="../reference/tbl_strata.html">tbl_strata()</a></code>, <code><a href="../reference/tbl_strata.html">tbl_strata2()</a></code>,
+<code><a href="../reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code>
+</td>
+<td>same, for data frames; the deprecated <code>.quiet</code> is not
+mirrored</td>
+</tr>
+<tr class="odd">
+<td>
 <code><a href="../reference/tbl_regression.html">tbl_regression()</a></code>, <code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code>
 </td>
 <td>same, for <code>lm</code>, <code>glm</code> and <code>coxph</code>
@@ -1557,10 +1571,8 @@ factories</td>
 </tr>
 </tbody>
 </table>
-<p>Planned, in this order: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_stack.html" class="external-link">tbl_stack()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_merge.html" class="external-link">tbl_merge()</a></code> and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_strata.html" class="external-link">tbl_strata()</a></code>;
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html" class="external-link">tbl_continuous()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html" class="external-link">add_difference_row()</a></code> and
-themes.</p>
+<p>Planned, in this order: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html" class="external-link">tbl_continuous()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html" class="external-link">add_difference_row()</a></code> and themes.</p>
 <p>Not planned: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code> and the survey functions,
 the ARD-based <code>tbl_ard_*()</code> builders, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html" class="external-link">add_vif()</a></code>
 (its variance inflation factors come from car), the comparison methods
@@ -1586,6 +1598,14 @@ article</a> covers each output format.</p>
 single row of spanning headers.
 <code>modify_spanning_header(level = 2)</code> is accepted and stored,
 with a message, but only level 1 is shown.</p>
+<p><strong>Combined tables.</strong> <code><a href="../reference/tbl_stack.html">tbl_stack()</a></code>’s group
+headers render as full-width lt separator rows, the counterpart of gt’s
+row groups, and <code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code> on such a table puts the bold
+on the label column (in gtsummary it targets the hidden group column and
+nothing visible changes). <code><a href="../reference/tbl_merge.html">tbl_merge()</a></code> writes its spanning
+headers at level 1, replacing any level-1 spanner the inputs carried, so
+they render within lt’s single spanner row. <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code>
+accepts data frames, not survey designs.</p>
 <p><strong>Markdown.</strong> gtsummary passes header and footnote text
 through gt’s markdown renderer. ltsummary converts a subset:
 <code>**bold**</code>, <code>_italic_</code> or <code>*italic*</code>,
@@ -1663,8 +1683,9 @@ object: <code>table_body</code> is a data frame of formatted cells with
 <code>label</code> columns, and <code>table_styling</code> is a list of
 data frames recording headers, footnotes, formatting and so on. Code
 that inspects <code>x$table_body</code> works unchanged. The ARD that
-gtsummary stores in <code>x$cards</code> is replaced by a simpler
-long-format data frame in <code>x$stats</code>, which is what
+gtsummary stores in <code>x$cards</code> is replaced by
+<code>x$stats</code>, a list holding one simpler long-format data frame
+per function that computed something, which is what
 <code><a href="../reference/inline_text.html">inline_text()</a></code> and <code><a href="../reference/add_stat_label.html">add_stat_label()</a></code> read.</p>
 <p>Objects from both packages share the <code>tbl_summary</code> class.
 Each package dispatches its methods through its own generics, so loading

@@ -15,7 +15,7 @@ tbl_regression(), so every argument of that function applies."><!-- dependencies
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -190,7 +190,9 @@ confidence interval. Default is <code>TRUE</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>tbl_uvregression</code> object, an <a href="as_ltsummary.html">ltsummary object</a>
-whose <code>tbls</code> element holds the <code>tbl_regression</code> table of each model.</p>
+whose <code>tbls</code> element holds the <code>tbl_regression</code> table of each model. The
+table is built with <code><a href="tbl_stack.html">tbl_stack()</a></code>'s machinery, so a hidden <code>tbl_id1</code>
+column of <code>table_body</code> records which model each row came from.</p>
     </div>
     <div class="section level2">
     <h2 id="why-this-is-not-an-s-generic">Why this is not an S3 generic<a class="anchor" aria-label="anchor" href="#why-this-is-not-an-s-generic"></a></h2>
@@ -218,7 +220,11 @@ for the two forms side by side.</p>
 <code><a href="tbl_regression.html">tbl_regression()</a></code></p>
 <p>Other table builders:
 <code><a href="tbl_cross.html">tbl_cross()</a></code>,
+<code><a href="tbl_merge.html">tbl_merge()</a></code>,
 <code><a href="tbl_regression.html">tbl_regression()</a></code>,
+<code><a href="tbl_stack.html">tbl_stack()</a></code>,
+<code><a href="tbl_strata.html">tbl_strata()</a></code>,
+<code><a href="tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code>,
 <code><a href="tbl_summary.html">tbl_summary()</a></code>,
 <code><a href="tbl_survfit.html">tbl_survfit()</a></code></p></div>
     </div>
@@ -328,7 +334,12 @@ th, td{ padding: 5px; }
     },
     {
       "type": "indent",
-      "rows": [3, 4, 5, 7, 8],
+      "rows": [7, 8],
+      "level": 1
+    },
+    {
+      "type": "indent",
+      "rows": [3, 4, 5],
       "level": 1
     }
   ],

@@ -44,6 +44,15 @@ names(tbl_summary_ex)
 #> [5] "inputs"        "call_list"
 ```
 
+A table built by
+[`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
+[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
+or the
+[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
+family carries `.$tbls`, the list of tables it was built from, and
+[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
+adds `.$df_strata` recording the strata and their headers.
+
 #### table_body
 
 `.$table_body` is the data frame that is printed as the output. To work
@@ -86,6 +95,25 @@ tbl_summary_ex$table_body
 The `p.value`, `statistic`, `estimate` and confidence interval columns
 are numeric; they are formatted when the table is printed, following the
 instructions in `.$table_styling`.
+
+Combining tables adds hidden columns with reserved names.
+[`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)
+(and
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md),
+which is built on it) adds `tbl_id1` holding the position of the table
+each row came from, and a second stacking adds `tbl_id2` outside it;
+`group_header` adds `groupname_col`, whose values become the group rows;
+and
+[`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md)
+adds `tbl_indent_id1`, which is `0` for the rows of a stratum’s own
+table and the nesting depth for the row headers above them. They are
+ordinary columns of `table_body`, so a `rows =` predicate can select on
+them, which is how the row headers of a nested stack are styled:
+
+``` r
+
+modify_bold(x, columns = label, rows = tbl_indent_id1 > 0)
+```
 
 #### table_styling
 

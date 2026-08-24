@@ -7,6 +7,18 @@ on the label rows. Called as
 [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
 on a `tbl_survfit` object. Multi-state models are not supported.
 
+## Arguments
+
+- x:
+
+  (`tbl_survfit`)  
+  A table created with
+  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).
+
+- ...:
+
+  Not used.
+
 ## Value
 
 A `tbl_survfit` table with an `nevent` column.

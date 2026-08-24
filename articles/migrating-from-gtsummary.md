@@ -96,6 +96,8 @@ mirrored.
 | [`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md), [`modify_column_unhide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md), [`modify_column_alignment()`](https://tgerke.github.io/ltsummary/reference/modify_column_alignment.md), [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_indent.md), [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md), [`remove_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md), [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md), [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md), [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md) | same |
 | [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md), [`modify_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`modify_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`remove_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`remove_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md) | same |
 | [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md) | same |
+| [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md), [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md) | same |
+| [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md), [`tbl_strata2()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md), [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md) | same, for data frames; the deprecated `.quiet` is not mirrored |
 | [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md), [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md) | same, for `lm`, `glm` and `coxph` models; other classes through `tidy_fun` or [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) |
 | [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md), [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) on regression tables, [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md), [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md), [`glance_fun_s3()`](https://tgerke.github.io/ltsummary/reference/glance_fun_s3.md) | same |
 | [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md), [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md), [`filter_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md) | same |
@@ -109,10 +111,6 @@ mirrored.
 | [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
 Planned, in this order:
-[`tbl_stack()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_stack.html),
-[`tbl_merge()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_merge.html)
-and
-[`tbl_strata()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_strata.html);
 [`tbl_continuous()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html),
 [`add_difference_row()`](https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html)
 and themes.
@@ -146,6 +144,19 @@ covers each output format.
 **Spanning headers.** The current lt release renders a single row of
 spanning headers. `modify_spanning_header(level = 2)` is accepted and
 stored, with a message, but only level 1 is shown.
+
+**Combined tables.**
+[`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)’s
+group headers render as full-width lt separator rows, the counterpart of
+gt’s row groups, and
+[`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
+on such a table puts the bold on the label column (in gtsummary it
+targets the hidden group column and nothing visible changes).
+[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
+writes its spanning headers at level 1, replacing any level-1 spanner
+the inputs carried, so they render within lt’s single spanner row.
+[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
+accepts data frames, not survey designs.
 
 **Markdown.** gtsummary passes header and footnote text through gt’s
 markdown renderer. ltsummary converts a subset: `**bold**`, `_italic_`
@@ -243,8 +254,9 @@ An ltsummary object is a list with the same shape as a gtsummary object:
 `var_type`, `row_type` and `label` columns, and `table_styling` is a
 list of data frames recording headers, footnotes, formatting and so on.
 Code that inspects `x$table_body` works unchanged. The ARD that
-gtsummary stores in `x$cards` is replaced by a simpler long-format data
-frame in `x$stats`, which is what
+gtsummary stores in `x$cards` is replaced by `x$stats`, a list holding
+one simpler long-format data frame per function that computed something,
+which is what
 [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
 and
 [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md)

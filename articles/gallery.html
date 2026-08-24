@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,8 +77,8 @@
     
 <p>Answers to the questions that come up most, each with a table showing
 the result. This article follows gtsummary’s article of the same name,
-so the questions are gtsummary’s; the ones that need functions not yet
-in ltsummary are listed at the end.</p>
+so the questions are gtsummary’s; the one that needs a function not yet
+in ltsummary is noted at the end.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tgerke/ltsummary" class="external-link">ltsummary</a></span><span class="op">)</span></span></code></pre></div>
 <hr>
@@ -130,7 +130,7 @@ distinct values as continuous?</a></p></li>
 categorical variable on one row?</a></p></li>
 </ol>
 <p>Statistical tests</p>
-<ol start="18" style="list-style-type: decimal">
+<ol start="20" style="list-style-type: decimal">
 <li><p><a href="#choose-test">How do I use a t-test, or Fisher’s exact
 test, instead of the defaults?</a></p></li>
 <li><p><a href="#paired-test">How do I do a paired t-test or McNemar’s
@@ -139,11 +139,18 @@ test?</a></p></li>
 in?</a></p></li>
 </ol>
 <p>Cross and survival tables</p>
-<ol start="21" style="list-style-type: decimal">
+<ol start="23" style="list-style-type: decimal">
 <li><p><a href="#tbl_cross">How do I cross-tabulate two variables with a
 p-value?</a></p></li>
 <li><p><a href="#tbl_survfit">How do I report survival probabilities or
 the median survival time?</a></p></li>
+</ol>
+<p>Combining tables</p>
+<ol start="25" style="list-style-type: decimal">
+<li><p><a href="#tbl_merge">How do I compare each group with a single
+reference group?</a></p></li>
+<li><p><a href="#tbl_strata">How do I stratify a summary table by a
+second variable?</a></p></li>
 </ol>
 <hr>
 </div>
@@ -2062,19 +2069,250 @@ model per variable; <code><a href="../reference/add_p.html">add_p()</a></code> a
 })</script><hr>
 </div>
 <div class="section level2">
+<h2 id="combining-tables">Combining tables<a class="anchor" aria-label="anchor" href="#combining-tables"></a>
+</h2>
+<p><a id="tbl_merge"></a></p>
+<p>To compare each group with a single reference group, build one table
+per comparison on a subset of the data and merge them with
+<code><a href="../reference/tbl_merge.html">tbl_merge()</a></code>. Hiding the repeated statistic columns leaves
+the reference column and one p-value per comparison.</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># base R row subsetting drops the label attributes, so they are set anew</span></span>
+<span><span class="va">grades</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">grade</span><span class="op">)</span></span>
+<span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="st">"Age"</span>, response <span class="op">=</span> <span class="st">"Tumor Response"</span><span class="op">)</span></span>
+<span><span class="va">tbls</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">grades</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">trial</span><span class="op">[</span><span class="va">trial</span><span class="op">$</span><span class="va">grade</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">grades</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">g</span><span class="op">)</span>, <span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">grade</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">response</span><span class="op">)</span>, missing <span class="op">=</span> <span class="st">"no"</span>, label <span class="op">=</span> <span class="va">labels</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/modify_column_hide.html">modify_column_hide</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="va">stat_1</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="va">trial</span><span class="op">[</span><span class="va">trial</span><span class="op">$</span><span class="va">grade</span> <span class="op">==</span> <span class="va">grades</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">response</span><span class="op">)</span>, missing <span class="op">=</span> <span class="st">"no"</span>, label <span class="op">=</span> <span class="va">labels</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>stat_0 <span class="op">=</span> <span class="st">"**I**, N = {N}"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/tbl_merge.html">tbl_merge</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">ref</span><span class="op">)</span>, <span class="va">tbls</span><span class="op">)</span>, tab_spanner <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_spanning_header</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p.value_2</span>, <span class="va">p.value_3</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**vs Grade I**"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Age", "Tumor Response"],
+    "stat_0_1": ["62 (53, 70)", "9 (15%)"],
+    "stat_2_2": ["60 (54, 68)", "19 (24%)"],
+    "p.value_2": ["0.6", "0.2"],
+    "stat_2_3": ["58 (51, 69)", "18 (33%)"],
+    "p.value_3": ["0.5", "0.028"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "stat_0_1": ["<strong>I</strong>, N = 62"],
+        "stat_2_2": ["<strong>II</strong><br>N = 83"],
+        "p.value_2": ["<strong>p-value</strong>"],
+        "stat_2_3": ["<strong>III</strong><br>N = 55"],
+        "p.value_3": ["<strong>p-value</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_0_1", "stat_2_2", "p.value_2", "stat_2_3", "p.value_3"],
+      "align": "center"
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "spanners": [
+    {
+      "label": ["<strong>vs Grade I</strong>"],
+      "columns": ["p.value_2"]
+    },
+    {
+      "label": ["<strong>vs Grade I</strong>"],
+      "columns": ["p.value_3"]
+    }
+  ],
+  "footnotes": [
+    {
+      "text": ["Median (Q1, Q3); n (%)"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["stat_0_1", "stat_2_2", "stat_2_3"]
+      }
+    },
+    {
+      "text": ["Wilcoxon rank sum test; Pearson's Chi-squared test"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["p.value_2", "p.value_3"]
+      }
+    }
+  ]
+}
+})</script><hr>
+<p><a id="tbl_strata"></a></p>
+<p>Stratify a summary table by a second variable with
+<code><a href="../reference/tbl_strata.html">tbl_strata()</a></code>: one table per stratum, merged side by side
+under a spanning header, or stacked with
+<code>.combine_with = "tbl_stack"</code>.
+<code><a href="../reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code> shows the strata as indented row
+headers instead.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_strata.html">tbl_strata</a></span><span class="op">(</span></span>
+<span>    strata <span class="op">=</span> <span class="va">grade</span>,</span>
+<span>    .tbl_fun <span class="op">=</span> <span class="op">~</span> <span class="va">.x</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="va">age</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span>,</span>
+<span>    .header <span class="op">=</span> <span class="st">"**Grade {strata}**, N = {n}"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Age"],
+    "stat_1_1": ["62 (54, 66)"],
+    "stat_2_1": ["64 (53, 72)"],
+    "stat_1_2": ["58 (50, 65)"],
+    "stat_2_2": ["61 (56, 71)"],
+    "stat_1_3": ["57 (51, 65)"],
+    "stat_2_3": ["59 (57, 70)"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "stat_1_1": ["<strong>Drug A</strong><br>N = 25"],
+        "stat_2_1": ["<strong>Drug B</strong><br>N = 37"],
+        "stat_1_2": ["<strong>Drug A</strong><br>N = 40"],
+        "stat_2_2": ["<strong>Drug B</strong><br>N = 43"],
+        "stat_1_3": ["<strong>Drug A</strong><br>N = 30"],
+        "stat_2_3": ["<strong>Drug B</strong><br>N = 25"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_1_1", "stat_2_1", "stat_1_2", "stat_2_2", "stat_1_3", "stat_2_3"],
+      "align": "center"
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "spanners": [
+    {
+      "label": ["<strong>Grade III</strong>, N = 55"],
+      "columns": ["stat_1_3", "stat_2_3"]
+    },
+    {
+      "label": ["<strong>Grade II</strong>, N = 83"],
+      "columns": ["stat_1_2", "stat_2_2"]
+    },
+    {
+      "label": ["<strong>Grade I</strong>, N = 62"],
+      "columns": ["stat_1_1", "stat_2_1"]
+    }
+  ],
+  "footnotes": [
+    {
+      "text": ["Median (Q1, Q3)"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["stat_1_1", "stat_2_1", "stat_1_2", "stat_2_2", "stat_1_3", "stat_2_3"]
+      }
+    }
+  ]
+}
+})</script><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack</a></span><span class="op">(</span></span>
+<span>    strata <span class="op">=</span> <span class="va">trt</span>,</span>
+<span>    .tbl_fun <span class="op">=</span> <span class="op">~</span> <span class="va">.x</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span><span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**Summary Statistics**"</span><span class="op">)</span>,</span>
+<span>    row_header <span class="op">=</span> <span class="st">"{strata}, n={n}"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_bold_italic.html">modify_bold</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="va">label</span>, rows <span class="op">=</span> <span class="va">tbl_indent_id1</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Drug A, n=95", "Age", "Grade", "I", "II", "III", "Drug B, n=105", "Age", "Grade", "I", "II", "III"],
+    "stat_0": ["", "59 (51, 66)", "", "25 (26%)", "40 (42%)", "30 (32%)", "", "62 (54, 71)", "", "37 (35%)", "43 (41%)", "25 (24%)"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "stat_0": ["<strong>Summary Statistics</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_0"],
+      "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [8, 9],
+      "level": 1
+    },
+    {
+      "type": "indent",
+      "rows": [10, 11, 12],
+      "level": 2
+    },
+    {
+      "type": "indent",
+      "rows": [2, 3],
+      "level": 1
+    },
+    {
+      "type": "indent",
+      "rows": [4, 5, 6],
+      "level": 2
+    },
+    {
+      "type": "style",
+      "columns": ["label"],
+      "rows": [1, 7],
+      "css": "font-weight:bold"
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "footnotes": [
+    {
+      "text": ["Median (Q1, Q3); n (%)"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["stat_0"]
+      }
+    }
+  ]
+}
+})</script><hr>
+</div>
+<div class="section level2">
 <h2 id="not-yet-available">Not yet available<a class="anchor" aria-label="anchor" href="#not-yet-available"></a>
 </h2>
-<p>These gtsummary recipes need functions that ltsummary does not have
-yet; the <a href="migrating-from-gtsummary.html">migration article</a>
-lists the order they are planned in:</p>
-<ul>
-<li>p-values comparing each group with a single reference group, which
-merges three tables (<code>tbl_merge()</code>);</li>
-<li>a summary table stratified by a second variable
-(<code>tbl_strata()</code>);</li>
-<li>a continuous variable summarized by two categorical variables
-(<code>tbl_continuous()</code>).</li>
-</ul>
+<p>One gtsummary recipe still needs a function ltsummary does not have:
+a continuous variable summarized by two categorical variables, which
+needs <code>tbl_continuous()</code>. The <a href="migrating-from-gtsummary.html">migration article</a> lists what is
+planned and in what order.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -80,9 +80,15 @@ printing.
 ## Dynamic values
 
 Header and spanning-header text can include the number of observations
-as `{N}`. When the table has a `by` variable, the stratifying columns
-additionally provide `{level}`, `{n}` and `{p}`: the level label, the
-number of observations in that level and its proportion.
+as `{N}`. The statistic columns of a summary table also provide
+`{level}`, `{n}` and `{p}`: the column's label, the number of
+observations behind it and their proportion. With a `by` variable those
+describe each level of it, and without one they describe the overall
+column. A regression table adds `{N_event}`, and a survival table
+`{time}` or `{prob}`.
+
+Which values a column carries depends on how the table was built, and
+`show_header_names()` prints those available for each one.
 
 The syntax follows glue, so expressions can be used as well, e.g.
 `all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}%)"`. The

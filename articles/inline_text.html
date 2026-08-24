@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -944,6 +944,48 @@ default, in the text just as in the table:</p>
 <span><span class="co">#&gt; [1] "23 (21, —)"</span></span>
 <span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab6</span>, prob <span class="op">=</span> <span class="fl">0.5</span>, level <span class="op">=</span> <span class="st">"Drug B"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "— (—, —)"</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="stacked-and-merged-tables">Stacked and merged tables<a class="anchor" aria-label="anchor" href="#stacked-and-merged-tables"></a>
+</h2>
+<p>A table built with <code><a href="../reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="../reference/tbl_merge.html">tbl_merge()</a></code>
+or the <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code> family is addressed by
+<code>variable</code>, <code>level</code> and a column of
+<code>table_body</code>. Merging suffixes the columns with the position
+of the table they came from, so the statistic column of the second table
+is <code>stat_0_2</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tab7</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_merge.html">tbl_merge</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="va">trial</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span>,</span>
+<span>    <span class="va">trial</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span>, by <span class="op">=</span> <span class="va">trt</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  tab_spanner <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"**Overall**"</span>, <span class="st">"**By treatment**"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab7</span>, variable <span class="op">=</span> <span class="va">age</span>, column <span class="op">=</span> <span class="va">stat_0_1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "60 (53, 68)"</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab7</span>, variable <span class="op">=</span> <span class="va">grade</span>, level <span class="op">=</span> <span class="st">"II"</span>, column <span class="op">=</span> <span class="va">stat_2_2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "43 (41%)"</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab7</span>, variable <span class="op">=</span> <span class="va">age</span>, column <span class="op">=</span> <span class="va">p.value_2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "0.043"</span></span></code></pre></div>
+<p>Stacking keeps the column names of the inputs, so a variable that
+appears in more than one of the stacked tables is no longer unique.
+<code><a href="../reference/inline_text.html">inline_text()</a></code> then returns the first match and says so;
+give the tables distinct variables, or reach for the merged table
+instead, when the message appears.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tab8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_stack.html">tbl_stack</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="va">trial</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="va">age</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span>,</span>
+<span>    <span class="va">trial</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="va">marker</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  group_header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Age"</span>, <span class="st">"Marker"</span><span class="op">)</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab8</span>, variable <span class="op">=</span> <span class="va">marker</span>, column <span class="op">=</span> <span class="va">stat_0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "0.68 (0.36, 1.19)"</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="tips">Tips<a class="anchor" aria-label="anchor" href="#tips"></a>
