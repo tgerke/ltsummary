@@ -186,8 +186,12 @@ tbl_strata_impl <- function(data, strata_expr, .tbl_fun, ..., .sep, .combine_wit
 strata_subset <- function(data, rows, strata) {
   d <- data[rows, setdiff(names(data), strata), drop = FALSE]
   rownames(d) <- NULL
+  restore_labels(d, data)
+}
+
+restore_labels <- function(d, from) {
   for (col in names(d)) {
-    lbl <- attr(data[[col]], "label")
+    lbl <- attr(from[[col]], "label")
     if (!is.null(lbl)) {
       attr(d[[col]], "label") <- lbl
     }

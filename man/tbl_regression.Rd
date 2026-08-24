@@ -154,6 +154,7 @@ Other table builders:
 \code{\link[=tbl_merge]{tbl_merge()}},
 \code{\link[=tbl_stack]{tbl_stack()}},
 \code{\link[=tbl_strata]{tbl_strata()}},
+\code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}},
 \code{\link[=tbl_summary]{tbl_summary()}},
 \code{\link[=tbl_survfit]{tbl_survfit()}},
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}

@@ -890,3 +890,48 @@ test_that("tbl_strata() and tbl_strata2() match gtsummary", {
   expect_strata_parity(l_s2, g_s2)
   expect_equal(as.character(finalize_styling(l_s2)$caption), as.character(g_s2$table_styling$caption))
 })
+
+test_that("tbl_strata_nested_stack() matches gtsummary", {
+  expect_nested_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    expect_equal(names(lt_tbl$tbls), names(gt_tbl$tbls))
+    expect_equal(
+      as.data.frame(lt_tbl$table_body[c("tbl_id1", "tbl_indent_id1", "label")]),
+      as.data.frame(gt_tbl$table_body[c("tbl_id1", "tbl_indent_id1", "label")]),
+      ignore_attr = TRUE
+    )
+    expect_equal(names(lt_tbl$call_list), names(gt_tbl$call_list))
+  }
+
+  # ?tbl_strata_nested_stack examples 1 and 2
+  l_n1 <- tbl_strata_nested_stack(gtrial, strata = trt,
+    .tbl_fun = ~ .x |> tbl_summary(include = c(age, grade), missing = "no") |>
+      modify_header(all_stat_cols() ~ "**Summary Statistics**"))
+  g_n1 <- gtsummary::tbl_strata_nested_stack(gtrial, strata = trt,
+    .tbl_fun = ~ .x |> gtsummary::tbl_summary(include = c(age, grade), missing = "no") |>
+      gtsummary::modify_header(gtsummary::all_stat_cols() ~ "**Summary Statistics**"))
+  expect_nested_parity(l_n1, g_n1)
+
+  l_n2 <- tbl_strata_nested_stack(gtrial, strata = trt,
+    .tbl_fun = ~ .x |> tbl_summary(include = c(age, grade), missing = "no") |>
+      modify_header(all_stat_cols() ~ "**Summary Statistics**"),
+    row_header = "{strata}, n={n}") |>
+    modify_bold(columns = "label", rows = tbl_indent_id1 > 0)
+  g_n2 <- gtsummary::tbl_strata_nested_stack(gtrial, strata = trt,
+    .tbl_fun = ~ .x |> gtsummary::tbl_summary(include = c(age, grade), missing = "no") |>
+      gtsummary::modify_header(gtsummary::all_stat_cols() ~ "**Summary Statistics**"),
+    row_header = "{strata}, n={n}") |>
+    gtsummary::modify_bold(columns = "label", rows = tbl_indent_id1 > 0)
+  expect_nested_parity(l_n2, g_n2)
+
+  # two strata with missing values dropped, and the full count set
+  d <- gtrial
+  d$grade[1:3] <- NA
+  l_n3 <- suppressMessages(tbl_strata_nested_stack(d, strata = c(trt, grade),
+    .tbl_fun = ~ tbl_summary(.x, include = age, missing = "no"),
+    row_header = "{strata} (n={n}, N={N}, p={p})", quiet = TRUE))
+  g_n3 <- suppressMessages(gtsummary::tbl_strata_nested_stack(d, strata = c(trt, grade),
+    .tbl_fun = ~ gtsummary::tbl_summary(.x, include = age, missing = "no"),
+    row_header = "{strata} (n={n}, N={N}, p={p})", quiet = TRUE))
+  expect_nested_parity(l_n3, g_n3)
+})
