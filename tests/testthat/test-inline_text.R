@@ -69,14 +69,36 @@ test_that("inline_text() reports estimates from regression tables", {
   gtrial <- gtsummary::trial
   m <- glm(response ~ age + grade + marker, gtrial, family = binomial)
   x <- tbl_regression(m, exponentiate = TRUE)
-  # known answers: the strings gtsummary 2.5.1 returns for the same calls
-  expect_equal(inline_text(x, variable = age), "1.02 (95% CI 1.00, 1.04; p=0.11)")
-  expect_equal(inline_text(x, variable = grade, level = "II"), "1.04 (95% CI 0.46, 2.36; p>0.9)")
-  expect_equal(inline_text(x, variable = age, pattern = "{estimate} [{conf.low}-{conf.high}]"), "1.02 [1.00-1.04]")
-  expect_equal(inline_text(x, variable = age, estimate_fun = label_style_sigfig(digits = 4)), "1.019 (95% CI 0.9962, 1.043; p=0.11)")
-  expect_equal(inline_text(x, variable = age, pvalue_fun = label_style_pvalue(digits = 3)), "1.02 (95% CI 1.00, 1.04; 0.108)")
-  expect_equal(inline_text(x, variable = grade, level = "II", pattern = "{label}: {estimate}"), "II: 1.04")
-  expect_equal(inline_text(x, variable = grade, pattern = "{label} ({N_obs} patients)"), "Grade (173 patients)")
+  # expected strings assembled from the refit's exponentiated
+  # profile-likelihood oracle (decisions/0016): "1.02 (95% CI 1.00, 1.04;
+  # p=0.11)" for age, "1.04 (95% CI 0.46, 2.36; p>0.9)" for grade II
+  or <- exp(coef(m))
+  ci <- exp(suppressMessages(confint(m)))
+  p <- coef(summary(m))[, "Pr(>|z|)"]
+  txt <- function(term, est_fun = style_ratio, p_fun = function(v) style_pvalue(v, prepend_p = TRUE)) {
+    paste0(est_fun(or[[term]]), " (95% CI ", est_fun(ci[term, 1]), ", ", est_fun(ci[term, 2]), "; ", p_fun(p[[term]]), ")")
+  }
+  expect_equal(inline_text(x, variable = age), txt("age"))
+  expect_equal(inline_text(x, variable = grade, level = "II"), txt("gradeII"))
+  expect_equal(
+    inline_text(x, variable = age, pattern = "{estimate} [{conf.low}-{conf.high}]"),
+    paste0(style_ratio(or[["age"]]), " [", style_ratio(ci["age", 1]), "-", style_ratio(ci["age", 2]), "]")
+  )
+  s4 <- label_style_sigfig(digits = 4)
+  expect_equal(inline_text(x, variable = age, estimate_fun = s4), txt("age", est_fun = s4)) # "1.019 (95% CI 0.9962, 1.043; p=0.11)"
+  # a user pvalue_fun is used verbatim, without the "p=" prefix
+  expect_equal(
+    inline_text(x, variable = age, pvalue_fun = label_style_pvalue(digits = 3)),
+    txt("age", p_fun = label_style_pvalue(digits = 3))
+  )
+  expect_equal(
+    inline_text(x, variable = grade, level = "II", pattern = "{label}: {estimate}"),
+    paste0("II: ", style_ratio(or[["gradeII"]]))
+  )
+  expect_equal(
+    inline_text(x, variable = grade, pattern = "{label} ({N_obs} patients)"),
+    paste0("Grade (", sum(complete.cases(gtrial[c("response", "age", "grade", "marker")])), " patients)") # 173
+  )
   # a model-level statistic and the q-value column
   q <- add_global_p(x) |> add_q()
   expect_equal(inline_text(q, variable = grade, pattern = "{p.value} / {q.value}"), paste0(style_pvalue(q$table_body$p.value[2], prepend_p = TRUE), " / ", style_pvalue(q$table_body$q.value[2], prepend_p = TRUE)))

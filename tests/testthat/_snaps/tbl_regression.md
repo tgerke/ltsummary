@@ -1,4 +1,4 @@
-# tbl_regression() reproduces gtsummary's logistic regression table
+# tbl_regression() reports the logistic model's coefficients
 
     Code
       snap_body(x)

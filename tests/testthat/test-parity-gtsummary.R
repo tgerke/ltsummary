@@ -601,6 +601,7 @@ test_that("regression tables match gtsummary", {
   m_glm <- glm(response ~ age + grade + trt, gtrial, family = binomial)
   m_int <- lm(marker ~ age * trt + grade, gtrial)
   m_cox <- survival::coxph(survival::Surv(ttdeath, death) ~ age + grade + trt, gtrial)
+  m_poisson <- glm(count ~ age + trt, transform(gtrial, count = seq_len(200) %% 10), family = poisson)
   m_terms <- lm(marker ~ age + I(age^2) + log(ttdeath) + splines::ns(age, 3), gtrial)
   d_contr <- gtrial
   d_contr$grade <- C(d_contr$grade, contr.sum)
@@ -612,7 +613,8 @@ test_that("regression tables match gtsummary", {
     reg(m_lm, show_single_row = "trt", label = list(grade = "Tumor grade")),
     reg(m_glm), reg(m_glm, exponentiate = TRUE), reg(m_glm, exponentiate = TRUE, add_estimate_to_reference_rows = TRUE),
     reg(m_glm, exponentiate = TRUE, estimate_fun = label_style_ratio(digits = 3), pvalue_fun = label_style_pvalue(digits = 3)),
-    reg(m_int), reg(m_cox, exponentiate = TRUE), reg(m_terms), reg(m_contr)
+    reg(m_int), reg(m_cox, exponentiate = TRUE), reg(m_poisson), reg(m_poisson, exponentiate = TRUE),
+    reg(m_terms), reg(m_contr)
   )
   for (pair in cases) {
     expect_parity(pair[[1]], pair[[2]])

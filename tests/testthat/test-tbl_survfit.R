@@ -43,14 +43,30 @@ test_that("tbl_survfit() reports survival probabilities at times", {
 
 test_that("tbl_survfit() reports survival quantiles with probs", {
   x <- tbl_survfit(fit_grp, probs = 0.5)
+  # medians derived in the file header: a = 3, b = 7. The lower limits invert
+  # the log-Greenwood confidence band of S(t) (a = 1, b = 5) and the upper
+  # limits are undefined on 4 subjects, shown as an em dash. The hand literals
+  # stay beside the live oracle because quantile() here repeats the package's
+  # internal call (decisions/0016).
   expect_equal(x$table_body$stat_1, c(NA, "3.0 (1.0, —)", "7.0 (5.0, —)"))
+  q <- quantile(fit_grp, probs = 0.5)
+  fmt_q <- function(est, lo) paste0(style_sigfig(est), " (", ifelse(is.na(lo), "—", style_sigfig(lo)), ", —)")
+  expect_equal(x$table_body$stat_1, c(NA, fmt_q(q$quantile[[1]], q$lower[[1]]), fmt_q(q$quantile[[2]], q$lower[[2]])))
   expect_equal(x$table_styling$header$label[x$table_styling$header$column == "stat_1"], "**50% Percentile**")
   expect_equal(x$table_styling$header$modify_stat_prob[x$table_styling$header$column == "stat_1"], 0.5)
   y <- tbl_survfit(fit_all, probs = c(0.25, 0.5), label_header = "**{prob*100}th**", estimate_fun = label_style_number())
   expect_equal(y$table_body$variable, "..overall_1..")
   expect_equal(y$table_body$label, "Overall")
+  # overall quantiles by hand: S(t) equals 0.75 exactly from t = 2 until the
+  # drop at t = 4, so the 25th percentile is the midpoint 3 (lower limit 1);
+  # S(5) = 0.45 crosses 0.5 outright, so the median is 5 (lower limit 4)
   expect_equal(y$table_body$stat_1, "3 (1, —)")
   expect_equal(y$table_body$stat_2, "5 (4, —)")
+  qy <- quantile(fit_all, probs = c(0.25, 0.5))
+  n0 <- label_style_number()
+  fmt_qy <- function(i) paste0(n0(qy$quantile[[i]]), " (", n0(qy$lower[[i]]), ", —)")
+  expect_equal(y$table_body$stat_1, fmt_qy(1))
+  expect_equal(y$table_body$stat_2, fmt_qy(2))
   expect_equal(y$table_styling$header$label[y$table_styling$header$column %in% c("stat_1", "stat_2")], c("**25th**", "**50th**"))
   expect_snapshot(snap_body(x))
 })

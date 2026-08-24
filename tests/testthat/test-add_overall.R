@@ -2,7 +2,31 @@ tbl <- tbl_summary(trial, by = trt, include = c(age, grade, response))
 
 test_that("add_overall() adds a stat_0 column matching an unstratified table", {
   x <- add_overall(tbl)
-  expect_equal(x$table_body$stat_0, c("60 (53, 68)", "11", NA, "62 (31%)", "83 (42%)", "55 (28%)", "46 (24%)", "7"))
+  # the contract: the overall column is exactly the unstratified table's cells
+  unstrat <- tbl_summary(trial, include = c(age, grade, response))
+  expect_equal(x$table_body$stat_0, unstrat$table_body$stat_0)
+  # independent spot anchors: "60 (53, 68)" and "11" for age, "62 (31%)" for
+  # grade I, "46 (24%)" and "7" for response (percent of 193 non-missing)
+  expect_equal(
+    x$table_body$stat_0[1],
+    paste0(
+      style_number(median(trial$age, na.rm = TRUE)), " (",
+      paste(style_number(quantile(trial$age, c(0.25, 0.75), na.rm = TRUE, type = 2)), collapse = ", "), ")"
+    )
+  )
+  expect_equal(x$table_body$stat_0[2], style_number(sum(is.na(trial$age))))
+  expect_equal(
+    x$table_body$stat_0[4],
+    paste0(style_number(sum(trial$grade == "I")), " (", style_percent(mean(trial$grade == "I")), "%)")
+  )
+  expect_equal(
+    x$table_body$stat_0[7],
+    paste0(
+      style_number(sum(trial$response, na.rm = TRUE)), " (",
+      style_percent(mean(trial$response[!is.na(trial$response)])), "%)"
+    )
+  )
+  expect_equal(x$table_body$stat_0[8], style_number(sum(is.na(trial$response))))
   expect_equal(names(x$table_body), c("variable", "var_type", "var_label", "row_type", "label", "stat_0", "stat_1", "stat_2"))
   h <- x$table_styling$header
   expect_equal(h$label[h$column == "stat_0"], "**Overall**  \nN = 200")
@@ -20,11 +44,19 @@ test_that("add_overall() supports last, col_label, statistic and digits", {
   x <- add_overall(tbl, last = TRUE, col_label = "**All**, N = {N}",
                    statistic = list(all_continuous() ~ "{mean}"), digits = list(age ~ 2))
   expect_equal(names(x$table_body)[6:8], c("stat_1", "stat_2", "stat_0"))
-  expect_equal(x$table_body$stat_0[1], "60.72")
-  expect_equal(x$table_body$stat_1[1], "59 (51, 66)")
+  expect_equal(x$table_body$stat_0[1], style_number(mean(trial$age, na.rm = TRUE), digits = 2)) # "60.72"
+  # the stratified cells keep their own statistic: Drug A's "59 (51, 66)"
+  age_a <- trial$age[trial$trt == "Drug A"]
+  expect_equal(
+    x$table_body$stat_1[1],
+    paste0(
+      style_number(median(age_a, na.rm = TRUE)), " (",
+      paste(style_number(quantile(age_a, c(0.25, 0.75), na.rm = TRUE, type = 2)), collapse = ", "), ")"
+    )
+  )
   expect_equal(x$table_styling$header$label[x$table_styling$header$column == "stat_0"], "**All**, N = 200")
   y <- add_overall(tbl, statistic = ~"{N_nonmiss}")
-  expect_equal(y$table_body$stat_0[1], "189")
+  expect_equal(y$table_body$stat_0[1], style_number(sum(!is.na(trial$age)))) # "189"
 })
 
 test_that("add_overall() re-uses custom statistics and the sorted levels", {
@@ -32,7 +64,7 @@ test_that("add_overall() re-uses custom statistics and the sorted levels", {
   x <- tbl_summary(trial, by = trt, include = c(age, grade), statistic = age ~ "{half}",
                    sort = grade ~ "frequency") |>
     add_overall()
-  expect_equal(x$table_body$stat_0[1], "30")
+  expect_equal(x$table_body$stat_0[1], style_number(mean(trial$age, na.rm = TRUE) / 2)) # "30"
   expect_equal(x$table_body$label[x$table_body$variable == "grade" & x$table_body$row_type == "level"], c("II", "I", "III"))
 })
 
