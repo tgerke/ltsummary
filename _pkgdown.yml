@@ -41,6 +41,7 @@ reference:
   - tbl_summary
   - add_p
   - add_difference
+  - add_difference_row
   - add_ci
   - add_overall
   - add_n

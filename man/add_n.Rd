@@ -71,6 +71,7 @@ trial |>
 Other add statistics:
 \code{\link[=add_ci]{add_ci()}},
 \code{\link[=add_difference]{add_difference()}},
+\code{\link[=add_difference_row]{add_difference_row()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_p]{add_p()}},
 \code{\link{add_p_continuous}},

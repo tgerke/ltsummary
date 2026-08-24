@@ -26,3 +26,14 @@ Two rules of gtsummary's result handling are adopted: a failed test leaves every
 - `add_difference()` matches gtsummary cell for cell on `trial` for every built-in method; the parity block skips the smd cases without smd and the ANCOVA cases without broom.helpers.
 - `add_p(adj.vars =)` is no longer an error; categorical variables still have no default test with `adj.vars`, as upstream.
 - A future effect-size method needs effectsize installed as the parity oracle and a base-R noncentral t interval.
+
+## Addendum (2026-08-24): add_difference_row()
+
+`add_difference_row()` reuses this registry with `calling_fun = "add_difference"`, one pairwise `run_test()` per non-reference level on the two levels' subset with the reference level first, which yields the reference-minus-compared sign for every method (ancova reverses the levels itself, so its coefficient comes out the same way). Facts established by running gtsummary 2.5.1 and mirrored here:
+
+- Each element of `statistic` becomes one `row_type = "difference_row"` row with `variable = paste0(v, "-row_difference")`, inserted after the variable's last row; a repeated call therefore inserts its rows above the previous batch. `header` adds an unindented label row with no `test_name`.
+- Row labels per method: t.test and paired.t.test "Mean Difference" / "t Statistic" / "Degrees of Freedom"; wilcox.test "Median of the Difference" and, as cardx labels it, "X-squared Statistic"; prop.test "Rate Difference" / "X-squared Statistic" / "Degrees of Freedom"; ancova "Coefficient" / "Standard Error" with a bare "statistic"; smd "Standardized Mean Difference" / "Standard Error". `conf.low`/`conf.high`/`p.value` are uniform, the exact template `"{conf.low}, {conf.high}"` becomes "95% CI" at the requested level, and a custom test gets the bare statistic names.
+- `estimate_fun` formats every statistic except the p-value, so a prop.test chi-squared statistic renders as a percentage upstream too.
+- `test_name` is updated only on the included variables' rows; earlier difference rows keep theirs. A failed test still adds its row with the literal text "NA". No footnote is added. `add_overall()` after the call fails on the body-match guard, as upstream.
+
+Two upstream bugs are fixed, not mirrored: a `statistic` template naming a statistic the method does not return raises a clean error naming both (upstream leaks an internal glue error), and a numeric `reference` on a numeric `by` is accepted through `as.character()` (upstream crashes in a coercion even though `"0"` works). The percent warning uses the corrected wording of the `add_difference()` warning above.

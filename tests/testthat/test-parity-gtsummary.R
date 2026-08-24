@@ -518,6 +518,57 @@ test_that("add_difference() matches gtsummary", {
   )
 })
 
+test_that("add_difference_row() matches gtsummary", {
+  g_row <- function(...) suppressMessages(gtsummary::add_difference_row(...))
+  l_row <- function(...) suppressMessages(add_difference_row(...))
+  expect_row_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    expect_equal(
+      as.data.frame(lt_tbl$table_body[c("variable", "row_type", "label", "test_name")]),
+      as.data.frame(gt_tbl$table_body[c("variable", "row_type", "label", "test_name")]),
+      ignore_attr = TRUE
+    )
+  }
+  expect_row_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> l_row(reference = "Drug A"),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> g_row(reference = "Drug A")
+  )
+  expect_row_parity(
+    l_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> l_row(reference = "Drug B"),
+    g_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> g_row(reference = "Drug B")
+  )
+  expect_row_parity(
+    l_summary(gtrial, by = grade, include = age, missing = "no") |>
+      l_row(reference = "I", statistic = everything() ~ c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"), header = "Difference vs. Grade I"),
+    g_summary(gtrial, by = grade, include = age, missing = "no") |>
+      g_row(reference = "I", statistic = gtsummary::everything() ~ c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"), header = "Difference vs. Grade I")
+  )
+  expect_row_parity(
+    l_summary(gtrial, by = trt, include = age, missing = "no") |>
+      l_row(reference = "Drug A", test = ~"wilcox.test", conf.level = 0.9, statistic = ~ c("{estimate}", "{conf.low}, {conf.high}", "{statistic}")),
+    g_summary(gtrial, by = trt, include = age, missing = "no") |>
+      g_row(reference = "Drug A", test = ~"wilcox.test", conf.level = 0.9, statistic = ~ c("{estimate}", "{conf.low}, {conf.high}", "{statistic}"))
+  )
+  expect_row_parity(
+    l_summary(gtrial, by = trt, include = age, missing = "no") |>
+      l_row(reference = "Drug A", estimate_fun = ~ label_style_number(digits = 2), pvalue_fun = label_style_pvalue(digits = 3), statistic = ~ c("{estimate}", "{p.value}")),
+    g_summary(gtrial, by = trt, include = age, missing = "no") |>
+      g_row(reference = "Drug A", estimate_fun = ~ gtsummary::label_style_number(digits = 2), pvalue_fun = gtsummary::label_style_pvalue(digits = 3), statistic = ~ c("{estimate}", "{p.value}"))
+  )
+  skip_if_not_installed("smd")
+  expect_row_parity(
+    l_summary(gtrial, by = trt, include = c(age, response, grade)) |> l_row(reference = "Drug A"),
+    g_summary(gtrial, by = trt, include = c(age, response, grade)) |> g_row(reference = "Drug A")
+  )
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  expect_row_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |>
+      l_row(reference = "Drug A", adj.vars = "grade", statistic = ~ c("{estimate}", "{std.error}", "{p.value}")),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |>
+      g_row(reference = "Drug A", adj.vars = "grade", statistic = ~ c("{estimate}", "{std.error}", "{p.value}"))
+  )
+})
+
 test_that("add_ci() and add_stat() match gtsummary", {
   g_ci <- function(...) suppressMessages(gtsummary::add_ci(...))
   l_ci <- function(...) suppressMessages(add_ci(...))
