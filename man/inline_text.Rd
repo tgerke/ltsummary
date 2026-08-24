@@ -17,7 +17,7 @@ inline_text(
 }
 \arguments{
 \item{x}{(\code{ltsummary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}},
-\code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
+\code{\link[=tbl_continuous]{tbl_continuous()}}, \code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}. Combined tables (\code{\link[=tbl_stack]{tbl_stack()}}, \code{\link[=tbl_merge]{tbl_merge()}},
 \code{\link[=tbl_strata]{tbl_strata()}}, \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}) and tables built with
 \code{\link[=as_ltsummary]{as_ltsummary()}} are also accepted: the cell is addressed by \code{variable},
@@ -64,8 +64,9 @@ described below.}
 A string.
 }
 \description{
-Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_cross]{tbl_cross()}},
-\code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}} table for
+Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_continuous]{tbl_continuous()}},
+\code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}}
+table for
 inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
 \code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
 updates with the data. See the

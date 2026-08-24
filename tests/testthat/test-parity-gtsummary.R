@@ -935,3 +935,114 @@ test_that("tbl_strata_nested_stack() matches gtsummary", {
     row_header = "{strata} (n={n}, N={N}, p={p})", quiet = TRUE))
   expect_nested_parity(l_n3, g_n3)
 })
+
+test_that("tbl_continuous() matches gtsummary", {
+  l_cont <- function(...) suppressMessages(suppressWarnings(tbl_continuous(...)))
+  g_cont <- function(...) suppressMessages(suppressWarnings(gtsummary::tbl_continuous(...)))
+
+  expect_parity(l_cont(gtrial, variable = age, include = grade),
+                g_cont(gtrial, variable = age, include = grade))
+  expect_parity(l_cont(gtrial, variable = age, by = trt, include = c(grade, stage)),
+                g_cont(gtrial, variable = age, by = trt, include = c(grade, stage)))
+  expect_parity(l_cont(gtrial, variable = marker, by = trt, include = grade),
+                g_cont(gtrial, variable = marker, by = trt, include = grade))
+  expect_parity(l_cont(gtrial, variable = age, include = response),
+                g_cont(gtrial, variable = age, include = response))
+
+  expect_parity(
+    l_cont(gtrial, variable = age, by = trt, include = grade, statistic = ~"{mean} ({sd})", digits = ~1),
+    g_cont(gtrial, variable = age, by = trt, include = grade, statistic = ~"{mean} ({sd})", digits = ~1)
+  )
+  expect_parity(
+    l_cont(gtrial, variable = age, include = c(grade, response),
+           statistic = list(grade ~ "{median} | {N_obs} | {N_miss} | {p95}", response ~ "{mean} ({sd})"),
+           digits = list(grade = c(0, 0, 0, 1), response = c(2, 3)),
+           label = list(age = "Patient Age", grade = "G"), value = list(response = 1)),
+    g_cont(gtrial, variable = age, include = c(grade, response),
+           statistic = list(grade ~ "{median} | {N_obs} | {N_miss} | {p95}", response ~ "{mean} ({sd})"),
+           digits = list(grade = c(0, 0, 0, 1), response = c(2, 3)),
+           label = list(age = "Patient Age", grade = "G"), value = list(response = 1))
+  )
+
+  # header footnote: "<variable label>: <stat labels joined by '; '>"
+  lt_fn <- l_cont(gtrial, variable = age, by = trt, include = c(grade, stage),
+                  statistic = list(grade = "{mean} ({sd})", stage = "{median} ({p25}, {p75})"))
+  gt_fn <- g_cont(gtrial, variable = age, by = trt, include = c(grade, stage),
+                  statistic = list(grade = "{mean} ({sd})", stage = "{median} ({p25}, {p75})"))
+  expect_equal(lt_fn$table_styling$footnote_header$footnote,
+               gt_fn$table_styling$footnote_header$footnote)
+
+  expect_parity(
+    suppressMessages(add_overall(l_cont(gtrial, variable = age, by = trt, include = grade))),
+    suppressMessages(gtsummary::add_overall(g_cont(gtrial, variable = age, by = trt, include = grade)))
+  )
+  expect_parity(
+    add_overall(l_cont(gtrial, variable = age, by = trt, include = grade),
+                last = TRUE, statistic = ~"{mean}", digits = ~1),
+    gtsummary::add_overall(g_cont(gtrial, variable = age, by = trt, include = grade),
+                           last = TRUE, statistic = ~"{mean}", digits = ~1)
+  )
+
+  pvals <- function(tbl) {
+    b <- as.data.frame(tbl$table_body)
+    b$p.value[b$row_type == "label"]
+  }
+  last_footnote <- function(tbl) {
+    f <- tbl$table_styling$footnote_header$footnote
+    f[length(f)]
+  }
+  expect_p_parity <- function(lt_tbl, gt_tbl) {
+    expect_equal(pvals(lt_tbl), unname(pvals(gt_tbl)), tolerance = 1e-12)
+    expect_equal(last_footnote(lt_tbl), last_footnote(gt_tbl))
+    expect_parity(lt_tbl, gt_tbl)
+  }
+  # by present -> anova_2way for every include variable
+  expect_p_parity(
+    suppressMessages(add_p(l_cont(gtrial, variable = age, by = trt, include = c(grade, stage)))),
+    suppressMessages(gtsummary::add_p(g_cont(gtrial, variable = age, by = trt, include = c(grade, stage))))
+  )
+  # no by: kruskal.test (three levels), wilcox.test (two), and the NA-counted
+  # rule (response has values 0, 1 and NA -> three levels -> kruskal.test)
+  expect_p_parity(
+    suppressMessages(add_p(l_cont(gtrial, variable = age, include = grade))),
+    suppressMessages(gtsummary::add_p(g_cont(gtrial, variable = age, include = grade)))
+  )
+  expect_p_parity(
+    suppressMessages(add_p(l_cont(gtrial, variable = age, include = trt))),
+    suppressMessages(gtsummary::add_p(g_cont(gtrial, variable = age, include = trt)))
+  )
+  expect_p_parity(
+    suppressMessages(add_p(l_cont(gtrial, variable = age, include = response))),
+    suppressMessages(gtsummary::add_p(g_cont(gtrial, variable = age, include = response)))
+  )
+  expect_p_parity(
+    add_p(l_cont(gtrial, variable = age, include = trt), test = ~"t.test",
+          test.args = all_tests("t.test") ~ list(var.equal = TRUE)),
+    gtsummary::add_p(g_cont(gtrial, variable = age, include = trt), test = ~"t.test",
+                     test.args = gtsummary::all_tests("t.test") ~ list(var.equal = TRUE))
+  )
+  # custom functions receive the include variable as `variable` and the
+  # summarized variable as `continuous_variable`, in both packages
+  my_cont_test <- function(data, variable, by, continuous_variable, ...) {
+    res <- stats::kruskal.test(data[[continuous_variable]], as.factor(data[[variable]]))
+    data.frame(p.value = res$p.value, method = "My Kruskal")
+  }
+  expect_p_parity(
+    add_p(l_cont(gtrial, variable = age, include = grade), test = ~my_cont_test),
+    gtsummary::add_p(g_cont(gtrial, variable = age, include = grade), test = ~my_cont_test)
+  )
+
+  lt_it <- suppressMessages(add_p(l_cont(gtrial, variable = age, by = trt, include = grade)))
+  gt_it <- suppressMessages(gtsummary::add_p(g_cont(gtrial, variable = age, by = trt, include = grade)))
+  cases <- list(
+    list(variable = "grade", level = "I", column = "Drug A"),
+    list(variable = "grade", level = "I", column = "Drug B", pattern = "{median} ({p25}, {p75})"),
+    list(variable = "grade", column = "p.value")
+  )
+  for (args in cases) {
+    expect_equal(
+      as.character(do.call(inline_text, c(list(lt_it), args))),
+      as.character(do.call(gtsummary::inline_text, c(list(gt_it), args)))
+    )
+  }
+})

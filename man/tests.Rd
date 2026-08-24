@@ -55,6 +55,19 @@ forms (effectsize), \code{"emmeans"} (emmeans), \code{"lme4"} and \code{"ancova_
 (lme4).
 }
 
+\section{\code{tbl_continuous() |> add_p()}}{
+\tabular{llll}{
+   \strong{alias} \tab \strong{description} \tab \strong{pseudo-code} \tab \strong{details} \cr
+   \code{"anova_2way"} \tab Two-way ANOVA \tab \code{lm(continuous_variable ~ variable + by, data = data)}, the omnibus F-test \tab Both predictors as factors, the include variable first. The default when the table has a \code{by} variable. \cr
+   \code{"t.test"}, \code{"oneway.test"}, \code{"kruskal.test"}, \code{"wilcox.test"}, \code{"ancova"} \tab The \code{tbl_summary()} tests with the roles swapped \tab as above, with \code{variable = continuous_variable} and \code{by = variable} \tab Cannot be used when the table has a \code{by} variable; the p-value is left missing. \cr
+}
+
+
+A custom function receives the include variable as \verb{variable =}, the \code{by}
+variable as \verb{by =} and the summarized variable as \verb{continuous_variable =}.
+Not available in ltsummary: \code{"aov"}, \code{"lme4"} and \code{"ancova_lme4"}.
+}
+
 \section{\code{tbl_survfit() |> add_p()}}{
 \tabular{lll}{
    \strong{alias} \tab \strong{description} \tab \strong{pseudo-code} \cr
@@ -111,6 +124,7 @@ added in the future.\tabular{ll}{
    \verb{conf.level=} \tab Confidence level, \code{0.95} in \code{add_p()} and \code{add_difference(conf.level =)} \cr
    \verb{tbl=} \tab The \code{tbl_summary} object \cr
    \verb{adj.vars=} \tab Character vector, the \code{adj.vars} variable names, or \code{NULL} \cr
+   \verb{continuous_variable=} \tab String, the summarized variable of a \code{tbl_continuous()} table, or \code{NULL} \cr
 }
 
 
@@ -163,6 +177,7 @@ Other add statistics:
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_p]{add_p()}},
+\code{\link{add_p_continuous}},
 \code{\link[=add_q]{add_q()}},
 \code{\link[=add_stat]{add_stat()}},
 \code{\link[=add_stat_label]{add_stat_label()}}

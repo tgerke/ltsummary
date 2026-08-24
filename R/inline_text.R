@@ -1,7 +1,8 @@
 #' Report statistics from tables inline
 #'
-#' Extracts and returns statistics from a [tbl_summary()], [tbl_cross()],
-#' [tbl_survfit()], [tbl_regression()] or [tbl_uvregression()] table for
+#' Extracts and returns statistics from a [tbl_summary()], [tbl_continuous()],
+#' [tbl_cross()], [tbl_survfit()], [tbl_regression()] or [tbl_uvregression()]
+#' table for
 #' inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
 #' `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
 #' updates with the data. See the
@@ -9,7 +10,7 @@
 #' for detailed examples.
 #'
 #' @param x (`ltsummary`)\cr A table created with [tbl_summary()],
-#'   [tbl_cross()], [tbl_survfit()], [tbl_regression()] or
+#'   [tbl_continuous()], [tbl_cross()], [tbl_survfit()], [tbl_regression()] or
 #'   [tbl_uvregression()]. Combined tables ([tbl_stack()], [tbl_merge()],
 #'   [tbl_strata()], [tbl_strata_nested_stack()]) and tables built with
 #'   [as_ltsummary()] are also accepted: the cell is addressed by `variable`,
@@ -245,14 +246,21 @@ lts_inline_text.tbl_summary <- function(x,
                                         pattern = NULL,
                                         pvalue_fun = label_style_pvalue(prepend_p = TRUE),
                                         ...) {
-  env <- parent.frame()
-  check_function(pvalue_fun)
-  check_string(pattern, allow_null = TRUE)
-  check_string(level, allow_null = TRUE)
   if (missing(variable)) {
     abort("The `variable` argument cannot be missing.")
   }
-  variable <- eval_select(substitute(variable), unique(x$table_body$variable), env = env,
+  inline_text_summary_nse(x, substitute(variable), substitute(column), level, pattern,
+                          pvalue_fun, env = parent.frame())
+}
+
+# Selector resolution shared with the tbl_continuous method: `variable_expr`
+# and `column_expr` are unevaluated expressions from the caller's frame.
+inline_text_summary_nse <- function(x, variable_expr, column_expr, level, pattern,
+                                    pvalue_fun, env) {
+  check_function(pvalue_fun)
+  check_string(pattern, allow_null = TRUE)
+  check_string(level, allow_null = TRUE)
+  variable <- eval_select(variable_expr, unique(x$table_body$variable), env = env,
                           meta = table_meta(x), arg = "variable")
   if (length(variable) != 1L) {
     abort("The `variable` argument must select a single variable.")
@@ -262,7 +270,7 @@ lts_inline_text.tbl_summary <- function(x,
   by_levels <- if (!is.null(x$df_by) && !is.null(x$inputs$by)) {
     stats::setNames(x$df_by$by_col, x$df_by$by_chr)
   }
-  column <- eval_select(substitute(column), c(names(x$table_body), names(by_levels)), env = env,
+  column <- eval_select(column_expr, c(names(x$table_body), names(by_levels)), env = env,
                         arg = "column")
   if (length(column) > 1L) {
     abort("The `column` argument must select a single column.")

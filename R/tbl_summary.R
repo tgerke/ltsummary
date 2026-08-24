@@ -440,8 +440,10 @@ build_summary_body <- function(include, type, label, statistic, missing, missing
 }
 
 # Header labels, indentation, footnotes and header statistics for a freshly
-# built summary table.
-add_summary_styling <- function(x, statistic, type, df_by, by) {
+# built summary table. `footnote_prefix` prepends "<prefix>: " to the
+# statistic footnote, as tbl_continuous() labels whose variable is summarized
+# (observed in gtsummary 2.5.1: "Age: Median (Q1, Q3)").
+add_summary_styling <- function(x, statistic, type, df_by, by, footnote_prefix = NULL) {
   stat_cols <- df_by$by_col
   x <- .modify_table_styling(
     x, "label", label = paste0("**", translate_string("Characteristic"), "**"), hide = FALSE
@@ -451,6 +453,9 @@ add_summary_styling <- function(x, statistic, type, df_by, by) {
   )
   x <- .modify_table_styling(x, stat_cols, hide = FALSE)
   footnote <- construct_summary_footnote(statistic, type)
+  if (!is.null(footnote) && !is.null(footnote_prefix)) {
+    footnote <- paste0(footnote_prefix, ": ", footnote)
+  }
   if (!is.null(footnote)) {
     x <- .modify_table_styling(x, stat_cols, footnote = footnote)
   }

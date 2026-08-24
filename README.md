@@ -107,14 +107,16 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.4 covers descriptive, cross, survival and regression tables,
-and the functions that combine them:
+The package covers descriptive, continuous, cross, survival and
+regression tables, and the functions that combine them:
 
 - `tbl_summary()` with the `by`, `label`, `statistic`, `digits`, `type`,
   `value`, `missing`, `missing_text`, `missing_stat`, `sort`, `percent`
   and `include` arguments;
 - `add_overall()`, `add_n()`, `add_p()`, `add_difference()`, `add_ci()`,
   `add_stat()` and `add_stat_label()`;
+- `tbl_continuous()` with its `add_p()`, `add_overall()` and
+  `inline_text()` methods;
 - `tbl_cross()` with its `add_p()` and `inline_text()` methods;
 - `tbl_survfit()` for `survfit` objects, lists of them, or a data frame,
   with `add_p()`, `add_n()` and `add_nevent()`;
@@ -132,8 +134,7 @@ and the functions that combine them:
 - the `style_*()` formatters and `inline_text()`;
 - `as_lt()` with print, knitr and data frame methods.
 
-`tbl_continuous()`, `add_difference_row()` and themes come in later
-releases; the [migration
+`add_difference_row()` and themes come in later releases; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists the order.
 

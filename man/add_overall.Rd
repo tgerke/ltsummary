@@ -14,8 +14,8 @@ add_overall(
 )
 }
 \arguments{
-\item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}} with a
-\code{by} variable.}
+\item{x}{(\code{tbl_summary}, \code{tbl_continuous})\cr A table created with
+\code{\link[=tbl_summary]{tbl_summary()}} or \code{\link[=tbl_continuous]{tbl_continuous()}} with a \code{by} variable.}
 
 \item{last}{(\verb{scalar logical})\cr Whether to display the overall column
 last in the table. Default is \code{FALSE}, which displays it first.}
@@ -40,9 +40,10 @@ column.
 }
 \description{
 Adds a column with overall summary statistics to a table created by
-\code{tbl_summary(by =)}, summarizing every observation regardless of its \code{by}
-level. The column uses the statistics and digits of the rest of the table
-unless \code{statistic} or \code{digits} say otherwise.
+\code{tbl_summary(by =)} or \code{tbl_continuous(by =)}, summarizing every
+observation regardless of its \code{by} level. The column uses the statistics
+and digits of the rest of the table unless \code{statistic} or \code{digits} say
+otherwise.
 }
 \examples{
 # Example 1 ----------------------------------
@@ -78,6 +79,7 @@ Other add statistics:
 \code{\link[=add_difference]{add_difference()}},
 \code{\link[=add_n]{add_n()}},
 \code{\link[=add_p]{add_p()}},
+\code{\link{add_p_continuous}},
 \code{\link[=add_q]{add_q()}},
 \code{\link[=add_stat]{add_stat()}},
 \code{\link[=add_stat_label]{add_stat_label()}},

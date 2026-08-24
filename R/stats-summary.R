@@ -403,11 +403,10 @@ bind_stat_rows <- function(rows) {
   )
 }
 
-# Compute every statistic needed for the table. Returns a list with
-#   stats: the long data frame
-#   df_by: one row per `by` level (or the single "Overall" column)
-compute_summary_stats <- function(data, by, include, type, value, statistic, digits,
-                                  percent, env) {
+# The `by` groups of a summary table: the table_body column, level and row
+# indices of each group, plus the df_by frame describing them. Shared with
+# compute_continuous_stats().
+summary_by_groups <- function(data, by) {
   if (is.null(by)) {
     groups <- list(list(column = "stat_0", level = NA_character_, idx = seq_len(nrow(data))))
     df_by <- data.frame(by = NA_character_, by_col = "stat_0", by_chr = NA_character_,
@@ -423,6 +422,17 @@ compute_summary_stats <- function(data, by, include, type, value, statistic, dig
                         by_chr = levels_chr, n = n_by, N = nrow(data), p = n_by / nrow(data),
                         stringsAsFactors = FALSE)
   }
+  list(groups = groups, df_by = df_by)
+}
+
+# Compute every statistic needed for the table. Returns a list with
+#   stats: the long data frame
+#   df_by: one row per `by` level (or the single "Overall" column)
+compute_summary_stats <- function(data, by, include, type, value, statistic, digits,
+                                  percent, env) {
+  gb <- summary_by_groups(data, by)
+  groups <- gb$groups
+  df_by <- gb$df_by
 
   rows <- list()
   add <- function(variable, variable_level, group_level, column, context, stat_name,

@@ -1,3 +1,9 @@
+# ltsummary (development version)
+
+* `tbl_continuous()` summarizes a continuous variable within the levels of one or more categorical variables, with the `variable`, `include`, `digits`, `by`, `statistic`, `label` and `value` arguments. The statistics describe the continuous variable, so the continuous statistic names of `tbl_summary()` apply, and the footnote opens with its label ("Age: Median (Q1, Q3)").
+* `add_p()` on a continuous summary table computes a two-way ANOVA (the omnibus F-test of `lm(variable ~ include + by)`, in base R) when the table has a `by` variable, and the swapped `tbl_summary()` defaults when it does not. `add_overall()` and `inline_text()` work as in gtsummary; `add_n()`, `add_stat_label()`, `add_ci()` and `add_difference()` have no `tbl_continuous` method there and none here. The `aov`, `lme4` and `ancova_lme4` tests are not mirrored. See [decisions/0014](https://github.com/tgerke/ltsummary/blob/main/decisions/0014-tbl-continuous.md).
+* Custom test functions receive a `continuous_variable` argument when called from a continuous summary table.
+
 # ltsummary 0.4.0
 
 The functions that combine tables, with the interface of gtsummary 2.5.1 and the computations in base R.

@@ -61,6 +61,7 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `tbl_summary()` | same |
 | `add_overall()`, `add_n()`, `add_p()`, `add_stat_label()`, `add_stat()` | same |
 | `add_difference()`, `add_ci()` | same, with the methods that can be computed in base R; see `?tests` and `?add_ci` |
+| `tbl_continuous()` and its `add_p()`, `add_overall()` and `inline_text()` methods | same, with the tests that can be computed in base R; see `?add_p_continuous` |
 | `tbl_cross()` and its `add_p()` and `inline_text()` methods | same |
 | `tbl_survfit()` and its `add_p()`, `add_n()`, `add_nevent()` and `inline_text()` methods | same, as one plain function for `survfit` objects, lists and data frames |
 | `modify_header()`, `modify_spanning_header()`, `remove_spanning_header()`, `show_header_names()` | same |
@@ -84,7 +85,7 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-Planned, in this order: `tbl_continuous()`, `add_difference_row()` and themes.
+Planned, in this order: `add_difference_row()` and themes.
 
 Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders, `add_vif()` (its variance inflation factors come from car), the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
 

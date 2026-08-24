@@ -48,6 +48,17 @@
 #' forms (effectsize), `"emmeans"` (emmeans), `"lme4"` and `"ancova_lme4"`
 #' (lme4).
 #'
+#' @section `tbl_continuous() |> add_p()`:
+#'
+#' | **alias** | **description** | **pseudo-code** | **details** |
+#' |---|---|---|---|
+#' | `"anova_2way"` | Two-way ANOVA | `lm(continuous_variable ~ variable + by, data = data)`, the omnibus F-test | Both predictors as factors, the include variable first. The default when the table has a `by` variable. |
+#' | `"t.test"`, `"oneway.test"`, `"kruskal.test"`, `"wilcox.test"`, `"ancova"` | The `tbl_summary()` tests with the roles swapped | as above, with `variable = continuous_variable` and `by = variable` | Cannot be used when the table has a `by` variable; the p-value is left missing. |
+#'
+#' A custom function receives the include variable as `variable =`, the `by`
+#' variable as `by =` and the summarized variable as `continuous_variable =`.
+#' Not available in ltsummary: `"aov"`, `"lme4"` and `"ancova_lme4"`.
+#'
 #' @section `tbl_survfit() |> add_p()`:
 #'
 #' | **alias** | **description** | **pseudo-code** |
@@ -106,6 +117,7 @@
 #' | `conf.level=` | Confidence level, `0.95` in `add_p()` and `add_difference(conf.level =)` |
 #' | `tbl=` | The `tbl_summary` object |
 #' | `adj.vars=` | Character vector, the `adj.vars` variable names, or `NULL` |
+#' | `continuous_variable=` | String, the summarized variable of a `tbl_continuous()` table, or `NULL` |
 #'
 #' Warnings and errors raised by a test are collected, reported once after all
 #' tests have run, and the p-value is left `NA`.
@@ -490,11 +502,13 @@ default_test <- function(data, variable, by, group, type, adj.vars = NULL, calli
 }
 
 # Run one test, collecting warnings and errors instead of failing.
+# `continuous_variable` is only set by `add_p()` on a tbl_continuous table.
 run_test <- function(fun, data, variable, by, group, type, value, test.args, conf.level, tbl,
-                     adj.vars = NULL) {
+                     adj.vars = NULL, continuous_variable = NULL) {
   args <- list(
     data = data, variable = variable, by = by, group = group, type = type, value = value,
-    test.args = test.args %||% list(), conf.level = conf.level, tbl = tbl, adj.vars = adj.vars
+    test.args = test.args %||% list(), conf.level = conf.level, tbl = tbl, adj.vars = adj.vars,
+    continuous_variable = continuous_variable
   )
   formals_fun <- names(formals(fun))
   if (!"..." %in% formals_fun) {

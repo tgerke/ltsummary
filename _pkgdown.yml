@@ -47,6 +47,10 @@ reference:
   - add_stat_label
   - add_stat
   - tests
+- title: Continuous variable summaries
+  contents:
+  - tbl_continuous
+  - add_p_continuous
 - title: Cross tables
   contents:
   - tbl_cross

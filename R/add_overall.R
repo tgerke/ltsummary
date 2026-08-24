@@ -1,12 +1,13 @@
 #' Add overall column
 #'
 #' Adds a column with overall summary statistics to a table created by
-#' `tbl_summary(by =)`, summarizing every observation regardless of its `by`
-#' level. The column uses the statistics and digits of the rest of the table
-#' unless `statistic` or `digits` say otherwise.
+#' `tbl_summary(by =)` or `tbl_continuous(by =)`, summarizing every
+#' observation regardless of its `by` level. The column uses the statistics
+#' and digits of the rest of the table unless `statistic` or `digits` say
+#' otherwise.
 #'
-#' @param x (`tbl_summary`)\cr A table created with [tbl_summary()] with a
-#'   `by` variable.
+#' @param x (`tbl_summary`, `tbl_continuous`)\cr A table created with
+#'   [tbl_summary()] or [tbl_continuous()] with a `by` variable.
 #' @param last (`scalar logical`)\cr Whether to display the overall column
 #'   last in the table. Default is `FALSE`, which displays it first.
 #' @param col_label (`string`)\cr The column header. Default is
@@ -97,7 +98,7 @@ add_overall_merge <- function(x, tbl_overall, last, col_label) {
       "Have variable labels changed since the original call to `tbl_summary()`?"
     )
   }
-  x$stats$add_overall <- tbl_overall$stats$tbl_summary
+  x$stats$add_overall <- tbl_overall$stats$tbl_summary %||% tbl_overall$stats$tbl_continuous
   x$table_body$stat_0 <- tbl_overall$table_body$stat_0
   x <- update_table_styling(x)
   for (element in names(x$table_styling)) {
