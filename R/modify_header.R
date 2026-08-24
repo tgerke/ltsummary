@@ -175,18 +175,20 @@ show_header_names <- function(x, show_hidden = FALSE) {
   df <- data.frame(
     `Column Name` = ifelse(header$hide, paste0(header$column, "\u2020"), header$column),
     Header = paste0("\"", gsub("\n", "\\n", header$label, fixed = TRUE), "\""),
-    `level*` = fmt_stat(header$modify_stat_level, as.character),
-    `N*` = fmt_stat(header$modify_stat_N, style_number),
-    `n*` = fmt_stat(header$modify_stat_n, style_number),
-    `p*` = fmt_stat(header$modify_stat_p, label_style_sigfig(digits = 3)),
-    `N_event*` = fmt_stat(header$modify_stat_N_event, style_number),
     check.names = FALSE, stringsAsFactors = FALSE
   )
-  for (col in intersect(c("modify_stat_time", "modify_stat_prob"), names(header))) {
-    df[[paste0(sub("^modify_stat_", "", col), "*")]] <- fmt_stat(header[[col]], as.character)
+  stats <- character()
+  for (col in grep("^modify_stat_", names(header), value = TRUE)) {
+    suffix <- sub("^modify_stat_", "", col)
+    fun <- switch(suffix,
+      N = , n = , N_event = style_number,
+      p = label_style_sigfig(digits = 3),
+      as.character
+    )
+    df[[paste0(suffix, "*")]] <- fmt_stat(header[[col]], fun)
+    stats <- c(stats, paste0(suffix, "*"))
   }
   # columns with no values at all are left out, e.g. N_event* for a summary table
-  stats <- c("level*", "N*", "n*", "p*", "N_event*", "time*", "prob*")
   df <- df[, !(names(df) %in% stats & vapply(df, function(v) all(v == ""), logical(1))), drop = FALSE]
   print(df, row.names = FALSE, right = FALSE)
   cat("\n* These values may be placed into headers with `modify_header()`, e.g. \"**{level}**, N = {n}\".\n")

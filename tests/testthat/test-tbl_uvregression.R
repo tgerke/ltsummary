@@ -18,6 +18,10 @@ test_that("tbl_uvregression(x =) fits one model per outcome", {
   )
   expect_equal(names(x$tbls), c("marker", "age"))
   expect_s3_class(x$tbls$age, "tbl_regression")
+  # built on the stacking core: a hidden id column leads the body
+  expect_equal(names(x$table_body)[1], "tbl_id1")
+  expect_equal(x$table_body$tbl_id1, 1:2)
+  expect_true(x$table_styling$header$hide[x$table_styling$header$column == "tbl_id1"])
   expect_equal(x$table_body$variable, c("marker", "age"))
   expect_true(all(is.na(x$table_body$var_type)))
   expect_equal(x$inputs$x, "trt")

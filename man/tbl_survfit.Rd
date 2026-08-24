@@ -175,6 +175,7 @@ Other survival tables:
 Other table builders:
 \code{\link[=tbl_cross]{tbl_cross()}},
 \code{\link[=tbl_regression]{tbl_regression()}},
+\code{\link[=tbl_stack]{tbl_stack()}},
 \code{\link[=tbl_summary]{tbl_summary()}},
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }

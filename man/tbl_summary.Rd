@@ -215,6 +215,7 @@ appearance.
 Other table builders:
 \code{\link[=tbl_cross]{tbl_cross()}},
 \code{\link[=tbl_regression]{tbl_regression()}},
+\code{\link[=tbl_stack]{tbl_stack()}},
 \code{\link[=tbl_survfit]{tbl_survfit()}},
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }

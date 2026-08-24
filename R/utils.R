@@ -26,3 +26,40 @@ abort <- function(...) {
 inform <- function(...) {
   message(paste0(...))
 }
+
+# rbind data frames whose columns may differ: the result has the union of the
+# columns in first-seen order, with missing cells NA (empty lists for list
+# columns such as `rows` and `fmt_fun`).
+bind_rows_lite <- function(dfs) {
+  dfs <- dfs[!vapply(dfs, is.null, logical(1))]
+  if (!length(dfs)) {
+    return(NULL)
+  }
+  columns <- unique(unlist(lapply(dfs, names)))
+  list_col <- vapply(columns, function(col) {
+    any(vapply(dfs, function(d) col %in% names(d) && is.list(d[[col]]), logical(1)))
+  }, logical(1))
+  dfs <- lapply(dfs, function(d) {
+    for (col in setdiff(columns, names(d))) {
+      d[[col]] <- if (list_col[[col]]) I(vector("list", nrow(d))) else NA
+    }
+    d[columns]
+  })
+  out <- do.call(rbind, c(dfs, list(make.row.names = FALSE)))
+  rownames(out) <- NULL
+  out
+}
+
+# "a"; "a" and "b"; "a", "b", and "c" -- with each element double-quoted, as
+# cli renders lists of column names.
+quote_and <- function(x) {
+  x <- encodeString(x, quote = "\"")
+  n <- length(x)
+  if (n == 1L) {
+    return(x)
+  }
+  if (n == 2L) {
+    return(paste(x, collapse = " and "))
+  }
+  paste0(paste(x[-n], collapse = ", "), ", and ", x[n])
+}

@@ -177,8 +177,11 @@ cols_to_show <- function(x) {
   header$column[!header$hide]
 }
 
+# The group column of a stacked table renders as separator rows, not as a
+# body column, so the label column keeps its role as the first column
+# (bold_labels(), indentation).
 first_unhidden_column <- function(x) {
-  cols_to_show(x)[1]
+  setdiff(cols_to_show(x), "groupname_col")[1]
 }
 
 # Variable metadata used to resolve the all_*() selectors against a table.

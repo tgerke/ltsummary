@@ -29,6 +29,11 @@ test_that("new_ltsummary() hides everything but the label column", {
   expect_equal(first_unhidden_column(x), "label")
 })
 
+test_that("first_unhidden_column() skips the group column of a stacked table", {
+  x <- as_ltsummary(data.frame(groupname_col = "A", label = "Age", stat_0 = "1"))
+  expect_equal(first_unhidden_column(x), "label")
+})
+
 test_that("update_table_styling() follows table_body changes", {
   x <- new_ltsummary(body)
   x <- .modify_table_styling(x, "estimate", hide = FALSE, footnote = "note")

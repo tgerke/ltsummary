@@ -68,6 +68,9 @@ reference:
   - add_glance_table
   - glance_fun_s3
   - global_pvalue_fun
+- title: Merge, stack, or stratify tables
+  contents:
+  - tbl_stack
 - title: Inline reporting
   contents:
   - inline_text

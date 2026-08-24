@@ -55,9 +55,20 @@ as_lt <- function(x, include = everything(), return_calls = FALSE, css = NULL, .
   check_scalar_logical(return_calls)
   check_character(css, allow_null = TRUE)
   styling <- finalize_styling(x)
+  # a visible group column becomes lt separator rows, not a body column
+  groups <- NULL
+  if ("groupname_col" %in% styling$header$column) {
+    groups <- as.character(x$table_body$groupname_col)
+    styling$header <- styling$header[styling$header$column != "groupname_col", , drop = FALSE]
+    for (element in c("spanning_header", "footnote_header", "footnote_body",
+                      "footnote_spanning_header", "text_format", "indent")) {
+      el <- styling[[element]]
+      styling[[element]] <- el[el$column != "groupname_col", , drop = FALSE]
+    }
+  }
   body <- flatten_table_body(x, styling, markdown_format = FALSE, indent = TRUE)
   body <- body[, styling$header$column, drop = FALSE]
-  calls <- table_styling_to_lt_calls(body, styling, css)
+  calls <- table_styling_to_lt_calls(body, styling, css, groups)
   include <- eval_select(substitute(include), names(calls), env = parent.frame(), arg = "include")
   include <- union("lt", include)
   calls <- calls[names(calls) %in% include]
@@ -81,7 +92,7 @@ lt_call <- function(fn, ...) {
   as.call(c(list(call("::", quote(lt), as.name(fn)), quote(tbl)), list(...)))
 }
 
-table_styling_to_lt_calls <- function(body, styling, css = NULL) {
+table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) {
   calls <- list()
   header <- styling$header
   columns <- header$column
@@ -103,6 +114,17 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL) {
   calls[["lt_align"]] <- lapply(unique(header$align), function(al) {
     lt_call("lt_align", columns = columns[header$align == al], align = al)
   })
+
+  # one manual row group per label, in first appearance order; labels are
+  # rendered verbatim (lt escapes them), as gt does for its row groups
+  if (!is.null(groups)) {
+    labels <- unique(groups[!is.na(groups)])
+    args <- lapply(labels, function(g) which(groups == g))
+    names(args) <- labels
+    calls[["lt_group"]] <- as.call(c(
+      list(call("::", quote(lt), quote(lt_group)), quote(tbl)), args
+    ))
+  }
 
   # lt 0.3 renders one row of spanners, so only the lowest level is emitted;
   # higher levels stay in table_styling for when lt stacks them
@@ -283,7 +305,7 @@ flatten_table_body <- function(x, styling = finalize_styling(x), markdown_format
   }
   if (indent) {
     ind <- styling$indent
-    first_col <- styling$header$column[1]
+    first_col <- setdiff(styling$header$column, "groupname_col")[1]
     for (i in seq_len(nrow(ind))) {
       col <- ind$column[i]
       if (identical(col, first_col)) next
@@ -336,6 +358,10 @@ as.data.frame.ltsummary <- function(x, row.names = NULL, optional = FALSE, ...,
   styling <- finalize_styling(x)
   body <- flatten_table_body(x, styling, markdown_format = TRUE, indent = FALSE, fmt_missing = fmt_missing)
   body <- body[, styling$header$column, drop = FALSE]
+  # a group label is shown on the first row of its group, as in a rendered table
+  if ("groupname_col" %in% names(body)) {
+    body$groupname_col[duplicated(body$groupname_col)] <- NA
+  }
   if (col_labels) {
     names(body) <- styling$header$label
   }

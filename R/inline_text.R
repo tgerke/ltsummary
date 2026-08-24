@@ -155,6 +155,46 @@ lts_inline_text.tbl_regression <- function(x,
 #' @noRd
 lts_inline_text.tbl_uvregression <- lts_inline_text.tbl_regression
 
+# Fallback for tables without a method of their own: stacked and merged
+# tables, and tables built with as_ltsummary(). The cell is addressed by
+# `column` (a table_body column), or a `pattern` is glued over the row.
+#' @exportS3Method
+#' @noRd
+lts_inline_text.ltsummary <- function(x,
+                                      variable,
+                                      column = NULL,
+                                      level = NULL,
+                                      pattern = NULL,
+                                      ...) {
+  env <- parent.frame()
+  check_string(pattern, allow_null = TRUE)
+  check_string(level, allow_null = TRUE)
+  if (missing(variable)) {
+    abort("The `variable` argument cannot be missing.")
+  }
+  variable <- eval_select(substitute(variable), unique(stats::na.omit(x$table_body$variable)),
+                          env = env, meta = table_meta(x), arg = "variable")
+  if (length(variable) != 1L) {
+    abort("The `variable` argument must select a single variable.")
+  }
+  column <- eval_select(substitute(column), names(x$table_body), env = env, arg = "column")
+  if (length(column) > 1L) {
+    abort("The `column` argument must select a single column.")
+  }
+  if (!length(column)) {
+    column <- intersect("stat_0", names(x$table_body))
+  }
+  if (!length(column) && is.null(pattern)) {
+    abort("Arguments `column` and `pattern` cannot both be empty.")
+  }
+  df <- select_inline_row(x, variable, level)
+  if (!is.null(pattern)) {
+    check_pattern_columns(pattern, as.list(df))
+    return(glue_lite(pattern, data = as.list(df)))
+  }
+  df[[column]]
+}
+
 # The formatted row of `variable` (its label row, or the row of `level`), with
 # merges, emphasis and hidden columns removed so every column is readable.
 select_inline_row <- function(x, variable, level) {
@@ -162,7 +202,7 @@ select_inline_row <- function(x, variable, level) {
   x$table_styling$text_format <- x$table_styling$text_format[0, , drop = FALSE]
   x$table_styling$header$hide <- FALSE
   df <- as.data.frame(x, col_labels = FALSE)
-  df <- df[df$variable == variable, , drop = FALSE]
+  df <- df[df$variable %in% variable, , drop = FALSE]
   if (sum(df$row_type == "label") > 1L) {
     inform(
       "Variable \"", variable, "\" is not unique in the table, so the cell you wish to ",

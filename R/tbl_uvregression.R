@@ -161,15 +161,13 @@ tbl_uvregression <- function(data,
   })
   names(tbls) <- include
 
-  res <- stack_tables(tbls, class = "tbl_uvregression")
+  res <- stack_tables(tbls, quiet = TRUE, tbl_ids = include, class = "tbl_uvregression")
   if (!is.null(x)) {
     res <- .modify_table_styling(res, "label", label = paste0("**", translate_string("Outcome"), "**"))
   }
   for (col in grep("^modify_stat_", names(res$table_styling$header), value = TRUE)) {
     res$table_styling$header[[col]] <- NA
   }
-  res$N <- NULL
-  res$N_event <- NULL
   if (!hide_n) {
     res <- add_n(res, location = "label")
   }
@@ -225,28 +223,4 @@ check_uvregression_formula <- function(formula) {
     )
   }
   invisible(formula)
-}
-
-# Stack the bodies of several tables: the columns are the union, the
-# styling comes from the first table, and the tables are kept in `tbls`.
-# tbl_stack() (v0.4) will be built on this.
-stack_tables <- function(tbls, class) {
-  columns <- unique(unlist(lapply(tbls, function(t) names(t$table_body))))
-  bodies <- lapply(tbls, function(t) {
-    body <- t$table_body
-    for (col in setdiff(columns, names(body))) body[[col]] <- NA
-    body[columns]
-  })
-  body <- do.call(rbind, c(bodies, list(make.row.names = FALSE)))
-  rownames(body) <- NULL
-  first <- tbls[[1]]
-  res <- first
-  res$table_body <- body
-  res <- update_table_styling(res)
-  res$tbls <- tbls
-  res$stats <- NULL
-  res$inputs <- NULL
-  res$call_list <- NULL
-  class(res) <- unique(c(class, "ltsummary"))
-  res
 }

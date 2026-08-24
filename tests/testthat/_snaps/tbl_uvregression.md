@@ -3,12 +3,12 @@
     Code
       snap_body(x)
     Output
-       variable var_label            var_type reference_row row_type header_row N_obs N   coefficients_type coefficients_label label                stat_n term      var_class var_nlevels contrasts      
-       marker   Marker Level (ng/mL) <NA>     FALSE         label    NA         190   190 generic           Beta               Marker Level (ng/mL) 190    trtDrug B character 2           contr.treatment
-       age      Age                  <NA>     FALSE         label    NA         189   189 generic           Beta               Age                  189    trtDrug B character 2           contr.treatment
-       contrasts_type n_obs estimate std.error statistic conf.low conf.high p.value
-       treatment      98    -0.1965  0.1242    -1.5820   -0.4416  0.04859   0.1154 
-       treatment      98     0.4380  2.0890     0.2097   -3.6830  4.55900   0.8341 
+       tbl_id1 variable var_label            var_type reference_row row_type header_row N_obs N   coefficients_type coefficients_label label                stat_n term      var_class var_nlevels
+       1       marker   Marker Level (ng/mL) <NA>     FALSE         label    NA         190   190 generic           Beta               Marker Level (ng/mL) 190    trtDrug B character 2          
+       2       age      Age                  <NA>     FALSE         label    NA         189   189 generic           Beta               Age                  189    trtDrug B character 2          
+       contrasts       contrasts_type n_obs estimate std.error statistic conf.low conf.high p.value
+       contr.treatment treatment      98    -0.1965  0.1242    -1.5820   -0.4416  0.04859   0.1154 
+       contr.treatment treatment      98     0.4380  2.0890     0.2097   -3.6830  4.55900   0.8341 
 
 # tbl_uvregression() validates its input
 

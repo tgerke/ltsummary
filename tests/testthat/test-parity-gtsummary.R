@@ -673,3 +673,59 @@ test_that("regression tables match gtsummary", {
   expect_parity(add_global_p(tbl_regression(m_glm), keep = TRUE), gtsummary::add_global_p(gtsummary::tbl_regression(m_glm), keep = TRUE))
   expect_parity(add_global_p(uv_cases[[1]][[1]]), gtsummary::add_global_p(uv_cases[[1]][[2]]))
 })
+
+test_that("tbl_stack() matches gtsummary", {
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  expect_stack_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    expect_equal(class(lt_tbl)[1], class(gt_tbl)[1])
+    expect_equal(names(lt_tbl$tbls), names(gt_tbl$tbls))
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+  }
+
+  # ?tbl_stack example 1: an unadjusted and an adjusted model
+  l_r1 <- glm(response ~ trt, gtrial, family = binomial) |>
+    tbl_regression(exponentiate = TRUE, label = list(trt ~ "Treatment (unadjusted)"))
+  g_r1 <- glm(response ~ trt, gtrial, family = binomial) |>
+    gtsummary::tbl_regression(exponentiate = TRUE, label = list(trt ~ "Treatment (unadjusted)"))
+  l_r2 <- glm(response ~ trt + grade + stage + marker, gtrial, family = binomial) |>
+    tbl_regression(include = "trt", exponentiate = TRUE, label = list(trt ~ "Treatment (adjusted)"))
+  g_r2 <- glm(response ~ trt + grade + stage + marker, gtrial, family = binomial) |>
+    gtsummary::tbl_regression(include = "trt", exponentiate = TRUE, label = list(trt ~ "Treatment (adjusted)"))
+  l_stack <- tbl_stack(list(l_r1, l_r2))
+  g_stack <- suppressMessages(gtsummary::tbl_stack(list(g_r1, g_r2)))
+  expect_stack_parity(l_stack, g_stack)
+  expect_equal(names(l_stack$table_body)[1], names(g_stack$table_body)[1])
+  expect_equal(l_stack$table_body$tbl_id1, g_stack$table_body$tbl_id1)
+  expect_equal(
+    as.character(suppressMessages(inline_text(l_stack, variable = trt, column = "estimate"))),
+    as.character(suppressMessages(gtsummary::inline_text(g_stack, variable = trt, column = estimate)))
+  )
+
+  # summary tables with group headers, ids and labels
+  l_s1 <- l_summary(gtrial, include = c(age, grade), by = trt)
+  g_s1 <- g_summary(gtrial, include = c(age, grade), by = trt)
+  args_cases <- list(
+    list(group_header = c("A", "B")),
+    list(group_header = c("A", "B"), tbl_ids = c("one", "two"), tbl_id_lbls = c("L1", "L2")),
+    list(attr_order = 2L),
+    list()
+  )
+  for (args in args_cases) {
+    l_st <- do.call(tbl_stack, c(list(list(l_s1, add_overall(l_s1))), args, list(quiet = TRUE)))
+    g_st <- do.call(gtsummary::tbl_stack, c(list(list(g_s1, gtsummary::add_overall(g_s1))), args, list(quiet = TRUE)))
+    expect_stack_parity(l_st, g_st)
+    expect_equal(
+      grep("^(groupname_col|tbl_id)", names(l_st$table_body), value = TRUE),
+      grep("^(groupname_col|tbl_id)", names(g_st$table_body), value = TRUE)
+    )
+  }
+
+  # stacking stacked tables nests the id columns
+  l_nest <- tbl_stack(list(tbl_stack(list(l_s1, l_s1), quiet = TRUE), l_s1), quiet = TRUE)
+  g_nest <- gtsummary::tbl_stack(list(gtsummary::tbl_stack(list(g_s1, g_s1), quiet = TRUE), g_s1), quiet = TRUE)
+  expect_stack_parity(l_nest, g_nest)
+  expect_equal(l_nest$table_body$tbl_id2, g_nest$table_body$tbl_id2)
+})
