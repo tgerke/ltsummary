@@ -77,6 +77,7 @@ Other stack, merge and stratify:
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
 
 Other table builders:
+[`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
 [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),

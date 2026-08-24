@@ -21,6 +21,13 @@
 - [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md) :
   Tests and methods available in add_p() and add_difference()
 
+## Continuous variable summaries
+
+- [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md)
+  : Summary table of a continuous variable
+- [`add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md)
+  : Add p-value to a continuous summary table
+
 ## Cross tables
 
 - [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
@@ -130,6 +137,22 @@
   Bold significant p-values
 - [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md)
   : Remove rows
+
+## Themes
+
+- [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  [`get_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  [`reset_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  [`check_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  [`with_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  : Set, get, and reset the ltsummary theme
+- [`theme_ltsummary_mean_sd()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  [`theme_ltsummary_continuous2()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  [`theme_ltsummary_eda()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  [`theme_ltsummary_compact()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  [`theme_ltsummary_journal()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  [`theme_ltsummary_language()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  : Theme constructors
 
 ## Style and format numeric vectors
 

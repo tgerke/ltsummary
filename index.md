@@ -104,8 +104,8 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.4 covers descriptive, cross, survival and regression tables,
-and the functions that combine them:
+The package covers descriptive, continuous, cross, survival and
+regression tables, and the functions that combine them:
 
 - [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
   with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
@@ -119,6 +119,13 @@ and the functions that combine them:
   [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
   and
   [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md);
+- [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md)
+  with its
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+  [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)
+  and
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  methods;
 - [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
   with its
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
@@ -162,13 +169,17 @@ and the functions that combine them:
   [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md);
 - the `style_*()` formatters and
   [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md);
+- themes:
+  [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  and the `theme_ltsummary_*()` constructors (compact, journal
+  conventions, mean and SD, exploratory statistics, and sixteen
+  languages);
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   with print, knitr and data frame methods.
 
-`tbl_continuous()`, `add_difference_row()` and themes come in later
-releases; the [migration
+`add_difference_row()` comes in a later release; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-lists the order.
+lists what is planned.
 
 ## Differences from gtsummary
 
@@ -186,10 +197,16 @@ Function names, arguments, defaults and output strings follow gtsummary
   forms (`c(age, grade)`, `-trt`, `starts_with("a")`,
   [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md))
   rather than tidyselect itself.
-- Themes are not implemented yet. A few defaults, such as the decimal
-  mark, can be set with options; the [tbl_summary()
+- The theme functions carry the ltsummary name: `set_gtsummary_theme()`
+  is
+  [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md),
+  `theme_gtsummary_compact()` is
+  [`theme_ltsummary_compact()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md),
+  and so on. The element names inside a theme are gtsummary’s, so a
+  theme list written for gtsummary carries over. A few defaults can also
+  be set with options; the [tbl_summary()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
-  lists them.
+  lists them, and a theme outranks them.
 
 ## Design notes
 

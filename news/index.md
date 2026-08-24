@@ -1,5 +1,71 @@
 # Changelog
 
+## ltsummary 0.5.0
+
+- Themes.
+  [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  activates a named list of theme elements that changes the package’s
+  defaults, with
+  [`get_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md),
+  [`reset_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md),
+  [`check_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  and the scoped
+  [`with_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md).
+  The element names are gtsummary’s (`"tbl_summary-arg:statistic"`,
+  `"pkgwide-str:language"`, …), so a theme list written for gtsummary
+  carries over; the functions carry the ltsummary name, the one
+  deliberate naming difference between the packages. An explicit
+  argument beats the theme, and the theme beats the `ltsummary.*`
+  options. See
+  [decisions/0015](https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md).
+
+- Theme constructors:
+  [`theme_ltsummary_compact()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  (smaller font and cell padding, through the new
+  `"as_lt-lst:table_style"` element),
+  [`theme_ltsummary_journal()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  (JAMA, NEJM, The Lancet and, in part, The Quarterly Journal of
+  Economics),
+  [`theme_ltsummary_language()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  (sixteen languages, with gtsummary 2.5.1’s translation table
+  embedded),
+  [`theme_ltsummary_continuous2()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md),
+  [`theme_ltsummary_mean_sd()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  and
+  [`theme_ltsummary_eda()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md).
+  [`theme_gtsummary_printer()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html)
+  is not mirrored.
+
+- [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md)
+  summarizes a continuous variable within the levels of one or more
+  categorical variables, with the `variable`, `include`, `digits`, `by`,
+  `statistic`, `label` and `value` arguments. The statistics describe
+  the continuous variable, so the continuous statistic names of
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+  apply, and the footnote opens with its label (“Age: Median (Q1, Q3)”).
+
+- [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) on
+  a continuous summary table computes a two-way ANOVA (the omnibus
+  F-test of `lm(variable ~ include + by)`, in base R) when the table has
+  a `by` variable, and the swapped
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+  defaults when it does not.
+  [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)
+  and
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  work as in gtsummary;
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
+  [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
+  [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md)
+  and
+  [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  have no `tbl_continuous` method there and none here. The `aov`, `lme4`
+  and `ancova_lme4` tests are not mirrored. See
+  [decisions/0014](https://github.com/tgerke/ltsummary/blob/main/decisions/0014-tbl-continuous.md).
+
+- Custom test functions receive a `continuous_variable` argument when
+  called from a continuous summary table.
+
 ## ltsummary 0.4.0
 
 The functions that combine tables, with the interface of gtsummary 2.5.1

@@ -53,6 +53,19 @@ Not available in ltsummary: `"cohens_d"`, `"hedges_g"` and their paired
 forms (effectsize), `"emmeans"` (emmeans), `"lme4"` and `"ancova_lme4"`
 (lme4).
 
+## `tbl_continuous() |> add_p()`
+
+|  |  |  |  |
+|----|----|----|----|
+| **alias** | **description** | **pseudo-code** | **details** |
+| `"anova_2way"` | Two-way ANOVA | `lm(continuous_variable ~ variable + by, data = data)`, the omnibus F-test | Both predictors as factors, the include variable first. The default when the table has a `by` variable. |
+| `"t.test"`, `"oneway.test"`, `"kruskal.test"`, `"wilcox.test"`, `"ancova"` | The [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md) tests with the roles swapped | as above, with `variable = continuous_variable` and `by = variable` | Cannot be used when the table has a `by` variable; the p-value is left missing. |
+
+A custom function receives the include variable as `variable =`, the
+`by` variable as `by =` and the summarized variable as
+`continuous_variable =`. Not available in ltsummary: `"aov"`, `"lme4"`
+and `"ancova_lme4"`.
+
 ## `tbl_survfit() |> add_p()`
 
 |  |  |  |
@@ -114,6 +127,7 @@ added in the future.
 | `conf.level=` | Confidence level, `0.95` in [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and `add_difference(conf.level =)` |
 | `tbl=` | The `tbl_summary` object |
 | `adj.vars=` | Character vector, the `adj.vars` variable names, or `NULL` |
+| `continuous_variable=` | String, the summarized variable of a [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md) table, or `NULL` |
 
 Warnings and errors raised by a test are collected, reported once after
 all tests have run, and the p-value is left `NA`.
@@ -130,6 +144,7 @@ Other add statistics:
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+[`add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md),
 [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
 [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md),
 [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md)

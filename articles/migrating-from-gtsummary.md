@@ -87,6 +87,7 @@ mirrored.
 | [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md) | same |
 | [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md), [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md), [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md) | same |
 | [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md), [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) | same, with the methods that can be computed in base R; see [`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md) and [`?add_ci`](https://tgerke.github.io/ltsummary/reference/add_ci.md) |
+| [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same, with the tests that can be computed in base R; see [`?add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md) |
 | [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same |
 | [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md), [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same, as one plain function for `survfit` objects, lists and data frames |
 | [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) | same |
@@ -111,7 +112,6 @@ mirrored.
 | [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
 Planned, in this order:
-[`tbl_continuous()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html),
 [`add_difference_row()`](https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html)
 and themes.
 
@@ -205,14 +205,32 @@ held in a variable, the `all_*()` selectors and
 [`last_col()`](https://tidyselect.r-lib.org/reference/everything.html).
 Boolean operators (`!`, `&`, `|`) are not supported.
 
-**Themes and languages.**
-[`set_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html)
-and `theme_gtsummary_*()` have no counterpart yet. A few defaults can be
-set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`,
-`ltsummary.cat_threshold`, `ltsummary.default_con_type`,
-`ltsummary.print_engine`); the [tbl_summary()
+**Themes and languages.** The theme functions exist with the ltsummary
+name, the one place a function name differs between the packages:
+
+| gtsummary | ltsummary |
+|----|----|
+| [`set_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html), [`get_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html), [`reset_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html), [`check_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html), [`with_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html) | [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md) and so on; the deprecated `quiet` argument is not mirrored |
+| [`theme_gtsummary_compact()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html), [`theme_gtsummary_journal()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html), [`theme_gtsummary_language()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html), [`theme_gtsummary_continuous2()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html), [`theme_gtsummary_mean_sd()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html), [`theme_gtsummary_eda()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html) | [`theme_ltsummary_compact()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md) and so on |
+| [`theme_gtsummary_printer()`](https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html) | not mirrored; use `options(ltsummary.print_engine =)` or the `pkgwide-str:print_engine` element |
+
+The element names inside a theme are gtsummary’s
+(`"tbl_summary-arg:statistic"`, `"pkgwide-str:language"`, …), so a theme
+list written for gtsummary passes to
+[`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+element by element; elements for functions ltsummary does not have (the
+survey family, the print-engine `addl_cmds`) are rejected by name, and
+`"as_lt-lst:table_style"` styles the rendered table in their place. See
+[decisions/0015](https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md)
+for the accepted list.
+
+A few defaults can also be set with options (`ltsummary.big.mark`,
+`ltsummary.decimal.mark`, `ltsummary.cat_threshold`,
+`ltsummary.default_con_type`, `ltsummary.print_engine`); the
+[tbl_summary()
 tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
-lists them.
+lists them. A theme outranks the options, and an argument passed
+explicitly outranks both.
 
 **Comparison methods.** The built-in tests come from the stats package,
 and two of gtsummary’s methods are re-implemented in base R: `ancova`

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,6 +151,8 @@ the median survival time?</a></p></li>
 reference group?</a></p></li>
 <li><p><a href="#tbl_strata">How do I stratify a summary table by a
 second variable?</a></p></li>
+<li><p><a href="#tbl_continuous">How do I summarize a continuous
+variable by two categorical variables?</a></p></li>
 </ol>
 <hr>
 </div>
@@ -2305,13 +2307,75 @@ headers instead.</p>
   ]
 }
 })</script><hr>
+<p><a id="tbl_continuous"></a></p>
+<p>Summarize a continuous variable by two categorical variables with
+<code><a href="../reference/tbl_continuous.html">tbl_continuous()</a></code>: one forms the rows, the other the
+columns, and each cell holds a statistic of the continuous variable.
+<code><a href="../reference/add_p.html">add_p()</a></code> compares it across the row variable with a two-way
+ANOVA.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_continuous.html">tbl_continuous</a></span><span class="op">(</span>variable <span class="op">=</span> <span class="va">age</span>, by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="va">grade</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Grade", "I", "II", "III"],
+    "stat_1": ["", "62 (54, 66)", "58 (50, 65)", "57 (51, 65)"],
+    "stat_2": ["", "64 (53, 72)", "61 (56, 71)", "59 (57, 70)"],
+    "p.value": ["0.2", "", "", ""]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "stat_1": ["<strong>Drug A</strong><br>N = 95"],
+        "stat_2": ["<strong>Drug B</strong><br>N = 105"],
+        "p.value": ["<strong>p-value</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_1", "stat_2", "p.value"],
+      "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [2, 3, 4],
+      "level": 1
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "footnotes": [
+    {
+      "text": ["Age: Median (Q1, Q3)"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["stat_1", "stat_2"]
+      }
+    },
+    {
+      "text": ["Two-way ANOVA"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["p.value"]
+      }
+    }
+  ]
+}
+})</script><hr>
 </div>
 <div class="section level2">
 <h2 id="not-yet-available">Not yet available<a class="anchor" aria-label="anchor" href="#not-yet-available"></a>
 </h2>
-<p>One gtsummary recipe still needs a function ltsummary does not have:
-a continuous variable summarized by two categorical variables, which
-needs <code>tbl_continuous()</code>. The <a href="migrating-from-gtsummary.html">migration article</a> lists what is
+<p><code>add_difference_row()</code> is not implemented yet. The <a href="migrating-from-gtsummary.html">migration article</a> lists what is
 planned and in what order.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

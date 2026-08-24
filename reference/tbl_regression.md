@@ -175,6 +175,7 @@ Other regression tables:
 [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
 
 Other table builders:
+[`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
 [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),

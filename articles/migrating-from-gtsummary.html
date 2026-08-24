@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1409,11 +1409,19 @@ mirrored.</p>
 </tr>
 <tr class="even">
 <td>
+<code><a href="../reference/tbl_continuous.html">tbl_continuous()</a></code> and its <code><a href="../reference/add_p.html">add_p()</a></code>,
+<code><a href="../reference/add_overall.html">add_overall()</a></code> and <code><a href="../reference/inline_text.html">inline_text()</a></code> methods</td>
+<td>same, with the tests that can be computed in base R; see
+<code><a href="../reference/add_p_continuous.html">?add_p_continuous</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td>
 <code><a href="../reference/tbl_cross.html">tbl_cross()</a></code> and its <code><a href="../reference/add_p.html">add_p()</a></code> and
 <code><a href="../reference/inline_text.html">inline_text()</a></code> methods</td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code> and its <code><a href="../reference/add_p.html">add_p()</a></code>,
 <code><a href="../reference/add_n.html">add_n()</a></code>, <code><a href="../reference/add_nevent.html">add_nevent()</a></code> and
@@ -1421,7 +1429,7 @@ mirrored.</p>
 <td>same, as one plain function for <code>survfit</code> objects, lists
 and data frames</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/modify_header.html">modify_header()</a></code>, <code><a href="../reference/modify_header.html">modify_spanning_header()</a></code>,
 <code><a href="../reference/modify_header.html">remove_spanning_header()</a></code>,
@@ -1429,7 +1437,7 @@ and data frames</td>
 </td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/modify_footnote_header.html">modify_footnote_header()</a></code>,
 <code><a href="../reference/modify_footnote_header.html">modify_footnote_body()</a></code>,
@@ -1437,7 +1445,7 @@ and data frames</td>
 <code>remove_footnote_*()</code> functions</td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/modify_abbreviation.html">modify_abbreviation()</a></code>,
 <code><a href="../reference/modify_abbreviation.html">remove_abbreviation()</a></code>
@@ -1446,14 +1454,14 @@ and data frames</td>
 <code>prefix</code>, <code>sep1</code>, <code>sep2</code> arguments
 (from gtsummary’s development version)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/modify_caption.html">modify_caption()</a></code>, <code><a href="../reference/modify_source_note.html">modify_source_note()</a></code>,
 <code><a href="../reference/modify_source_note.html">remove_source_note()</a></code>
 </td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/modify_column_hide.html">modify_column_hide()</a></code>,
 <code><a href="../reference/modify_column_hide.html">modify_column_unhide()</a></code>,
@@ -1464,7 +1472,7 @@ and data frames</td>
 </td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="../reference/bold_italicize_labels_levels.html">bold_levels()</a></code>,
 <code><a href="../reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="../reference/bold_italicize_labels_levels.html">italicize_levels()</a></code>,
@@ -1474,17 +1482,17 @@ and data frames</td>
 </td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/remove_row_type.html">remove_row_type()</a></code></td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="../reference/tbl_merge.html">tbl_merge()</a></code>
 </td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code>, <code><a href="../reference/tbl_strata.html">tbl_strata2()</a></code>,
 <code><a href="../reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code>
@@ -1492,7 +1500,7 @@ and data frames</td>
 <td>same, for data frames; the deprecated <code>.quiet</code> is not
 mirrored</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/tbl_regression.html">tbl_regression()</a></code>, <code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code>
 </td>
@@ -1501,7 +1509,7 @@ models; other classes through <code>tidy_fun</code> or
 <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/add_global_p.html">add_global_p()</a></code>, <code><a href="../reference/add_nevent.html">add_nevent()</a></code>,
 <code><a href="../reference/add_n.html">add_n()</a></code> on regression tables,
@@ -1510,21 +1518,21 @@ models; other classes through <code>tidy_fun</code> or
 </td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/add_q.html">add_q()</a></code>, <code><a href="../reference/sort_p.html">sort_p()</a></code>,
 <code><a href="../reference/sort_p.html">filter_p()</a></code>
 </td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/select_helpers.html">all_interaction()</a></code>, <code><a href="../reference/select_helpers.html">all_intercepts()</a></code>,
 <code><a href="../reference/select_helpers.html">all_contrasts()</a></code>
 </td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/style_number.html">style_number()</a></code>, <code><a href="../reference/style_percent.html">style_percent()</a></code>,
 <code><a href="../reference/style_pvalue.html">style_pvalue()</a></code>, <code><a href="../reference/style_sigfig.html">style_sigfig()</a></code>,
@@ -1532,7 +1540,7 @@ models; other classes through <code>tidy_fun</code> or
 factories</td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/select_helpers.html">all_continuous()</a></code>, <code><a href="../reference/select_helpers.html">all_continuous2()</a></code>,
 <code><a href="../reference/select_helpers.html">all_categorical()</a></code>, <code><a href="../reference/select_helpers.html">all_dichotomous()</a></code>,
@@ -1540,21 +1548,21 @@ factories</td>
 </td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/inline_text.html">inline_text()</a></code></td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html" class="external-link">as_gt()</a></code></td>
 <td><code><a href="../reference/as_lt.html">as_lt()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble()</a></code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>
 </td>
 <td><code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/modify_table_body.html">modify_table_body()</a></code>,
 <code><a href="../reference/modify_table_styling.html">modify_table_styling()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html" class="external-link">as_gtsummary()</a></code>
@@ -1563,7 +1571,7 @@ factories</td>
 <code><a href="../reference/as_ltsummary.html">as_ltsummary()</a></code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html" class="external-link">modify_footnote()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">modify_column_indent()</a></code>,
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">tbl_split()</a></code> (deprecated in gtsummary)</td>
@@ -1571,8 +1579,8 @@ factories</td>
 </tr>
 </tbody>
 </table>
-<p>Planned, in this order: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_continuous.html" class="external-link">tbl_continuous()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html" class="external-link">add_difference_row()</a></code> and themes.</p>
+<p>Planned, in this order: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html" class="external-link">add_difference_row()</a></code> and
+themes.</p>
 <p>Not planned: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code> and the survey functions,
 the ARD-based <code>tbl_ard_*()</code> builders, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html" class="external-link">add_vif()</a></code>
 (its variance inflation factors come from car), the comparison methods
@@ -1641,14 +1649,66 @@ selectors and <code><a href="https://tidyselect.r-lib.org/reference/everything.h
 <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">matches()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/where.html" class="external-link">where()</a></code> and
 <code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">last_col()</a></code>. Boolean operators (<code>!</code>,
 <code>&amp;</code>, <code>|</code>) are not supported.</p>
-<p><strong>Themes and languages.</strong>
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">set_gtsummary_theme()</a></code> and <code>theme_gtsummary_*()</code>
-have no counterpart yet. A few defaults can be set with options
+<p><strong>Themes and languages.</strong> The theme functions exist with
+the ltsummary name, the one place a function name differs between the
+packages:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>gtsummary</th>
+<th>ltsummary</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">set_gtsummary_theme()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">get_gtsummary_theme()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">reset_gtsummary_theme()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">check_gtsummary_theme()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">with_gtsummary_theme()</a></code>
+</td>
+<td>
+<code><a href="../reference/set_ltsummary_theme.html">set_ltsummary_theme()</a></code> and so on; the deprecated
+<code>quiet</code> argument is not mirrored</td>
+</tr>
+<tr class="even">
+<td>
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html" class="external-link">theme_gtsummary_compact()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html" class="external-link">theme_gtsummary_journal()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html" class="external-link">theme_gtsummary_language()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html" class="external-link">theme_gtsummary_continuous2()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html" class="external-link">theme_gtsummary_mean_sd()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html" class="external-link">theme_gtsummary_eda()</a></code>
+</td>
+<td>
+<code><a href="../reference/theme_ltsummary.html">theme_ltsummary_compact()</a></code> and so on</td>
+</tr>
+<tr class="odd">
+<td><code><a href="https://www.danieldsjoberg.com/gtsummary/reference/theme_gtsummary.html" class="external-link">theme_gtsummary_printer()</a></code></td>
+<td>not mirrored; use <code>options(ltsummary.print_engine =)</code> or
+the <code>pkgwide-str:print_engine</code> element</td>
+</tr>
+</tbody>
+</table>
+<p>The element names inside a theme are gtsummary’s
+(<code>"tbl_summary-arg:statistic"</code>,
+<code>"pkgwide-str:language"</code>, …), so a theme list written for
+gtsummary passes to <code><a href="../reference/set_ltsummary_theme.html">set_ltsummary_theme()</a></code> element by
+element; elements for functions ltsummary does not have (the survey
+family, the print-engine <code>addl_cmds</code>) are rejected by name,
+and <code>"as_lt-lst:table_style"</code> styles the rendered table in
+their place. See <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md" class="external-link">decisions/0015</a>
+for the accepted list.</p>
+<p>A few defaults can also be set with options
 (<code>ltsummary.big.mark</code>, <code>ltsummary.decimal.mark</code>,
 <code>ltsummary.cat_threshold</code>,
 <code>ltsummary.default_con_type</code>,
-<code>ltsummary.print_engine</code>); the <a href="tbl_summary.html#options">tbl_summary() tutorial</a> lists
-them.</p>
+<code>ltsummary.print_engine</code>); the <a href="tbl_summary.html#options">tbl_summary() tutorial</a> lists them. A
+theme outranks the options, and an argument passed explicitly outranks
+both.</p>
 <p><strong>Comparison methods.</strong> The built-in tests come from the
 stats package, and two of gtsummary’s methods are re-implemented in base
 R: <code>ancova</code> (an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> fit, so

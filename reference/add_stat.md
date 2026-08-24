@@ -59,6 +59,7 @@ Other add statistics:
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+[`add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md),
 [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
 [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
 [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md)

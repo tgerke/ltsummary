@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,12 +120,14 @@
 <div class="section level2">
 <h2 id="what-is-implemented">What is implemented<a class="anchor" aria-label="anchor" href="#what-is-implemented"></a>
 </h2>
-<p>Version 0.4 covers descriptive, cross, survival and regression tables, and the functions that combine them:</p>
+<p>The package covers descriptive, continuous, cross, survival and regression tables, and the functions that combine them:</p>
 <ul>
 <li>
 <code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>missing_text</code>, <code>missing_stat</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments;</li>
 <li>
 <code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code>, <code><a href="reference/add_difference.html">add_difference()</a></code>, <code><a href="reference/add_ci.html">add_ci()</a></code>, <code><a href="reference/add_stat.html">add_stat()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>;</li>
+<li>
+<code><a href="reference/tbl_continuous.html">tbl_continuous()</a></code> with its <code><a href="reference/add_p.html">add_p()</a></code>, <code><a href="reference/add_overall.html">add_overall()</a></code> and <code><a href="reference/inline_text.html">inline_text()</a></code> methods;</li>
 <li>
 <code><a href="reference/tbl_cross.html">tbl_cross()</a></code> with its <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/inline_text.html">inline_text()</a></code> methods;</li>
 <li>
@@ -140,10 +142,11 @@
 <li>
 <code><a href="reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">bold_levels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_levels()</a></code> and <code><a href="reference/bold_p.html">bold_p()</a></code>, and <code><a href="reference/remove_row_type.html">remove_row_type()</a></code>;</li>
 <li>the <code>style_*()</code> formatters and <code><a href="reference/inline_text.html">inline_text()</a></code>;</li>
+<li>themes: <code><a href="reference/set_ltsummary_theme.html">set_ltsummary_theme()</a></code> and the <code>theme_ltsummary_*()</code> constructors (compact, journal conventions, mean and SD, exploratory statistics, and sixteen languages);</li>
 <li>
 <code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</li>
 </ul>
-<p><code>tbl_continuous()</code>, <code>add_difference_row()</code> and themes come in later releases; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists the order.</p>
+<p><code>add_difference_row()</code> comes in a later release; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists what is planned.</p>
 </div>
 <div class="section level2">
 <h2 id="differences-from-gtsummary">Differences from gtsummary<a class="anchor" aria-label="anchor" href="#differences-from-gtsummary"></a>
@@ -154,7 +157,7 @@
 <code><a href="reference/as_lt.html">as_lt()</a></code> replaces <code>as_gt()</code>, and there are no converters for flextable, huxtable or kable.</li>
 <li>Header and footnote text supports a markdown subset (<code>**bold**</code>, <code>_italic_</code>, line breaks) instead of full markdown. Pass HTML with <code>text_interpret = "html"</code> for anything else.</li>
 <li>Column selection uses a base R implementation of the common tidyselect forms (<code>c(age, grade)</code>, <code>-trt</code>, <code>starts_with("a")</code>, <code><a href="reference/select_helpers.html">all_continuous()</a></code>) rather than tidyselect itself.</li>
-<li>Themes are not implemented yet. A few defaults, such as the decimal mark, can be set with options; the <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options">tbl_summary() tutorial</a> lists them.</li>
+<li>The theme functions carry the ltsummary name: <code>set_gtsummary_theme()</code> is <code><a href="reference/set_ltsummary_theme.html">set_ltsummary_theme()</a></code>, <code>theme_gtsummary_compact()</code> is <code><a href="reference/theme_ltsummary.html">theme_ltsummary_compact()</a></code>, and so on. The element names inside a theme are gtsummary’s, so a theme list written for gtsummary carries over. A few defaults can also be set with options; the <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options">tbl_summary() tutorial</a> lists them, and a theme outranks them.</li>
 </ul>
 </div>
 <div class="section level2">

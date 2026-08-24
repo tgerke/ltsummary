@@ -177,6 +177,7 @@ Other survival tables:
 [`tbl_survfit_errors`](https://tgerke.github.io/ltsummary/reference/tbl_survfit_errors.md)
 
 Other table builders:
+[`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
 [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),

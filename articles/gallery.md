@@ -90,6 +90,9 @@ Combining tables
 26. [How do I stratify a summary table by a second
     variable?](#tbl_strata)
 
+27. [How do I summarize a continuous variable by two categorical
+    variables?](#tbl_continuous)
+
 ------------------------------------------------------------------------
 
 ## Summary tables
@@ -584,10 +587,24 @@ trial |>
 
 ------------------------------------------------------------------------
 
+Summarize a continuous variable by two categorical variables with
+[`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md):
+one forms the rows, the other the columns, and each cell holds a
+statistic of the continuous variable.
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md)
+compares it across the row variable with a two-way ANOVA.
+
+``` r
+
+trial |>
+  tbl_continuous(variable = age, by = trt, include = grade) |>
+  add_p()
+```
+
+------------------------------------------------------------------------
+
 ## Not yet available
 
-One gtsummary recipe still needs a function ltsummary does not have: a
-continuous variable summarized by two categorical variables, which needs
-`tbl_continuous()`. The [migration
+`add_difference_row()` is not implemented yet. The [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md)
 lists what is planned and in what order.

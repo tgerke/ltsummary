@@ -2,6 +2,7 @@
 
 Extracts and returns statistics from a
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
+[`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
 [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
@@ -36,6 +37,7 @@ inline_text(
   (`ltsummary`)  
   A table created with
   [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
+  [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
   [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
   [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
   [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)

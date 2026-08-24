@@ -376,10 +376,23 @@ tbl_summary(df_scores)
 options(ltsummary.cat_threshold = NULL)
 ```
 
-gtsummary’s themes
-([`set_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html)
-and the journal and language themes) have no counterpart yet; they are
-on the roadmap.
+Themes cover the same ground more completely:
+[`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+with the `theme_ltsummary_*()` constructors changes the default
+statistics, tests, marks, rendering and language in one step, and a
+theme outranks the options above. See
+[`?set_ltsummary_theme`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md);
+the [migration
+article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md)
+maps each `theme_gtsummary_*()` function to its counterpart.
+
+``` r
+
+with_ltsummary_theme(
+  theme_ltsummary_journal("lancet", set_theme = FALSE),
+  tbl_summary(trial, include = c(marker, grade), missing = "no")
+)
+```
 
 ## What comes next
 

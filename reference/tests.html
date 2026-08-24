@@ -21,7 +21,7 @@ or a function itself; see the section on custom functions.'><!-- dependencies fr
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,6 +87,13 @@ forms (effectsize), <code>"emmeans"</code> (emmeans), <code>"lme4"</code> and <c
 (lme4).</p>
     </div>
     <div class="section level2">
+    <h2 id="tbl-continuous-gt-add-p-"><code>tbl_continuous() |&gt; add_p()</code><a class="anchor" aria-label="anchor" href="#tbl-continuous-gt-add-p-"></a></h2>
+
+<table class="table table"><tr><td><strong>alias</strong></td><td><strong>description</strong></td><td><strong>pseudo-code</strong></td><td><strong>details</strong></td></tr><tr><td><code>"anova_2way"</code></td><td>Two-way ANOVA</td><td><code>lm(continuous_variable ~ variable + by, data = data)</code>, the omnibus F-test</td><td>Both predictors as factors, the include variable first. The default when the table has a <code>by</code> variable.</td></tr><tr><td><code>"t.test"</code>, <code>"oneway.test"</code>, <code>"kruskal.test"</code>, <code>"wilcox.test"</code>, <code>"ancova"</code></td><td>The <code><a href="tbl_summary.html">tbl_summary()</a></code> tests with the roles swapped</td><td>as above, with <code>variable = continuous_variable</code> and <code>by = variable</code></td><td>Cannot be used when the table has a <code>by</code> variable; the p-value is left missing.</td></tr></table><p>A custom function receives the include variable as <code>variable =</code>, the <code>by</code>
+variable as <code>by =</code> and the summarized variable as <code>continuous_variable =</code>.
+Not available in ltsummary: <code>"aov"</code>, <code>"lme4"</code> and <code>"ancova_lme4"</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="tbl-survfit-gt-add-p-"><code>tbl_survfit() |&gt; add_p()</code><a class="anchor" aria-label="anchor" href="#tbl-survfit-gt-add-p-"></a></h2>
 
 <table class="table table"><tr><td><strong>alias</strong></td><td><strong>description</strong></td><td><strong>pseudo-code</strong></td></tr><tr><td><code>"logrank"</code></td><td>Log-rank test</td><td><code>survival::survdiff(Surv(.) ~ variable, data, rho = 0)</code></td></tr><tr><td><code>"petopeto_gehanwilcoxon"</code></td><td>Peto &amp; Peto modification of Gehan-Wilcoxon test</td><td><code>survival::survdiff(Surv(.) ~ variable, data, rho = 1)</code></td></tr><tr><td><code>"survdiff"</code></td><td>G-rho family test</td><td><code>survival::survdiff(Surv(.) ~ variable, data, ...)</code></td></tr><tr><td><code>"coxph_lrt"</code></td><td>Cox regression (LRT)</td><td><code>survival::coxph(Surv(.) ~ variable, data, ...)</code>, the likelihood ratio test of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code></td></tr><tr><td><code>"coxph_wald"</code></td><td>Cox regression (Wald)</td><td><code>survival::coxph(Surv(.) ~ variable, data, ...)</code>, the Wald test of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code></td></tr><tr><td><code>"coxph_score"</code></td><td>Cox regression (Score)</td><td><code>survival::coxph(Surv(.) ~ variable, data, ...)</code>, the score test of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code></td></tr></table></div>
@@ -121,7 +128,7 @@ between groups.</p>
 A function that accepts <code>...</code> receives all of them; otherwise only the
 arguments it declares are passed, so <code>function(data, variable, by)</code> is
 enough for most tests. Include <code>...</code> to stay compatible with arguments
-added in the future.</p><table class="table table"><tr><td><strong>argument</strong></td><td><strong>value</strong></td></tr><tr><td><code>data=</code></td><td>The data frame passed to <code><a href="tbl_summary.html">tbl_summary()</a></code>, without rows with a missing <code>by</code> value</td></tr><tr><td><code>variable=</code></td><td>String, the variable name</td></tr><tr><td><code>by=</code></td><td>String, the <code>by</code> variable name</td></tr><tr><td><code>group=</code></td><td>String, the <code>add_p(group =)</code> variable name, or <code>NULL</code></td></tr><tr><td><code>type=</code></td><td>String, the summary type of the variable</td></tr><tr><td><code>value=</code></td><td>The level shown for a dichotomous variable, or <code>NULL</code></td></tr><tr><td><code>test.args=</code></td><td>The list given for the variable in <code>add_p(test.args =)</code>, or an empty list</td></tr><tr><td><code>conf.level=</code></td><td>Confidence level, <code>0.95</code> in <code><a href="add_p.html">add_p()</a></code> and <code>add_difference(conf.level =)</code></td></tr><tr><td><code>tbl=</code></td><td>The <code>tbl_summary</code> object</td></tr><tr><td><code>adj.vars=</code></td><td>Character vector, the <code>adj.vars</code> variable names, or <code>NULL</code></td></tr></table><p>Warnings and errors raised by a test are collected, reported once after all
+added in the future.</p><table class="table table"><tr><td><strong>argument</strong></td><td><strong>value</strong></td></tr><tr><td><code>data=</code></td><td>The data frame passed to <code><a href="tbl_summary.html">tbl_summary()</a></code>, without rows with a missing <code>by</code> value</td></tr><tr><td><code>variable=</code></td><td>String, the variable name</td></tr><tr><td><code>by=</code></td><td>String, the <code>by</code> variable name</td></tr><tr><td><code>group=</code></td><td>String, the <code>add_p(group =)</code> variable name, or <code>NULL</code></td></tr><tr><td><code>type=</code></td><td>String, the summary type of the variable</td></tr><tr><td><code>value=</code></td><td>The level shown for a dichotomous variable, or <code>NULL</code></td></tr><tr><td><code>test.args=</code></td><td>The list given for the variable in <code>add_p(test.args =)</code>, or an empty list</td></tr><tr><td><code>conf.level=</code></td><td>Confidence level, <code>0.95</code> in <code><a href="add_p.html">add_p()</a></code> and <code>add_difference(conf.level =)</code></td></tr><tr><td><code>tbl=</code></td><td>The <code>tbl_summary</code> object</td></tr><tr><td><code>adj.vars=</code></td><td>Character vector, the <code>adj.vars</code> variable names, or <code>NULL</code></td></tr><tr><td><code>continuous_variable=</code></td><td>String, the summarized variable of a <code><a href="tbl_continuous.html">tbl_continuous()</a></code> table, or <code>NULL</code></td></tr></table><p>Warnings and errors raised by a test are collected, reported once after all
 tests have run, and the p-value is left <code>NA</code>.</p>
 </div>
 
@@ -135,6 +142,7 @@ tests have run, and the p-value is left <code>NA</code>.</p>
 <code><a href="add_n.html">add_n()</a></code>,
 <code><a href="add_overall.html">add_overall()</a></code>,
 <code><a href="add_p.html">add_p()</a></code>,
+<code><a href="add_p_continuous.html">add_p_continuous</a></code>,
 <code><a href="add_q.html">add_q()</a></code>,
 <code><a href="add_stat.html">add_stat()</a></code>,
 <code><a href="add_stat_label.html">add_stat_label()</a></code></p></div>
