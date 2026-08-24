@@ -729,3 +729,82 @@ test_that("tbl_stack() matches gtsummary", {
   expect_stack_parity(l_nest, g_nest)
   expect_equal(l_nest$table_body$tbl_id2, g_nest$table_body$tbl_id2)
 })
+
+test_that("tbl_merge() matches gtsummary", {
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  skip_if_not_installed("survival")
+  expect_merge_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    expect_equal(class(lt_tbl)[1], class(gt_tbl)[1])
+    expect_equal(names(lt_tbl$tbls), names(gt_tbl$tbls))
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+    # the hidden body columns differ by design (decisions/0010), so spanners
+    # are compared on the visible columns only
+    visible <- lh$column[!lh$hide]
+    lsh <- lt_tbl$table_styling$spanning_header
+    gsh <- gt_tbl$table_styling$spanning_header
+    lsh <- lsh[lsh$column %in% visible, c("column", "spanning_header")]
+    gsh <- gsh[gsh$column %in% visible, c("column", "spanning_header")]
+    expect_equal(
+      lsh[order(lsh$column), ],
+      as.data.frame(gsh[order(gsh$column), ]),
+      ignore_attr = TRUE
+    )
+  }
+
+  # ?tbl_merge example 1: a logistic and a Cox model side by side
+  m_glm <- glm(response ~ trt + grade + age, gtrial, family = binomial)
+  m_cox <- survival::coxph(survival::Surv(ttdeath, death) ~ trt + grade + age, gtrial)
+  l_r1 <- tbl_regression(m_glm, exponentiate = TRUE)
+  g_r1 <- gtsummary::tbl_regression(m_glm, exponentiate = TRUE)
+  l_r2 <- tbl_regression(m_cox, exponentiate = TRUE)
+  g_r2 <- gtsummary::tbl_regression(m_cox, exponentiate = TRUE)
+  l_m <- tbl_merge(list(l_r1, l_r2), tab_spanner = c("**Tumor Response**", "**Time to Death**"))
+  g_m <- gtsummary::tbl_merge(list(g_r1, g_r2), tab_spanner = c("**Tumor Response**", "**Time to Death**"))
+  expect_merge_parity(l_m, g_m)
+  expect_equal(
+    as.character(inline_text(l_m, variable = age, column = "estimate_1")),
+    as.character(gtsummary::inline_text(g_m, variable = age, column = estimate_1))
+  )
+
+  # default and disabled spanners, merge_vars, tbl_ids
+  l_s <- l_summary(gtrial, include = c(age, grade), by = trt)
+  g_s <- g_summary(gtrial, include = c(age, grade), by = trt)
+  expect_merge_parity(suppressMessages(tbl_merge(list(l_s, l_r1))), suppressMessages(gtsummary::tbl_merge(list(g_s, g_r1))))
+  expect_merge_parity(
+    tbl_merge(list(l_s, l_s), tab_spanner = FALSE, tbl_ids = c("a", "b")),
+    gtsummary::tbl_merge(list(g_s, g_s), tab_spanner = FALSE, tbl_ids = c("a", "b"))
+  )
+  l_mv <- tbl_merge(list(l_s, l_s), merge_vars = c("variable", "label"))
+  g_mv <- gtsummary::tbl_merge(list(g_s, g_s), merge_vars = c("variable", "label"))
+  expect_merge_parity(l_mv, g_mv)
+  expect_equal(names(l_mv$table_body)[1:2], names(g_mv$table_body)[1:2])
+
+  # ?tbl_merge example 2: summary statistics beside univariable models
+  l_t3 <- l_summary(gtrial[c("age", "grade", "response")], missing = "no") |>
+    add_n() |>
+    modify_header(stat_0 = "**Summary Statistics**")
+  g_t3 <- g_summary(gtrial[c("age", "grade", "response")], missing = "no") |>
+    gtsummary::add_n() |>
+    gtsummary::modify_header(stat_0 = "**Summary Statistics**")
+  l_t4 <- tbl_uvregression(gtrial[c("ttdeath", "death", "age", "grade", "response")],
+                           method = survival::coxph, y = "survival::Surv(ttdeath, death)",
+                           exponentiate = TRUE, hide_n = TRUE)
+  g_t4 <- gtsummary::tbl_uvregression(gtrial[c("ttdeath", "death", "age", "grade", "response")],
+                                      method = survival::coxph, y = "survival::Surv(ttdeath, death)",
+                                      exponentiate = TRUE, hide_n = TRUE)
+  l_m2 <- suppressMessages(tbl_merge(list(l_t3, l_t4)) |> modify_spanning_header(everything() ~ NA_character_))
+  g_m2 <- suppressMessages(gtsummary::tbl_merge(list(g_t3, g_t4)) |> gtsummary::modify_spanning_header(gtsummary::everything() ~ NA_character_))
+  expect_parity(l_m2, g_m2)
+
+  # unequal row counts: unmatched rows are appended in the later table's order
+  l_u <- suppressMessages(tbl_merge(list(l_summary(gtrial, include = age), l_summary(gtrial, include = c(age, stage)))))
+  g_u <- suppressMessages(gtsummary::tbl_merge(list(g_summary(gtrial, include = age), g_summary(gtrial, include = c(age, stage)))))
+  expect_merge_parity(l_u, g_u)
+  expect_equal(l_u$table_body$label, unname(g_u$table_body$label))
+
+  # a single table is legal
+  expect_merge_parity(tbl_merge(list(l_s)), gtsummary::tbl_merge(list(g_s)))
+})

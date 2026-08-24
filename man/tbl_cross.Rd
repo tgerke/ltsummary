@@ -97,6 +97,7 @@ Other cross tables:
 \code{\link{add_p_cross}}
 
 Other table builders:
+\code{\link[=tbl_merge]{tbl_merge()}},
 \code{\link[=tbl_regression]{tbl_regression()}},
 \code{\link[=tbl_stack]{tbl_stack()}},
 \code{\link[=tbl_summary]{tbl_summary()}},
