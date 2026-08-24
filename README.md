@@ -107,7 +107,8 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-Version 0.3 covers descriptive, cross, survival and regression tables:
+Version 0.4 covers descriptive, cross, survival and regression tables,
+and the functions that combine them:
 
 - `tbl_summary()` with the `by`, `label`, `statistic`, `digits`, `type`,
   `value`, `missing`, `missing_text`, `missing_stat`, `sort`, `percent`
@@ -120,6 +121,8 @@ Version 0.3 covers descriptive, cross, survival and regression tables:
 - `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model
   with a tidier) and `tbl_uvregression()`, with `add_global_p()`,
   `add_nevent()`, `add_glance_table()` and `add_glance_source_note()`;
+- `tbl_stack()`, `tbl_merge()`, `tbl_strata()`, `tbl_strata2()` and
+  `tbl_strata_nested_stack()` to combine tables;
 - `add_q()`, `sort_p()` and `filter_p()`;
 - the `modify_*()` family for headers, spanning headers, footnotes,
   abbreviations, captions, source notes, column visibility, alignment,
@@ -129,7 +132,7 @@ Version 0.3 covers descriptive, cross, survival and regression tables:
 - the `style_*()` formatters and `inline_text()`;
 - `as_lt()` with print, knitr and data frame methods.
 
-The stack/merge/strata functions and `tbl_continuous()` come in later
+`tbl_continuous()`, `add_difference_row()` and themes come in later
 releases; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists the order.

@@ -1,3 +1,20 @@
+# ltsummary 0.4.0
+
+The functions that combine tables, with the interface of gtsummary 2.5.1 and the computations in base R.
+
+* `tbl_stack()` appends two or more tables with the `group_header`, `quiet`, `attr_order`, `tbl_ids` and `tbl_id_lbls` arguments. A hidden `tbl_id1` column records which table each row came from and every stored styling instruction is scoped to it, so the inputs keep their formatting, footnotes and merged columns. Group headers render as full-width lt row groups.
+* `tbl_merge()` joins tables side by side with the `tab_spanner`, `merge_vars`, `tbl_ids` and `quiet` arguments. Each table's columns are renamed with its position (`stat_1_1`, `estimate_2`, ...), its styling follows the renamed columns, and the spanning headers accept the `{N}`-style header statistics.
+* `tbl_strata()` and `tbl_strata2()` build one table per stratum and combine them, with the `strata`, `.tbl_fun`, `.sep`, `.combine_with`, `.combine_args` and `.header` arguments; the strata and their headers are recorded in `df_strata`. `tbl_strata2()` passes the evaluated header to `.tbl_fun` as `.y`. The deprecated `.quiet` argument is not mirrored.
+* `tbl_strata_nested_stack()` stacks the per-stratum tables with the strata as nested, indented row headers, with the `row_header` and `quiet` arguments. The row headers live in rows with a positive hidden `tbl_indent_id1` column, so `modify_bold(rows = tbl_indent_id1 > 0)` styles them.
+* `inline_text()` works on stacked and merged tables (and on tables built with `as_ltsummary()`): the cell is addressed by `variable`, `level` and `column`, or a `pattern` is glued over the row.
+* `show_header_names()` lists every header statistic a table carries, whatever its name.
+* Every new function is checked cell for cell against gtsummary 2.5.1 in the test suite when gtsummary and broom are installed; the regression examples also need broom.helpers and survival. See [decisions/0013](https://github.com/tgerke/ltsummary/blob/main/decisions/0013-stack-merge-strata.md).
+
+Changes to the regression tables since 0.3.0:
+
+* `tbl_uvregression()` is built on the stacking core: its `table_body` starts with a hidden `tbl_id1` column and each model's styling stays scoped to its own rows.
+* `bold_labels()` and friends on a stacked table with group headers target the label column, not the hidden group column.
+
 # ltsummary 0.3.0
 
 Cross tables, survival tables, differences between groups and confidence intervals, with the interface of gtsummary 2.5.1 and the computations in base R.

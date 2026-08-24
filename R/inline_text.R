@@ -10,7 +10,11 @@
 #'
 #' @param x (`ltsummary`)\cr A table created with [tbl_summary()],
 #'   [tbl_cross()], [tbl_survfit()], [tbl_regression()] or
-#'   [tbl_uvregression()].
+#'   [tbl_uvregression()]. Combined tables ([tbl_stack()], [tbl_merge()],
+#'   [tbl_strata()]) and tables built with [as_ltsummary()] are also
+#'   accepted: the cell is addressed by `variable`, `level` and a `column`
+#'   of `x$table_body` (e.g. `stat_1_2` in a merged table), or `pattern` is
+#'   glued over the columns of the row.
 #' @param variable ([selector][select_helpers])\cr A single variable of the
 #'   table.
 #' @param column ([selector][select_helpers])\cr For `tbl_summary` tables,

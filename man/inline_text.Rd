@@ -18,7 +18,11 @@ inline_text(
 \arguments{
 \item{x}{(\code{ltsummary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}},
 \code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
-\code{\link[=tbl_uvregression]{tbl_uvregression()}}.}
+\code{\link[=tbl_uvregression]{tbl_uvregression()}}. Combined tables (\code{\link[=tbl_stack]{tbl_stack()}}, \code{\link[=tbl_merge]{tbl_merge()}},
+\code{\link[=tbl_strata]{tbl_strata()}}) and tables built with \code{\link[=as_ltsummary]{as_ltsummary()}} are also
+accepted: the cell is addressed by \code{variable}, \code{level} and a \code{column}
+of \code{x$table_body} (e.g. \code{stat_1_2} in a merged table), or \code{pattern} is
+glued over the columns of the row.}
 
 \item{variable}{(\link[=select_helpers]{selector})\cr A single variable of the
 table.}

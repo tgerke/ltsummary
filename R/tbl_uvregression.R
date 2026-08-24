@@ -29,7 +29,9 @@
 #' @param ... Passed to [tbl_regression()].
 #'
 #' @return A `tbl_uvregression` object, an [ltsummary object][as_ltsummary]
-#'   whose `tbls` element holds the `tbl_regression` table of each model.
+#'   whose `tbls` element holds the `tbl_regression` table of each model. The
+#'   table is built with [tbl_stack()]'s machinery, so a hidden `tbl_id1`
+#'   column of `table_body` records which model each row came from.
 #' @inheritSection tbl_regression Why this is not an S3 generic
 #' @family regression tables
 #' @family table builders

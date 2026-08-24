@@ -70,6 +70,8 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_column_hide()`, `modify_column_unhide()`, `modify_column_alignment()`, `modify_indent()`, `modify_column_merge()`, `remove_column_merge()`, `modify_fmt_fun()`, `modify_post_fmt_fun()`, `modify_missing_symbol()` | same |
 | `bold_labels()`, `bold_levels()`, `italicize_labels()`, `italicize_levels()`, `bold_p()`, `modify_bold()`, `modify_italic()`, `remove_bold()`, `remove_italic()` | same |
 | `remove_row_type()` | same |
+| `tbl_stack()`, `tbl_merge()` | same |
+| `tbl_strata()`, `tbl_strata2()`, `tbl_strata_nested_stack()` | same, for data frames; the deprecated `.quiet` is not mirrored |
 | `tbl_regression()`, `tbl_uvregression()` | same, for `lm`, `glm` and `coxph` models; other classes through `tidy_fun` or `broom::tidy()` |
 | `add_global_p()`, `add_nevent()`, `add_n()` on regression tables, `add_glance_table()`, `add_glance_source_note()`, `glance_fun_s3()` | same |
 | `add_q()`, `sort_p()`, `filter_p()` | same |
@@ -82,7 +84,7 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-Planned, in this order: `tbl_stack()`, `tbl_merge()` and `tbl_strata()`; `tbl_continuous()`, `add_difference_row()` and themes.
+Planned, in this order: `tbl_continuous()`, `add_difference_row()` and themes.
 
 Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders, `add_vif()` (its variance inflation factors come from car), the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
 
@@ -91,6 +93,8 @@ Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard
 **Rendering.** lt builds the HTML table in the browser from a JSON specification with a 10 KB JavaScript file. The table reflows and styles with CSS, and hovering a formatted cell shows the unrounded value. There is no LaTeX or RTF output; `lt::lt_export()` writes static HTML, PDF or PNG files through a headless browser, and Quarto can turn lt's static HTML into Word and PDF tables. The [Quarto and R Markdown article](quarto.html) covers each output format.
 
 **Spanning headers.** The current lt release renders a single row of spanning headers. `modify_spanning_header(level = 2)` is accepted and stored, with a message, but only level 1 is shown.
+
+**Combined tables.** `tbl_stack()`'s group headers render as full-width lt separator rows, the counterpart of gt's row groups, and `bold_labels()` on such a table puts the bold on the label column (in gtsummary it targets the hidden group column and nothing visible changes). `tbl_merge()` writes its spanning headers at level 1, replacing any level-1 spanner the inputs carried, so they render within lt's single spanner row. `tbl_strata()` accepts data frames, not survey designs.
 
 **Markdown.** gtsummary passes header and footnote text through gt's markdown renderer. ltsummary converts a subset: `**bold**`, `_italic_` or `*italic*`, and line breaks. Every default header in gtsummary falls within the subset. For links, code or anything else, pass HTML and set `text_interpret = "html"`; `text_interpret = "none"` shows the text verbatim.
 

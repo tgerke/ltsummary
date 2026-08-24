@@ -70,7 +70,10 @@ reference:
   - global_pvalue_fun
 - title: Merge, stack, or stratify tables
   contents:
+  - tbl_merge
   - tbl_stack
+  - tbl_strata
+  - tbl_strata_nested_stack
 - title: Inline reporting
   contents:
   - inline_text

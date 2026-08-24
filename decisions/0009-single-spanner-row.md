@@ -16,3 +16,7 @@ The emission order inside the level is unchanged: one `lt_spanner()` call per co
 
 - Tables with one spanner row render identically to gtsummary; tables with stacked spanners lose the upper rows until lt can stack them. This is stated in `?modify_spanning_header` and in the migration article.
 - `tbl_merge()` (v0.4) cannot use level 2 spanners for the per-table headers unless lt adds stacking first. Revisit this decision when upgrading lt; the test in `test-modify_header.R` that expects a single `lt_spanner` call for a two-level table is the tripwire.
+
+## Addendum (2026-08-23): tbl_merge() writes level 1
+
+gtsummary 2.5.1's `tbl_merge()` turns out to write its per-table spanners at level 1 through `modify_spanning_header()`, replacing any level-1 spanner the inputs carried, so the level-2 concern above never applies to it. ltsummary's `tbl_merge()` does the same (`decisions/0013`). Stacked spanner rows remain out of reach for tables that keep a level-2 header explicitly.

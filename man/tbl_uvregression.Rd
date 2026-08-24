@@ -91,7 +91,9 @@ confidence interval. Default is \code{TRUE}.}
 }
 \value{
 A \code{tbl_uvregression} object, an \link[=as_ltsummary]{ltsummary object}
-whose \code{tbls} element holds the \code{tbl_regression} table of each model.
+whose \code{tbls} element holds the \code{tbl_regression} table of each model. The
+table is built with \code{\link[=tbl_stack]{tbl_stack()}}'s machinery, so a hidden \code{tbl_id1}
+column of \code{table_body} records which model each row came from.
 }
 \description{
 Fits one regression model per variable and stacks the results in a single
