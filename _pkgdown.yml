@@ -155,4 +155,5 @@ articles:
   navbar: ~
   contents:
   - articles/migrating-from-gtsummary
+  - articles/validation
   - articles/ltsummary-definition
