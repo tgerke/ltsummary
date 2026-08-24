@@ -114,6 +114,6 @@ Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard
 
 ## Objects
 
-An ltsummary object is a list with the same shape as a gtsummary object: `table_body` is a data frame of formatted cells with `variable`, `var_type`, `row_type` and `label` columns, and `table_styling` is a list of data frames recording headers, footnotes, formatting and so on. Code that inspects `x$table_body` works unchanged. The ARD that gtsummary stores in `x$cards` is replaced by a simpler long-format data frame in `x$stats`, which is what `inline_text()` and `add_stat_label()` read.
+An ltsummary object is a list with the same shape as a gtsummary object: `table_body` is a data frame of formatted cells with `variable`, `var_type`, `row_type` and `label` columns, and `table_styling` is a list of data frames recording headers, footnotes, formatting and so on. Code that inspects `x$table_body` works unchanged. The ARD that gtsummary stores in `x$cards` is replaced by `x$stats`, a list holding one simpler long-format data frame per function that computed something, which is what `inline_text()` and `add_stat_label()` read.
 
 Objects from both packages share the `tbl_summary` class. Each package dispatches its methods through its own generics, so loading both at once, as this article does, is safe.

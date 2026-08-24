@@ -41,6 +41,8 @@ A table built by `tbl_summary()` also carries `.$stats`, `.$df_by`, `.$inputs` a
 names(tbl_summary_ex)
 ```
 
+A table built by `tbl_stack()`, `tbl_merge()` or the `tbl_strata()` family carries `.$tbls`, the list of tables it was built from, and `tbl_strata()` adds `.$df_strata` recording the strata and their headers.
+
 #### table_body
 
 `.$table_body` is the data frame that is printed as the output. To work with every function of the package (the selectors in particular), it must include the columns `"label"`, `"row_type"` and `"variable"`. The `"label"` column is printed and the other two are hidden.
@@ -50,6 +52,12 @@ tbl_summary_ex$table_body
 ```
 
 The `p.value`, `statistic`, `estimate` and confidence interval columns are numeric; they are formatted when the table is printed, following the instructions in `.$table_styling`.
+
+Combining tables adds hidden columns with reserved names. `tbl_stack()` (and `tbl_uvregression()`, which is built on it) adds `tbl_id1` holding the position of the table each row came from, and a second stacking adds `tbl_id2` outside it; `group_header` adds `groupname_col`, whose values become the group rows; and `tbl_strata_nested_stack()` adds `tbl_indent_id1`, which is `0` for the rows of a stratum's own table and the nesting depth for the row headers above them. They are ordinary columns of `table_body`, so a `rows =` predicate can select on them, which is how the row headers of a nested stack are styled:
+
+```r
+modify_bold(x, columns = label, rows = tbl_indent_id1 > 0)
+```
 
 #### table_styling
 

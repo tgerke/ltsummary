@@ -27,7 +27,8 @@
 #' @param .sep (`string`)\cr Separator between the values of several strata
 #'   variables in the headers. Default is `", "`.
 #' @param .combine_with (`string`)\cr `"tbl_merge"` or `"tbl_stack"`, the
-#'   function that combines the stratified tables.
+#'   function that combines the stratified tables. Default is
+#'   `"tbl_merge"`.
 #' @param .combine_args (named `list`)\cr Additional arguments passed to the
 #'   combine function, e.g. `list(group_header = NULL)` to stack without
 #'   group rows.

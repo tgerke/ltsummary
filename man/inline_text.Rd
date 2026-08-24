@@ -19,10 +19,12 @@ inline_text(
 \item{x}{(\code{ltsummary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}},
 \code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}. Combined tables (\code{\link[=tbl_stack]{tbl_stack()}}, \code{\link[=tbl_merge]{tbl_merge()}},
-\code{\link[=tbl_strata]{tbl_strata()}}) and tables built with \code{\link[=as_ltsummary]{as_ltsummary()}} are also
-accepted: the cell is addressed by \code{variable}, \code{level} and a \code{column}
-of \code{x$table_body} (e.g. \code{stat_1_2} in a merged table), or \code{pattern} is
-glued over the columns of the row.}
+\code{\link[=tbl_strata]{tbl_strata()}}, \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}) and tables built with
+\code{\link[=as_ltsummary]{as_ltsummary()}} are also accepted: the cell is addressed by \code{variable},
+\code{level} and a \code{column} of \code{x$table_body} (e.g. \code{stat_1_2} in a merged
+table), or \code{pattern} is glued over the columns of the row. Those tables
+return the cell as the table formatted it, so \code{pvalue_fun} and
+\code{estimate_fun} do not apply to them.}
 
 \item{variable}{(\link[=select_helpers]{selector})\cr A single variable of the
 table.}
@@ -39,12 +41,15 @@ one.}
 curly braces. For \code{tbl_summary} tables with \code{column}, the statistics
 computed for that cell are available, e.g. \code{"{median} ({p25}, {p75})"} or
 \code{"{n}/{N} ({p}\%)"}. Without \code{column}, the columns of the table row are
-available instead, e.g. \code{"{stat_1} vs. {stat_2} ({p.value})"}. For
-regression tables the columns of the row are available, plus
-\code{conf.level}; the default pattern is
-\code{"{estimate} ({conf.level*100}\% CI {conf.low}, {conf.high}; {p.value})"}.}
+available instead, e.g. \code{"{stat_1} vs. {stat_2} ({p.value})"}. For a
+\code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}} table the columns of the row
+are available, plus \code{conf.level}, and the default pattern is
+\code{"{estimate} ({conf.level*100}\% CI {conf.low}, {conf.high}; {p.value})"};
+combined tables have neither the default nor \code{conf.level}, so \code{column}
+or \code{pattern} must be given.}
 
-\item{pvalue_fun}{(\code{function})\cr Function that formats p-values. Default is
+\item{pvalue_fun}{(\code{function})\cr Function that formats p-values in
+summary, cross, survival and regression tables. Default is
 \code{label_style_pvalue(prepend_p = TRUE)}, which gives \code{"p=0.12"} and
 \code{"p<0.001"}.}
 

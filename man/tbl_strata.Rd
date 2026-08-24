@@ -44,7 +44,8 @@ In \code{tbl_strata2()} the stratum's header is available as \code{.y}.}
 variables in the headers. Default is \code{", "}.}
 
 \item{.combine_with}{(\code{string})\cr \code{"tbl_merge"} or \code{"tbl_stack"}, the
-function that combines the stratified tables.}
+function that combines the stratified tables. Default is
+\code{"tbl_merge"}.}
 
 \item{.combine_args}{(named \code{list})\cr Additional arguments passed to the
 combine function, e.g. \code{list(group_header = NULL)} to stack without

@@ -114,3 +114,10 @@ test_that("tbl_merge() validates its input", {
   expect_snapshot(tbl_merge(list(t1, t1), tbl_ids = 1:2), error = TRUE)
   expect_snapshot(tbl_merge(list(t1, t1), merge_vars = "nonexistent"), error = TRUE)
 })
+
+test_that("merging keeps every table_styling element in place", {
+  t1 <- tbl_summary(df_small, include = num, type = list(num = "continuous"))
+  expect_equal(names(tbl_merge(list(t1, t1))$table_styling), names(t1$table_styling))
+  capped <- tbl_merge(list(modify_caption(t1, "**Cap**"), t1))
+  expect_equal(as.character(finalize_styling(capped)$caption), "**Cap**")
+})

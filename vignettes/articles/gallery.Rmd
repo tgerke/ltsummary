@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-Answers to the questions that come up most, each with a table showing the result. This article follows gtsummary's article of the same name, so the questions are gtsummary's; the ones that need functions not yet in ltsummary are listed at the end.
+Answers to the questions that come up most, each with a table showing the result. This article follows gtsummary's article of the same name, so the questions are gtsummary's; the one that needs a function not yet in ltsummary is noted at the end.
 
 ```{r setup, message = FALSE, warning = FALSE}
 library(ltsummary)
@@ -64,7 +64,7 @@ Adding and modifying statistics
 
 Statistical tests
 
-18. [How do I use a t-test, or Fisher's exact test, instead of the defaults?](#choose-test)
+20. [How do I use a t-test, or Fisher's exact test, instead of the defaults?](#choose-test)
 
 1. [How do I do a paired t-test or McNemar's test?](#paired-test)
 
@@ -72,13 +72,13 @@ Statistical tests
 
 Cross and survival tables
 
-21. [How do I cross-tabulate two variables with a p-value?](#tbl_cross)
+23. [How do I cross-tabulate two variables with a p-value?](#tbl_cross)
 
 1. [How do I report survival probabilities or the median survival time?](#tbl_survfit)
 
 Combining tables
 
-23. [How do I compare each group with a single reference group?](#tbl_merge)
+25. [How do I compare each group with a single reference group?](#tbl_merge)
 
 1. [How do I stratify a summary table by a second variable?](#tbl_strata)
 
@@ -493,6 +493,4 @@ trial |>
 
 ## Not yet available
 
-These gtsummary recipes need functions that ltsummary does not have yet; the [migration article](migrating-from-gtsummary.html) lists the order they are planned in:
-
-- a continuous variable summarized by two categorical variables (`tbl_continuous()`).
+One gtsummary recipe still needs a function ltsummary does not have: a continuous variable summarized by two categorical variables, which needs `tbl_continuous()`. The [migration article](migrating-from-gtsummary.html) lists what is planned and in what order.

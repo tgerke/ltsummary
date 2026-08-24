@@ -191,7 +191,7 @@ as.data.frame(tbl)[1:4, 1:4]
 - The [tbl_regression() tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html) does the same for regression models, with `tbl_regression()` and `tbl_uvregression()`.
 - The [inline_text() tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html) covers quoting cells and patterns in report text, for every kind of table.
 - The [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html) covers the formatting functions one by one.
-- The [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html) collects recipes, including cross tables with `tbl_cross()` and survival curves with `tbl_survfit()`.
+- The [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html) collects recipes, including cross tables with `tbl_cross()`, survival curves with `tbl_survfit()`, and tables combined with `tbl_merge()` and `tbl_strata()`.
 - The [Quarto and R Markdown article](https://tgerke.github.io/ltsummary/articles/quarto.html) explains the output formats.
 - [Migrating from gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists what carries over, what is planned and where behavior differs.
 - [Definition of an ltsummary object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html) documents the object for people who build on it.

@@ -64,9 +64,14 @@ The functions refer to columns by the names of \code{x$table_body}. Run
 \section{Dynamic values}{
 
 Header and spanning-header text can include the number of observations as
-\code{{N}}. When the table has a \code{by} variable, the stratifying columns
-additionally provide \code{{level}}, \code{{n}} and \code{{p}}: the level label, the number
-of observations in that level and its proportion.
+\code{{N}}. The statistic columns of a summary table also provide \code{{level}},
+\code{{n}} and \code{{p}}: the column's label, the number of observations behind it
+and their proportion. With a \code{by} variable those describe each level of
+it, and without one they describe the overall column. A regression table
+adds \code{{N_event}}, and a survival table \code{{time}} or \code{{prob}}.
+
+Which values a column carries depends on how the table was built, and
+\code{show_header_names()} prints those available for each one.
 
 The syntax follows glue, so expressions can be used as well, e.g.
 \code{all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}\%)"}. The

@@ -23,9 +23,9 @@ rows, one per table. Default is \code{NULL}, for no group rows.}
 the column headers when they differ between the tables. Default is
 \code{FALSE}.}
 
-\item{attr_order}{(\code{integer})\cr The order in which the tables' attributes
-(header labels, caption) take precedence. \code{attr_order = 2} uses the
-headers of the second table. Default is the order of \code{tbls}.}
+\item{attr_order}{(\code{integer})\cr The order in which the tables' header
+labels take precedence. \code{attr_order = 2} uses the headers of the second
+table. Default is the order of \code{tbls}.}
 
 \item{tbl_ids}{(\code{character})\cr Optional names for the input tables, one
 per table, used to name the \code{tbls} element of the result.}
@@ -43,7 +43,9 @@ Appends two or more ltsummary tables on top of each other. The columns of
 the result are the union of the input columns, matched by name, and every
 styling instruction of every input is kept: a hidden \code{tbl_id1} column
 records which table each row came from, and the stored row selectors are
-scoped to it. The interface is that of \code{gtsummary::tbl_stack()}.
+scoped to it. Stacking tables that are themselves stacked adds \code{tbl_id2}
+outside \code{tbl_id1}, and so on. The interface is that of
+\code{gtsummary::tbl_stack()}.
 
 With \code{group_header}, each table is labelled with a full-width group row.
 The group column renders as lt separator rows, and \link[=as.data.frame.ltsummary]{as.data.frame()}
@@ -51,9 +53,10 @@ shows the label on the first row of each group. \code{\link[=bold_labels]{bold_l
 friends keep targeting the label column of the stacked table, not the
 group rows.
 
-Header labels, and the other attributes a table can hold only one of
-(caption, horizontal rule), are taken from the first table that has them;
-use \code{attr_order} to give a later table precedence.
+Header labels are taken from the first table that has them; use
+\code{attr_order} to give a later table precedence. The attributes a table can
+hold only one of, its caption and its horizontal rule, always come from
+the first table in \code{tbls} that has them.
 }
 \examples{
 # Example 1 ----------------------------------

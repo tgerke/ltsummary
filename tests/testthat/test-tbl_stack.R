@@ -146,3 +146,14 @@ test_that("tbl_stack() validates its input", {
   expect_snapshot(tbl_stack(list(t1, t1), tbl_ids = 1:2), error = TRUE)
   expect_snapshot(tbl_stack(list(t1, t1), tbl_id_lbls = "a"), error = TRUE)
 })
+
+test_that("combining keeps every table_styling element in place", {
+  t1 <- tbl_summary(df_small, include = num, type = list(num = "continuous"))
+  elements <- names(t1$table_styling)
+  # `caption` and `horizontal_line_above` hold a single value that is often
+  # NULL; they must stay in the list rather than being dropped from it
+  expect_equal(names(tbl_stack(list(t1, t1), quiet = TRUE)$table_styling), elements)
+  expect_equal(names(tbl_stack(list(t1, t1), group_header = c("A", "B"), quiet = TRUE)$table_styling), elements)
+  capped <- tbl_stack(list(modify_caption(t1, "**Cap**"), t1), quiet = TRUE)
+  expect_equal(as.character(finalize_styling(capped)$caption), "**Cap**")
+})

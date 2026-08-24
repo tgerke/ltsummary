@@ -669,7 +669,8 @@ lts_add_n.tbl_survfit <- function(x, ...) {
 #' created with [tbl_survfit()], on the label rows. Called as `add_nevent()`
 #' on a `tbl_survfit` object. Multi-state models are not supported.
 #'
-#' @inheritParams add_n_survfit
+#' @param x (`tbl_survfit`)\cr A table created with [tbl_survfit()].
+#' @param ... Not used.
 #'
 #' @return A `tbl_survfit` table with an `nevent` column.
 #' @family survival tables

@@ -11,10 +11,12 @@
 #' @param x (`ltsummary`)\cr A table created with [tbl_summary()],
 #'   [tbl_cross()], [tbl_survfit()], [tbl_regression()] or
 #'   [tbl_uvregression()]. Combined tables ([tbl_stack()], [tbl_merge()],
-#'   [tbl_strata()]) and tables built with [as_ltsummary()] are also
-#'   accepted: the cell is addressed by `variable`, `level` and a `column`
-#'   of `x$table_body` (e.g. `stat_1_2` in a merged table), or `pattern` is
-#'   glued over the columns of the row.
+#'   [tbl_strata()], [tbl_strata_nested_stack()]) and tables built with
+#'   [as_ltsummary()] are also accepted: the cell is addressed by `variable`,
+#'   `level` and a `column` of `x$table_body` (e.g. `stat_1_2` in a merged
+#'   table), or `pattern` is glued over the columns of the row. Those tables
+#'   return the cell as the table formatted it, so `pvalue_fun` and
+#'   `estimate_fun` do not apply to them.
 #' @param variable ([selector][select_helpers])\cr A single variable of the
 #'   table.
 #' @param column ([selector][select_helpers])\cr For `tbl_summary` tables,
@@ -27,14 +29,17 @@
 #'   curly braces. For `tbl_summary` tables with `column`, the statistics
 #'   computed for that cell are available, e.g. `"{median} ({p25}, {p75})"` or
 #'   `"{n}/{N} ({p}%)"`. Without `column`, the columns of the table row are
-#'   available instead, e.g. `"{stat_1} vs. {stat_2} ({p.value})"`. For
-#'   regression tables the columns of the row are available, plus
-#'   `conf.level`; the default pattern is
-#'   `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`.
+#'   available instead, e.g. `"{stat_1} vs. {stat_2} ({p.value})"`. For a
+#'   [tbl_regression()] or [tbl_uvregression()] table the columns of the row
+#'   are available, plus `conf.level`, and the default pattern is
+#'   `"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"`;
+#'   combined tables have neither the default nor `conf.level`, so `column`
+#'   or `pattern` must be given.
 #' @param estimate_fun (`function`)\cr For regression tables, the function
 #'   that formats the estimate and confidence limits. Default is the function
 #'   the table was built with.
-#' @param pvalue_fun (`function`)\cr Function that formats p-values. Default is
+#' @param pvalue_fun (`function`)\cr Function that formats p-values in
+#'   summary, cross, survival and regression tables. Default is
 #'   `label_style_pvalue(prepend_p = TRUE)`, which gives `"p=0.12"` and
 #'   `"p<0.001"`.
 #' @param ... Arguments of the methods for cross tables and survival tables,

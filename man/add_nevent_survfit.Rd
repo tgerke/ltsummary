@@ -3,6 +3,11 @@
 \name{add_nevent_survfit}
 \alias{add_nevent_survfit}
 \title{Add number of events to a survival table}
+\arguments{
+\item{x}{(\code{tbl_survfit})\cr A table created with \code{\link[=tbl_survfit]{tbl_survfit()}}.}
+
+\item{...}{Not used.}
+}
 \value{
 A \code{tbl_survfit} table with an \code{nevent} column.
 }

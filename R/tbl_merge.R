@@ -176,7 +176,7 @@ merge_tables <- function(tbls,
     ts[[element]] <- bind_rows_lite(c(list(ts[[element]]), parts))
   }
 
-  ts$caption <- Reduce(`%||%`, lapply(tbls, function(t) t$table_styling$caption))
+  ts["caption"] <- list(Reduce(`%||%`, lapply(tbls, function(t) t$table_styling$caption)))
   af <- Reduce(`%||%`, lapply(tbls, function(t) t$table_styling$abbreviation_format))
   if (!is.null(af)) {
     ts$abbreviation_format <- af

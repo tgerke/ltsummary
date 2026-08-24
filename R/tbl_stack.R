@@ -5,7 +5,9 @@
 #' the result are the union of the input columns, matched by name, and every
 #' styling instruction of every input is kept: a hidden `tbl_id1` column
 #' records which table each row came from, and the stored row selectors are
-#' scoped to it. The interface is that of `gtsummary::tbl_stack()`.
+#' scoped to it. Stacking tables that are themselves stacked adds `tbl_id2`
+#' outside `tbl_id1`, and so on. The interface is that of
+#' `gtsummary::tbl_stack()`.
 #'
 #' With `group_header`, each table is labelled with a full-width group row.
 #' The group column renders as lt separator rows, and [as.data.frame()][as.data.frame.ltsummary]
@@ -13,9 +15,10 @@
 #' friends keep targeting the label column of the stacked table, not the
 #' group rows.
 #'
-#' Header labels, and the other attributes a table can hold only one of
-#' (caption, horizontal rule), are taken from the first table that has them;
-#' use `attr_order` to give a later table precedence.
+#' Header labels are taken from the first table that has them; use
+#' `attr_order` to give a later table precedence. The attributes a table can
+#' hold only one of, its caption and its horizontal rule, always come from
+#' the first table in `tbls` that has them.
 #'
 #' @param tbls (`list`)\cr List of ltsummary tables.
 #' @param group_header (`character`)\cr Header placed above each table's
@@ -23,9 +26,9 @@
 #' @param quiet (`scalar logical`)\cr Whether to suppress the message listing
 #'   the column headers when they differ between the tables. Default is
 #'   `FALSE`.
-#' @param attr_order (`integer`)\cr The order in which the tables' attributes
-#'   (header labels, caption) take precedence. `attr_order = 2` uses the
-#'   headers of the second table. Default is the order of `tbls`.
+#' @param attr_order (`integer`)\cr The order in which the tables' header
+#'   labels take precedence. `attr_order = 2` uses the headers of the second
+#'   table. Default is the order of `tbls`.
 #' @param tbl_ids (`character`)\cr Optional names for the input tables, one
 #'   per table, used to name the `tbls` element of the result.
 #' @param tbl_id_lbls (`vector`)\cr Optional labels, one per table, stored in
@@ -160,8 +163,10 @@ stack_tables <- function(tbls,
   first_non_null <- function(element) {
     Reduce(`%||%`, lapply(tbls, function(t) t$table_styling[[element]]))
   }
-  ts$caption <- first_non_null("caption")
-  ts$horizontal_line_above <- first_non_null("horizontal_line_above")
+  # single-value elements are assigned through `[` so that a NULL keeps the
+  # element in place rather than deleting it from table_styling
+  ts["caption"] <- list(first_non_null("caption"))
+  ts["horizontal_line_above"] <- list(first_non_null("horizontal_line_above"))
   af <- first_non_null("abbreviation_format")
   if (!is.null(af)) {
     ts$abbreviation_format <- af
