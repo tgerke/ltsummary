@@ -21,5 +21,7 @@
 
 - [Migrating from
   gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md):
+- [Validation and regulatory
+  use](https://tgerke.github.io/ltsummary/articles/validation.md):
 - [Definition of an ltsummary
   object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.md):

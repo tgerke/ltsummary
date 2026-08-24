@@ -605,6 +605,7 @@ trial |>
 
 ## Not yet available
 
-`add_difference_row()` is not implemented yet. The [migration
+[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)
+is not implemented yet. The [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md)
 lists what is planned and in what order.

@@ -112,7 +112,7 @@ mirrored.
 | [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
 Planned, in this order:
-[`add_difference_row()`](https://www.danieldsjoberg.com/gtsummary/reference/add_difference_row.html)
+[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)
 and themes.
 
 Not planned:

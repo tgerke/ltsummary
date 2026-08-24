@@ -8,6 +8,8 @@
   Add p-values
 - [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
   : Add differences between groups
+- [`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)
+  : Add difference rows
 - [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) :
   Add confidence interval columns
 - [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)

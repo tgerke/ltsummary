@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@
     <li><a class="dropdown-item" href="articles/quarto.html">Quarto and R Markdown</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+    <li><a class="dropdown-item" href="articles/validation.html">Validation and regulatory use</a></li>
     <li><a class="dropdown-item" href="articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
   </ul>
 </li>
@@ -68,7 +69,7 @@
 <!-- badges: start -->
 
 <p>ltsummary builds the summary tables that clinical and epidemiological papers open with: descriptive statistics by treatment arm, with p-values, overall columns and footnotes. It follows the interface of <a href="https://www.danieldsjoberg.com/gtsummary/" class="external-link">gtsummary</a>, so <code>tbl_summary(trial, by = trt) |&gt; add_p() |&gt; bold_labels()</code> works the way you expect, and it renders the result with <a href="https://github.com/yihui/lt" class="external-link">lt</a>, Yihui Xie’s lightweight grammar of tables.</p>
-<p>The point is the footprint. Installing ltsummary pulls in two packages beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it renders through gt, which needs sass, V8 and htmlwidgets. Every statistic in ltsummary is computed in base R, and the formatted output is checked against gtsummary 2.5.1 in the test suite whenever gtsummary and broom are installed.</p>
+<p>The point is the footprint. Installing ltsummary pulls in two packages beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it renders through gt, which needs sass, V8 and htmlwidgets. In a validated computing environment every package in that tree is a risk assessment to write and an upgrade to keep under change control, so the difference outlasts install time. Every statistic in ltsummary is computed in base R and tested against the matching <code>stats::</code> call or hand arithmetic executed in the test suite, and parity with gtsummary 2.5.1 is verified cell for cell whenever gtsummary and broom are installed. The <a href="https://tgerke.github.io/ltsummary/articles/validation.html">validation article</a> collects the evidence for a package risk assessment.</p>
 <p>ltsummary is an independent re-implementation of the interface designed by Daniel D. Sjoberg and the gtsummary authors. Function names, arguments, defaults and output strings follow gtsummary deliberately, and so do the wording of the reference pages and the structure of the articles, so that gtsummary’s documentation applies here too. ltsummary is not affiliated with or endorsed by the gtsummary project.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -146,7 +147,7 @@
 <li>
 <code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</li>
 </ul>
-<p><code>add_difference_row()</code> comes in a later release; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists what is planned.</p>
+<p><code><a href="reference/add_difference_row.html">add_difference_row()</a></code> comes in a later release; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists what is planned.</p>
 </div>
 <div class="section level2">
 <h2 id="differences-from-gtsummary">Differences from gtsummary<a class="anchor" aria-label="anchor" href="#differences-from-gtsummary"></a>

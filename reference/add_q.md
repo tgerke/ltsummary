@@ -42,6 +42,7 @@ The table with a `q.value` column.
 Other add statistics:
 [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
 [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
+[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md),
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),

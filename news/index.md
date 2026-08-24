@@ -1,5 +1,29 @@
 # Changelog
 
+## ltsummary 0.6.0
+
+- [`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)
+  adds rows below each variable comparing every other level of the `by`
+  variable against a `reference` level, with the `statistic`, `test`,
+  `group`, `header`, `adj.vars`, `test.args`, `conf.level`, `include`,
+  `pvalue_fun` and `estimate_fun` arguments. Each comparison runs on the
+  two levels’ subset with the reference level first, so the estimate is
+  reference minus compared, shown in the compared level’s column; the
+  reference column shows an em dash. Two upstream bugs are fixed rather
+  than mirrored: a statistic the method does not return raises a clean
+  error naming the statistic and the method, and a numeric `reference`
+  on a numeric `by` is accepted. See the addendum to
+  [decisions/0012](https://github.com/tgerke/ltsummary/blob/main/decisions/0012-comparison-methods.md).
+- Testing policy: quantitative expectations are now anchored to
+  independent oracles computed in the tests (`stats::`/`survival::`
+  calls or hand arithmetic) instead of values pasted from gtsummary
+  runs; formatting rules are hand-derived from the documented rounding
+  cascades. Parity with gtsummary 2.5.1 is verified live in the parity
+  suite, which gains the `style_*()` functions, the Poisson family and
+  [`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md).
+  See
+  [decisions/0016](https://github.com/tgerke/ltsummary/blob/main/decisions/0016-test-oracles.md).
+
 ## ltsummary 0.5.0
 
 - Themes.

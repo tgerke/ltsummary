@@ -62,6 +62,16 @@ style_pvalue(
 
 A character vector the same length as `x`.
 
+## Details
+
+With `digits = 1`, values above 0.9 are shown as `">0.9"`; a value gets
+1 decimal place when it rounds to at least 0.2 at 1 decimal place, 2
+when it rounds to at least 0.1 at 2 decimal places, and 3 down to 0.001;
+anything smaller is `"<0.001"`. With `digits = 2` the ceiling moves to
+`">0.99"` and the 1-place branch drops out; with `digits = 3` the
+ceiling is `">0.999"` and every value from 0.001 to the ceiling gets 3
+decimal places. Rounding is half away from zero throughout.
+
 ## See also
 
 Other style helpers:

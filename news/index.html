@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@
     <li><a class="dropdown-item" href="../articles/quarto.html">Quarto and R Markdown</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation and regulatory use</a></li>
     <li><a class="dropdown-item" href="../articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -45,6 +46,12 @@
       <small>Source: <a href="https://github.com/tgerke/ltsummary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="ltsummary-060">ltsummary 0.6.0<a class="anchor" aria-label="anchor" href="#ltsummary-060"></a></h2>
+<ul><li>
+<code><a href="../reference/add_difference_row.html">add_difference_row()</a></code> adds rows below each variable comparing every other level of the <code>by</code> variable against a <code>reference</code> level, with the <code>statistic</code>, <code>test</code>, <code>group</code>, <code>header</code>, <code>adj.vars</code>, <code>test.args</code>, <code>conf.level</code>, <code>include</code>, <code>pvalue_fun</code> and <code>estimate_fun</code> arguments. Each comparison runs on the two levels’ subset with the reference level first, so the estimate is reference minus compared, shown in the compared level’s column; the reference column shows an em dash. Two upstream bugs are fixed rather than mirrored: a statistic the method does not return raises a clean error naming the statistic and the method, and a numeric <code>reference</code> on a numeric <code>by</code> is accepted. See the addendum to <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0012-comparison-methods.md" class="external-link">decisions/0012</a>.</li>
+<li>Testing policy: quantitative expectations are now anchored to independent oracles computed in the tests (<code>stats::</code>/<code>survival::</code> calls or hand arithmetic) instead of values pasted from gtsummary runs; formatting rules are hand-derived from the documented rounding cascades. Parity with gtsummary 2.5.1 is verified live in the parity suite, which gains the <code>style_*()</code> functions, the Poisson family and <code><a href="../reference/add_difference_row.html">add_difference_row()</a></code>. See <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0016-test-oracles.md" class="external-link">decisions/0016</a>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="ltsummary-050">ltsummary 0.5.0<a class="anchor" aria-label="anchor" href="#ltsummary-050"></a></h2>
 <ul><li><p>Themes. <code><a href="../reference/set_ltsummary_theme.html">set_ltsummary_theme()</a></code> activates a named list of theme elements that changes the package’s defaults, with <code><a href="../reference/set_ltsummary_theme.html">get_ltsummary_theme()</a></code>, <code><a href="../reference/set_ltsummary_theme.html">reset_ltsummary_theme()</a></code>, <code><a href="../reference/set_ltsummary_theme.html">check_ltsummary_theme()</a></code> and the scoped <code><a href="../reference/set_ltsummary_theme.html">with_ltsummary_theme()</a></code>. The element names are gtsummary’s (<code>"tbl_summary-arg:statistic"</code>, <code>"pkgwide-str:language"</code>, …), so a theme list written for gtsummary carries over; the functions carry the ltsummary name, the one deliberate naming difference between the packages. An explicit argument beats the theme, and the theme beats the <code>ltsummary.*</code> options. See <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md" class="external-link">decisions/0015</a>.</p></li>

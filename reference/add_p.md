@@ -126,6 +126,7 @@ for the arguments of `add_p()` on a cross table.
 Other add statistics:
 [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
 [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
+[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md),
 [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md),

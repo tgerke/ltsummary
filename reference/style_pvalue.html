@@ -11,7 +11,7 @@ and the number of decimals in between shrinks as the p-value grows.'></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,7 @@ and the number of decimals in between shrinks as the p-value grows.'></head><bod
     <li><a class="dropdown-item" href="../articles/quarto.html">Quarto and R Markdown</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/migrating-from-gtsummary.html">Migrating from gtsummary</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation and regulatory use</a></li>
     <li><a class="dropdown-item" href="../articles/ltsummary-definition.html">Definition of an ltsummary object</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -109,6 +110,18 @@ interchangeably.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A character vector the same length as <code>x</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+
+
+<p>With <code>digits = 1</code>, values above 0.9 are shown as <code>"&gt;0.9"</code>; a value gets 1
+decimal place when it rounds to at least 0.2 at 1 decimal place, 2 when it
+rounds to at least 0.1 at 2 decimal places, and 3 down to 0.001; anything
+smaller is <code>"&lt;0.001"</code>. With <code>digits = 2</code> the ceiling moves to <code>"&gt;0.99"</code> and
+the 1-place branch drops out; with <code>digits = 3</code> the ceiling is <code>"&gt;0.999"</code>
+and every value from 0.001 to the ceiling gets 3 decimal places. Rounding
+is half away from zero throughout.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
