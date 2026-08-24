@@ -37,3 +37,19 @@ test_that("quote_and() joins quoted names like cli", {
   expect_equal(quote_and(c("a", "b")), "\"a\" and \"b\"")
   expect_equal(quote_and(c("a", "b", "c")), "\"a\", \"b\", and \"c\"")
 })
+
+test_that("formula_to_function() implements the lambda arguments", {
+  f <- formula_to_function(~ .x + 1)
+  expect_equal(f(2), 3)
+  g <- formula_to_function(~ paste(.x, .y))
+  expect_equal(g("a", "b"), "a b")
+  # `.` is an alias for `.x`, and `.y` is lazy
+  expect_equal(formula_to_function(~ . * 2)(3), 6)
+  expect_equal(formula_to_function(~ .x)(1), 1)
+  # the formula's environment is the closure environment
+  z <- 10
+  expect_equal(formula_to_function(~ .x + z)(1), 11)
+  h <- function(x) x
+  expect_identical(formula_to_function(h), h)
+  expect_snapshot(formula_to_function("no"), error = TRUE)
+})

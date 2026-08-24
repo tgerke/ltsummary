@@ -50,6 +50,28 @@ bind_rows_lite <- function(dfs) {
   out
 }
 
+# A one-sided formula becomes a function with purrr's lambda arguments:
+# `.x` (also `.`) and `.y`, evaluated in the formula's environment.
+formula_to_function <- function(f, arg = ".tbl_fun") {
+  if (is.function(f)) {
+    return(f)
+  }
+  if (inherits(f, "formula") && length(f) == 2L) {
+    expr <- f[[2]]
+    env <- environment(f) %||% parent.frame()
+    return(function(.x, .y, ...) {
+      mask <- new.env(parent = env)
+      mask$.x <- .x
+      mask$. <- .x
+      if (!missing(.y)) {
+        mask$.y <- .y
+      }
+      eval(expr, mask)
+    })
+  }
+  abort("The `", arg, "` argument must be a function or a one-sided formula, e.g. `~ tbl_summary(.x)`.")
+}
+
 # "a"; "a" and "b"; "a", "b", and "c" -- with each element double-quoted, as
 # cli renders lists of column names.
 quote_and <- function(x) {

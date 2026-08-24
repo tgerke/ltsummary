@@ -808,3 +808,85 @@ test_that("tbl_merge() matches gtsummary", {
   # a single table is legal
   expect_merge_parity(tbl_merge(list(l_s)), gtsummary::tbl_merge(list(g_s)))
 })
+
+test_that("tbl_strata() and tbl_strata2() match gtsummary", {
+  expect_strata_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    expect_equal(class(lt_tbl)[1:2], class(gt_tbl)[1:2])
+    expect_equal(names(lt_tbl$tbls), names(gt_tbl$tbls))
+    expect_equal(
+      as.data.frame(lt_tbl$df_strata),
+      as.data.frame(gt_tbl$df_strata),
+      ignore_attr = TRUE
+    )
+  }
+
+  # ?tbl_strata example 1
+  d <- gtrial
+  d$grade <- paste("Grade", d$grade)
+  l_st <- tbl_strata(d[c("age", "grade", "stage", "trt")], strata = grade,
+                     .tbl_fun = ~ .x |> tbl_summary(by = trt, missing = "no") |> add_n(),
+                     .header = "**{strata}**, N = {n}")
+  g_st <- gtsummary::tbl_strata(d[c("age", "grade", "stage", "trt")], strata = grade,
+                                .tbl_fun = ~ .x |> gtsummary::tbl_summary(by = trt, missing = "no") |> gtsummary::add_n(),
+                                .header = "**{strata}**, N = {n}")
+  expect_strata_parity(l_st, g_st)
+  lsh <- l_st$table_styling$spanning_header
+  gsh <- g_st$table_styling$spanning_header
+  visible <- l_st$table_styling$header$column[!l_st$table_styling$header$hide]
+  expect_equal(
+    lsh[lsh$column %in% visible, ][order(lsh$column[lsh$column %in% visible]), c("column", "spanning_header")],
+    as.data.frame(gsh[gsh$column %in% visible, ][order(gsh$column[gsh$column %in% visible]), c("column", "spanning_header")]),
+    ignore_attr = TRUE
+  )
+
+  # stacked, with several strata columns and .sep
+  l_sk <- suppressMessages(tbl_strata(gtrial, strata = c(grade, trt), .sep = " / ",
+                                      .tbl_fun = ~ tbl_summary(.x, include = age, missing = "no"),
+                                      .combine_with = "tbl_stack", .combine_args = list(quiet = TRUE)))
+  g_sk <- suppressMessages(gtsummary::tbl_strata(gtrial, strata = c(grade, trt), .sep = " / ",
+                                                 .tbl_fun = ~ gtsummary::tbl_summary(.x, include = age, missing = "no"),
+                                                 .combine_with = "tbl_stack", .combine_args = list(quiet = TRUE)))
+  expect_strata_parity(l_sk, g_sk)
+  expect_equal(l_sk$table_body$tbl_id1_lbl, g_sk$table_body$tbl_id1_lbl)
+
+  # .combine_args overrides, NA strata, character strata in the C locale
+  l_ca <- tbl_strata(gtrial, strata = response, .tbl_fun = ~ tbl_summary(.x, include = age),
+                     .combine_with = "tbl_stack", .combine_args = list(group_header = NULL, quiet = TRUE))
+  g_ca <- gtsummary::tbl_strata(gtrial, strata = response, .tbl_fun = ~ gtsummary::tbl_summary(.x, include = age),
+                                .combine_with = "tbl_stack", .combine_args = list(group_header = NULL, quiet = TRUE))
+  expect_strata_parity(l_ca, g_ca)
+  d2 <- data.frame(s = c("b", "a", "B", "A"), x = c(1.5, 2.5, 3.5, 4.5), stringsAsFactors = FALSE)
+  l_ch <- tbl_strata(d2, strata = s, .tbl_fun = ~ tbl_summary(.x, include = x),
+                     .combine_with = "tbl_stack", .combine_args = list(quiet = TRUE))
+  g_ch <- gtsummary::tbl_strata(d2, strata = s, .tbl_fun = ~ gtsummary::tbl_summary(.x, include = x),
+                                .combine_with = "tbl_stack", .combine_args = list(quiet = TRUE))
+  expect_strata_parity(l_ch, g_ch)
+
+  # ?tbl_strata example 2 for tbl_strata2(): .y is the evaluated header
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  d3 <- gtrial
+  d3$grade <- paste("Grade", d3$grade)
+  l_s2 <- suppressMessages(tbl_strata2(d3[c("grade", "response")], strata = grade,
+                      .tbl_fun = ~ .x |>
+                        tbl_summary(label = list(response = .y), missing = "no",
+                                    statistic = list(response = "{p}%")) |>
+                        add_ci(pattern = "{stat} ({ci})") |>
+                        modify_header(stat_0 = "**Rate (95% CI)**") |>
+                        remove_footnote_header(stat_0),
+                      .combine_with = "tbl_stack",
+                      .combine_args = list(group_header = NULL))) |>
+    modify_caption("**Response Rate by Grade**")
+  g_s2 <- suppressMessages(gtsummary::tbl_strata2(d3[c("grade", "response")], strata = grade,
+                                 .tbl_fun = ~ .x |>
+                                   gtsummary::tbl_summary(label = list(response = .y), missing = "no",
+                                                          statistic = list(response = "{p}%")) |>
+                                   gtsummary::add_ci(pattern = "{stat} ({ci})") |>
+                                   gtsummary::modify_header(stat_0 = "**Rate (95% CI)**") |>
+                                   gtsummary::remove_footnote_header(stat_0),
+                                 .combine_with = "tbl_stack",
+                                 .combine_args = list(group_header = NULL))) |>
+    gtsummary::modify_caption("**Response Rate by Grade**")
+  expect_strata_parity(l_s2, g_s2)
+  expect_equal(as.character(finalize_styling(l_s2)$caption), as.character(g_s2$table_styling$caption))
+})
