@@ -225,6 +225,28 @@ test_that("formatting helpers and inline_text() match gtsummary", {
   )
 })
 
+test_that("style_*() functions match gtsummary", {
+  # the union of the reference vectors in test-style.R; the unit file anchors
+  # these to the documented rules (decisions/0016), this block carries the
+  # convention claim
+  x_number <- c(0.5, 1.5, 2.5, -0.5, -1234.567, 1234.5678, 999.5, 1e6, 0.005, 0.05, 0.15, 0.015, NA)
+  expect_equal(style_number(x_number), gtsummary::style_number(x_number))
+  expect_equal(style_number(x_number, digits = 2), gtsummary::style_number(x_number, digits = 2))
+  x_pct <- c(0, 0.0001, 0.0005, 0.001, 0.004, 0.0095, 0.0149, 0.099, 0.0999, 0.1, 0.105, 0.125, 0.995, 1, NA)
+  expect_equal(style_percent(x_pct), gtsummary::style_percent(x_pct))
+  expect_equal(style_percent(x_pct, digits = 1), gtsummary::style_percent(x_pct, digits = 1))
+  x_p <- c(0, 1e-4, 0.0009, 0.0011, 0.0099, 0.049, 0.051, 0.099, 0.123, 0.1499, 0.15, 0.2, 0.85, 0.94, 0.95, 0.994, 0.999, 0.9994, 1, NA)
+  for (d in 1:3) {
+    expect_equal(style_pvalue(x_p, digits = d), gtsummary::style_pvalue(x_p, digits = d))
+  }
+  expect_equal(style_pvalue(x_p, prepend_p = TRUE), gtsummary::style_pvalue(x_p, prepend_p = TRUE))
+  x_sig <- c(0.00012345, 0.0049, 0.12345, 0.9949, 0.995, 1.005, 1.2345, 9.95, 9.995, 12.345, 99.5, 123.456, 1234.5, -0.12345, -2.345, NA)
+  expect_equal(style_sigfig(x_sig), gtsummary::style_sigfig(x_sig))
+  expect_equal(style_sigfig(x_sig, digits = 3), gtsummary::style_sigfig(x_sig, digits = 3))
+  expect_equal(style_ratio(x_sig), gtsummary::style_ratio(x_sig))
+  expect_equal(style_ratio(x_sig, digits = 3), gtsummary::style_ratio(x_sig, digits = 3))
+})
+
 test_that("tbl_cross() matches gtsummary", {
   g_cross <- function(...) suppressMessages(gtsummary::tbl_cross(...))
   l_cross <- function(...) suppressMessages(tbl_cross(...))

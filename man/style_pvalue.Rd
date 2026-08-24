@@ -42,6 +42,17 @@ Formats p-values the way most journals expect: values above \code{0.9} (for
 \code{digits = 1}) are shown as \code{">0.9"}, values below \code{0.001} as \code{"<0.001"},
 and the number of decimals in between shrinks as the p-value grows.
 }
+\section{Details}{
+
+With \code{digits = 1}, values above 0.9 are shown as \code{">0.9"}; a value gets 1
+decimal place when it rounds to at least 0.2 at 1 decimal place, 2 when it
+rounds to at least 0.1 at 2 decimal places, and 3 down to 0.001; anything
+smaller is \code{"<0.001"}. With \code{digits = 2} the ceiling moves to \code{">0.99"} and
+the 1-place branch drops out; with \code{digits = 3} the ceiling is \code{">0.999"}
+and every value from 0.001 to the ceiling gets 3 decimal places. Rounding
+is half away from zero throughout.
+}
+
 \examples{
 pvals <- c(
   1.5, 1, 0.999, 0.5, 0.25, 0.2, 0.197, 0.12, 0.10, 0.0999, 0.06,

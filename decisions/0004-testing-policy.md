@@ -23,3 +23,7 @@ The oracle version is pinned in `Suggests` (`gtsummary (>= 2.5.1)`). When gtsumm
 - A failing parity test means either a bug here or a deliberate gtsummary change; the NEWS file of the new gtsummary release decides which.
 - Coverage target: 90% overall, 100% for `style.R`, `stats-summary.R` and `utils-formula-list.R`, checked with `covr::package_coverage()` before a release; there is no coverage job in CI.
 - Expected values are literals or the result of the matching `stats::` call, never the output of the function under test. Where gtsummary's behaviour is the reference, the observed gtsummary value is pasted into the test with a comment.
+
+## Addendum (2026-08-24): superseded in part by 0016
+
+Pasted gtsummary values are no longer an accepted oracle. Quantities are computed live from `stats::`/`survival::` or hand arithmetic in the test; the `style_*()` reference vectors are hand-derived from the documented rules. See `0016-test-oracles.md`.

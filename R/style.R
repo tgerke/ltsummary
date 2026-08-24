@@ -170,6 +170,15 @@ style_percent <- function(x,
 #' `digits = 1`) are shown as `">0.9"`, values below `0.001` as `"<0.001"`,
 #' and the number of decimals in between shrinks as the p-value grows.
 #'
+#' @section Details:
+#' With `digits = 1`, values above 0.9 are shown as `">0.9"`; a value gets 1
+#' decimal place when it rounds to at least 0.2 at 1 decimal place, 2 when it
+#' rounds to at least 0.1 at 2 decimal places, and 3 down to 0.001; anything
+#' smaller is `"<0.001"`. With `digits = 2` the ceiling moves to `">0.99"` and
+#' the 1-place branch drops out; with `digits = 3` the ceiling is `">0.999"`
+#' and every value from 0.001 to the ceiling gets 3 decimal places. Rounding
+#' is half away from zero throughout.
+#'
 #' @inheritParams style_number
 #' @param x (`numeric`)\cr P-values between 0 and 1. Values outside that range
 #'   are returned as `NA`.

@@ -22,7 +22,7 @@
       Error:
       ! The `digits` argument must be 1, 2, or 3.
 
-# style_sigfig() matches gtsummary
+# style_sigfig() rounds to significant figures without scientific notation
 
     Code
       style_sigfig(1, digits = 0)
