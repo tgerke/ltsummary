@@ -22,10 +22,16 @@ tables.
 
 The point is the footprint. Installing ltsummary pulls in two packages
 beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it
-renders through gt, which needs sass, V8 and htmlwidgets. Every
-statistic in ltsummary is computed in base R, and the formatted output
-is checked against gtsummary 2.5.1 in the test suite whenever gtsummary
-and broom are installed.
+renders through gt, which needs sass, V8 and htmlwidgets. In a validated
+computing environment every package in that tree is a risk assessment to
+write and an upgrade to keep under change control, so the difference
+outlasts install time. Every statistic in ltsummary is computed in base
+R and tested against the matching `stats::` call or hand arithmetic
+executed in the test suite, and parity with gtsummary 2.5.1 is verified
+cell for cell whenever gtsummary and broom are installed. The
+[validation
+article](https://tgerke.github.io/ltsummary/articles/validation.html)
+collects the evidence for a package risk assessment.
 
 ltsummary is an independent re-implementation of the interface designed
 by Daniel D. Sjoberg and the gtsummary authors. Function names,

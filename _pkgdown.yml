@@ -32,6 +32,8 @@ navbar:
       - text: -------
       - text: "Migrating from gtsummary"
         href: articles/migrating-from-gtsummary.html
+      - text: "Validation and regulatory use"
+        href: articles/validation.html
       - text: "Definition of an ltsummary object"
         href: articles/ltsummary-definition.html
 
