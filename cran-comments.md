@@ -9,7 +9,6 @@
 * local macOS (aarch64), R 4.5.2
 * GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release, oldrel-1)
 * win-builder (devel)
-* mac-builder (release)
 
 ## Notes
 
