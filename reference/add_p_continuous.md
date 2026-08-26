@@ -8,47 +8,6 @@ variable. Called as
 `tbl_continuous` object:
 `add_p(x, test = NULL, pvalue_fun = label_style_pvalue(digits = 1), include = everything(), test.args = NULL, group = NULL, ...)`.
 
-## Arguments
-
-- x:
-
-  (`tbl_continuous`)  
-  A table created with
-  [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md).
-
-- test:
-
-  ([formula-list](https://tgerke.github.io/ltsummary/reference/syntax.md))  
-  The test for each include variable, e.g. `list(grade = "anova_2way")`.
-
-- pvalue_fun:
-
-  (`function`)  
-  Function that rounds and formats the p-values. Default is
-  `label_style_pvalue(digits = 1)`.
-
-- include:
-
-  ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
-  Variables to compute a p-value for. Default is `everything()`.
-
-- test.args:
-
-  ([formula-list](https://tgerke.github.io/ltsummary/reference/syntax.md))  
-  Additional arguments passed to the tests, as a named list per
-  variable.
-
-- group:
-
-  ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
-  Column identifying the pairs or groups of correlated observations.
-  There is no default test with `group`; the tests that use it are not
-  mirrored (see `decisions/0012` of the ltsummary repository).
-
-- ...:
-
-  Not used.
-
 ## Value
 
 A `tbl_continuous` table with a `p.value` column.
@@ -64,6 +23,37 @@ gtsummary). There is no default when `group` is specified. See
 [?tests](https://tgerke.github.io/ltsummary/reference/tests.md) for the
 available tests; the swapped tests cannot be used when the table has a
 `by` variable.
+
+## Arguments
+
+- `x` (`tbl_continuous`)  
+  A table created with
+  [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md).
+
+- `test`
+  ([formula-list](https://tgerke.github.io/ltsummary/reference/syntax.md))  
+  The test for each include variable, e.g. `list(grade = "anova_2way")`.
+
+- `pvalue_fun` (`function`)  
+  Function that rounds and formats the p-values. Default is
+  `label_style_pvalue(digits = 1)`.
+
+- `include`
+  ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
+  Variables to compute a p-value for. Default is `everything()`.
+
+- `test.args`
+  ([formula-list](https://tgerke.github.io/ltsummary/reference/syntax.md))  
+  Additional arguments passed to the tests, as a named list per
+  variable.
+
+- `group`
+  ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
+  Column identifying the pairs or groups of correlated observations.
+  There is no default test with `group`; the tests that use it are not
+  mirrored (see `decisions/0012` of the ltsummary repository).
+
+- `...` Not used.
 
 ## See also
 

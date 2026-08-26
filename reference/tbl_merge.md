@@ -69,7 +69,7 @@ holds the input tables.
 
 ## See also
 
-Other stack, merge and stratify:
+Other stack and merge:
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
 [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md)

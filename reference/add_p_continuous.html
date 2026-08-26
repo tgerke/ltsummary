@@ -62,45 +62,6 @@ variable. Called as <code><a href="add_p.html">add_p()</a></code> on a <code>tbl
 
 
     <div class="section level2">
-    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
-
-
-<dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>(<code>tbl_continuous</code>)<br> A table created with <code><a href="tbl_continuous.html">tbl_continuous()</a></code>.</p></dd>
-
-
-<dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
-<dd><p>(<a href="syntax.html">formula-list</a>)<br> The test for each include
-variable, e.g. <code>list(grade = "anova_2way")</code>.</p></dd>
-
-
-<dt id="arg-pvalue-fun">pvalue_fun<a class="anchor" aria-label="anchor" href="#arg-pvalue-fun"></a></dt>
-<dd><p>(<code>function</code>)<br> Function that rounds and formats the
-p-values. Default is <code>label_style_pvalue(digits = 1)</code>.</p></dd>
-
-
-<dt id="arg-include">include<a class="anchor" aria-label="anchor" href="#arg-include"></a></dt>
-<dd><p>(<a href="select_helpers.html">selector</a>)<br> Variables to compute a
-p-value for. Default is <code>everything()</code>.</p></dd>
-
-
-<dt id="arg-test-args">test.args<a class="anchor" aria-label="anchor" href="#arg-test-args"></a></dt>
-<dd><p>(<a href="syntax.html">formula-list</a>)<br> Additional arguments passed
-to the tests, as a named list per variable.</p></dd>
-
-
-<dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
-<dd><p>(<a href="select_helpers.html">selector</a>)<br> Column identifying the pairs
-or groups of correlated observations. There is no default test with
-<code>group</code>; the tests that use it are not mirrored (see
-<code>decisions/0012</code> of the ltsummary repository).</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Not used.</p></dd>
-
-</dl></div>
-    <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>tbl_continuous</code> table with a <code>p.value</code> column.</p>
     </div>
@@ -114,6 +75,25 @@ value counts as one of the values, as in gtsummary). There is no default
 when <code>group</code> is specified. See <a href="tests.html">?tests</a> for the available tests;
 the swapped tests cannot be used when the table has a <code>by</code> variable.</p>
     </div>
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<ul><li><p><code>x</code> (<code>tbl_continuous</code>)<br> A table created with <code><a href="tbl_continuous.html">tbl_continuous()</a></code>.</p></li>
+<li><p><code>test</code> (<a href="syntax.html">formula-list</a>)<br> The test for each include
+variable, e.g. <code>list(grade = "anova_2way")</code>.</p></li>
+<li><p><code>pvalue_fun</code> (<code>function</code>)<br> Function that rounds and formats the
+p-values. Default is <code>label_style_pvalue(digits = 1)</code>.</p></li>
+<li><p><code>include</code> (<a href="select_helpers.html">selector</a>)<br> Variables to compute a
+p-value for. Default is <code>everything()</code>.</p></li>
+<li><p><code>test.args</code> (<a href="syntax.html">formula-list</a>)<br> Additional arguments passed
+to the tests, as a named list per variable.</p></li>
+<li><p><code>group</code> (<a href="select_helpers.html">selector</a>)<br> Column identifying the pairs
+or groups of correlated observations. There is no default test with
+<code>group</code>; the tests that use it are not mirrored (see
+<code>decisions/0012</code> of the ltsummary repository).</p></li>
+<li><p><code>...</code> Not used.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="add_p.html">add_p()</a></code>, <a href="tests.html">tests</a></p>

@@ -7,17 +7,17 @@ Called as
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) on a
 `tbl_survfit` object.
 
+## Value
+
+A `tbl_survfit` table with a `p.value` column.
+
 ## Arguments
 
-- x:
-
-  (`tbl_survfit`)  
+- `x` (`tbl_survfit`)  
   A table created with
   [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).
 
-- test:
-
-  (`string` or
+- `test` (`string` or
   [formula-list](https://tgerke.github.io/ltsummary/reference/syntax.md))  
   The test: one of `"logrank"`, `"survdiff"`,
   `"petopeto_gehanwilcoxon"`, `"coxph_lrt"`, `"coxph_wald"` and
@@ -27,34 +27,23 @@ Called as
   See [tests](https://tgerke.github.io/ltsummary/reference/tests.md) for
   how each is computed.
 
-- test.args:
-
-  (named `list` or
+- `test.args` (named `list` or
   [formula-list](https://tgerke.github.io/ltsummary/reference/syntax.md))  
   Additional arguments passed to the test, e.g. `list(rho = 0.5)` for a
   test of the G-rho family with `test = "survdiff"`. A named list
   applies to every model; a formula list sets the arguments per
   variable.
 
-- pvalue_fun:
-
-  (`function`)  
+- `pvalue_fun` (`function`)  
   Function that rounds and formats the p-values. Default is
   `label_style_pvalue(digits = 1)`.
 
-- include:
-
+- `include`
   ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
   The stratified models to compute a p-value for. Default is
   `everything()`.
 
-- ...:
-
-  Not used.
-
-## Value
-
-A `tbl_survfit` table with a `p.value` column.
+- `...` Not used.
 
 ## Note
 

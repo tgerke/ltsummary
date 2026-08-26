@@ -8,21 +8,17 @@ on the label rows. Called as
 `tbl_survfit` object. The count is the number of observations the curves
 were estimated from, `sum(x$n)` of the `survfit` object.
 
-## Arguments
-
-- x:
-
-  (`tbl_survfit`)  
-  A table created with
-  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).
-
-- ...:
-
-  Not used.
-
 ## Value
 
 A `tbl_survfit` table with an `N` column.
+
+## Arguments
+
+- `x` (`tbl_survfit`)  
+  A table created with
+  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md).
+
+- `...` Not used.
 
 ## See also
 

@@ -8,51 +8,39 @@ the calculation. Called as
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) on a
 `tbl_cross` object.
 
+## Value
+
+A `tbl_cross` table with a `p.value` column, or with a source note when
+`source_note = TRUE`.
+
 ## Arguments
 
-- x:
-
-  (`tbl_cross`)  
+- `x` (`tbl_cross`)  
   A table created with
   [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md).
 
-- test:
-
-  (`string`)  
+- `test` (`string`)  
   The test to perform. Default is `"chisq.test.no.correct"` when every
   expected cell count is 5 or more and `"fisher.test"` otherwise; see
   [tests](https://tgerke.github.io/ltsummary/reference/tests.md) for the
   available tests.
 
-- pvalue_fun:
-
-  (`function`)  
+- `pvalue_fun` (`function`)  
   Function that rounds and formats the p-value. Default is
   `label_style_pvalue(digits = 1)`, or
   `label_style_pvalue(digits = 1, prepend_p = TRUE)` when
   `source_note = TRUE`.
 
-- source_note:
-
-  (`scalar logical`)  
+- `source_note` (`scalar logical`)  
   Whether to show the p-value as a source note below the table rather
   than in a column. Default is `FALSE`.
 
-- test.args:
-
-  (named `list`)  
+- `test.args` (named `list`)  
   Additional arguments passed to the test, e.g.
   `test.args = list(correct = TRUE)` for a chi-squared test with a
   continuity correction.
 
-- ...:
-
-  Not used.
-
-## Value
-
-A `tbl_cross` table with a `p.value` column, or with a source note when
-`source_note = TRUE`.
+- `...` Not used.
 
 ## See also
 

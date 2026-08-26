@@ -62,47 +62,30 @@ table, it is included in the calculation. Called as <code><a href="add_p.html">a
 
 
     <div class="section level2">
-    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
-
-
-<dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>(<code>tbl_cross</code>)<br> A table created with <code><a href="tbl_cross.html">tbl_cross()</a></code>.</p></dd>
-
-
-<dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
-<dd><p>(<code>string</code>)<br> The test to perform. Default is
-<code>"chisq.test.no.correct"</code> when every expected cell count is 5 or more
-and <code>"fisher.test"</code> otherwise; see <a href="tests.html">tests</a> for the available tests.</p></dd>
-
-
-<dt id="arg-pvalue-fun">pvalue_fun<a class="anchor" aria-label="anchor" href="#arg-pvalue-fun"></a></dt>
-<dd><p>(<code>function</code>)<br> Function that rounds and formats the
-p-value. Default is <code>label_style_pvalue(digits = 1)</code>, or
-<code>label_style_pvalue(digits = 1, prepend_p = TRUE)</code> when
-<code>source_note = TRUE</code>.</p></dd>
-
-
-<dt id="arg-source-note">source_note<a class="anchor" aria-label="anchor" href="#arg-source-note"></a></dt>
-<dd><p>(<code>scalar logical</code>)<br> Whether to show the p-value as a
-source note below the table rather than in a column. Default is
-<code>FALSE</code>.</p></dd>
-
-
-<dt id="arg-test-args">test.args<a class="anchor" aria-label="anchor" href="#arg-test-args"></a></dt>
-<dd><p>(named <code>list</code>)<br> Additional arguments passed to the
-test, e.g. <code>test.args = list(correct = TRUE)</code> for a chi-squared test
-with a continuity correction.</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Not used.</p></dd>
-
-</dl></div>
-    <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>tbl_cross</code> table with a <code>p.value</code> column, or with a source note
 when <code>source_note = TRUE</code>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<ul><li><p><code>x</code> (<code>tbl_cross</code>)<br> A table created with <code><a href="tbl_cross.html">tbl_cross()</a></code>.</p></li>
+<li><p><code>test</code> (<code>string</code>)<br> The test to perform. Default is
+<code>"chisq.test.no.correct"</code> when every expected cell count is 5 or more
+and <code>"fisher.test"</code> otherwise; see <a href="tests.html">tests</a> for the available tests.</p></li>
+<li><p><code>pvalue_fun</code> (<code>function</code>)<br> Function that rounds and formats the
+p-value. Default is <code>label_style_pvalue(digits = 1)</code>, or
+<code>label_style_pvalue(digits = 1, prepend_p = TRUE)</code> when
+<code>source_note = TRUE</code>.</p></li>
+<li><p><code>source_note</code> (<code>scalar logical</code>)<br> Whether to show the p-value as a
+source note below the table rather than in a column. Default is
+<code>FALSE</code>.</p></li>
+<li><p><code>test.args</code> (named <code>list</code>)<br> Additional arguments passed to the
+test, e.g. <code>test.args = list(correct = TRUE)</code> for a chi-squared test
+with a continuity correction.</p></li>
+<li><p><code>...</code> Not used.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other cross tables:

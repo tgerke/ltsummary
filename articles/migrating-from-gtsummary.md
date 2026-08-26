@@ -259,8 +259,8 @@ counts `sum(x$n)` from the `survfit` object rather than the rows of
 the same number unless the call used `subset`.
 
 **Footnote symbols.** gtsummary’s development version adds
-`modify_footnote_symbol()`. lt numbers footnotes itself, so there is no
-equivalent.
+[`modify_footnote_symbol()`](https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html).
+lt numbers footnotes itself, so there is no equivalent.
 
 **Custom tests.** A custom test function may return a one-row data
 frame, as in gtsummary, or a list with scalar elements.

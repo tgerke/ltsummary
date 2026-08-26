@@ -104,7 +104,7 @@ A table of class `c("tbl_strata", <combine class>, "ltsummary")` whose
 
 ## See also
 
-Other stack, merge and stratify:
+Other stack and merge:
 [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
 [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md)

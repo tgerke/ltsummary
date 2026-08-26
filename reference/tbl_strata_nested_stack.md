@@ -71,7 +71,7 @@ A table of class
 
 ## See also
 
-Other stack, merge and stratify:
+Other stack and merge:
 [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)

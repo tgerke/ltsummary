@@ -5,27 +5,21 @@ label rows, and the number of observations in each level, on the level
 rows. The observation counts come from the model matrix: a level's N is
 the number of observations at that level.
 
+## Value
+
+The table with a `stat_n` column.
+
 ## Arguments
 
-- x:
-
-  (`tbl_regression`, `tbl_uvregression`)  
+- `x` (`tbl_regression`, `tbl_uvregression`)  
   A regression table.
 
-- location:
-
-  (`character`)  
+- `location` (`character`)  
   `"label"`, `"level"` or both. `"label"` puts the model's N on the
   label rows, `"level"` puts each level's N on the level rows. Default
   is `"label"`.
 
-- ...:
-
-  Not used.
-
-## Value
-
-The table with a `stat_n` column.
+- `...` Not used.
 
 ## See also
 
