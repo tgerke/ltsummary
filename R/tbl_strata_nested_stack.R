@@ -31,7 +31,7 @@
 #'
 #' @return A table of class
 #'   `c("tbl_strata_nested_stack", "tbl_stack", "ltsummary")`.
-#' @family stack, merge and stratify
+#' @family stack and merge
 #' @family table builders
 #' @export
 #' @examples

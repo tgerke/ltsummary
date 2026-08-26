@@ -3,29 +3,6 @@
 \name{add_p_survfit}
 \alias{add_p_survfit}
 \title{Add p-value to a survival table}
-\arguments{
-\item{x}{(\code{tbl_survfit})\cr A table created with \code{\link[=tbl_survfit]{tbl_survfit()}}.}
-
-\item{test}{(\code{string} or \link[=syntax]{formula-list})\cr The test: one of
-\code{"logrank"}, \code{"survdiff"}, \code{"petopeto_gehanwilcoxon"}, \code{"coxph_lrt"},
-\code{"coxph_wald"} and \code{"coxph_score"}. A string applies to every model; a
-formula list sets the test per variable, e.g.
-\code{list(trt ~ "logrank", grade ~ "survdiff")}. Default is \code{"logrank"}.
-See \link{tests} for how each is computed.}
-
-\item{test.args}{(named \code{list} or \link[=syntax]{formula-list})\cr Additional
-arguments passed to the test, e.g. \code{list(rho = 0.5)} for a test of the
-G-rho family with \code{test = "survdiff"}. A named list applies to every
-model; a formula list sets the arguments per variable.}
-
-\item{pvalue_fun}{(\code{function})\cr Function that rounds and formats the
-p-values. Default is \code{label_style_pvalue(digits = 1)}.}
-
-\item{include}{(\link[=select_helpers]{selector})\cr The stratified models to
-compute a p-value for. Default is \code{everything()}.}
-
-\item{...}{Not used.}
-}
 \value{
 A \code{tbl_survfit} table with a \code{p.value} column.
 }
@@ -34,6 +11,28 @@ Calculates and adds a p-value comparing the survival curves of each
 stratified model in a table created with \code{\link[=tbl_survfit]{tbl_survfit()}}. Called as
 \code{add_p()} on a \code{tbl_survfit} object.
 }
+\section{Arguments}{
+
+\itemize{
+\item \code{x} (\code{tbl_survfit})\cr A table created with \code{\link[=tbl_survfit]{tbl_survfit()}}.
+\item \code{test} (\code{string} or \link[=syntax]{formula-list})\cr The test: one of
+\code{"logrank"}, \code{"survdiff"}, \code{"petopeto_gehanwilcoxon"}, \code{"coxph_lrt"},
+\code{"coxph_wald"} and \code{"coxph_score"}. A string applies to every model; a
+formula list sets the test per variable, e.g.
+\code{list(trt ~ "logrank", grade ~ "survdiff")}. Default is \code{"logrank"}.
+See \link{tests} for how each is computed.
+\item \code{test.args} (named \code{list} or \link[=syntax]{formula-list})\cr Additional
+arguments passed to the test, e.g. \code{list(rho = 0.5)} for a test of the
+G-rho family with \code{test = "survdiff"}. A named list applies to every
+model; a formula list sets the arguments per variable.
+\item \code{pvalue_fun} (\code{function})\cr Function that rounds and formats the
+p-values. Default is \code{label_style_pvalue(digits = 1)}.
+\item \code{include} (\link[=select_helpers]{selector})\cr The stratified models to
+compute a p-value for. Default is \code{everything()}.
+\item \code{...} Not used.
+}
+}
+
 \section{Note}{
 
 The p-values are computed by \code{survival::survdiff()} or

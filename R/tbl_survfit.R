@@ -481,22 +481,23 @@ survfit_formula_data <- function(model, fun) {
 #' stratified model in a table created with [tbl_survfit()]. Called as
 #' `add_p()` on a `tbl_survfit` object.
 #'
-#' @param x (`tbl_survfit`)\cr A table created with [tbl_survfit()].
-#' @param test (`string` or [formula-list][syntax])\cr The test: one of
+#' @section Arguments:
+#' * `x` (`tbl_survfit`)\cr A table created with [tbl_survfit()].
+#' * `test` (`string` or [formula-list][syntax])\cr The test: one of
 #'   `"logrank"`, `"survdiff"`, `"petopeto_gehanwilcoxon"`, `"coxph_lrt"`,
 #'   `"coxph_wald"` and `"coxph_score"`. A string applies to every model; a
 #'   formula list sets the test per variable, e.g.
 #'   `list(trt ~ "logrank", grade ~ "survdiff")`. Default is `"logrank"`.
 #'   See [tests] for how each is computed.
-#' @param test.args (named `list` or [formula-list][syntax])\cr Additional
+#' * `test.args` (named `list` or [formula-list][syntax])\cr Additional
 #'   arguments passed to the test, e.g. `list(rho = 0.5)` for a test of the
 #'   G-rho family with `test = "survdiff"`. A named list applies to every
 #'   model; a formula list sets the arguments per variable.
-#' @param pvalue_fun (`function`)\cr Function that rounds and formats the
+#' * `pvalue_fun` (`function`)\cr Function that rounds and formats the
 #'   p-values. Default is `label_style_pvalue(digits = 1)`.
-#' @param include ([selector][select_helpers])\cr The stratified models to
+#' * `include` ([selector][select_helpers])\cr The stratified models to
 #'   compute a p-value for. Default is `everything()`.
-#' @param ... Not used.
+#' * `...` Not used.
 #'
 #' @section Note:
 #' The p-values are computed by `survival::survdiff()` or
@@ -644,8 +645,9 @@ coxph_test <- function(formula, data, type, test.args) {
 #' `tbl_survfit` object. The count is the number of observations the curves
 #' were estimated from, `sum(x$n)` of the `survfit` object.
 #'
-#' @param x (`tbl_survfit`)\cr A table created with [tbl_survfit()].
-#' @param ... Not used.
+#' @section Arguments:
+#' * `x` (`tbl_survfit`)\cr A table created with [tbl_survfit()].
+#' * `...` Not used.
 #'
 #' @return A `tbl_survfit` table with an `N` column.
 #' @family survival tables
@@ -677,8 +679,9 @@ lts_add_n.tbl_survfit <- function(x, ...) {
 #' created with [tbl_survfit()], on the label rows. Called as `add_nevent()`
 #' on a `tbl_survfit` object. Multi-state models are not supported.
 #'
-#' @param x (`tbl_survfit`)\cr A table created with [tbl_survfit()].
-#' @param ... Not used.
+#' @section Arguments:
+#' * `x` (`tbl_survfit`)\cr A table created with [tbl_survfit()].
+#' * `...` Not used.
 #'
 #' @return A `tbl_survfit` table with an `nevent` column.
 #' @family survival tables

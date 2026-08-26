@@ -172,21 +172,22 @@ missing_to_level <- function(f, missing, level) {
 #' table, it is included in the calculation. Called as `add_p()` on a
 #' `tbl_cross` object.
 #'
-#' @param x (`tbl_cross`)\cr A table created with [tbl_cross()].
-#' @param test (`string`)\cr The test to perform. Default is
+#' @section Arguments:
+#' * `x` (`tbl_cross`)\cr A table created with [tbl_cross()].
+#' * `test` (`string`)\cr The test to perform. Default is
 #'   `"chisq.test.no.correct"` when every expected cell count is 5 or more
 #'   and `"fisher.test"` otherwise; see [tests] for the available tests.
-#' @param pvalue_fun (`function`)\cr Function that rounds and formats the
+#' * `pvalue_fun` (`function`)\cr Function that rounds and formats the
 #'   p-value. Default is `label_style_pvalue(digits = 1)`, or
 #'   `label_style_pvalue(digits = 1, prepend_p = TRUE)` when
 #'   `source_note = TRUE`.
-#' @param source_note (`scalar logical`)\cr Whether to show the p-value as a
+#' * `source_note` (`scalar logical`)\cr Whether to show the p-value as a
 #'   source note below the table rather than in a column. Default is
 #'   `FALSE`.
-#' @param test.args (named `list`)\cr Additional arguments passed to the
+#' * `test.args` (named `list`)\cr Additional arguments passed to the
 #'   test, e.g. `test.args = list(correct = TRUE)` for a chi-squared test
 #'   with a continuity correction.
-#' @param ... Not used.
+#' * `...` Not used.
 #'
 #' @return A `tbl_cross` table with a `p.value` column, or with a source note
 #'   when `source_note = TRUE`.

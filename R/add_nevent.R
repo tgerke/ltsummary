@@ -5,7 +5,10 @@
 #' logistic and Poisson `glm` models and for `coxph` models, the models with
 #' an event count.
 #'
-#' @inheritParams add_n_regression
+#' @param x (`tbl_regression`, `tbl_uvregression`)\cr A regression table.
+#' @param location (`character`)\cr `"label"`, `"level"` or both. `"label"`
+#'   puts the model's N on the label rows, `"level"` puts each level's N on
+#'   the level rows. Default is `"label"`.
 #' @param ... Not used.
 #'
 #' @return The table with a `stat_nevent` column.

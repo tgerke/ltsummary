@@ -3,28 +3,6 @@
 \name{add_p_continuous}
 \alias{add_p_continuous}
 \title{Add p-value to a continuous summary table}
-\arguments{
-\item{x}{(\code{tbl_continuous})\cr A table created with \code{\link[=tbl_continuous]{tbl_continuous()}}.}
-
-\item{test}{(\link[=syntax]{formula-list})\cr The test for each include
-variable, e.g. \code{list(grade = "anova_2way")}.}
-
-\item{pvalue_fun}{(\code{function})\cr Function that rounds and formats the
-p-values. Default is \code{label_style_pvalue(digits = 1)}.}
-
-\item{include}{(\link[=select_helpers]{selector})\cr Variables to compute a
-p-value for. Default is \code{everything()}.}
-
-\item{test.args}{(\link[=syntax]{formula-list})\cr Additional arguments passed
-to the tests, as a named list per variable.}
-
-\item{group}{(\link[=select_helpers]{selector})\cr Column identifying the pairs
-or groups of correlated observations. There is no default test with
-\code{group}; the tests that use it are not mirrored (see
-\code{decisions/0012} of the ltsummary repository).}
-
-\item{...}{Not used.}
-}
 \value{
 A \code{tbl_continuous} table with a \code{p.value} column.
 }
@@ -43,6 +21,26 @@ value counts as one of the values, as in gtsummary). There is no default
 when \code{group} is specified. See \link[=tests]{?tests} for the available tests;
 the swapped tests cannot be used when the table has a \code{by} variable.
 }
+\section{Arguments}{
+
+\itemize{
+\item \code{x} (\code{tbl_continuous})\cr A table created with \code{\link[=tbl_continuous]{tbl_continuous()}}.
+\item \code{test} (\link[=syntax]{formula-list})\cr The test for each include
+variable, e.g. \code{list(grade = "anova_2way")}.
+\item \code{pvalue_fun} (\code{function})\cr Function that rounds and formats the
+p-values. Default is \code{label_style_pvalue(digits = 1)}.
+\item \code{include} (\link[=select_helpers]{selector})\cr Variables to compute a
+p-value for. Default is \code{everything()}.
+\item \code{test.args} (\link[=syntax]{formula-list})\cr Additional arguments passed
+to the tests, as a named list per variable.
+\item \code{group} (\link[=select_helpers]{selector})\cr Column identifying the pairs
+or groups of correlated observations. There is no default test with
+\code{group}; the tests that use it are not mirrored (see
+\code{decisions/0012} of the ltsummary repository).
+\item \code{...} Not used.
+}
+}
+
 \examples{
 # Example 1 ----------------------------------
 # two-way ANOVA: age by grade, adjusted for treatment

@@ -3,11 +3,6 @@
 \name{add_n_survfit}
 \alias{add_n_survfit}
 \title{Add N to a survival table}
-\arguments{
-\item{x}{(\code{tbl_survfit})\cr A table created with \code{\link[=tbl_survfit]{tbl_survfit()}}.}
-
-\item{...}{Not used.}
-}
 \value{
 A \code{tbl_survfit} table with an \code{N} column.
 }
@@ -17,6 +12,14 @@ created with \code{\link[=tbl_survfit]{tbl_survfit()}}, on the label rows. Calle
 \code{tbl_survfit} object. The count is the number of observations the curves
 were estimated from, \code{sum(x$n)} of the \code{survfit} object.
 }
+\section{Arguments}{
+
+\itemize{
+\item \code{x} (\code{tbl_survfit})\cr A table created with \code{\link[=tbl_survfit]{tbl_survfit()}}.
+\item \code{...} Not used.
+}
+}
+
 \examples{
 \dontshow{if (requireNamespace("survival", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(survival)

@@ -74,7 +74,7 @@ t3 <- glm(death ~ trt, trial, family = binomial) |>
 tbl_stack(list(t1, t3), group_header = c("Tumor Response", "Death"))
 }
 \seealso{
-Other stack, merge and stratify:
+Other stack and merge:
 \code{\link[=tbl_merge]{tbl_merge()}},
 \code{\link[=tbl_strata]{tbl_strata()}},
 \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}
@@ -90,5 +90,5 @@ Other table builders:
 \code{\link[=tbl_survfit]{tbl_survfit()}},
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }
-\concept{stack, merge and stratify}
+\concept{stack and merge}
 \concept{table builders}

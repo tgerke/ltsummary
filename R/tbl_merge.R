@@ -30,7 +30,7 @@
 #'
 #' @return A table of class `c("tbl_merge", "ltsummary")` whose `tbls`
 #'   element holds the input tables.
-#' @family stack, merge and stratify
+#' @family stack and merge
 #' @family table builders
 #' @export
 #' @examples

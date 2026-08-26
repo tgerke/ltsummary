@@ -274,20 +274,21 @@ lts_add_overall.tbl_continuous <- function(x, last = FALSE,
 #' when `group` is specified. See [?tests][tests] for the available tests;
 #' the swapped tests cannot be used when the table has a `by` variable.
 #'
-#' @param x (`tbl_continuous`)\cr A table created with [tbl_continuous()].
-#' @param test ([formula-list][syntax])\cr The test for each include
+#' @section Arguments:
+#' * `x` (`tbl_continuous`)\cr A table created with [tbl_continuous()].
+#' * `test` ([formula-list][syntax])\cr The test for each include
 #'   variable, e.g. `list(grade = "anova_2way")`.
-#' @param pvalue_fun (`function`)\cr Function that rounds and formats the
+#' * `pvalue_fun` (`function`)\cr Function that rounds and formats the
 #'   p-values. Default is `label_style_pvalue(digits = 1)`.
-#' @param include ([selector][select_helpers])\cr Variables to compute a
+#' * `include` ([selector][select_helpers])\cr Variables to compute a
 #'   p-value for. Default is `everything()`.
-#' @param test.args ([formula-list][syntax])\cr Additional arguments passed
+#' * `test.args` ([formula-list][syntax])\cr Additional arguments passed
 #'   to the tests, as a named list per variable.
-#' @param group ([selector][select_helpers])\cr Column identifying the pairs
+#' * `group` ([selector][select_helpers])\cr Column identifying the pairs
 #'   or groups of correlated observations. There is no default test with
 #'   `group`; the tests that use it are not mirrored (see
 #'   `decisions/0012` of the ltsummary repository).
-#' @param ... Not used.
+#' * `...` Not used.
 #'
 #' @return A `tbl_continuous` table with a `p.value` column.
 #' @family add statistics

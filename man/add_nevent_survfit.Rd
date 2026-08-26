@@ -3,11 +3,6 @@
 \name{add_nevent_survfit}
 \alias{add_nevent_survfit}
 \title{Add number of events to a survival table}
-\arguments{
-\item{x}{(\code{tbl_survfit})\cr A table created with \code{\link[=tbl_survfit]{tbl_survfit()}}.}
-
-\item{...}{Not used.}
-}
 \value{
 A \code{tbl_survfit} table with an \code{nevent} column.
 }
@@ -16,6 +11,14 @@ Adds a column with the number of events observed in each model of a table
 created with \code{\link[=tbl_survfit]{tbl_survfit()}}, on the label rows. Called as \code{add_nevent()}
 on a \code{tbl_survfit} object. Multi-state models are not supported.
 }
+\section{Arguments}{
+
+\itemize{
+\item \code{x} (\code{tbl_survfit})\cr A table created with \code{\link[=tbl_survfit]{tbl_survfit()}}.
+\item \code{...} Not used.
+}
+}
+
 \examples{
 \dontshow{if (requireNamespace("survival", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(survival)

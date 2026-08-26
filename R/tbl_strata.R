@@ -40,7 +40,7 @@
 #'
 #' @return A table of class `c("tbl_strata", <combine class>, "ltsummary")`
 #'   whose `df_strata` element records the strata and their headers.
-#' @family stack, merge and stratify
+#' @family stack and merge
 #' @family table builders
 #' @export
 #' @examples

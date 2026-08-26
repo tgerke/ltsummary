@@ -70,7 +70,7 @@ tbl_merge(list(t3, t4)) |>
   remove_spanning_header(columns = everything())
 }
 \seealso{
-Other stack, merge and stratify:
+Other stack and merge:
 \code{\link[=tbl_stack]{tbl_stack()}},
 \code{\link[=tbl_strata]{tbl_strata()}},
 \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}
@@ -86,5 +86,5 @@ Other table builders:
 \code{\link[=tbl_survfit]{tbl_survfit()}},
 \code{\link[=tbl_uvregression]{tbl_uvregression()}}
 }
-\concept{stack, merge and stratify}
+\concept{stack and merge}
 \concept{table builders}

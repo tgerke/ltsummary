@@ -3,28 +3,6 @@
 \name{add_p_cross}
 \alias{add_p_cross}
 \title{Add p-value to a cross table}
-\arguments{
-\item{x}{(\code{tbl_cross})\cr A table created with \code{\link[=tbl_cross]{tbl_cross()}}.}
-
-\item{test}{(\code{string})\cr The test to perform. Default is
-\code{"chisq.test.no.correct"} when every expected cell count is 5 or more
-and \code{"fisher.test"} otherwise; see \link{tests} for the available tests.}
-
-\item{pvalue_fun}{(\code{function})\cr Function that rounds and formats the
-p-value. Default is \code{label_style_pvalue(digits = 1)}, or
-\code{label_style_pvalue(digits = 1, prepend_p = TRUE)} when
-\code{source_note = TRUE}.}
-
-\item{source_note}{(\verb{scalar logical})\cr Whether to show the p-value as a
-source note below the table rather than in a column. Default is
-\code{FALSE}.}
-
-\item{test.args}{(named \code{list})\cr Additional arguments passed to the
-test, e.g. \code{test.args = list(correct = TRUE)} for a chi-squared test
-with a continuity correction.}
-
-\item{...}{Not used.}
-}
 \value{
 A \code{tbl_cross} table with a \code{p.value} column, or with a source note
 when \code{source_note = TRUE}.
@@ -35,6 +13,27 @@ created with \code{\link[=tbl_cross]{tbl_cross()}}. When the missing-value level
 table, it is included in the calculation. Called as \code{add_p()} on a
 \code{tbl_cross} object.
 }
+\section{Arguments}{
+
+\itemize{
+\item \code{x} (\code{tbl_cross})\cr A table created with \code{\link[=tbl_cross]{tbl_cross()}}.
+\item \code{test} (\code{string})\cr The test to perform. Default is
+\code{"chisq.test.no.correct"} when every expected cell count is 5 or more
+and \code{"fisher.test"} otherwise; see \link{tests} for the available tests.
+\item \code{pvalue_fun} (\code{function})\cr Function that rounds and formats the
+p-value. Default is \code{label_style_pvalue(digits = 1)}, or
+\code{label_style_pvalue(digits = 1, prepend_p = TRUE)} when
+\code{source_note = TRUE}.
+\item \code{source_note} (\verb{scalar logical})\cr Whether to show the p-value as a
+source note below the table rather than in a column. Default is
+\code{FALSE}.
+\item \code{test.args} (named \code{list})\cr Additional arguments passed to the
+test, e.g. \code{test.args = list(correct = TRUE)} for a chi-squared test
+with a continuity correction.
+\item \code{...} Not used.
+}
+}
+
 \examples{
 # Example 1 ----------------------------------
 trial |>

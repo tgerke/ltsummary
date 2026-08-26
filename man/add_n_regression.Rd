@@ -3,15 +3,6 @@
 \name{add_n_regression}
 \alias{add_n_regression}
 \title{Add N to regression tables}
-\arguments{
-\item{x}{(\code{tbl_regression}, \code{tbl_uvregression})\cr A regression table.}
-
-\item{location}{(\code{character})\cr \code{"label"}, \code{"level"} or both. \code{"label"}
-puts the model's N on the label rows, \code{"level"} puts each level's N on
-the level rows. Default is \code{"label"}.}
-
-\item{...}{Not used.}
-}
 \value{
 The table with a \code{stat_n} column.
 }
@@ -21,6 +12,17 @@ label rows, and the number of observations in each level, on the level
 rows. The observation counts come from the model matrix: a level's N is
 the number of observations at that level.
 }
+\section{Arguments}{
+
+\itemize{
+\item \code{x} (\code{tbl_regression}, \code{tbl_uvregression})\cr A regression table.
+\item \code{location} (\code{character})\cr \code{"label"}, \code{"level"} or both. \code{"label"}
+puts the model's N on the label rows, \code{"level"} puts each level's N on
+the level rows. Default is \code{"label"}.
+\item \code{...} Not used.
+}
+}
+
 \examples{
 # Example 1 ----------------------------------
 glm(response ~ age + grade, trial, family = binomial) |>
