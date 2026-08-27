@@ -1227,3 +1227,10 @@ test_that("themes match gtsummary", {
     function() gtsummary::tbl_summary(gtrial, include = marker, missing = "no")
   )
 })
+
+test_that("tbl_butcher() matches gtsummary", {
+  expect_parity(
+    tbl_butcher(l_summary(gtrial, by = trt)),
+    gtsummary::tbl_butcher(g_summary(gtrial, by = trt))
+  )
+})

@@ -1,3 +1,7 @@
+# ltsummary 0.7.0
+
+* `tbl_butcher()` removes every element of a table except those needed to print it, plus any element named in `include`. Functions that add or modify statistics no longer run on the butchered table; `inline_text()` cell quoting still works.
+
 # ltsummary 0.6.0
 
 * `add_difference_row()` adds rows below each variable comparing every other level of the `by` variable against a `reference` level, with the `statistic`, `test`, `group`, `header`, `adj.vars`, `test.args`, `conf.level`, `include`, `pvalue_fun` and `estimate_fun` arguments. Each comparison runs on the two levels' subset with the reference level first, so the estimate is reference minus compared, shown in the compared level's column; the reference column shows an em dash. Two upstream bugs are fixed rather than mirrored: a statistic the method does not return raises a clean error naming the statistic and the method, and a numeric `reference` on a numeric `by` is accepted. See the addendum to [decisions/0012](https://github.com/tgerke/ltsummary/blob/main/decisions/0012-comparison-methods.md).

@@ -126,6 +126,7 @@ reference:
   - modify_column_merge
   - modify_indent
   - modify_missing_symbol
+  - tbl_butcher
 - title: Select helpers and syntax
   contents:
   - select_helpers

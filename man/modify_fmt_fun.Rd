@@ -71,6 +71,7 @@ Other advanced modifiers:
 \code{\link[=modify_column_merge]{modify_column_merge()}},
 \code{\link[=modify_indent]{modify_indent()}},
 \code{\link[=modify_missing_symbol]{modify_missing_symbol()}},
-\code{\link[=modify_post_fmt_fun]{modify_post_fmt_fun()}}
+\code{\link[=modify_post_fmt_fun]{modify_post_fmt_fun()}},
+\code{\link[=tbl_butcher]{tbl_butcher()}}
 }
 \concept{advanced modifiers}
