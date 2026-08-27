@@ -118,6 +118,7 @@ Other stack and merge:
 Other table builders:
 \code{\link[=tbl_continuous]{tbl_continuous()}},
 \code{\link[=tbl_cross]{tbl_cross()}},
+\code{\link[=tbl_custom_summary]{tbl_custom_summary()}},
 \code{\link[=tbl_likert]{tbl_likert()}},
 \code{\link[=tbl_merge]{tbl_merge()}},
 \code{\link[=tbl_regression]{tbl_regression()}},

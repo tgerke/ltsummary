@@ -231,6 +231,11 @@ guess_continuous_digits <- function(x) {
   if (all(is.na(x)) || is.integer(x)) {
     return(label_style_number(digits = 0L))
   }
+  # tbl_custom_summary() guesses digits for variables of any class; gtsummary's
+  # quantile() on a factor errors into 0 digits, so a non-numeric column gets 0
+  if (is.factor(x) || is.character(x)) {
+    return(label_style_number(digits = 0L))
+  }
   if (inherits(x, c("Date", "POSIXct", "POSIXlt"))) {
     return(as.character)
   }

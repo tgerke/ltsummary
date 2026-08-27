@@ -101,7 +101,8 @@ add_overall_merge <- function(x, tbl_overall, last, col_label) {
       "Have variable labels changed since the original call to `tbl_summary()`?"
     )
   }
-  x$stats$add_overall <- tbl_overall$stats$tbl_summary %||% tbl_overall$stats$tbl_continuous
+  x$stats$add_overall <- tbl_overall$stats$tbl_summary %||% tbl_overall$stats$tbl_continuous %||%
+    tbl_overall$stats$tbl_custom_summary
   x$table_body$stat_0 <- tbl_overall$table_body$stat_0
   x <- update_table_styling(x)
   for (element in names(x$table_styling)) {

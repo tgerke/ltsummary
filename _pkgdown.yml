@@ -58,6 +58,11 @@ reference:
 - title: Likert and wide summaries
   contents:
   - tbl_likert
+- title: Custom summaries
+  contents:
+  - tbl_custom_summary
+  - ratio_summary
+  - proportion_summary
 - title: Cross tables
   contents:
   - tbl_cross

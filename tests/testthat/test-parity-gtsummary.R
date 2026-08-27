@@ -1331,6 +1331,74 @@ test_that("tbl_likert() matches gtsummary", {
   )
 })
 
+test_that("tbl_custom_summary() and its helpers match gtsummary", {
+  my_mean <- function(data, ...) data.frame(mymean = mean(data$age, na.rm = TRUE))
+  expect_parity(
+    suppressMessages(add_overall(tbl_custom_summary(
+      gtrial, by = trt, include = grade,
+      stat_fns = ~my_mean, statistic = ~"{mymean}", overall_row = TRUE
+    ))),
+    suppressMessages(gtsummary::add_overall(gtsummary::tbl_custom_summary(
+      gtrial, by = trt, include = grade,
+      stat_fns = ~my_mean, statistic = ~"{mymean}", overall_row = TRUE
+    )))
+  )
+  expect_parity(
+    tbl_custom_summary(gtrial, by = trt, include = c(stage, grade),
+                       stat_fns = ~proportion_summary("response", value = 1),
+                       statistic = ~"{n}/{N} = {prop}% ({conf.low}; {conf.high})",
+                       digits = ~list(prop = label_style_percent(digits = 1),
+                                      conf.low = 2, conf.high = 2)),
+    gtsummary::tbl_custom_summary(gtrial, by = trt, include = c(stage, grade),
+                                  stat_fns = ~gtsummary::proportion_summary("response", value = 1),
+                                  statistic = ~"{n}/{N} = {prop}% ({conf.low}; {conf.high})",
+                                  digits = ~list(prop = gtsummary::label_style_percent(digits = 1),
+                                                 conf.low = 2, conf.high = 2))
+  )
+  expect_parity(
+    tbl_custom_summary(gtrial, include = grade,
+                       stat_fns = ~ratio_summary("response", "ttdeath"),
+                       statistic = ~"{ratio} [{conf.low}; {conf.high}] ({num}/{denom})",
+                       digits = ~c(3, 2, 2, 0, 0)),
+    gtsummary::tbl_custom_summary(gtrial, include = grade,
+                                  stat_fns = ~gtsummary::ratio_summary("response", "ttdeath"),
+                                  statistic = ~"{ratio} [{conf.low}; {conf.high}] ({num}/{denom})",
+                                  digits = ~c(3, 2, 2, 0, 0))
+  )
+  expect_parity(
+    suppressMessages(tbl_custom_summary(gtrial, by = trt, include = c(age, marker),
+                                        stat_fns = ~my_mean, statistic = ~"{mymean}",
+                                        missing = "always", missing_text = "Missing!")),
+    suppressMessages(gtsummary::tbl_custom_summary(gtrial, by = trt, include = c(age, marker),
+                                                   stat_fns = ~my_mean, statistic = ~"{mymean}",
+                                                   missing = "always", missing_text = "Missing!"))
+  )
+  m_s <- function(data, ...) {
+    data.frame(m = mean(data$age, na.rm = TRUE), s = stats::sd(data$age, na.rm = TRUE))
+  }
+  expect_parity(
+    suppressMessages(tbl_custom_summary(gtrial, by = trt, include = grade,
+                                        type = ~"continuous2", stat_fns = ~m_s,
+                                        statistic = ~c("{m}", "{s}"), digits = ~1)),
+    suppressMessages(gtsummary::tbl_custom_summary(gtrial, by = trt, include = grade,
+                                                   type = ~"continuous2", stat_fns = ~m_s,
+                                                   statistic = ~c("{m}", "{s}"), digits = ~1))
+  )
+  lt_p <- suppressMessages(add_p(tbl_custom_summary(gtrial, by = trt, include = grade,
+                                                    stat_fns = ~my_mean, statistic = ~"{mymean}")))
+  gt_p <- suppressMessages(gtsummary::add_p(gtsummary::tbl_custom_summary(
+    gtrial, by = trt, include = grade, stat_fns = ~my_mean, statistic = ~"{mymean}"
+  )))
+  expect_parity(lt_p, gt_p)
+  expect_parity(
+    add_stat_label(suppressMessages(tbl_custom_summary(gtrial, by = trt, include = grade,
+                                                       stat_fns = ~my_mean, statistic = ~"{mymean}"))),
+    gtsummary::add_stat_label(suppressMessages(gtsummary::tbl_custom_summary(
+      gtrial, by = trt, include = grade, stat_fns = ~my_mean, statistic = ~"{mymean}"
+    )))
+  )
+})
+
 test_that("tbl_split_by_rows() and tbl_split_by_columns() match gtsummary", {
   lt_tbl <- l_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no")
   gt_tbl <- g_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no")
