@@ -49,6 +49,7 @@ reference:
   - add_n
   - add_stat_label
   - add_stat
+  - separate_p_footnotes
   - tests
 - title: Continuous variable summaries
   contents:

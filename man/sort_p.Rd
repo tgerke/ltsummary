@@ -51,6 +51,7 @@ Other modify and format:
 \code{\link[=modify_footnote_header]{modify_footnote_header()}},
 \code{\link[=modify_header]{modify_header()}},
 \code{\link[=modify_source_note]{modify_source_note()}},
-\code{\link[=remove_row_type]{remove_row_type()}}
+\code{\link[=remove_row_type]{remove_row_type()}},
+\code{\link[=separate_p_footnotes]{separate_p_footnotes()}}
 }
 \concept{modify and format}

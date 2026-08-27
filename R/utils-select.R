@@ -338,3 +338,8 @@ everything <- function() {
 all_of <- function(x) {
   abort("`all_of()` must be used inside an argument that selects columns.")
 }
+
+# Same purpose for the internal uses of `any_of()` in selection arguments.
+any_of <- function(x) {
+  abort("`any_of()` must be used inside an argument that selects columns.")
+}

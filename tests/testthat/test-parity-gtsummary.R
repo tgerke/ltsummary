@@ -1235,6 +1235,34 @@ test_that("tbl_butcher() matches gtsummary", {
   )
 })
 
+test_that("separate_p_footnotes() matches gtsummary", {
+  lt <- suppressMessages(l_summary(gtrial, by = trt, include = c(age, grade)) |> add_p()) |>
+    separate_p_footnotes()
+  gt <- suppressMessages(g_summary(gtrial, by = trt, include = c(age, grade)) |> gtsummary::add_p()) |>
+    gtsummary::separate_p_footnotes()
+  expect_parity(lt, gt)
+  expect_equal(
+    lt$table_styling$footnote_body[c("column", "footnote")],
+    gt$table_styling$footnote_body[c("column", "footnote")],
+    ignore_attr = TRUE
+  )
+
+  lt_d <- suppressMessages(
+    l_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> add_difference()
+  ) |>
+    separate_p_footnotes()
+  gt_d <- suppressMessages(
+    g_summary(gtrial, by = trt, include = c(age, response), missing = "no") |> gtsummary::add_difference()
+  ) |>
+    gtsummary::separate_p_footnotes()
+  expect_parity(lt_d, gt_d)
+  expect_equal(
+    lt_d$table_styling$footnote_body[c("column", "footnote")],
+    gt_d$table_styling$footnote_body[c("column", "footnote")],
+    ignore_attr = TRUE
+  )
+})
+
 test_that("add_variable_group_header() matches gtsummary", {
   expect_parity(
     l_summary(gtrial, include = c(age, marker, grade), missing = "no") |>
