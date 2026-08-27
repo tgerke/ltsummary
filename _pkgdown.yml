@@ -68,6 +68,9 @@ reference:
   contents:
   - tbl_cross
   - add_p_cross
+- title: Hierarchical tables
+  contents:
+  - tbl_hierarchical
 - title: Survival tables
   contents:
   - tbl_survfit

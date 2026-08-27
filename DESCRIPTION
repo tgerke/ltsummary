@@ -24,10 +24,11 @@ Imports:
     lt (>= 0.3),
     stats,
     utils
-Suggests: 
+Suggests:
     broom (>= 1.0.8),
     broom.helpers (>= 1.20.0),
     car,
+    cards,
     gtsummary (>= 2.5.1),
     knitr,
     parameters,

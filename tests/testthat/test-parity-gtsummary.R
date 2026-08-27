@@ -1331,6 +1331,86 @@ test_that("tbl_likert() matches gtsummary", {
   )
 })
 
+test_that("tbl_hierarchical() and tbl_hierarchical_count() match gtsummary", {
+  ae <- data.frame(
+    id = c(1L, 1L, 1L, 2L, 2L, 3L, 5L, 5L, 6L),
+    trt = c("A", "A", "A", "A", "A", "A", "B", "B", "B"),
+    soc = c("Nerv", "Nerv", "GI", "Nerv", "GI", "GI", "Nerv", "GI", "GI"),
+    term = c("Head", "Head", "Naus", "Dizz", "Naus", "Vomi", "Head", "Naus", "Naus"),
+    grade = factor(c("Mild", "Severe", "Mild", "Mild", "Mild", "Severe", "Mild", "Mild", "Severe"),
+                   levels = c("Mild", "Severe"), ordered = TRUE)
+  )
+  adsl <- data.frame(id = 1:8, trt = rep(c("A", "B"), each = 4))
+  expect_hier_parity <- function(lt, gt) {
+    expect_parity(lt, gt)
+    expect_equal(
+      lt$table_styling$header$label[!lt$table_styling$header$hide],
+      gt$table_styling$header$label[!gt$table_styling$header$hide]
+    )
+  }
+  expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = adsl,
+                     id = id, overall_row = TRUE),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = adsl,
+                                id = id, overall_row = TRUE)
+  )
+  suppressMessages(expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, term, grade), by = trt, denominator = adsl, id = id),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, term, grade), by = trt, denominator = adsl, id = id)
+  ))
+  expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = adsl,
+                     id = id, include = term),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = adsl,
+                                id = id, include = term)
+  )
+  expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, term), denominator = adsl, id = id),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, term), denominator = adsl, id = id)
+  )
+  expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = 10L, id = id),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = 10L, id = id)
+  )
+  suppressMessages(expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, grade), by = trt, denominator = adsl, id = id),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, grade), by = trt, denominator = adsl, id = id)
+  ))
+  suppressMessages(expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, grade), by = trt, denominator = adsl,
+                     id = id, include = grade),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, grade), by = trt, denominator = adsl,
+                                id = id, include = grade)
+  ))
+  expect_hier_parity(
+    tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = adsl, id = id,
+                     statistic = ~"{n}/{N}", digits = ~list(p = 1), label = list(soc = "Organ Class")),
+    gtsummary::tbl_hierarchical(ae, variables = c(soc, term), by = trt, denominator = adsl, id = id,
+                                statistic = ~"{n}/{N}", digits = ~list(p = 1), label = list(soc = "Organ Class"))
+  )
+  expect_hier_parity(
+    tbl_hierarchical_count(ae, variables = c(soc, term), by = trt, overall_row = TRUE),
+    gtsummary::tbl_hierarchical_count(ae, variables = c(soc, term), by = trt, overall_row = TRUE)
+  )
+  expect_hier_parity(
+    tbl_hierarchical_count(ae, variables = c(soc, term), denominator = adsl),
+    gtsummary::tbl_hierarchical_count(ae, variables = c(soc, term), denominator = adsl)
+  )
+})
+
+test_that("tbl_hierarchical() reproduces the gtsummary ADAE example", {
+  skip_if_not_installed("cards")
+  adae <- cards::ADAE[cards::ADAE$AESOC %in% unique(cards::ADAE$AESOC)[1:3], ]
+  expect_parity(
+    tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA,
+                     denominator = cards::ADSL, id = USUBJID, overall_row = TRUE),
+    suppressMessages(
+      gtsummary::tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA,
+                                  denominator = cards::ADSL, id = USUBJID, overall_row = TRUE)
+    )
+  )
+})
+
 test_that("tbl_wide_summary() matches gtsummary", {
   expect_parity(
     tbl_wide_summary(gtrial, include = c(age, marker)),
