@@ -14,7 +14,8 @@ add_n(
 )
 }
 \arguments{
-\item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}}.}
+\item{x}{(\code{tbl_summary}, \code{tbl_likert})\cr A table created with
+\code{\link[=tbl_summary]{tbl_summary()}} or \code{\link[=tbl_likert]{tbl_likert()}}.}
 
 \item{statistic}{(\code{string})\cr The statistic to report. Default is the
 number of non-missing observations for each variable,
@@ -47,8 +48,8 @@ A table of class \code{c("tbl_summary", "ltsummary")} with an \code{n}
 column.
 }
 \description{
-For each variable in a \code{tbl_summary} table, \code{add_n()} adds a column with
-the total number of non-missing (or missing) observations.
+For each variable in a \code{tbl_summary} or \code{tbl_likert} table, \code{add_n()} adds
+a column with the total number of non-missing (or missing) observations.
 }
 \examples{
 # Example 1 ----------------------------------

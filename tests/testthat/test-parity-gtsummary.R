@@ -1299,6 +1299,38 @@ test_that("combine_terms() matches gtsummary", {
   )
 })
 
+test_that("tbl_likert() matches gtsummary", {
+  lk_lv <- c("Strongly Disagree", "Disagree", "Agree", "Strongly Agree")
+  set.seed(11235)
+  df_likert <- data.frame(
+    recommend_friend = sample(lk_lv, size = 20, replace = TRUE) |> factor(levels = lk_lv),
+    regret_purchase = sample(lk_lv, size = 20, replace = TRUE) |> factor(levels = lk_lv)
+  )
+  df_likert$recommend_friend[3] <- NA
+  expect_parity(tbl_likert(df_likert), gtsummary::tbl_likert(df_likert))
+  expect_parity(
+    tbl_likert(df_likert, statistic = ~"{n}/{N} ({p}%)", digits = ~c(0, 0, 1),
+               label = list(regret_purchase = "Regret"), sort = "descending"),
+    gtsummary::tbl_likert(df_likert, statistic = ~"{n}/{N} ({p}%)", digits = ~c(0, 0, 1),
+                          label = list(regret_purchase = "Regret"), sort = "descending")
+  )
+  expect_parity(
+    add_n(tbl_likert(df_likert)),
+    gtsummary::add_n(gtsummary::tbl_likert(df_likert))
+  )
+  expect_parity(
+    add_n(tbl_likert(df_likert), statistic = "{N_nonmiss} / {N_obs}", last = TRUE),
+    gtsummary::add_n(gtsummary::tbl_likert(df_likert), statistic = "{N_nonmiss} / {N_obs}", last = TRUE)
+  )
+  expect_parity(
+    tbl_merge(list(tbl_likert(df_likert), tbl_likert(df_likert, sort = "descending")),
+              tab_spanner = c("**Up**", "**Down**")),
+    gtsummary::tbl_merge(list(gtsummary::tbl_likert(df_likert),
+                              gtsummary::tbl_likert(df_likert, sort = "descending")),
+                         tab_spanner = c("**Up**", "**Down**"))
+  )
+})
+
 test_that("tbl_split_by_rows() and tbl_split_by_columns() match gtsummary", {
   lt_tbl <- l_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no")
   gt_tbl <- g_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no")

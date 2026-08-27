@@ -55,6 +55,9 @@ reference:
   contents:
   - tbl_continuous
   - add_p_continuous
+- title: Likert and wide summaries
+  contents:
+  - tbl_likert
 - title: Cross tables
   contents:
   - tbl_cross

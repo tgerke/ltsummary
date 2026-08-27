@@ -1,9 +1,10 @@
 #' Add column with N
 #'
-#' For each variable in a `tbl_summary` table, `add_n()` adds a column with
-#' the total number of non-missing (or missing) observations.
+#' For each variable in a `tbl_summary` or `tbl_likert` table, `add_n()` adds
+#' a column with the total number of non-missing (or missing) observations.
 #'
-#' @param x (`tbl_summary`)\cr A table created with [tbl_summary()].
+#' @param x (`tbl_summary`, `tbl_likert`)\cr A table created with
+#'   [tbl_summary()] or [tbl_likert()].
 #' @param statistic (`string`)\cr The statistic to report. Default is the
 #'   number of non-missing observations for each variable,
 #'   `statistic = "{N_nonmiss}"`. The available statistics are:
