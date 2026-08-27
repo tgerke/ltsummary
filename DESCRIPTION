@@ -1,6 +1,6 @@
 Package: ltsummary
 Title: Presentation-Ready Summary Tables Rendered with 'lt'
-Version: 0.6.0
+Version: 0.7.0
 Authors@R: c(
     person("Travis", "Gerke", , "travisgerke@gmail.com", role = c("aut", "cre", "cph")),
     person("gtsummary authors", role = "cph",

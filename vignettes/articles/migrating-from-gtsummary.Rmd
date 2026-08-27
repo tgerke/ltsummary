@@ -60,9 +60,13 @@ The functions below exist in both packages with the same arguments. Arguments th
 |---|---|
 | `tbl_summary()` | same |
 | `add_overall()`, `add_n()`, `add_p()`, `add_stat_label()`, `add_stat()` | same |
-| `add_difference()`, `add_ci()` | same, with the methods that can be computed in base R; see `?tests` and `?add_ci` |
+| `add_difference()`, `add_difference_row()`, `add_ci()` | same, with the methods that can be computed in base R; see `?tests` and `?add_ci` |
 | `tbl_continuous()` and its `add_p()`, `add_overall()` and `inline_text()` methods | same, with the tests that can be computed in base R; see `?add_p_continuous` |
 | `tbl_cross()` and its `add_p()` and `inline_text()` methods | same |
+| `tbl_hierarchical()`, `tbl_hierarchical_count()`, `sort_hierarchical()`, `filter_hierarchical()` and their `add_overall()` methods | same, counted directly in base R |
+| `tbl_likert()` and its `add_n()` method | same |
+| `tbl_wide_summary()` | same |
+| `tbl_custom_summary()`, `ratio_summary()`, `proportion_summary()` | same; the deprecated `continuous_summary()` is not mirrored |
 | `tbl_survfit()` and its `add_p()`, `add_n()`, `add_nevent()` and `inline_text()` methods | same, as one plain function for `survfit` objects, lists and data frames |
 | `modify_header()`, `modify_spanning_header()`, `remove_spanning_header()`, `show_header_names()` | same |
 | `modify_footnote_header()`, `modify_footnote_body()`, `modify_footnote_spanning_header()` and the `remove_footnote_*()` functions | same |
@@ -70,12 +74,13 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_caption()`, `modify_source_note()`, `remove_source_note()` | same |
 | `modify_column_hide()`, `modify_column_unhide()`, `modify_column_alignment()`, `modify_indent()`, `modify_column_merge()`, `remove_column_merge()`, `modify_fmt_fun()`, `modify_post_fmt_fun()`, `modify_missing_symbol()` | same |
 | `bold_labels()`, `bold_levels()`, `italicize_labels()`, `italicize_levels()`, `bold_p()`, `modify_bold()`, `modify_italic()`, `remove_bold()`, `remove_italic()` | same |
-| `remove_row_type()` | same |
+| `remove_row_type()`, `add_variable_group_header()`, `separate_p_footnotes()`, `tbl_butcher()` | same |
 | `tbl_stack()`, `tbl_merge()` | same |
+| `tbl_split_by_rows()`, `tbl_split_by_columns()` | same; the split list has class `"ltsummary_split"` (also `"tbl_split"`) |
 | `tbl_strata()`, `tbl_strata2()`, `tbl_strata_nested_stack()` | same, for data frames; the deprecated `.quiet` is not mirrored |
 | `tbl_regression()`, `tbl_uvregression()` | same, for `lm`, `glm` and `coxph` models; other classes through `tidy_fun` or `broom::tidy()` |
 | `add_global_p()`, `add_nevent()`, `add_n()` on regression tables, `add_glance_table()`, `add_glance_source_note()`, `glance_fun_s3()` | same |
-| `add_q()`, `sort_p()`, `filter_p()` | same |
+| `add_q()`, `sort_p()`, `filter_p()`, `combine_terms()` | same; `combine_terms()`'s deprecated `quiet` is not mirrored |
 | `all_interaction()`, `all_intercepts()`, `all_contrasts()` | same |
 | `style_number()`, `style_percent()`, `style_pvalue()`, `style_sigfig()`, `style_ratio()` and the `label_style_*()` factories | same |
 | `all_continuous()`, `all_continuous2()`, `all_categorical()`, `all_dichotomous()`, `all_stat_cols()`, `all_tests()` | same |
@@ -83,11 +88,11 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `as_gt()` | `as_lt()` |
 | `as_tibble()`, `as.data.frame()` | `as.data.frame()` |
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
-| `modify_footnote()`, `modify_column_indent()`, `tbl_split()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
+| `modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-Planned, in this order: `add_difference_row()` and themes.
+With 0.7.0 the mirrored surface is complete: every gtsummary 2.5.1 function outside the deprecated rows above and the list below exists here with the same arguments.
 
-Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders, `add_vif()` (its variance inflation factors come from car), the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
+Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, `add_vif()` (its variance inflation factors come from car), `add_significance_stars()`, the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
 
 ## Where behavior differs
 

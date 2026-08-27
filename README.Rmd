@@ -99,27 +99,29 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-The package covers descriptive, continuous, cross, survival and regression tables, and the functions that combine them:
+The package covers descriptive, continuous, cross, survival, hierarchical and regression tables, and the functions that combine them:
 
 - `tbl_summary()` with the `by`, `label`, `statistic`, `digits`, `type`, `value`, `missing`, `missing_text`, `missing_stat`, `sort`, `percent` and `include` arguments;
-- `add_overall()`, `add_n()`, `add_p()`, `add_difference()`, `add_ci()`, `add_stat()` and `add_stat_label()`;
+- `add_overall()`, `add_n()`, `add_p()`, `add_difference()`, `add_difference_row()`, `add_ci()`, `add_stat()` and `add_stat_label()`, and `separate_p_footnotes()`;
 - `tbl_continuous()` with its `add_p()`, `add_overall()` and `inline_text()` methods;
 - `tbl_cross()` with its `add_p()` and `inline_text()` methods;
+- `tbl_hierarchical()` and `tbl_hierarchical_count()` for adverse-event-style nested tables, with `sort_hierarchical()`, `filter_hierarchical()` and `add_overall()`;
+- `tbl_likert()` (with `add_n()`), `tbl_wide_summary()`, and `tbl_custom_summary()` with the `ratio_summary()` and `proportion_summary()` helpers;
 - `tbl_survfit()` for `survfit` objects, lists of them, or a data frame, with `add_p()`, `add_n()` and `add_nevent()`;
-- `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model with a tidier) and `tbl_uvregression()`, with `add_global_p()`, `add_nevent()`, `add_glance_table()` and `add_glance_source_note()`;
-- `tbl_stack()`, `tbl_merge()`, `tbl_strata()`, `tbl_strata2()` and `tbl_strata_nested_stack()` to combine tables;
+- `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model with a tidier) and `tbl_uvregression()`, with `add_global_p()`, `add_nevent()`, `add_glance_table()`, `add_glance_source_note()` and `combine_terms()`;
+- `tbl_stack()`, `tbl_merge()`, `tbl_strata()`, `tbl_strata2()` and `tbl_strata_nested_stack()` to combine tables, and `tbl_split_by_rows()` and `tbl_split_by_columns()` to split them;
 - `add_q()`, `sort_p()` and `filter_p()`;
 - the `modify_*()` family for headers, spanning headers, footnotes, abbreviations, captions, source notes, column visibility, alignment, indentation, merging and formatting;
-- `bold_labels()`, `bold_levels()`, `italicize_labels()`, `italicize_levels()` and `bold_p()`, and `remove_row_type()`;
+- `bold_labels()`, `bold_levels()`, `italicize_labels()`, `italicize_levels()` and `bold_p()`, with `remove_row_type()`, `add_variable_group_header()` and `tbl_butcher()`;
 - the `style_*()` formatters and `inline_text()`;
 - themes: `set_ltsummary_theme()` and the `theme_ltsummary_*()` constructors (compact, journal conventions, mean and SD, exploratory statistics, and sixteen languages);
 - `as_lt()` with print, knitr and data frame methods.
 
-`add_difference_row()` comes in a later release; the [migration article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists what is planned.
+That is the whole gtsummary 2.5.1 surface except the survey and ARD families and a few functions that need packages outside base R; the [migration article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists them.
 
 ## Differences from gtsummary
 
-Function names, arguments, defaults and output strings follow gtsummary 2.5.1. Functions that gtsummary has deprecated (`modify_footnote()`, `modify_column_indent()`, `tbl_split()`) are not mirrored. Beyond that:
+Function names, arguments, defaults and output strings follow gtsummary 2.5.1. Functions that gtsummary has deprecated (`modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()`) are not mirrored. Beyond that:
 
 - `as_lt()` replaces `as_gt()`, and there are no converters for flextable, huxtable or kable.
 - Header and footnote text supports a markdown subset (`**bold**`, `_italic_`, line breaks) instead of full markdown. Pass HTML with `text_interpret = "html"` for anything else.
