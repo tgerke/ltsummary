@@ -71,6 +71,8 @@ reference:
 - title: Hierarchical tables
   contents:
   - tbl_hierarchical
+  - sort_hierarchical
+  - filter_hierarchical
 - title: Survival tables
   contents:
   - tbl_survfit

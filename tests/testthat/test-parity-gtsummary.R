@@ -1398,6 +1398,62 @@ test_that("tbl_hierarchical() and tbl_hierarchical_count() match gtsummary", {
   )
 })
 
+test_that("sort_hierarchical() and filter_hierarchical() match gtsummary", {
+  ae <- data.frame(
+    id = c(1L, 1L, 1L, 2L, 2L, 3L, 5L, 5L, 6L),
+    trt = c("A", "A", "A", "A", "A", "A", "B", "B", "B"),
+    soc = c("Nerv", "Nerv", "GI", "Nerv", "GI", "GI", "Nerv", "GI", "GI"),
+    term = c("Head", "Head", "Naus", "Dizz", "Naus", "Vomi", "Head", "Naus", "Naus")
+  )
+  adsl <- data.frame(id = 1:8, trt = rep(c("A", "B"), each = 4))
+  lt_tbl <- tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+                             denominator = adsl, id = id, overall_row = TRUE)
+  gt_tbl <- gtsummary::tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+                                        denominator = adsl, id = id, overall_row = TRUE)
+  expect_parity(sort_hierarchical(lt_tbl), gtsummary::sort_hierarchical(gt_tbl))
+  expect_parity(
+    sort_hierarchical(sort_hierarchical(lt_tbl), "alphanumeric"),
+    gtsummary::sort_hierarchical(gtsummary::sort_hierarchical(gt_tbl), "alphanumeric")
+  )
+  expect_parity(
+    sort_hierarchical(lt_tbl, sort = list(soc = "descending", term = "alphanumeric")),
+    gtsummary::sort_hierarchical(gt_tbl, sort = list(soc = "descending", term = "alphanumeric"))
+  )
+  lt_inc <- tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+                             denominator = adsl, id = id, include = term)
+  gt_inc <- gtsummary::tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+                                        denominator = adsl, id = id, include = term)
+  expect_parity(
+    suppressMessages(sort_hierarchical(lt_inc)),
+    suppressMessages(gtsummary::sort_hierarchical(gt_inc))
+  )
+  expect_parity(filter_hierarchical(lt_tbl, n > 1), gtsummary::filter_hierarchical(gt_tbl, n > 1))
+  expect_parity(
+    filter_hierarchical(lt_tbl, n > 1, keep_empty = TRUE),
+    gtsummary::filter_hierarchical(gt_tbl, n > 1, keep_empty = TRUE)
+  )
+  expect_parity(
+    filter_hierarchical(lt_tbl, p_overall > 0.4),
+    gtsummary::filter_hierarchical(gt_tbl, p_overall > 0.4)
+  )
+  expect_parity(
+    suppressMessages(filter_hierarchical(lt_tbl, n_2 > 1)),
+    suppressMessages(gtsummary::filter_hierarchical(gt_tbl, n_2 > 1))
+  )
+  expect_parity(
+    filter_hierarchical(lt_tbl, n >= 1 & trt == "B"),
+    gtsummary::filter_hierarchical(gt_tbl, n >= 1 & trt == "B")
+  )
+  expect_parity(
+    filter_hierarchical(lt_tbl, n > 2, var = soc),
+    gtsummary::filter_hierarchical(gt_tbl, n > 2, var = soc)
+  )
+  cnt_lt <- tbl_hierarchical_count(ae, variables = c(soc, term), by = trt)
+  cnt_gt <- gtsummary::tbl_hierarchical_count(ae, variables = c(soc, term), by = trt)
+  expect_parity(sort_hierarchical(cnt_lt), gtsummary::sort_hierarchical(cnt_gt))
+  expect_parity(filter_hierarchical(cnt_lt, n > 1), gtsummary::filter_hierarchical(cnt_gt, n > 1))
+})
+
 test_that("tbl_hierarchical() reproduces the gtsummary ADAE example", {
   skip_if_not_installed("cards")
   adae <- cards::ADAE[cards::ADAE$AESOC %in% unique(cards::ADAE$AESOC)[1:3], ]

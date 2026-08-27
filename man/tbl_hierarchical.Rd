@@ -116,5 +116,9 @@ tbl_hierarchical_count(ae, variables = c(soc, term), by = trt)
 \seealso{
 \code{\link[gtsummary:sort_hierarchical]{sort_hierarchical()}}, \code{\link[gtsummary:filter_hierarchical]{filter_hierarchical()}}; \code{\link[=add_overall]{add_overall()}}
 works on both classes.
+
+Other hierarchical tables:
+\code{\link[=filter_hierarchical]{filter_hierarchical()}},
+\code{\link[=sort_hierarchical]{sort_hierarchical()}}
 }
 \concept{hierarchical tables}
