@@ -103,6 +103,7 @@ reference:
   - bold_italicize_labels_levels
   - bold_p
   - remove_row_type
+  - add_variable_group_header
 - title: Themes
   contents:
   - set_ltsummary_theme

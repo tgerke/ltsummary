@@ -108,6 +108,7 @@ tbl |>
 }
 \seealso{
 Other modify and format:
+\code{\link[=add_variable_group_header]{add_variable_group_header()}},
 \code{\link{bold_italicize_labels_levels}},
 \code{\link[=bold_p]{bold_p()}},
 \code{\link[=modify_abbreviation]{modify_abbreviation()}},

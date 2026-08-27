@@ -1234,3 +1234,20 @@ test_that("tbl_butcher() matches gtsummary", {
     gtsummary::tbl_butcher(g_summary(gtrial, by = trt))
   )
 })
+
+test_that("add_variable_group_header() matches gtsummary", {
+  expect_parity(
+    l_summary(gtrial, include = c(age, marker, grade), missing = "no") |>
+      add_variable_group_header(header = "Group", variables = c(age, marker)),
+    g_summary(gtrial, include = c(age, marker, grade), missing = "no") |>
+      gtsummary::add_variable_group_header(header = "Group", variables = c(age, marker))
+  )
+  expect_parity(
+    l_summary(gtrial, include = c(age, marker, stage, grade), missing = "no") |>
+      add_variable_group_header("Measures", variables = c(age, marker)) |>
+      add_variable_group_header("Tumor Facts", variables = c(stage, grade)),
+    g_summary(gtrial, include = c(age, marker, stage, grade), missing = "no") |>
+      gtsummary::add_variable_group_header("Measures", variables = c(age, marker)) |>
+      gtsummary::add_variable_group_header("Tumor Facts", variables = c(stage, grade))
+  )
+})

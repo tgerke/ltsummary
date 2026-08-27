@@ -1,5 +1,6 @@
 # ltsummary 0.7.0
 
+* `add_variable_group_header()` inserts a header row above a group of variables and indents the group, with the `header`, `variables` and `indent` arguments. The inserted row has `row_type = "variable_group"`, so `bold_labels()` bolds the group's variable labels but not the header, as in gtsummary.
 * `tbl_butcher()` removes every element of a table except those needed to print it, plus any element named in `include`. Functions that add or modify statistics no longer run on the butchered table; `inline_text()` cell quoting still works.
 
 # ltsummary 0.6.0

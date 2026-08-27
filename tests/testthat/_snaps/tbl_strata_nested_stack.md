@@ -14,17 +14,17 @@
     Code
       snap_styling(x, "indent")
     Output
-       column rows                                          n_spaces
-       label  ~tbl_id1 == 4L & (.data$tbl_indent_id1 == 0L)  8      
-       label  ~tbl_id1 == 4L & (row_type != "label")        12      
-       label  ~tbl_id1 == 3L & (.data$tbl_indent_id1 == 0L)  8      
-       label  ~tbl_id1 == 3L & (row_type != "label")        12      
-       label  ~tbl_id1 == 2L & (.data$tbl_indent_id1 == 0L)  8      
-       label  ~tbl_id1 == 2L & (row_type != "label")        12      
-       label  ~tbl_id1 == 1L & (.data$tbl_indent_id1 == 0L)  8      
-       label  ~tbl_id1 == 1L & (row_type != "label")        12      
-       label  ~.data$tbl_indent_id1 == 1L                    0      
-       label  ~.data$tbl_indent_id1 == 2L                    4      
+       column rows                                                   n_spaces
+       label  ~tbl_id1 == 4L & (.data$tbl_indent_id1 == 0L)           8      
+       label  ~tbl_id1 == 4L & (row_type %in% c("level", "missing")) 12      
+       label  ~tbl_id1 == 3L & (.data$tbl_indent_id1 == 0L)           8      
+       label  ~tbl_id1 == 3L & (row_type %in% c("level", "missing")) 12      
+       label  ~tbl_id1 == 2L & (.data$tbl_indent_id1 == 0L)           8      
+       label  ~tbl_id1 == 2L & (row_type %in% c("level", "missing")) 12      
+       label  ~tbl_id1 == 1L & (.data$tbl_indent_id1 == 0L)           8      
+       label  ~tbl_id1 == 1L & (row_type %in% c("level", "missing")) 12      
+       label  ~.data$tbl_indent_id1 == 1L                             0      
+       label  ~.data$tbl_indent_id1 == 2L                             4      
 
 # rows with missing strata are dropped with a message
 

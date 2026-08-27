@@ -477,8 +477,10 @@ add_summary_styling <- function(x, statistic, type, df_by, by, footnote_prefix =
   x <- .modify_table_styling(
     x, "label", label = paste0("**", translate_string("Characteristic"), "**"), hide = FALSE
   )
+  # "level"/"missing", not `!= "label"`: rows add_variable_group_header()
+  # inserts later must stay un-indented, as in gtsummary
   x <- .modify_table_styling(
-    x, "label", rows = rows_predicate(quote(row_type != "label")), indent = 4L
+    x, "label", rows = rows_predicate(quote(row_type %in% c("level", "missing"))), indent = 4L
   )
   x <- .modify_table_styling(x, stat_cols, hide = FALSE)
   footnote <- construct_summary_footnote(statistic, type)

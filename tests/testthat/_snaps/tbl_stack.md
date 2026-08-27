@@ -15,11 +15,11 @@
     Code
       snap_styling(x, "indent")
     Output
-       column rows                                                     n_spaces
-       label  ~tbl_id2 == 2L & (tbl_id1 == 2L & (row_type != "label")) 4       
-       label  ~tbl_id2 == 2L & (tbl_id1 == 1L & (row_type != "label")) 4       
-       label  ~tbl_id2 == 1L & (tbl_id1 == 2L & (row_type != "label")) 4       
-       label  ~tbl_id2 == 1L & (tbl_id1 == 1L & (row_type != "label")) 4       
+       column rows                                                                     n_spaces
+       label  ~tbl_id2 == 2L & (tbl_id1 == 2L & (row_type %in% c("level", "missing"))) 4       
+       label  ~tbl_id2 == 2L & (tbl_id1 == 1L & (row_type %in% c("level", "missing"))) 4       
+       label  ~tbl_id2 == 1L & (tbl_id1 == 2L & (row_type %in% c("level", "missing"))) 4       
+       label  ~tbl_id2 == 1L & (tbl_id1 == 1L & (row_type %in% c("level", "missing"))) 4       
 
 # a grouped stack renders with lt row groups
 
