@@ -1452,6 +1452,23 @@ test_that("sort_hierarchical() and filter_hierarchical() match gtsummary", {
   cnt_gt <- gtsummary::tbl_hierarchical_count(ae, variables = c(soc, term), by = trt)
   expect_parity(sort_hierarchical(cnt_lt), gtsummary::sort_hierarchical(cnt_gt))
   expect_parity(filter_hierarchical(cnt_lt, n > 1), gtsummary::filter_hierarchical(cnt_gt, n > 1))
+
+  expect_hier_overall_parity <- function(lt, gt) {
+    expect_parity(lt, gt)
+    expect_equal(
+      lt$table_styling$header$label[lt$table_styling$header$column == "stat_0"],
+      gt$table_styling$header$label[gt$table_styling$header$column == "stat_0"]
+    )
+  }
+  expect_hier_overall_parity(add_overall(lt_tbl), gtsummary::add_overall(gt_tbl))
+  expect_hier_overall_parity(
+    add_overall(lt_tbl, last = TRUE, statistic = ~"{n}"),
+    gtsummary::add_overall(gt_tbl, last = TRUE, statistic = ~"{n}")
+  )
+  expect_hier_overall_parity(add_overall(cnt_lt), gtsummary::add_overall(cnt_gt))
+  cnt_lt_d <- tbl_hierarchical_count(ae, variables = c(soc, term), by = trt, denominator = adsl)
+  cnt_gt_d <- gtsummary::tbl_hierarchical_count(ae, variables = c(soc, term), by = trt, denominator = adsl)
+  expect_hier_overall_parity(add_overall(cnt_lt_d), gtsummary::add_overall(cnt_gt_d))
 })
 
 test_that("tbl_hierarchical() reproduces the gtsummary ADAE example", {

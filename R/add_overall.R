@@ -1,13 +1,16 @@
 #' Add overall column
 #'
 #' Adds a column with overall summary statistics to a table created by
-#' `tbl_summary(by =)` or `tbl_continuous(by =)`, summarizing every
-#' observation regardless of its `by` level. The column uses the statistics
-#' and digits of the rest of the table unless `statistic` or `digits` say
-#' otherwise.
+#' `tbl_summary(by =)`, `tbl_continuous(by =)`, `tbl_custom_summary(by =)`,
+#' `tbl_hierarchical(by =)` or `tbl_hierarchical_count(by =)`, summarizing
+#' every observation regardless of its `by` level. The column uses the
+#' statistics and digits of the rest of the table unless `statistic` or
+#' `digits` say otherwise. On a `tbl_hierarchical_count()` table without a
+#' denominator the default header is plain `"**Overall**"`.
 #'
-#' @param x (`tbl_summary`, `tbl_continuous`)\cr A table created with
-#'   [tbl_summary()] or [tbl_continuous()] with a `by` variable.
+#' @param x (`tbl_summary`, `tbl_continuous`, `tbl_custom_summary`,
+#'   `tbl_hierarchical`, `tbl_hierarchical_count`)\cr A table with a `by`
+#'   variable.
 #' @param last (`scalar logical`)\cr Whether to display the overall column
 #'   last in the table. Default is `FALSE`, which displays it first.
 #' @param col_label (`string`)\cr The column header. Default is
@@ -102,7 +105,8 @@ add_overall_merge <- function(x, tbl_overall, last, col_label) {
     )
   }
   x$stats$add_overall <- tbl_overall$stats$tbl_summary %||% tbl_overall$stats$tbl_continuous %||%
-    tbl_overall$stats$tbl_custom_summary
+    tbl_overall$stats$tbl_custom_summary %||% tbl_overall$stats$tbl_hierarchical %||%
+    tbl_overall$stats$tbl_hierarchical_count
   x$table_body$stat_0 <- tbl_overall$table_body$stat_0
   x <- update_table_styling(x)
   for (element in names(x$table_styling)) {
@@ -119,4 +123,70 @@ add_overall_merge <- function(x, tbl_overall, last, col_label) {
     x <- modify_table_body(x, relocate_column, "stat_0", before = "stat_1")
   }
   modify_header(x, stat_0 = col_label)
+}
+
+#' @exportS3Method
+#' @noRd
+lts_add_overall.tbl_hierarchical <- function(x, last = FALSE,
+                                             col_label = "**Overall**  \nN = {style_number(N)}",
+                                             statistic = NULL, digits = NULL, ...) {
+  updated_call_list <- c(x$call_list, list(add_overall = match.call()))
+  check_scalar_logical(last)
+  if (missing(col_label)) {
+    col_label <- theme_element(
+      "add_overall.tbl_summary-arg:col_label",
+      paste0("**", translate_string("Overall"), "**  \nN = {style_number(N)}")
+    )
+  }
+  check_string(col_label)
+  if (is.null(x$inputs$by)) {
+    inform(
+      "Cannot add an overall column with `add_overall()` when the original table is not ",
+      "stratified with `tbl_hierarchical(by)`. Returning table unaltered."
+    )
+    return(x)
+  }
+  x <- add_overall_hierarchical(x, last, col_label, statistic, digits, "tbl_hierarchical")
+  x$call_list <- updated_call_list
+  x
+}
+
+# the count method's default depends on the denominator and bypasses the
+# theme element, as upstream's does
+#' @exportS3Method
+#' @noRd
+lts_add_overall.tbl_hierarchical_count <- function(x, last = FALSE,
+                                                   col_label = if (is.null(x$inputs$denominator)) {
+                                                     "**Overall**"
+                                                   } else {
+                                                     "**Overall**  \nN = {style_number(N)}"
+                                                   },
+                                                   statistic = NULL, digits = NULL, ...) {
+  updated_call_list <- c(x$call_list, list(add_overall = match.call()))
+  check_scalar_logical(last)
+  check_string(col_label)
+  if (is.null(x$inputs$by)) {
+    inform(
+      "Cannot add an overall column with `add_overall()` when the original table is not ",
+      "stratified with `tbl_hierarchical_count(by)`. Returning table unaltered."
+    )
+    return(x)
+  }
+  x <- add_overall_hierarchical(x, last, col_label, statistic, digits, "tbl_hierarchical_count")
+  x$call_list <- updated_call_list
+  x
+}
+
+add_overall_hierarchical <- function(x, last, col_label, statistic, digits, calling_fun) {
+  args <- x$inputs
+  if (!is.null(statistic)) args$statistic <- statistic
+  if (!is.null(digits)) args$digits <- digits
+  tbl_overall <- tbl_hierarchical_impl(
+    data = args$data, variables = args$variables, by = character(0),
+    id = args$id %||% character(0), denominator = args$denominator,
+    include = args$include, statistic = args$statistic, overall_row = args$overall_row,
+    label = args$label, digits = args$digits, env = parent.frame(), call = NULL,
+    calling_fun = calling_fun
+  )
+  add_overall_merge(x, tbl_overall, last, col_label)
 }

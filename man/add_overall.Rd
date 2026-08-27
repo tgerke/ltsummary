@@ -14,8 +14,9 @@ add_overall(
 )
 }
 \arguments{
-\item{x}{(\code{tbl_summary}, \code{tbl_continuous})\cr A table created with
-\code{\link[=tbl_summary]{tbl_summary()}} or \code{\link[=tbl_continuous]{tbl_continuous()}} with a \code{by} variable.}
+\item{x}{(\code{tbl_summary}, \code{tbl_continuous}, \code{tbl_custom_summary},
+\code{tbl_hierarchical}, \code{tbl_hierarchical_count})\cr A table with a \code{by}
+variable.}
 
 \item{last}{(\verb{scalar logical})\cr Whether to display the overall column
 last in the table. Default is \code{FALSE}, which displays it first.}
@@ -40,10 +41,12 @@ column.
 }
 \description{
 Adds a column with overall summary statistics to a table created by
-\code{tbl_summary(by =)} or \code{tbl_continuous(by =)}, summarizing every
-observation regardless of its \code{by} level. The column uses the statistics
-and digits of the rest of the table unless \code{statistic} or \code{digits} say
-otherwise.
+\code{tbl_summary(by =)}, \code{tbl_continuous(by =)}, \code{tbl_custom_summary(by =)},
+\code{tbl_hierarchical(by =)} or \code{tbl_hierarchical_count(by =)}, summarizing
+every observation regardless of its \code{by} level. The column uses the
+statistics and digits of the rest of the table unless \code{statistic} or
+\code{digits} say otherwise. On a \code{tbl_hierarchical_count()} table without a
+denominator the default header is plain \code{"**Overall**"}.
 }
 \examples{
 # Example 1 ----------------------------------

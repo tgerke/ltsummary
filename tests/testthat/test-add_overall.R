@@ -83,3 +83,48 @@ test_that("add_overall() leaves an unstratified table alone and validates input"
   })
   expect_snapshot(add_overall(relabelled), error = TRUE)
 })
+
+test_that("add_overall() works on hierarchical tables", {
+  ae_small <- data.frame(
+    id = c(1L, 1L, 1L, 2L, 2L, 3L, 5L, 5L, 6L),
+    trt = c("A", "A", "A", "A", "A", "A", "B", "B", "B"),
+    soc = c("Nerv", "Nerv", "GI", "Nerv", "GI", "GI", "Nerv", "GI", "GI"),
+    term = c("Head", "Head", "Naus", "Dizz", "Naus", "Vomi", "Head", "Naus", "Naus")
+  )
+  adsl_small <- data.frame(id = 1:8, trt = rep(c("A", "B"), each = 4))
+  tbl <- tbl_hierarchical(ae_small, variables = c(soc, term), by = trt,
+                          denominator = adsl_small, id = id, overall_row = TRUE)
+  x <- add_overall(tbl)
+  b <- x$table_body
+  expect_equal(names(b)[names(b) %in% c("stat_0", "stat_1", "stat_2")],
+               c("stat_0", "stat_1", "stat_2"))
+  # the overall column counts distinct subjects across the whole data:
+  # Naus is subjects 1, 2, 5, 6 of 8; Nerv is 1, 2, 5, rounded half away
+  expect_equal(b$stat_0[b$label == "Naus"], "4 (50%)")
+  expect_equal(b$stat_0[b$label == "Nerv"], "3 (38%)")
+  h <- x$table_styling$header
+  expect_equal(h$label[h$column == "stat_0"], "**Overall**  \nN = 8")
+  y <- add_overall(tbl, last = TRUE)
+  expect_equal(names(y$table_body)[ncol(y$table_body)], "stat_0")
+  # a statistic override touches only the overall column
+  z <- add_overall(tbl, statistic = ~"{n}")
+  expect_equal(z$table_body$stat_0[z$table_body$label == "Naus"], "4")
+  expect_equal(z$table_body$stat_1, x$table_body$stat_1)
+  expect_snapshot(snap_body(x))
+
+  # a count table without a denominator gets the plain Overall header
+  cnt <- tbl_hierarchical_count(ae_small, variables = c(soc, term), by = trt)
+  xc <- add_overall(cnt)
+  hc <- xc$table_styling$header
+  expect_equal(hc$label[hc$column == "stat_0"], "**Overall**")
+  expect_equal(xc$table_body$stat_0[xc$table_body$label == "Head"], "3")
+
+  # no `by`: informs and returns the table unaltered
+  noby <- tbl_hierarchical(ae_small, variables = c(soc, term),
+                           denominator = adsl_small, id = id)
+  expect_message(same <- add_overall(noby), "Returning table unaltered")
+  expect_identical(same, noby)
+
+  # a sorted table no longer matches the rebuilt overall rows
+  expect_snapshot(add_overall(sort_hierarchical(tbl)), error = TRUE)
+})

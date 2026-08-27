@@ -4,7 +4,7 @@ Date: 2026-08-27
 
 ## Context
 
-gtsummary 2.5.1's remaining summary builders — `tbl_likert()`, `tbl_wide_summary()`, and `tbl_custom_summary()` with `ratio_summary()` and `proportion_summary()` — are built on its cards ARD stack. ltsummary reproduces their observed behaviour on the existing `tbl_summary()` computation core (`compute_summary_stats()` and friends), with a sibling `compute_custom_stats()` for the user-function cells.
+gtsummary 2.5.1's remaining summary builders (`tbl_likert()`, `tbl_wide_summary()`, and `tbl_custom_summary()` with its `ratio_summary()` and `proportion_summary()` helpers) are built on its cards ARD stack. ltsummary reproduces their observed behaviour on the existing `tbl_summary()` computation core (`compute_summary_stats()` and friends), with a sibling `compute_custom_stats()` for the user-function cells.
 
 ## Decision
 

@@ -44,3 +44,25 @@
       Error:
       ! An error occurred in `add_overall()`, and the overall statistic cannot be added. Have variable labels changed since the original call to `tbl_summary()`?
 
+# add_overall() works on hierarchical tables
+
+    Code
+      snap_body(x)
+    Output
+       row_type group1                       group1_level var_label variable                     label                         stat_0  stat_1  stat_2 
+       level    ..ard_hierarchical_overall.. <NA>         <NA>      ..ard_hierarchical_overall.. Number of patients with event 5 (63%) 3 (75%) 2 (50%)
+       level    soc                          GI           <NA>      soc                          GI                            5 (63%) 3 (75%) 2 (50%)
+       level    soc                          GI           <NA>      term                         Naus                          4 (50%) 2 (50%) 2 (50%)
+       level    soc                          GI           <NA>      term                         Vomi                          1 (13%) 1 (25%) 0 (0%) 
+       level    soc                          Nerv         <NA>      soc                          Nerv                          3 (38%) 2 (50%) 1 (25%)
+       level    soc                          Nerv         <NA>      term                         Dizz                          1 (13%) 1 (25%) 0 (0%) 
+       level    soc                          Nerv         <NA>      term                         Head                          2 (25%) 1 (25%) 1 (25%)
+
+---
+
+    Code
+      add_overall(sort_hierarchical(tbl))
+    Condition
+      Error:
+      ! An error occurred in `add_overall()`, and the overall statistic cannot be added. Have variable labels changed since the original call to `tbl_summary()`?
+
