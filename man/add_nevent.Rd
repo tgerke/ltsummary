@@ -41,6 +41,7 @@ Other regression tables:
 \code{\link[=add_glance_table]{add_glance_table()}},
 \code{\link[=add_global_p]{add_global_p()}},
 \code{\link{add_n_regression}},
+\code{\link[=combine_terms]{combine_terms()}},
 \code{\link[=glance_fun_s3]{glance_fun_s3()}},
 \code{\link[=global_pvalue_fun]{global_pvalue_fun()}},
 \code{\link[=tbl_regression]{tbl_regression()}},

@@ -1,6 +1,7 @@
 # ltsummary 0.7.0
 
 * `add_variable_group_header()` inserts a header row above a group of variables and indents the group, with the `header`, `variables` and `indent` arguments. The inserted row has `row_type = "variable_group"`, so `bold_labels()` bolds the group's variable labels but not the header, as in gtsummary.
+* `combine_terms()` collapses the terms a formula update removes from a regression model into one row, with a p-value from `stats::anova()` and the `label` and `...` (passed to `anova()`) arguments. Two situations that error in gtsummary work here: tables built with `conf.int = FALSE`, and models whose data lives in a calling function's environment (the reduced model is refit in the formula's environment).
 * `separate_p_footnotes()` replaces the combined `add_p()` or `add_difference()` footnote with individual footnotes naming the test behind each p-value.
 * `tbl_butcher()` removes every element of a table except those needed to print it, plus any element named in `include`. Functions that add or modify statistics no longer run on the butchered table; `inline_text()` cell quoting still works.
 

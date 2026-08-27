@@ -1279,3 +1279,22 @@ test_that("add_variable_group_header() matches gtsummary", {
       gtsummary::add_variable_group_header("Tumor Facts", variables = c(stage, grade))
   )
 })
+
+test_that("combine_terms() matches gtsummary", {
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  # data referenced by namespace so gtsummary's update() refit can re-find it
+  m <- glm(response ~ marker + I(marker^2) + grade,
+           data = na.omit(gtsummary::trial[c("response", "marker", "grade")]),
+           family = binomial)
+  expect_parity(
+    tbl_regression(m, exponentiate = TRUE) |>
+      combine_terms(. ~ . - marker - I(marker^2), label = "Marker (non-linear terms)", test = "LRT"),
+    gtsummary::tbl_regression(m, exponentiate = TRUE) |>
+      gtsummary::combine_terms(. ~ . - marker - I(marker^2), label = "Marker (non-linear terms)", test = "LRT")
+  )
+  m2 <- lm(age ~ marker + grade, data = na.omit(gtsummary::trial[c("age", "marker", "grade")]))
+  expect_parity(
+    tbl_regression(m2) |> combine_terms(. ~ . - grade),
+    gtsummary::tbl_regression(m2) |> gtsummary::combine_terms(. ~ . - grade)
+  )
+})
