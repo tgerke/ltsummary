@@ -126,7 +126,8 @@ Other table builders:
 \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}},
 \code{\link[=tbl_summary]{tbl_summary()}},
 \code{\link[=tbl_survfit]{tbl_survfit()}},
-\code{\link[=tbl_uvregression]{tbl_uvregression()}}
+\code{\link[=tbl_uvregression]{tbl_uvregression()}},
+\code{\link[=tbl_wide_summary]{tbl_wide_summary()}}
 }
 \concept{stack and merge}
 \concept{table builders}

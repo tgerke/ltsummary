@@ -183,7 +183,8 @@ Other table builders:
 \code{\link[=tbl_strata]{tbl_strata()}},
 \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}},
 \code{\link[=tbl_summary]{tbl_summary()}},
-\code{\link[=tbl_uvregression]{tbl_uvregression()}}
+\code{\link[=tbl_uvregression]{tbl_uvregression()}},
+\code{\link[=tbl_wide_summary]{tbl_wide_summary()}}
 }
 \concept{survival tables}
 \concept{table builders}

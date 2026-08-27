@@ -1331,6 +1331,37 @@ test_that("tbl_likert() matches gtsummary", {
   )
 })
 
+test_that("tbl_wide_summary() matches gtsummary", {
+  expect_parity(
+    tbl_wide_summary(gtrial, include = c(age, marker)),
+    gtsummary::tbl_wide_summary(gtrial, include = c(age, marker))
+  )
+  expect_parity(
+    tbl_wide_summary(gtrial, include = c(response, grade)),
+    gtsummary::tbl_wide_summary(gtrial, include = c(response, grade))
+  )
+  expect_parity(
+    tbl_wide_summary(gtrial, include = grade, statistic = "{n} ({p}%)"),
+    gtsummary::tbl_wide_summary(gtrial, include = grade, statistic = "{n} ({p}%)")
+  )
+  expect_parity(
+    tbl_wide_summary(gtrial, include = c(response, grade), value = list(response = 0),
+                     digits = list(response = c(0, 1)), label = list(grade = "Tumor Grade"),
+                     sort = ~"frequency"),
+    gtsummary::tbl_wide_summary(gtrial, include = c(response, grade), value = list(response = 0),
+                                digits = list(response = c(0, 1)), label = list(grade = "Tumor Grade"),
+                                sort = ~"frequency")
+  )
+  expect_parity(
+    tbl_wide_summary(gtrial, include = c(age, marker), statistic = c("{mean} ({sd})", "{min}, {max}")),
+    gtsummary::tbl_wide_summary(gtrial, include = c(age, marker), statistic = c("{mean} ({sd})", "{min}, {max}"))
+  )
+  expect_parity(
+    tbl_strata(gtrial, strata = trt, ~tbl_wide_summary(.x, include = c(age, marker))),
+    gtsummary::tbl_strata(gtrial, strata = trt, ~gtsummary::tbl_wide_summary(.x, include = c(age, marker)))
+  )
+})
+
 test_that("tbl_custom_summary() and its helpers match gtsummary", {
   my_mean <- function(data, ...) data.frame(mymean = mean(data$age, na.rm = TRUE))
   expect_parity(

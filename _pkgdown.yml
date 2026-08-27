@@ -58,6 +58,7 @@ reference:
 - title: Likert and wide summaries
   contents:
   - tbl_likert
+  - tbl_wide_summary
 - title: Custom summaries
   contents:
   - tbl_custom_summary
