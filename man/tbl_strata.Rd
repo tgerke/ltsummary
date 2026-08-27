@@ -111,6 +111,7 @@ trial |>
 \seealso{
 Other stack and merge:
 \code{\link[=tbl_merge]{tbl_merge()}},
+\code{\link[=tbl_split_by_rows]{tbl_split_by_rows()}},
 \code{\link[=tbl_stack]{tbl_stack()}},
 \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}
 

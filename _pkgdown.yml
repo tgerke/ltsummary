@@ -77,10 +77,11 @@ reference:
   - add_glance_table
   - glance_fun_s3
   - global_pvalue_fun
-- title: Merge, stack, or stratify tables
+- title: Merge, stack, split, or stratify tables
   contents:
   - tbl_merge
   - tbl_stack
+  - tbl_split_by_rows
   - tbl_strata
   - tbl_strata_nested_stack
 - title: Inline reporting

@@ -71,6 +71,7 @@ tbl_merge(list(t3, t4)) |>
 }
 \seealso{
 Other stack and merge:
+\code{\link[=tbl_split_by_rows]{tbl_split_by_rows()}},
 \code{\link[=tbl_stack]{tbl_stack()}},
 \code{\link[=tbl_strata]{tbl_strata()}},
 \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}

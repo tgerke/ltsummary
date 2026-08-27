@@ -1,0 +1,115 @@
+tbl <- tbl_summary(trial, by = trt, include = c(age, grade, stage), missing = "no")
+
+test_that("tbl_split_by_rows() splits after each selected variable", {
+  s <- tbl_split_by_rows(tbl, variables = age)
+  expect_s3_class(s, c("ltsummary_split", "tbl_split", "list"), exact = TRUE)
+  expect_length(s, 2)
+  expect_null(names(s))
+  expect_equal(unique(s[[1]]$table_body$variable), "age")
+  expect_equal(unique(s[[2]]$table_body$variable), c("grade", "stage"))
+  expect_s3_class(s[[1]], class(tbl), exact = TRUE)
+  expect_equal(names(s[[1]]), names(tbl))
+  # splitting by the last variable only yields one table
+  expect_length(tbl_split_by_rows(tbl, variables = stage), 1)
+})
+
+test_that("tbl_split_by_rows() splits after the given row numbers", {
+  s <- tbl_split_by_rows(tbl, row_numbers = 2)
+  expect_length(s, 2)
+  expect_equal(nrow(s[[1]]$table_body), 2L)
+  expect_equal(nrow(s[[2]]$table_body), nrow(tbl$table_body) - 2L)
+  # the last row never starts a new table
+  expect_length(tbl_split_by_rows(tbl, row_numbers = nrow(tbl$table_body)), 1)
+})
+
+test_that("tbl_split_by_rows() splits at each level of a body column", {
+  s <- tbl_split_by_rows(tbl, variable_level = var_label)
+  expect_length(s, 3)
+  expect_equal(
+    vapply(s, function(t) attr(t, "variable_level"), character(1)),
+    c("Age", "Grade", "T Stage")
+  )
+})
+
+test_that("tbl_split_by_columns() repeats the keys and appends unlisted columns", {
+  visible <- function(t) t$table_styling$header$column[!t$table_styling$header$hide]
+  s <- tbl_split_by_columns(tbl, groups = list("stat_1", "stat_2"))
+  expect_equal(visible(s[[1]]), c("label", "stat_1"))
+  expect_equal(visible(s[[2]]), c("label", "stat_2"))
+  expect_message(
+    s2 <- tbl_split_by_columns(tbl, groups = list("stat_1")),
+    "added to the end of `groups`"
+  )
+  expect_length(s2, 2)
+  expect_equal(visible(s2[[2]]), c("label", "stat_2"))
+  # a hidden column named in a group stays hidden
+  s3 <- suppressMessages(tbl_split_by_columns(tbl, groups = list(c("stat_1", "variable"))))
+  expect_false("variable" %in% visible(s3[[1]]))
+})
+
+test_that("footnotes and caption land on the requested tables", {
+  tbl_noted <- tbl |>
+    modify_abbreviation("Q1 = first quartile") |>
+    modify_source_note("a source note") |>
+    modify_caption("the caption")
+  s <- tbl_split_by_rows(tbl_noted, variables = age, footnotes = "first", caption = "last")
+  html_1 <- format(s[[1]], assets = FALSE)
+  html_2 <- format(s[[2]], assets = FALSE)
+  expect_true(grepl("first quartile", html_1) && grepl("a source note", html_1))
+  expect_false(grepl("first quartile", html_2) || grepl("a source note", html_2))
+  expect_false(grepl("the caption", html_1))
+  expect_true(grepl("the caption", html_2))
+  # numbered reference footnotes stay in every table
+  expect_true(grepl("Median (Q1, Q3)", html_1, fixed = TRUE))
+  expect_true(grepl("Median (Q1, Q3)", html_2, fixed = TRUE))
+  # the table_styling elements keep their names
+  expect_equal(names(s[[1]]$table_styling), names(tbl_noted$table_styling))
+})
+
+test_that("chained splits flatten into a single list", {
+  s <- tbl_split_by_rows(tbl, variables = age) |>
+    tbl_split_by_columns(groups = list("stat_1", "stat_2"))
+  expect_s3_class(s, c("ltsummary_split", "tbl_split", "list"), exact = TRUE)
+  expect_length(s, 4)
+  # a chained row split forwards only `variables`
+  expect_snapshot(
+    tbl_split_by_rows(tbl_split_by_rows(tbl, variables = age), row_numbers = 1),
+    error = TRUE
+  )
+})
+
+test_that("the split object prints each table under its header", {
+  s <- tbl_split_by_rows(tbl, variables = age)
+  expect_snapshot(print(s, print_engine = "data.frame"))
+  expect_snapshot(print(tbl_split_by_rows(tbl, variables = stage), print_engine = "data.frame"))
+  expect_snapshot(
+    print(tbl_split_by_rows(tbl, variable_level = var_label), print_engine = "data.frame")
+  )
+  out <- capture.output(ret <- suppressMessages(print(s, print_engine = "data.frame")))
+  expect_identical(ret, s)
+  expect_snapshot(snap_lt(s[[1]]))
+})
+
+test_that("knit_print renders every piece", {
+  skip_if_not_installed("knitr")
+  s <- tbl_split_by_rows(tbl, variables = age)
+  k <- knitr::knit_print(s)
+  expect_s3_class(k, "knit_asis")
+  expect_true(grepl("Age", k) && grepl("Grade", k))
+})
+
+test_that("tbl_split_by_rows() and tbl_split_by_columns() validate their input", {
+  expect_snapshot(tbl_split_by_rows(tbl), error = TRUE)
+  expect_snapshot(tbl_split_by_rows(tbl, variables = age, row_numbers = 1), error = TRUE)
+  expect_snapshot(tbl_split_by_rows(tbl, row_numbers = 99), error = TRUE)
+  expect_snapshot(tbl_split_by_rows(tbl, row_numbers = 1.5), error = TRUE)
+  expect_snapshot(tbl_split_by_rows(tbl, variable_level = c(variable, label)), error = TRUE)
+  no_var <- modify_table_body(tbl, function(b) {
+    b$variable <- NULL
+    b
+  })
+  expect_snapshot(tbl_split_by_rows(no_var, variables = age), error = TRUE)
+  expect_snapshot(tbl_split_by_columns(tbl), error = TRUE)
+  expect_snapshot(tbl_split_by_columns(tbl, groups = list(1)), error = TRUE)
+  expect_snapshot(tbl_split_by_columns(tbl, groups = list("nope")), error = TRUE)
+})

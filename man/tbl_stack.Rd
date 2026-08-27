@@ -76,6 +76,7 @@ tbl_stack(list(t1, t3), group_header = c("Tumor Response", "Death"))
 \seealso{
 Other stack and merge:
 \code{\link[=tbl_merge]{tbl_merge()}},
+\code{\link[=tbl_split_by_rows]{tbl_split_by_rows()}},
 \code{\link[=tbl_strata]{tbl_strata()}},
 \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}
 

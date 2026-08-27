@@ -1298,3 +1298,37 @@ test_that("combine_terms() matches gtsummary", {
     gtsummary::tbl_regression(m2) |> gtsummary::combine_terms(. ~ . - grade)
   )
 })
+
+test_that("tbl_split_by_rows() and tbl_split_by_columns() match gtsummary", {
+  lt_tbl <- l_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no")
+  gt_tbl <- g_summary(gtrial, by = trt, include = c(age, grade, stage), missing = "no")
+  expect_split_parity <- function(lt_split, gt_split) {
+    expect_equal(length(lt_split), length(gt_split))
+    for (i in seq_along(lt_split)) expect_parity(lt_split[[i]], gt_split[[i]])
+  }
+  expect_split_parity(
+    tbl_split_by_rows(lt_tbl, variables = c(age, grade)),
+    gtsummary::tbl_split_by_rows(gt_tbl, variables = c(age, grade))
+  )
+  expect_split_parity(
+    tbl_split_by_rows(lt_tbl, row_numbers = c(2, 5)),
+    gtsummary::tbl_split_by_rows(gt_tbl, row_numbers = c(2, 5))
+  )
+  lt_lvl <- tbl_split_by_rows(lt_tbl, variable_level = var_label)
+  gt_lvl <- gtsummary::tbl_split_by_rows(gt_tbl, variable_level = var_label)
+  expect_split_parity(lt_lvl, gt_lvl)
+  expect_equal(
+    vapply(lt_lvl, attr, character(1), "variable_level"),
+    vapply(gt_lvl, attr, character(1), "variable_level")
+  )
+  expect_split_parity(
+    tbl_split_by_columns(lt_tbl, groups = list("stat_1", "stat_2")),
+    gtsummary::tbl_split_by_columns(gt_tbl, groups = list("stat_1", "stat_2"))
+  )
+  expect_split_parity(
+    tbl_split_by_rows(lt_tbl, variables = age) |>
+      tbl_split_by_columns(groups = list("stat_1", "stat_2")),
+    gtsummary::tbl_split_by_rows(gt_tbl, variables = age) |>
+      gtsummary::tbl_split_by_columns(groups = list("stat_1", "stat_2"))
+  )
+})
