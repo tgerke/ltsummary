@@ -27,7 +27,7 @@ tools::package_dependencies(c("ltsummary", "gtsummary"), db = db,
                             recursive = TRUE)
 ```
 
-Run against a library holding ltsummary 0.6.0 and gtsummary 2.5.1, the closure for ltsummary is `lt` and `xfun`, both pure R. The closure for gtsummary is 62 packages, including C and C++ toolchain dependencies (cpp11, Rcpp, stringi, V8, curl). Both trees produce the same tables; the difference is the surface a qualification has to cover and keep covering at every upgrade.
+Run against a library holding ltsummary 0.7.0 and gtsummary 2.5.1, the closure for ltsummary is `lt` and `xfun`, both pure R. The closure for gtsummary is 62 packages, including C and C++ toolchain dependencies (cpp11, Rcpp, stringi, V8, curl). Both trees produce the same tables; the difference is the surface a qualification has to cover and keep covering at every upgrade.
 
 Every statistic ltsummary reports is computed in base R, almost entirely through `stats`. The two survival features are the exception: `tbl_survfit()` requires the survival package (a recommended package, inside the Hub's trusted set), and nothing else reaches outside base R at run time.
 
@@ -56,4 +56,4 @@ For the submission record itself, document the package version with `sessionInfo
 
 ## Scope limits
 
-The statistical scope is the gtsummary interface for data frames: `tbl_summary()`, `tbl_continuous()`, `tbl_cross()`, the regression tables for `lm`, `glm`, and `coxph`, `tbl_survfit()`, and their add-on functions. Survey designs, multiply-imputed models, and mixed models are out of scope, and the [migration article](migrating-from-gtsummary.html) lists every function that is deliberately not mirrored. Where ltsummary's behavior departs from gtsummary on purpose (upstream bugs it fixes rather than reproduces), the departure is recorded in `decisions/` and in the migration article.
+The statistical scope is the gtsummary interface for data frames: `tbl_summary()`, `tbl_continuous()`, `tbl_cross()`, the hierarchical tables, `tbl_likert()`, `tbl_wide_summary()`, `tbl_custom_summary()`, the regression tables for `lm`, `glm`, and `coxph`, `tbl_survfit()`, and their add-on functions. Survey designs, multiply-imputed models, and mixed models are out of scope, and the [migration article](migrating-from-gtsummary.html) lists every function that is deliberately not mirrored. Where ltsummary's behavior departs from gtsummary on purpose (upstream bugs it fixes rather than reproduces), the departure is recorded in `decisions/` and in the migration article.

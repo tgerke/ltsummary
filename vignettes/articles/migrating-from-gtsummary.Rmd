@@ -6,7 +6,7 @@ title: "Migrating from gtsummary"
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
 ```
 
-ltsummary mirrors gtsummary 2.5.1 on purpose: the same function names, the same argument names and defaults, the same output strings. Most gtsummary code runs after changing the `library()` call, and `as_gt()` becomes `as_lt()`. This article shows the same table built with both packages, lists what is not yet implemented, and explains the few places where behavior differs.
+ltsummary mirrors gtsummary 2.5.1 on purpose: the same function names, the same argument names and defaults, the same output strings. Most gtsummary code runs after changing the `library()` call, and `as_gt()` becomes `as_lt()`. This article shows the same table built with both packages, lists the few functions that stay out of scope, and explains the few places where behavior differs.
 
 ```{r setup}
 library(ltsummary)
