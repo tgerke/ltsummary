@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,8 +80,9 @@
 names, the same argument names and defaults, the same output strings.
 Most gtsummary code runs after changing the <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code> call,
 and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html" class="external-link">as_gt()</a></code> becomes <code><a href="../reference/as_lt.html">as_lt()</a></code>. This article
-shows the same table built with both packages, lists what is not yet
-implemented, and explains the few places where behavior differs.</p>
+shows the same table built with both packages, lists the few functions
+that stay out of scope, and explains the few places where behavior
+differs.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tgerke/ltsummary" class="external-link">ltsummary</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ddsjoberg/gtsummary" class="external-link">gtsummary</a></span><span class="op">)</span></span></code></pre></div>
@@ -1402,7 +1403,8 @@ mirrored.</p>
 </tr>
 <tr class="odd">
 <td>
-<code><a href="../reference/add_difference.html">add_difference()</a></code>, <code><a href="../reference/add_ci.html">add_ci()</a></code>
+<code><a href="../reference/add_difference.html">add_difference()</a></code>, <code><a href="../reference/add_difference_row.html">add_difference_row()</a></code>,
+<code><a href="../reference/add_ci.html">add_ci()</a></code>
 </td>
 <td>same, with the methods that can be computed in base R; see
 <code><a href="../reference/tests.html">?tests</a></code> and <code><a href="../reference/add_ci.html">?add_ci</a></code>
@@ -1421,6 +1423,31 @@ mirrored.</p>
 <code><a href="../reference/tbl_cross.html">tbl_cross()</a></code> and its <code><a href="../reference/add_p.html">add_p()</a></code> and
 <code><a href="../reference/inline_text.html">inline_text()</a></code> methods</td>
 <td>same</td>
+</tr>
+<tr class="even">
+<td>
+<code><a href="../reference/tbl_hierarchical.html">tbl_hierarchical()</a></code>,
+<code><a href="../reference/tbl_hierarchical.html">tbl_hierarchical_count()</a></code>, <code><a href="../reference/sort_hierarchical.html">sort_hierarchical()</a></code>,
+<code><a href="../reference/filter_hierarchical.html">filter_hierarchical()</a></code> and their <code><a href="../reference/add_overall.html">add_overall()</a></code>
+methods</td>
+<td>same, counted directly in base R</td>
+</tr>
+<tr class="odd">
+<td>
+<code><a href="../reference/tbl_likert.html">tbl_likert()</a></code> and its <code><a href="../reference/add_n.html">add_n()</a></code> method</td>
+<td>same</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/tbl_wide_summary.html">tbl_wide_summary()</a></code></td>
+<td>same</td>
+</tr>
+<tr class="odd">
+<td>
+<code><a href="../reference/tbl_custom_summary.html">tbl_custom_summary()</a></code>, <code><a href="../reference/ratio_summary.html">ratio_summary()</a></code>,
+<code><a href="../reference/proportion_summary.html">proportion_summary()</a></code>
+</td>
+<td>same; the deprecated <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html" class="external-link">continuous_summary()</a></code> is not
+mirrored</td>
 </tr>
 <tr class="even">
 <td>
@@ -1484,7 +1511,11 @@ and data frames</td>
 <td>same</td>
 </tr>
 <tr class="odd">
-<td><code><a href="../reference/remove_row_type.html">remove_row_type()</a></code></td>
+<td>
+<code><a href="../reference/remove_row_type.html">remove_row_type()</a></code>,
+<code><a href="../reference/add_variable_group_header.html">add_variable_group_header()</a></code>,
+<code><a href="../reference/separate_p_footnotes.html">separate_p_footnotes()</a></code>, <code><a href="../reference/tbl_butcher.html">tbl_butcher()</a></code>
+</td>
 <td>same</td>
 </tr>
 <tr class="even">
@@ -1495,13 +1526,21 @@ and data frames</td>
 </tr>
 <tr class="odd">
 <td>
+<code><a href="../reference/tbl_split_by_rows.html">tbl_split_by_rows()</a></code>,
+<code><a href="../reference/tbl_split_by_rows.html">tbl_split_by_columns()</a></code>
+</td>
+<td>same; the split list has class <code>"ltsummary_split"</code> (also
+<code>"tbl_split"</code>)</td>
+</tr>
+<tr class="even">
+<td>
 <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code>, <code><a href="../reference/tbl_strata.html">tbl_strata2()</a></code>,
 <code><a href="../reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code>
 </td>
 <td>same, for data frames; the deprecated <code>.quiet</code> is not
 mirrored</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/tbl_regression.html">tbl_regression()</a></code>, <code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code>
 </td>
@@ -1510,7 +1549,7 @@ models; other classes through <code>tidy_fun</code> or
 <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/add_global_p.html">add_global_p()</a></code>, <code><a href="../reference/add_nevent.html">add_nevent()</a></code>,
 <code><a href="../reference/add_n.html">add_n()</a></code> on regression tables,
@@ -1519,21 +1558,22 @@ models; other classes through <code>tidy_fun</code> or
 </td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/add_q.html">add_q()</a></code>, <code><a href="../reference/sort_p.html">sort_p()</a></code>,
-<code><a href="../reference/sort_p.html">filter_p()</a></code>
+<code><a href="../reference/sort_p.html">filter_p()</a></code>, <code><a href="../reference/combine_terms.html">combine_terms()</a></code>
 </td>
-<td>same</td>
+<td>same; <code><a href="../reference/combine_terms.html">combine_terms()</a></code>’s deprecated <code>quiet</code>
+is not mirrored</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/select_helpers.html">all_interaction()</a></code>, <code><a href="../reference/select_helpers.html">all_intercepts()</a></code>,
 <code><a href="../reference/select_helpers.html">all_contrasts()</a></code>
 </td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/style_number.html">style_number()</a></code>, <code><a href="../reference/style_percent.html">style_percent()</a></code>,
 <code><a href="../reference/style_pvalue.html">style_pvalue()</a></code>, <code><a href="../reference/style_sigfig.html">style_sigfig()</a></code>,
@@ -1541,7 +1581,7 @@ models; other classes through <code>tidy_fun</code> or
 factories</td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/select_helpers.html">all_continuous()</a></code>, <code><a href="../reference/select_helpers.html">all_continuous2()</a></code>,
 <code><a href="../reference/select_helpers.html">all_categorical()</a></code>, <code><a href="../reference/select_helpers.html">all_dichotomous()</a></code>,
@@ -1549,21 +1589,21 @@ factories</td>
 </td>
 <td>same</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/inline_text.html">inline_text()</a></code></td>
 <td>same</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html" class="external-link">as_gt()</a></code></td>
 <td><code><a href="../reference/as_lt.html">as_lt()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble()</a></code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>
 </td>
 <td><code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/modify_table_body.html">modify_table_body()</a></code>,
 <code><a href="../reference/modify_table_styling.html">modify_table_styling()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html" class="external-link">as_gtsummary()</a></code>
@@ -1572,23 +1612,28 @@ factories</td>
 <code><a href="../reference/as_ltsummary.html">as_ltsummary()</a></code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html" class="external-link">modify_footnote()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">modify_column_indent()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">tbl_split()</a></code> (deprecated in gtsummary)</td>
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html" class="external-link">tbl_split()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html" class="external-link">continuous_summary()</a></code> (deprecated
+in gtsummary)</td>
 <td>not mirrored; use the replacements gtsummary recommends</td>
 </tr>
 </tbody>
 </table>
-<p>Planned, in this order: <code><a href="../reference/add_difference_row.html">add_difference_row()</a></code> and
-themes.</p>
+<p>With 0.7.0 the mirrored surface is complete: every gtsummary 2.5.1
+function outside the deprecated rows above and the list below exists
+here with the same arguments.</p>
 <p>Not planned: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code> and the survey functions,
-the ARD-based <code>tbl_ard_*()</code> builders, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html" class="external-link">add_vif()</a></code>
-(its variance inflation factors come from car), the comparison methods
-that need effectsize, emmeans or lme4 (<code>cohens_d</code>,
+the ARD-based <code>tbl_ard_*()</code> builders and their
+<code>brdg_*()</code>/<code>pier_*()</code> infrastructure,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html" class="external-link">add_vif()</a></code> (its variance inflation factors come from car),
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_significance_stars.html" class="external-link">add_significance_stars()</a></code>, the comparison methods that need
+effectsize, emmeans or lme4 (<code>cohens_d</code>,
 <code>hedges_g</code>, <code>emmeans</code>, <code>lme4</code>,
 <code>ancova_lme4</code>), regression models that need lme4, mice or
-other packages to tidy, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>,
+other packages to tidy, the <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_robust()</a></code>-style wrappers
+around broom.helpers, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>,
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_table()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code> and
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code>.</p>
 </div>

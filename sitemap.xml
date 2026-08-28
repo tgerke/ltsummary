@@ -34,6 +34,7 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_q.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_stat.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_stat_label.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/add_variable_group_header.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/as_lt.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/as_ltsummary.html</loc></url>
@@ -41,6 +42,8 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/assign_summary_type.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/bold_p.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/combine_terms.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/filter_hierarchical.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/glance_fun_s3.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/index.html</loc></url>
@@ -63,9 +66,13 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/modify_table_body.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/modify_table_styling.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/print.ltsummary.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/proportion_summary.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/ratio_summary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/remove_row_type.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/select_helpers.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/sort_hierarchical.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/sort_p.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/style_number.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/style_percent.html</loc></url>
@@ -73,10 +80,15 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/style_ratio.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/style_sigfig.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/syntax.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_butcher.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_continuous.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_cross.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_likert.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_merge.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_regression.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_stack.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_strata.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.html</loc></url>
@@ -84,6 +96,7 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_survfit.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_survfit_errors.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_uvregression.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tests.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/theme_ltsummary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/trial.html</loc></url>

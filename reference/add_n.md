@@ -1,7 +1,8 @@
 # Add column with N
 
-For each variable in a `tbl_summary` table, `add_n()` adds a column with
-the total number of non-missing (or missing) observations.
+For each variable in a `tbl_summary` or `tbl_likert` table, `add_n()`
+adds a column with the total number of non-missing (or missing)
+observations.
 
 ## Usage
 
@@ -20,9 +21,11 @@ add_n(
 
 - x:
 
-  (`tbl_summary`)  
+  (`tbl_summary`, `tbl_likert`)  
   A table created with
-  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md).
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+  or
+  [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md).
 
 - statistic:
 

@@ -1,10 +1,13 @@
 # Add overall column
 
 Adds a column with overall summary statistics to a table created by
-`tbl_summary(by =)` or `tbl_continuous(by =)`, summarizing every
-observation regardless of its `by` level. The column uses the statistics
-and digits of the rest of the table unless `statistic` or `digits` say
-otherwise.
+`tbl_summary(by =)`, `tbl_continuous(by =)`, `tbl_custom_summary(by =)`,
+`tbl_hierarchical(by =)` or `tbl_hierarchical_count(by =)`, summarizing
+every observation regardless of its `by` level. The column uses the
+statistics and digits of the rest of the table unless `statistic` or
+`digits` say otherwise. On a
+[`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+table without a denominator the default header is plain `"**Overall**"`.
 
 ## Usage
 
@@ -23,12 +26,9 @@ add_overall(
 
 - x:
 
-  (`tbl_summary`, `tbl_continuous`)  
-  A table created with
-  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
-  or
-  [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md)
-  with a `by` variable.
+  (`tbl_summary`, `tbl_continuous`, `tbl_custom_summary`,
+  `tbl_hierarchical`, `tbl_hierarchical_count`)  
+  A table with a `by` variable.
 
 - last:
 

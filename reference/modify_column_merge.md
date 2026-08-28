@@ -87,7 +87,8 @@ Other advanced modifiers:
 [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md),
 [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_indent.md),
 [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md),
-[`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md)
+[`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md),
+[`tbl_butcher()`](https://tgerke.github.io/ltsummary/reference/tbl_butcher.md)
 
 ## Examples
 

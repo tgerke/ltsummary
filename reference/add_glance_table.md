@@ -105,6 +105,7 @@ Other regression tables:
 [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md),
 [`add_n_regression`](https://tgerke.github.io/ltsummary/reference/add_n_regression.md),
 [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md),
+[`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md),
 [`glance_fun_s3()`](https://tgerke.github.io/ltsummary/reference/glance_fun_s3.md),
 [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),

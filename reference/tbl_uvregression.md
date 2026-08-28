@@ -179,6 +179,7 @@ Other regression tables:
 [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md),
 [`add_n_regression`](https://tgerke.github.io/ltsummary/reference/add_n_regression.md),
 [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md),
+[`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md),
 [`glance_fun_s3()`](https://tgerke.github.io/ltsummary/reference/glance_fun_s3.md),
 [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
@@ -186,13 +187,16 @@ Other regression tables:
 Other table builders:
 [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+[`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md),
+[`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md),
 [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
 [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md),
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
-[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+[`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md)
 
 ## Examples
 

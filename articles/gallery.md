@@ -2,8 +2,7 @@
 
 Answers to the questions that come up most, each with a table showing
 the result. This article follows gtsummary’s article of the same name,
-so the questions are gtsummary’s; the one that needs a function not yet
-in ltsummary is noted at the end.
+so the questions are gtsummary’s.
 
 ``` r
 
@@ -58,34 +57,34 @@ Adding and modifying statistics
 16. [How do I add a column for the difference between
     groups?](#add_difference)
 
-17. [How do I change the p-value format?](#modify-pvalue)
+17. [How do I compare each group with a single reference
+    group?](#add_difference_row)
 
-18. [How do I summarize a numeric variable with few distinct values as
+18. [How do I change the p-value format?](#modify-pvalue)
+
+19. [How do I summarize a numeric variable with few distinct values as
     continuous?](#type)
 
-19. [How do I show a chosen level of a categorical variable on one
+20. [How do I show a chosen level of a categorical variable on one
     row?](#dichotomous)
 
 Statistical tests
 
-20. [How do I use a t-test, or Fisher’s exact test, instead of the
+21. [How do I use a t-test, or Fisher’s exact test, instead of the
     defaults?](#choose-test)
 
-21. [How do I do a paired t-test or McNemar’s test?](#paired-test)
+22. [How do I do a paired t-test or McNemar’s test?](#paired-test)
 
-22. [How do I run a test that is not built in?](#custom-test)
+23. [How do I run a test that is not built in?](#custom-test)
 
 Cross and survival tables
 
-23. [How do I cross-tabulate two variables with a p-value?](#tbl_cross)
+24. [How do I cross-tabulate two variables with a p-value?](#tbl_cross)
 
-24. [How do I report survival probabilities or the median survival
+25. [How do I report survival probabilities or the median survival
     time?](#tbl_survfit)
 
 Combining tables
-
-25. [How do I compare each group with a single reference
-    group?](#tbl_merge)
 
 26. [How do I stratify a summary table by a second
     variable?](#tbl_strata)
@@ -469,6 +468,20 @@ trial |>
 
 ------------------------------------------------------------------------
 
+Compare each group with a single reference group with
+[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md):
+below each variable it adds one row per non-reference level, holding the
+difference against the reference, its confidence interval and a p-value.
+
+``` r
+
+trial |>
+  tbl_summary(by = grade, include = c(age, response), missing = "no") |>
+  add_difference_row(reference = "I")
+```
+
+------------------------------------------------------------------------
+
 ## Cross and survival tables
 
 Cross-tabulate two variables with
@@ -527,34 +540,6 @@ trial |>
 
 ## Combining tables
 
-To compare each group with a single reference group, build one table per
-comparison on a subset of the data and merge them with
-[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md).
-Hiding the repeated statistic columns leaves the reference column and
-one p-value per comparison.
-
-``` r
-
-# base R row subsetting drops the label attributes, so they are set anew
-grades <- levels(trial$grade)
-labels <- list(age = "Age", response = "Tumor Response")
-tbls <- lapply(grades[-1], function(g) {
-  trial[trial$grade %in% c(grades[1], g), ] |>
-    droplevels() |>
-    tbl_summary(by = grade, include = c(age, response), missing = "no", label = labels) |>
-    add_p() |>
-    modify_column_hide(columns = stat_1)
-})
-ref <- trial[trial$grade == grades[1], ] |>
-  tbl_summary(include = c(age, response), missing = "no", label = labels) |>
-  modify_header(stat_0 = "**I**, N = {N}")
-
-tbl_merge(c(list(ref), tbls), tab_spanner = FALSE) |>
-  modify_spanning_header(c(p.value_2, p.value_3) ~ "**vs Grade I**")
-```
-
-------------------------------------------------------------------------
-
 Stratify a summary table by a second variable with
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md):
 one table per stratum, merged side by side under a spanning header, or
@@ -600,12 +585,3 @@ trial |>
   tbl_continuous(variable = age, by = trt, include = grade) |>
   add_p()
 ```
-
-------------------------------------------------------------------------
-
-## Not yet available
-
-[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)
-is not implemented yet. The [migration
-article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.md)
-lists what is planned and in what order.

@@ -70,6 +70,7 @@ holds the input tables.
 ## See also
 
 Other stack and merge:
+[`tbl_split_by_rows()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
 [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md)
@@ -77,13 +78,16 @@ Other stack and merge:
 Other table builders:
 [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+[`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md),
+[`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
 [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md),
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
 [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
-[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md),
+[`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md)
 
 ## Examples
 

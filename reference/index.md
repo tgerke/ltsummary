@@ -20,6 +20,8 @@
   : Add statistic labels
 - [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
   : Add a custom statistic column
+- [`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md)
+  : Create footnotes for individual p-values
 - [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md) :
   Tests and methods available in add_p() and add_difference()
 
@@ -30,12 +32,38 @@
 - [`add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md)
   : Add p-value to a continuous summary table
 
+## Likert and wide summaries
+
+- [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md)
+  : Likert summary
+- [`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md)
+  : Wide summary table
+
+## Custom summaries
+
+- [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
+  : Custom summary table
+- [`ratio_summary()`](https://tgerke.github.io/ltsummary/reference/ratio_summary.md)
+  : Summarize a ratio
+- [`proportion_summary()`](https://tgerke.github.io/ltsummary/reference/proportion_summary.md)
+  : Summarize a proportion
+
 ## Cross tables
 
 - [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
   : Cross table
 - [`add_p_cross`](https://tgerke.github.io/ltsummary/reference/add_p_cross.md)
   : Add p-value to a cross table
+
+## Hierarchical tables
+
+- [`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  [`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  : Hierarchical table
+- [`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md)
+  : Sort a hierarchical table
+- [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md)
+  : Filter a hierarchical table
 
 ## Survival tables
 
@@ -58,6 +86,8 @@
   : Univariable regression tables
 - [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md)
   : Add a global p-value for each variable
+- [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md)
+  : Combine terms
 - [`add_n_regression`](https://tgerke.github.io/ltsummary/reference/add_n_regression.md)
   : Add N to regression tables
 - [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
@@ -70,12 +100,19 @@
 - [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md)
   : Global p-values in base R
 
-## Merge, stack, or stratify tables
+## Merge, stack, split, or stratify tables
 
 - [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
   : Merge tables
 - [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)
   : Stack tables
+- [`tbl_split_by_rows()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`tbl_split_by_columns()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`knit_print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`record_print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`pkgdown_print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  : Split table by rows or columns
 - [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
   [`tbl_strata2()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
   : Stratified tables
@@ -139,6 +176,8 @@
   Bold significant p-values
 - [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md)
   : Remove rows
+- [`add_variable_group_header()`](https://tgerke.github.io/ltsummary/reference/add_variable_group_header.md)
+  : Variable group header
 
 ## Themes
 
@@ -200,6 +239,8 @@
   : Modify column indentation
 - [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md)
   : Modify missing substitution
+- [`tbl_butcher()`](https://tgerke.github.io/ltsummary/reference/tbl_butcher.md)
+  : Butcher table
 
 ## Select helpers and syntax
 

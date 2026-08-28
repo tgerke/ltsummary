@@ -1,5 +1,120 @@
 # Changelog
 
+## ltsummary 0.7.0
+
+- [`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  and
+  [`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  build nested rate and count tables (adverse events by system organ
+  class and preferred term, for example) with the `variables`, `id`,
+  `denominator`, `by`, `include`, `statistic`, `overall_row`, `label`
+  and `digits` arguments. Rates count each subject once per cell via
+  `id`, and an ordered-factor last variable tabulates each subject at
+  its highest level. gtsummary computes these tables on its cards ARD
+  stack; ltsummary counts directly in base R, and the outputs match cell
+  for cell in the parity suite
+  ([decisions/0020](https://github.com/tgerke/ltsummary/blob/main/decisions/0020-hierarchical-tables.md)).
+  Two upstream failures are fixed rather than mirrored: an ordered
+  factor in a count table (upstream crashes), and a count-table
+  `statistic` using `{N}` or `{p}` (a clean error here).
+- [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)
+  gains methods for both hierarchical classes; the overall column of a
+  rate table counts each subject once across the whole data, and a count
+  table without a denominator gets a plain `"**Overall**"` header.
+- [`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md)
+  reorders the sections of a hierarchical table descending by their
+  summed counts (ties keep their order, and sorting a variable outside
+  `include` sums its children’s rates with a message) or
+  alphanumerically, per variable.
+  [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md)
+  keeps the rows of a target variable whose statistics satisfy an
+  expression over `n`, `N` and `p` across the columns, the `by` values,
+  per-column `n_1`-style statistics and the `*_overall` sums, with the
+  `var`, `keep_empty` and `quiet` arguments; emptied sections lose their
+  summary rows unless `keep_empty`, and the overall row always stays.
+- [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md)
+  builds a wide table of factor variables that share the same levels,
+  one column per level, with the `statistic`, `label`, `digits`,
+  `include` and `sort` arguments. Only `{n}`, `{N}` and `{p}` are
+  available, the percentage denominator is each variable’s non-missing
+  count, and the table carries no footnote, as in gtsummary.
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md)
+  works on the table with its
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+  interface.
+- [`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md)
+  places summary statistics wide, one column per element of the
+  `statistic` character vector, with the `label`, `digits`, `type`,
+  `value`, `sort` and `include` arguments. All variables must be of one
+  summary kind, continuous or categorical/dichotomous, and the table
+  carries no footnote and no missing rows, as in gtsummary. See
+  [decisions/0019](https://github.com/tgerke/ltsummary/blob/main/decisions/0019-likert-wide-custom-summaries.md)
+  for the design of the three new summary builders.
+- [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
+  computes each cell with a function you supply, called per cell with
+  `x`, `data`, `full_data`, `variable`, `by` and `strata` exactly as
+  gtsummary 2.5.1 calls it (the `type` and `stat_display` arguments its
+  documentation promises are not passed there either). `overall_row`
+  adds a row summarizing all observations, and
+  [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
+  [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  and the styling functions work as on
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md).
+  [`ratio_summary()`](https://tgerke.github.io/ltsummary/reference/ratio_summary.md)
+  and
+  [`proportion_summary()`](https://tgerke.github.io/ltsummary/reference/proportion_summary.md)
+  build ready-made `stat_fns` functions, the Poisson-test ratio and the
+  base-R proportion intervals of
+  [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md).
+  [`continuous_summary()`](https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html)
+  is hard-deprecated in gtsummary 2.5.1 and is not mirrored.
+- [`tbl_split_by_rows()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  and
+  [`tbl_split_by_columns()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  split one table into a list of tables: after selected variables, after
+  row numbers, at each value of a body column, or by groups of columns
+  repeated next to the `keys` columns. The `footnotes` and `caption`
+  arguments place the abbreviations, source notes and caption on the
+  first, the last, or every table. The list prints one table after
+  another, renders in knitr, litedown and pkgdown documents, and its
+  class is `c("ltsummary_split", "tbl_split", "list")` so it never
+  collides with gtsummary’s print method; see
+  [decisions/0018](https://github.com/tgerke/ltsummary/blob/main/decisions/0018-split-tables.md).
+  [`print()`](https://rdrr.io/r/base/print.html) arguments such as
+  `print_engine` reach each table, and a `groups` column that does not
+  exist raises a clean error naming it (upstream errors without a
+  message).
+- [`add_variable_group_header()`](https://tgerke.github.io/ltsummary/reference/add_variable_group_header.md)
+  inserts a header row above a group of variables and indents the group,
+  with the `header`, `variables` and `indent` arguments. The inserted
+  row has `row_type = "variable_group"`, so
+  [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
+  bolds the group’s variable labels but not the header, as in gtsummary.
+- [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md)
+  collapses the terms a formula update removes from a regression model
+  into one row, with a p-value from
+  [`stats::anova()`](https://rdrr.io/r/stats/anova.html) and the `label`
+  and `...` (passed to [`anova()`](https://rdrr.io/r/stats/anova.html))
+  arguments. Two situations that error in gtsummary work here: tables
+  built with `conf.int = FALSE`, and models whose data lives in a
+  calling function’s environment (the reduced model is refit in the
+  formula’s environment).
+- [`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md)
+  replaces the combined
+  [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) or
+  [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  footnote with individual footnotes naming the test behind each
+  p-value.
+- [`tbl_butcher()`](https://tgerke.github.io/ltsummary/reference/tbl_butcher.md)
+  removes every element of a table except those needed to print it, plus
+  any element named in `include`. Functions that add or modify
+  statistics no longer run on the butchered table;
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  cell quoting still works.
+
 ## ltsummary 0.6.0
 
 - [`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)

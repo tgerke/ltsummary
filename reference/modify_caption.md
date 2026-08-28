@@ -36,6 +36,7 @@ An ltsummary object.
 ## See also
 
 Other modify and format:
+[`add_variable_group_header()`](https://tgerke.github.io/ltsummary/reference/add_variable_group_header.md),
 [`bold_italicize_labels_levels`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
 [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
 [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md),
@@ -43,6 +44,7 @@ Other modify and format:
 [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
 [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md),
 [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md),
+[`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md),
 [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
 
 ## Examples

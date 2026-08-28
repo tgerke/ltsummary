@@ -47,7 +47,7 @@ tools::package_dependencies(c("ltsummary", "gtsummary"), db = db,
                             recursive = TRUE)
 ```
 
-Run against a library holding ltsummary 0.6.0 and gtsummary 2.5.1, the
+Run against a library holding ltsummary 0.7.0 and gtsummary 2.5.1, the
 closure for ltsummary is `lt` and `xfun`, both pure R. The closure for
 gtsummary is 62 packages, including C and C++ toolchain dependencies
 (cpp11, Rcpp, stringi, V8, curl). Both trees produce the same tables;
@@ -129,6 +129,10 @@ The statistical scope is the gtsummary interface for data frames:
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
 [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+the hierarchical tables,
+[`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md),
+[`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md),
+[`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md),
 the regression tables for `lm`, `glm`, and `coxph`,
 [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
 and their add-on functions. Survey designs, multiply-imputed models, and

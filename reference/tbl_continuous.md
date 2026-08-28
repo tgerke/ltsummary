@@ -99,6 +99,8 @@ which also work on them.
 
 Other table builders:
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
+[`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md),
+[`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md),
 [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
@@ -106,7 +108,8 @@ Other table builders:
 [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md),
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md),
 [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
-[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
+[`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md),
+[`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md)
 
 ## Examples
 

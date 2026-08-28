@@ -7,8 +7,9 @@ gtsummary code runs after changing the
 [`as_gt()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html)
 becomes
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md). This
-article shows the same table built with both packages, lists what is not
-yet implemented, and explains the few places where behavior differs.
+article shows the same table built with both packages, lists the few
+functions that stay out of scope, and explains the few places where
+behavior differs.
 
 ``` r
 
@@ -86,9 +87,13 @@ mirrored.
 |----|----|
 | [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md) | same |
 | [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md), [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md), [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md) | same |
-| [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md), [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) | same, with the methods that can be computed in base R; see [`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md) and [`?add_ci`](https://tgerke.github.io/ltsummary/reference/add_ci.md) |
+| [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md), [`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md), [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) | same, with the methods that can be computed in base R; see [`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md) and [`?add_ci`](https://tgerke.github.io/ltsummary/reference/add_ci.md) |
 | [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same, with the tests that can be computed in base R; see [`?add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md) |
 | [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same |
+| [`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md), [`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md), [`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md), [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md) and their [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md) methods | same, counted directly in base R |
+| [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md) and its [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) method | same |
+| [`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md) | same |
+| [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md), [`ratio_summary()`](https://tgerke.github.io/ltsummary/reference/ratio_summary.md), [`proportion_summary()`](https://tgerke.github.io/ltsummary/reference/proportion_summary.md) | same; the deprecated [`continuous_summary()`](https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html) is not mirrored |
 | [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md) and its [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md), [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md) and [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md) methods | same, as one plain function for `survfit` objects, lists and data frames |
 | [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`modify_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`remove_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md), [`show_header_names()`](https://tgerke.github.io/ltsummary/reference/modify_header.md) | same |
 | [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md), [`modify_footnote_body()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md), [`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md) and the `remove_footnote_*()` functions | same |
@@ -96,12 +101,13 @@ mirrored.
 | [`modify_caption()`](https://tgerke.github.io/ltsummary/reference/modify_caption.md), [`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md), [`remove_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md) | same |
 | [`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md), [`modify_column_unhide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md), [`modify_column_alignment()`](https://tgerke.github.io/ltsummary/reference/modify_column_alignment.md), [`modify_indent()`](https://tgerke.github.io/ltsummary/reference/modify_indent.md), [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md), [`remove_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md), [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md), [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md), [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md) | same |
 | [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`bold_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md), [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md), [`modify_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`modify_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`remove_bold()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md), [`remove_italic()`](https://tgerke.github.io/ltsummary/reference/modify_bold_italic.md) | same |
-| [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md) | same |
+| [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md), [`add_variable_group_header()`](https://tgerke.github.io/ltsummary/reference/add_variable_group_header.md), [`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md), [`tbl_butcher()`](https://tgerke.github.io/ltsummary/reference/tbl_butcher.md) | same |
 | [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md), [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md) | same |
+| [`tbl_split_by_rows()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md), [`tbl_split_by_columns()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md) | same; the split list has class `"ltsummary_split"` (also `"tbl_split"`) |
 | [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md), [`tbl_strata2()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md), [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md) | same, for data frames; the deprecated `.quiet` is not mirrored |
 | [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md), [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md) | same, for `lm`, `glm` and `coxph` models; other classes through `tidy_fun` or [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) |
 | [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md), [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md), [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) on regression tables, [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md), [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md), [`glance_fun_s3()`](https://tgerke.github.io/ltsummary/reference/glance_fun_s3.md) | same |
-| [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md), [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md), [`filter_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md) | same |
+| [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md), [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md), [`filter_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md), [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md) | same; [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md)’s deprecated `quiet` is not mirrored |
 | [`all_interaction()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_intercepts()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_contrasts()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md) | same |
 | [`style_number()`](https://tgerke.github.io/ltsummary/reference/style_number.md), [`style_percent()`](https://tgerke.github.io/ltsummary/reference/style_percent.md), [`style_pvalue()`](https://tgerke.github.io/ltsummary/reference/style_pvalue.md), [`style_sigfig()`](https://tgerke.github.io/ltsummary/reference/style_sigfig.md), [`style_ratio()`](https://tgerke.github.io/ltsummary/reference/style_ratio.md) and the `label_style_*()` factories | same |
 | [`all_continuous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_continuous2()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_categorical()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_stat_cols()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md), [`all_tests()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md) | same |
@@ -109,20 +115,24 @@ mirrored.
 | [`as_gt()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html) | [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) |
 | [`as_tibble()`](https://tibble.tidyverse.org/reference/as_tibble.html), [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) | [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) |
 | [`modify_table_body()`](https://tgerke.github.io/ltsummary/reference/modify_table_body.md), [`modify_table_styling()`](https://tgerke.github.io/ltsummary/reference/modify_table_styling.md), [`as_gtsummary()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html) | same; [`as_gtsummary()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html) is [`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md) |
-| [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
+| [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`continuous_summary()`](https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-Planned, in this order:
-[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)
-and themes.
+With 0.7.0 the mirrored surface is complete: every gtsummary 2.5.1
+function outside the deprecated rows above and the list below exists
+here with the same arguments.
 
 Not planned:
 [`tbl_svysummary()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html)
-and the survey functions, the ARD-based `tbl_ard_*()` builders,
+and the survey functions, the ARD-based `tbl_ard_*()` builders and their
+`brdg_*()`/`pier_*()` infrastructure,
 [`add_vif()`](https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html)
-(its variance inflation factors come from car), the comparison methods
-that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`,
-`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4,
-mice or other packages to tidy,
+(its variance inflation factors come from car),
+[`add_significance_stars()`](https://www.danieldsjoberg.com/gtsummary/reference/add_significance_stars.html),
+the comparison methods that need effectsize, emmeans or lme4
+(`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression
+models that need lme4, mice or other packages to tidy, the
+[`tidy_robust()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html)-style
+wrappers around broom.helpers,
 [`as_flex_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html),
 [`as_hux_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html),
 [`as_kable()`](https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html)

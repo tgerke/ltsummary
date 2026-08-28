@@ -110,8 +110,8 @@ as_lt(tbl) |>
 
 ## What is implemented
 
-The package covers descriptive, continuous, cross, survival and
-regression tables, and the functions that combine them:
+The package covers descriptive, continuous, cross, survival,
+hierarchical and regression tables, and the functions that combine them:
 
 - [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
   with the `by`, `label`, `statistic`, `digits`, `type`, `value`,
@@ -121,10 +121,13 @@ regression tables, and the functions that combine them:
   [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md),
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
   [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
+  [`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md),
   [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
   [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
   and
-  [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md);
+  [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
+  and
+  [`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md);
 - [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md)
   with its
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
@@ -137,6 +140,25 @@ regression tables, and the functions that combine them:
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) and
   [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
   methods;
+- [`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  and
+  [`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  for adverse-event-style nested tables, with
+  [`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md),
+  [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md)
+  and
+  [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md);
+- [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md)
+  (with
+  [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md)),
+  [`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md),
+  and
+  [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
+  with the
+  [`ratio_summary()`](https://tgerke.github.io/ltsummary/reference/ratio_summary.md)
+  and
+  [`proportion_summary()`](https://tgerke.github.io/ltsummary/reference/proportion_summary.md)
+  helpers;
 - [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
   for `survfit` objects, lists of them, or a data frame, with
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
@@ -148,16 +170,21 @@ regression tables, and the functions that combine them:
   with
   [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md),
   [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md),
-  [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
+  [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md),
+  [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
   and
-  [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md);
+  [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md);
 - [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
   [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
   [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
   [`tbl_strata2()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
   and
   [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md)
-  to combine tables;
+  to combine tables, and
+  [`tbl_split_by_rows()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  and
+  [`tbl_split_by_columns()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  to split them;
 - [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
   [`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
   and
@@ -171,8 +198,11 @@ regression tables, and the functions that combine them:
   [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
   and
   [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
+  with
+  [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md),
+  [`add_variable_group_header()`](https://tgerke.github.io/ltsummary/reference/add_variable_group_header.md)
   and
-  [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md);
+  [`tbl_butcher()`](https://tgerke.github.io/ltsummary/reference/tbl_butcher.md);
 - the `style_*()` formatters and
   [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md);
 - themes:
@@ -183,16 +213,18 @@ regression tables, and the functions that combine them:
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   with print, knitr and data frame methods.
 
-[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md)
-comes in a later release; the [migration
+That is the whole gtsummary 2.5.1 surface except the survey and ARD
+families and a few functions that need packages outside base R; the
+[migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-lists what is planned.
+lists them.
 
 ## Differences from gtsummary
 
 Function names, arguments, defaults and output strings follow gtsummary
 2.5.1. Functions that gtsummary has deprecated (`modify_footnote()`,
-`modify_column_indent()`, `tbl_split()`) are not mirrored. Beyond that:
+`modify_column_indent()`, `tbl_split()`, `continuous_summary()`) are not
+mirrored. Beyond that:
 
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   replaces `as_gt()`, and there are no converters for flextable,
@@ -244,6 +276,8 @@ the reference) are recorded in
   : Add statistic labels
 - [`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
   : Add a custom statistic column
+- [`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md)
+  : Create footnotes for individual p-values
 - [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md) :
   Tests and methods available in add_p() and add_difference()
 
@@ -254,12 +288,38 @@ the reference) are recorded in
 - [`add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md)
   : Add p-value to a continuous summary table
 
+## Likert and wide summaries
+
+- [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md)
+  : Likert summary
+- [`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md)
+  : Wide summary table
+
+## Custom summaries
+
+- [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
+  : Custom summary table
+- [`ratio_summary()`](https://tgerke.github.io/ltsummary/reference/ratio_summary.md)
+  : Summarize a ratio
+- [`proportion_summary()`](https://tgerke.github.io/ltsummary/reference/proportion_summary.md)
+  : Summarize a proportion
+
 ## Cross tables
 
 - [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
   : Cross table
 - [`add_p_cross`](https://tgerke.github.io/ltsummary/reference/add_p_cross.md)
   : Add p-value to a cross table
+
+## Hierarchical tables
+
+- [`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  [`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  : Hierarchical table
+- [`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md)
+  : Sort a hierarchical table
+- [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md)
+  : Filter a hierarchical table
 
 ## Survival tables
 
@@ -282,6 +342,8 @@ the reference) are recorded in
   : Univariable regression tables
 - [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md)
   : Add a global p-value for each variable
+- [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md)
+  : Combine terms
 - [`add_n_regression`](https://tgerke.github.io/ltsummary/reference/add_n_regression.md)
   : Add N to regression tables
 - [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
@@ -294,12 +356,19 @@ the reference) are recorded in
 - [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md)
   : Global p-values in base R
 
-## Merge, stack, or stratify tables
+## Merge, stack, split, or stratify tables
 
 - [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
   : Merge tables
 - [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)
   : Stack tables
+- [`tbl_split_by_rows()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`tbl_split_by_columns()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`knit_print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`record_print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  [`pkgdown_print(`*`<ltsummary_split>`*`)`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  : Split table by rows or columns
 - [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
   [`tbl_strata2()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md)
   : Stratified tables
@@ -363,6 +432,8 @@ the reference) are recorded in
   Bold significant p-values
 - [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md)
   : Remove rows
+- [`add_variable_group_header()`](https://tgerke.github.io/ltsummary/reference/add_variable_group_header.md)
+  : Variable group header
 
 ## Themes
 
@@ -424,6 +495,8 @@ the reference) are recorded in
   : Modify column indentation
 - [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md)
   : Modify missing substitution
+- [`tbl_butcher()`](https://tgerke.github.io/ltsummary/reference/tbl_butcher.md)
+  : Butcher table
 
 ## Select helpers and syntax
 

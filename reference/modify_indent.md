@@ -66,7 +66,8 @@ Other advanced modifiers:
 [`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md),
 [`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md),
 [`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md),
-[`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md)
+[`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md),
+[`tbl_butcher()`](https://tgerke.github.io/ltsummary/reference/tbl_butcher.md)
 
 ## Examples
 
