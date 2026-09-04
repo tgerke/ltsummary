@@ -173,6 +173,7 @@ export(theme_ltsummary_journal)
 export(theme_ltsummary_language)
 export(theme_ltsummary_mean_sd)
 export(with_ltsummary_theme)
+export(without_ltsummary_theme)
 importFrom(lt,lt)
 importFrom(utils,
   head,

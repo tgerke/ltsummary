@@ -91,7 +91,8 @@ df_theme_elements <- data.frame(
 #' every element. `get_ltsummary_theme()` returns the active theme as a named
 #' list. `with_ltsummary_theme()` evaluates one expression with a theme
 #' active and then restores the previous theme, which keeps code chunks and
-#' tests self-contained. `check_ltsummary_theme()` reports whether a list is
+#' tests self-contained, and `without_ltsummary_theme()` evaluates one with no
+#' theme active, the package defaults, before restoring it. `check_ltsummary_theme()` reports whether a list is
 #' a valid theme without setting it.
 #'
 #' Element names follow gtsummary's grammar, `"<fn>-<kind>:<name>"`, e.g.
@@ -102,12 +103,16 @@ df_theme_elements <- data.frame(
 #' @param x (named `list`)\cr A named list of theme elements, e.g. the return
 #'   value of a [`theme_ltsummary_*()`][theme_ltsummary] function called with
 #'   `set_theme = FALSE`.
-#' @param expr An expression to evaluate while the theme of `x` is active.
+#' @param expr An expression to evaluate while the theme of `x` is active, or
+#'   with no theme active.
+#' @param env (`environment`)\cr Where `expr` is evaluated. Default is the
+#'   calling environment.
 #'
 #' @return `set_ltsummary_theme()`, `reset_ltsummary_theme()` and
 #'   `check_ltsummary_theme()` return `NULL` invisibly;
 #'   `get_ltsummary_theme()` returns a named list;
-#'   `with_ltsummary_theme()` returns the value of `expr`.
+#'   `with_ltsummary_theme()` and `without_ltsummary_theme()` return the value
+#'   of `expr`.
 #' @family themes
 #' @seealso The [`theme_ltsummary_*()`][theme_ltsummary] constructors.
 #' @name set_ltsummary_theme
@@ -122,6 +127,11 @@ df_theme_elements <- data.frame(
 #'   theme_ltsummary_journal("jama", set_theme = FALSE),
 #'   tbl_summary(trial, by = trt, include = age)
 #' )
+#'
+#' # the package defaults while a theme is active
+#' set_ltsummary_theme(theme_ltsummary_mean_sd(set_theme = FALSE))
+#' without_ltsummary_theme(tbl_summary(trial, include = age))
+#' reset_ltsummary_theme()
 NULL
 
 #' @rdname set_ltsummary_theme
@@ -195,6 +205,21 @@ with_ltsummary_theme <- function(x, expr) {
   )
   suppressMessages(set_ltsummary_theme(x))
   expr
+}
+
+#' @rdname set_ltsummary_theme
+#' @export
+without_ltsummary_theme <- function(expr, env = parent.frame()) {
+  old <- get_ltsummary_theme()
+  on.exit(
+    {
+      reset_ltsummary_theme()
+      suppressMessages(set_ltsummary_theme(old))
+    },
+    add = TRUE
+  )
+  reset_ltsummary_theme()
+  eval(substitute(expr), envir = env)
 }
 
 #' Theme constructors

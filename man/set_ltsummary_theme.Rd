@@ -6,6 +6,7 @@
 \alias{reset_ltsummary_theme}
 \alias{check_ltsummary_theme}
 \alias{with_ltsummary_theme}
+\alias{without_ltsummary_theme}
 \title{Set, get, and reset the ltsummary theme}
 \usage{
 set_ltsummary_theme(x)
@@ -17,19 +18,26 @@ reset_ltsummary_theme()
 check_ltsummary_theme(x)
 
 with_ltsummary_theme(x, expr)
+
+without_ltsummary_theme(expr, env = parent.frame())
 }
 \arguments{
 \item{x}{(named \code{list})\cr A named list of theme elements, e.g. the return
 value of a \code{\link[=theme_ltsummary]{theme_ltsummary_*()}} function called with
 \code{set_theme = FALSE}.}
 
-\item{expr}{An expression to evaluate while the theme of \code{x} is active.}
+\item{expr}{An expression to evaluate while the theme of \code{x} is active, or
+with no theme active.}
+
+\item{env}{(\code{environment})\cr Where \code{expr} is evaluated. Default is the
+calling environment.}
 }
 \value{
 \code{set_ltsummary_theme()}, \code{reset_ltsummary_theme()} and
 \code{check_ltsummary_theme()} return \code{NULL} invisibly;
 \code{get_ltsummary_theme()} returns a named list;
-\code{with_ltsummary_theme()} returns the value of \code{expr}.
+\code{with_ltsummary_theme()} and \code{without_ltsummary_theme()} return the value
+of \code{expr}.
 }
 \description{
 A theme is a named list of \emph{theme elements} that changes the defaults of
@@ -43,7 +51,8 @@ theme is already active, so themes layer; \code{reset_ltsummary_theme()} clears
 every element. \code{get_ltsummary_theme()} returns the active theme as a named
 list. \code{with_ltsummary_theme()} evaluates one expression with a theme
 active and then restores the previous theme, which keeps code chunks and
-tests self-contained. \code{check_ltsummary_theme()} reports whether a list is
+tests self-contained, and \code{without_ltsummary_theme()} evaluates one with no
+theme active, the package defaults, before restoring it. \code{check_ltsummary_theme()} reports whether a list is
 a valid theme without setting it.
 
 Element names follow gtsummary's grammar, \code{"<fn>-<kind>:<name>"}, e.g.
@@ -62,6 +71,11 @@ with_ltsummary_theme(
   theme_ltsummary_journal("jama", set_theme = FALSE),
   tbl_summary(trial, by = trt, include = age)
 )
+
+# the package defaults while a theme is active
+set_ltsummary_theme(theme_ltsummary_mean_sd(set_theme = FALSE))
+without_ltsummary_theme(tbl_summary(trial, include = age))
+reset_ltsummary_theme()
 }
 \seealso{
 The \code{\link[=theme_ltsummary]{theme_ltsummary_*()}} constructors.

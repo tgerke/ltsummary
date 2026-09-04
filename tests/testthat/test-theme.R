@@ -57,6 +57,27 @@ test_that("with_ltsummary_theme() scopes and restores, also on error", {
   expect_equal(get_ltsummary_theme()[["pkgwide-str:ci.sep"]], " to ")
 })
 
+test_that("without_ltsummary_theme() evaluates with the package defaults, then restores", {
+  plain <- tbl_summary(df_small, include = num, type = num ~ "continuous")$table_body$stat_0[1]
+  local_theme(theme_ltsummary_mean_sd(set_theme = FALSE))
+  n_active <- length(get_ltsummary_theme())
+  expect_gt(n_active, 0L)
+  themed <- tbl_summary(df_small, include = num, type = num ~ "continuous")$table_body$stat_0[1]
+  expect_false(identical(themed, plain))
+  res <- without_ltsummary_theme(list(
+    n = length(get_ltsummary_theme()),
+    cell = tbl_summary(df_small, include = num, type = num ~ "continuous")$table_body$stat_0[1]
+  ))
+  expect_equal(res$n, 0L)
+  expect_equal(res$cell, plain)
+  expect_length(get_ltsummary_theme(), n_active)
+  expect_error(without_ltsummary_theme(stop("boom")), "boom")
+  expect_length(get_ltsummary_theme(), n_active)
+  e <- new.env()
+  e$k <- 2
+  expect_equal(without_ltsummary_theme(k + 1, env = e), 3)
+})
+
 test_that("constructors return their elements without setting when asked", {
   expect_snapshot(names(theme_ltsummary_mean_sd(set_theme = FALSE)))
   expect_snapshot(names(theme_ltsummary_continuous2(set_theme = FALSE)))
