@@ -64,6 +64,8 @@
   : Sort a hierarchical table
 - [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md)
   : Filter a hierarchical table
+- [`add_difference_hierarchical`](https://tgerke.github.io/ltsummary/reference/add_difference_hierarchical.md)
+  : Add rate differences to a hierarchical table
 
 ## Survival tables
 
@@ -88,6 +90,10 @@
   : Add a global p-value for each variable
 - [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md)
   : Combine terms
+- [`add_significance_stars()`](https://tgerke.github.io/ltsummary/reference/add_significance_stars.md)
+  : Add significance stars
+- [`add_vif()`](https://tgerke.github.io/ltsummary/reference/add_vif.md)
+  : Add variance inflation factors
 - [`add_n_regression`](https://tgerke.github.io/ltsummary/reference/add_n_regression.md)
   : Add N to regression tables
 - [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md)
@@ -186,6 +192,7 @@
   [`reset_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
   [`check_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
   [`with_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  [`without_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
   : Set, get, and reset the ltsummary theme
 - [`theme_ltsummary_mean_sd()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
   [`theme_ltsummary_continuous2()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)

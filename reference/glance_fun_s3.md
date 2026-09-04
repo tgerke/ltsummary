@@ -40,6 +40,8 @@ Other regression tables:
 [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md),
 [`add_n_regression`](https://tgerke.github.io/ltsummary/reference/add_n_regression.md),
 [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md),
+[`add_significance_stars()`](https://tgerke.github.io/ltsummary/reference/add_significance_stars.md),
+[`add_vif()`](https://tgerke.github.io/ltsummary/reference/add_vif.md),
 [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md),
 [`global_pvalue_fun()`](https://tgerke.github.io/ltsummary/reference/global_pvalue_fun.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),

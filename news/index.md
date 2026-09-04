@@ -1,5 +1,69 @@
 # Changelog
 
+## ltsummary 0.8.0
+
+- The mirrored interface moves from gtsummary 2.5.1 to gtsummary 2.6.1,
+  the CRAN release of 2026-09-04
+  ([decisions/0021](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)).
+  The 2.6 releases change no table defaults and deprecate nothing; their
+  additions are adopted below. lt 0.4 is supported as is: its new em
+  dash for missing cells never shows because
+  [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
+  blanks every missing cell before rendering, and spanning headers
+  remain a single row.
+- [`theme_ltsummary_language()`](https://tgerke.github.io/ltsummary/reference/theme_ltsummary.md)
+  gains Bosnian (`"ba"`), and the embedded translation table is
+  gtsummary 2.6.1’s: the French strings were revised there, so the
+  p-value header reads “Valeur p” and the Welch and Student t-tests are
+  named apart.
+- [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md)
+  follows the released form of gtsummary 2.6.0: `prefix` is two strings,
+  singular and plural (`c("Key", "Keys")`; `c("", "")` drops the leading
+  text and its separator), `prefix`, `sep1` and `sep2` default to the
+  new theme elements `"modify_abbreviation-arg:prefix"`,
+  `"modify_abbreviation-arg:sep1"` and `"modify_abbreviation-arg:sep2"`,
+  only the default prefix is translated, and the values persist across
+  calls. A single-string `prefix`, accepted since 0.2.0, is an error
+  now.
+- [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  gains `levels`, the two `by` levels to compare in the order
+  `levels[1]` minus `levels[2]`: required when `by` has more than two
+  levels, and a way to flip the direction when it has two. The table
+  keeps every group’s column, and a header footnote names the pair, as
+  in gtsummary 2.6.0.
+- [`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md)
+  gains `by_level`, one level of the `by` variable whose counts alone
+  rank the rows of a `"descending"` sort, as in gtsummary 2.6.0.
+- [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  gains a method for
+  [`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+  tables: a “Rate Difference” column with the difference between the
+  event rates of two `by` levels on every row, chosen and ordered with
+  `levels`, shown through the `statistic` pattern and formatted by
+  `estimate_fun`, with a footnote naming the pair, as in gtsummary
+  2.6.0. gtsummary computes it on its cards ARD; ltsummary subtracts the
+  stored rates, so sorted and filtered tables work too. See
+  [`?add_difference_hierarchical`](https://tgerke.github.io/ltsummary/reference/add_difference_hierarchical.md).
+- [`without_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  evaluates an expression with no theme active, the package defaults,
+  and then restores the theme, the counterpart of gtsummary 2.6.0’s
+  [`without_gtsummary_theme()`](https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html).
+- [`add_significance_stars()`](https://tgerke.github.io/ltsummary/reference/add_significance_stars.md)
+  adds stars for small p-values next to the estimates of a regression
+  table, or the p-values of any other table, with the `pattern`,
+  `thresholds`, `hide_ci`, `hide_p` and `hide_se` arguments.
+  `theme_ltsummary_journal("qjecon")` now applies it to regression
+  tables, with the standard error under the estimate, so the journal
+  theme is complete.
+- [`add_vif()`](https://tgerke.github.io/ltsummary/reference/add_vif.md)
+  adds the variance inflation factors of a regression model, or the
+  generalized factors with their degrees of freedom and the adjusted
+  form when a term has several coefficients, with the `statistic` and
+  `estimate_fun` arguments. The factors are computed in base R from the
+  coefficient covariance, as
+  [`car::vif()`](https://rdrr.io/pkg/car/man/vif.html) does; car stays a
+  test oracle in Suggests.
+
 ## ltsummary 0.7.0
 
 - [`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)

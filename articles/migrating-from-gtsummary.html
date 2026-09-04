@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@
 
     
     
-<p>ltsummary mirrors gtsummary 2.5.1 on purpose: the same function
+<p>ltsummary mirrors gtsummary 2.6.1 on purpose: the same function
 names, the same argument names and defaults, the same output strings.
 Most gtsummary code runs after changing the <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code> call,
 and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_gt.html" class="external-link">as_gt()</a></code> becomes <code><a href="../reference/as_lt.html">as_lt()</a></code>. This article
@@ -288,11 +288,26 @@ th, td{ padding: 5px; }
     return lbl;
   };
 
-  function fmtNumber(v, decimals, bigMark) {
+  // Expand JS exponential notation (e.g. "4.2e+3") to plain decimal,
+  // preserving the significant digits produced by toPrecision.
+  function expandExp(s) {
+    if (!/e/i.test(s)) return s;
+    const [, sign, int, frac = "", expStr] =
+      s.match(/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i);
+    const exp = +expStr, digits = int + frac, point = int.length + exp;
+    let out;
+    if (point <= 0) out = "0." + "0".repeat(-point) + digits;
+    else if (point >= digits.length) out = digits + "0".repeat(point - digits.length);
+    else out = digits.slice(0, point) + "." + digits.slice(point);
+    return sign + out;
+  }
+
+  function fmtNumber(v, decimals, bigMark, sigDigits) {
     if (v === Infinity) return "∞";
     if (v === -Infinity) return "−∞";
     if (!isNum(v)) return null;
-    let s = decimals != null ? v.toFixed(decimals) : String(v);
+    let s = sigDigits != null ? expandExp(v.toPrecision(sigDigits)) :
+            decimals != null ? v.toFixed(decimals) : String(v);
     if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
     if (bigMark) {
       const parts = s.split(".");
@@ -300,7 +315,7 @@ th, td{ padding: 5px; }
       s = parts.join(".");
     }
     if (s[0] === "-") s = "−" + s.slice(1);
-    return decimals != null || bigMark ? s : null;
+    return decimals != null || bigMark || sigDigits != null ? s : null;
   }
 
   // --- Pattern merge ---
@@ -407,7 +422,7 @@ th, td{ padding: 5px; }
             if (!isNumInf(raw)) return;
             const v = op.percent === true ? raw * 100 : raw,
                   psfx = op.percent ? "%" : "",
-                  f = fmtNumber(v, op.decimals, op.big_mark ?? ""),
+                  f = fmtNumber(v, op.decimals, op.big_mark ?? "", op.sig_digits),
                   pfx = op.prefix || "", sfx = (op.suffix || "") + psfx;
             if (f != null) display[c][i] = pfx + f + sfx;
             else if (pfx || sfx) display[c][i] = pfx + String(v) + sfx;
@@ -447,6 +462,18 @@ th, td{ padding: 5px; }
         }
       }
     }
+
+    // Default display for missing (null/NA) cells: an em dash unless spec.missing
+    // overrides it (set to "" to keep them blank). A per-column lt_sub(missing=)
+    // has already filled its cells above, so only still-empty null cells get the
+    // default; empty strings in the data stay empty.
+    const miss = spec.missing === undefined ? "—" : spec.missing;
+    if (miss) {
+      for (const c of colNames)
+        for (let i = 0; i < nRow; i++)
+          if (data[c][i] == null && display[c][i] === "") display[c][i] = miss;
+    }
+
     return { display, nRow };
   }
 
@@ -766,7 +793,7 @@ th, td{ padding: 5px; }
       for (const rs of rowSpans) {
         const span = rs.spans[r - 1], fill = (rs.spans[r - 2] || 0) - 1;
         if (span > 0)
-          out.push(`<th scope="row" class="lt-row-group${span > 1 ? " lt-row-open" : ""}">${escIf(isRaw(rs.col), cell(rs.col, r))}</th>`);
+          out.push(`<th scope="row" class="lt-row-group${span > 1 ? " lt-row-open" : ""}">${escIf(isRaw(rs.col), cell(rs.col, r))}${mark("row_groups", str(data[rs.col][r - 1]))}</th>`);
         else if (fill > 0)
           out.push(`<th class="lt-row-group"${attr("rowspan", fill > 1 ? fill : 0)}></th>`);
       }
@@ -1429,7 +1456,7 @@ mirrored.</p>
 <code><a href="../reference/tbl_hierarchical.html">tbl_hierarchical()</a></code>,
 <code><a href="../reference/tbl_hierarchical.html">tbl_hierarchical_count()</a></code>, <code><a href="../reference/sort_hierarchical.html">sort_hierarchical()</a></code>,
 <code><a href="../reference/filter_hierarchical.html">filter_hierarchical()</a></code> and their <code><a href="../reference/add_overall.html">add_overall()</a></code>
-methods</td>
+and <code><a href="../reference/add_difference.html">add_difference()</a></code> methods</td>
 <td>same, counted directly in base R</td>
 </tr>
 <tr class="odd">
@@ -1478,9 +1505,7 @@ and data frames</td>
 <code><a href="../reference/modify_abbreviation.html">modify_abbreviation()</a></code>,
 <code><a href="../reference/modify_abbreviation.html">remove_abbreviation()</a></code>
 </td>
-<td>same, plus a character vector of abbreviations and
-<code>prefix</code>, <code>sep1</code>, <code>sep2</code> arguments
-(from gtsummary’s development version)</td>
+<td>same</td>
 </tr>
 <tr class="even">
 <td>
@@ -1554,9 +1579,10 @@ models; other classes through <code>tidy_fun</code> or
 <code><a href="../reference/add_global_p.html">add_global_p()</a></code>, <code><a href="../reference/add_nevent.html">add_nevent()</a></code>,
 <code><a href="../reference/add_n.html">add_n()</a></code> on regression tables,
 <code><a href="../reference/add_glance_table.html">add_glance_table()</a></code>, <code><a href="../reference/add_glance_table.html">add_glance_source_note()</a></code>,
-<code><a href="../reference/glance_fun_s3.html">glance_fun_s3()</a></code>
+<code><a href="../reference/glance_fun_s3.html">glance_fun_s3()</a></code>, <code><a href="../reference/add_significance_stars.html">add_significance_stars()</a></code>,
+<code><a href="../reference/add_vif.html">add_vif()</a></code>
 </td>
-<td>same</td>
+<td>same; the variance inflation factors are computed in base R</td>
 </tr>
 <tr class="odd">
 <td>
@@ -1621,21 +1647,20 @@ in gtsummary)</td>
 </tr>
 </tbody>
 </table>
-<p>With 0.7.0 the mirrored surface is complete: every gtsummary 2.5.1
+<p>With 0.8.0 the mirrored surface follows gtsummary 2.6.1: every
 function outside the deprecated rows above and the list below exists
 here with the same arguments.</p>
 <p>Not planned: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code> and the survey functions,
 the ARD-based <code>tbl_ard_*()</code> builders and their
-<code>brdg_*()</code>/<code>pier_*()</code> infrastructure,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_vif.html" class="external-link">add_vif()</a></code> (its variance inflation factors come from car),
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/add_significance_stars.html" class="external-link">add_significance_stars()</a></code>, the comparison methods that need
-effectsize, emmeans or lme4 (<code>cohens_d</code>,
-<code>hedges_g</code>, <code>emmeans</code>, <code>lme4</code>,
-<code>ancova_lme4</code>), regression models that need lme4, mice or
-other packages to tidy, the <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_robust()</a></code>-style wrappers
-around broom.helpers, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_table()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code> and
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code>.</p>
+<code>brdg_*()</code>/<code>pier_*()</code> infrastructure, the
+comparison methods that need effectsize, emmeans or lme4
+(<code>cohens_d</code>, <code>hedges_g</code>, <code>emmeans</code>,
+<code>lme4</code>, <code>ancova_lme4</code>), regression models that
+need lme4, mice or other packages to tidy, the
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_robust()</a></code>-style wrappers around broom.helpers,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_table()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code> and
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/save_flex_docx.html" class="external-link">save_flex_docx()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="where-behavior-differs">Where behavior differs<a class="anchor" aria-label="anchor" href="#where-behavior-differs"></a>
@@ -1714,7 +1739,8 @@ packages:</p>
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">get_gtsummary_theme()</a></code>,
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">reset_gtsummary_theme()</a></code>,
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">check_gtsummary_theme()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">with_gtsummary_theme()</a></code>
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">with_gtsummary_theme()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">without_gtsummary_theme()</a></code>
 </td>
 <td>
 <code><a href="../reference/set_ltsummary_theme.html">set_ltsummary_theme()</a></code> and so on; the deprecated
@@ -1774,9 +1800,12 @@ gtsummary evaluates them from its own namespace. <code><a href="../reference/add
 counts <code>sum(x$n)</code> from the <code>survfit</code> object rather
 than the rows of <code><a href="https://rdrr.io/r/stats/model.frame.html" class="external-link">model.frame()</a></code>, which is the same number
 unless the call used <code>subset</code>.</p>
-<p><strong>Footnote symbols.</strong> gtsummary’s development version
-adds <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html" class="external-link">modify_footnote_symbol()</a></code>. lt numbers footnotes itself,
-so there is no equivalent.</p>
+<p><strong>Footnote symbols.</strong> gtsummary 2.6.0 adds
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html" class="external-link">modify_footnote_symbol()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html" class="external-link">remove_footnote_symbol()</a></code> and the
+<code>pkgwide-chr:footnote_symbol</code> theme element. lt numbers
+footnotes itself, so there is no equivalent, and the element is rejected
+by name.</p>
 <p><strong>Custom tests.</strong> A custom test function may return a
 one-row data frame, as in gtsummary, or a list with scalar elements.</p>
 </div>

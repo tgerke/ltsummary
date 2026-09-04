@@ -49,7 +49,7 @@ theme_ltsummary_journal(
 
 theme_ltsummary_language(
   language = c("de", "en", "es", "fr", "gu", "hi", "is", "ja", "kr", "mr", "nl", "no",
-    "pt", "se", "zh-cn", "zh-tw"),
+    "pt", "se", "zh-cn", "zh-tw", "ba"),
   decimal.mark = NULL,
   big.mark = NULL,
   iqr.sep = NULL,
@@ -92,7 +92,8 @@ theme_ltsummary_language(
   (French), `"gu"` (Gujarati), `"hi"` (Hindi), `"is"` (Icelandic),
   `"ja"` (Japanese), `"kr"` (Korean), `"mr"` (Marathi), `"nl"` (Dutch),
   `"no"` (Norwegian), `"pt"` (Portuguese), `"se"` (Swedish), `"zh-cn"`
-  (Chinese Simplified) and `"zh-tw"` (Chinese Traditional).
+  (Chinese Simplified), `"zh-tw"` (Chinese Traditional) and `"ba"`
+  (Bosnian).
 
 - decimal.mark, big.mark:
 
@@ -127,10 +128,10 @@ A named list of theme elements, invisibly.
   big mark, and p-values rounded to the journal's rules.
 
 - `"qjecon"`, *The Quarterly Journal of Economics*: percentages with one
-  decimal place and regression tables without the confidence interval
-  column. gtsummary's counterpart also adds significance stars;
-  `add_significance_stars()` is not in ltsummary, so that part is not
-  applied.
+  decimal place, and regression tables with the standard error under the
+  estimate, significance stars from
+  [`add_significance_stars()`](https://tgerke.github.io/ltsummary/reference/add_significance_stars.md)
+  and no confidence interval column.
 
 ## Languages
 
@@ -313,11 +314,26 @@ th, td{ padding: 5px; }
     return lbl;
   };
 
-  function fmtNumber(v, decimals, bigMark) {
+  // Expand JS exponential notation (e.g. "4.2e+3") to plain decimal,
+  // preserving the significant digits produced by toPrecision.
+  function expandExp(s) {
+    if (!/e/i.test(s)) return s;
+    const [, sign, int, frac = "", expStr] =
+      s.match(/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i);
+    const exp = +expStr, digits = int + frac, point = int.length + exp;
+    let out;
+    if (point <= 0) out = "0." + "0".repeat(-point) + digits;
+    else if (point >= digits.length) out = digits + "0".repeat(point - digits.length);
+    else out = digits.slice(0, point) + "." + digits.slice(point);
+    return sign + out;
+  }
+
+  function fmtNumber(v, decimals, bigMark, sigDigits) {
     if (v === Infinity) return "∞";
     if (v === -Infinity) return "−∞";
     if (!isNum(v)) return null;
-    let s = decimals != null ? v.toFixed(decimals) : String(v);
+    let s = sigDigits != null ? expandExp(v.toPrecision(sigDigits)) :
+            decimals != null ? v.toFixed(decimals) : String(v);
     if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
     if (bigMark) {
       const parts = s.split(".");
@@ -325,7 +341,7 @@ th, td{ padding: 5px; }
       s = parts.join(".");
     }
     if (s[0] === "-") s = "−" + s.slice(1);
-    return decimals != null || bigMark ? s : null;
+    return decimals != null || bigMark || sigDigits != null ? s : null;
   }
 
   // --- Pattern merge ---
@@ -432,7 +448,7 @@ th, td{ padding: 5px; }
             if (!isNumInf(raw)) return;
             const v = op.percent === true ? raw * 100 : raw,
                   psfx = op.percent ? "%" : "",
-                  f = fmtNumber(v, op.decimals, op.big_mark ?? ""),
+                  f = fmtNumber(v, op.decimals, op.big_mark ?? "", op.sig_digits),
                   pfx = op.prefix || "", sfx = (op.suffix || "") + psfx;
             if (f != null) display[c][i] = pfx + f + sfx;
             else if (pfx || sfx) display[c][i] = pfx + String(v) + sfx;
@@ -472,6 +488,18 @@ th, td{ padding: 5px; }
         }
       }
     }
+
+    // Default display for missing (null/NA) cells: an em dash unless spec.missing
+    // overrides it (set to "" to keep them blank). A per-column lt_sub(missing=)
+    // has already filled its cells above, so only still-empty null cells get the
+    // default; empty strings in the data stay empty.
+    const miss = spec.missing === undefined ? "—" : spec.missing;
+    if (miss) {
+      for (const c of colNames)
+        for (let i = 0; i < nRow; i++)
+          if (data[c][i] == null && display[c][i] === "") display[c][i] = miss;
+    }
+
     return { display, nRow };
   }
 
@@ -791,7 +819,7 @@ th, td{ padding: 5px; }
       for (const rs of rowSpans) {
         const span = rs.spans[r - 1], fill = (rs.spans[r - 2] || 0) - 1;
         if (span > 0)
-          out.push(`<th scope="row" class="lt-row-group${span > 1 ? " lt-row-open" : ""}">${escIf(isRaw(rs.col), cell(rs.col, r))}</th>`);
+          out.push(`<th scope="row" class="lt-row-group${span > 1 ? " lt-row-open" : ""}">${escIf(isRaw(rs.col), cell(rs.col, r))}${mark("row_groups", str(data[rs.col][r - 1]))}</th>`);
         else if (fill > 0)
           out.push(`<th class="lt-row-group"${attr("rowspan", fill > 1 ? fill : 0)}></th>`);
       }
@@ -1014,11 +1042,26 @@ th, td{ padding: 5px; }
     return lbl;
   };
 
-  function fmtNumber(v, decimals, bigMark) {
+  // Expand JS exponential notation (e.g. "4.2e+3") to plain decimal,
+  // preserving the significant digits produced by toPrecision.
+  function expandExp(s) {
+    if (!/e/i.test(s)) return s;
+    const [, sign, int, frac = "", expStr] =
+      s.match(/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i);
+    const exp = +expStr, digits = int + frac, point = int.length + exp;
+    let out;
+    if (point <= 0) out = "0." + "0".repeat(-point) + digits;
+    else if (point >= digits.length) out = digits + "0".repeat(point - digits.length);
+    else out = digits.slice(0, point) + "." + digits.slice(point);
+    return sign + out;
+  }
+
+  function fmtNumber(v, decimals, bigMark, sigDigits) {
     if (v === Infinity) return "∞";
     if (v === -Infinity) return "−∞";
     if (!isNum(v)) return null;
-    let s = decimals != null ? v.toFixed(decimals) : String(v);
+    let s = sigDigits != null ? expandExp(v.toPrecision(sigDigits)) :
+            decimals != null ? v.toFixed(decimals) : String(v);
     if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
     if (bigMark) {
       const parts = s.split(".");
@@ -1026,7 +1069,7 @@ th, td{ padding: 5px; }
       s = parts.join(".");
     }
     if (s[0] === "-") s = "−" + s.slice(1);
-    return decimals != null || bigMark ? s : null;
+    return decimals != null || bigMark || sigDigits != null ? s : null;
   }
 
   // --- Pattern merge ---
@@ -1133,7 +1176,7 @@ th, td{ padding: 5px; }
             if (!isNumInf(raw)) return;
             const v = op.percent === true ? raw * 100 : raw,
                   psfx = op.percent ? "%" : "",
-                  f = fmtNumber(v, op.decimals, op.big_mark ?? ""),
+                  f = fmtNumber(v, op.decimals, op.big_mark ?? "", op.sig_digits),
                   pfx = op.prefix || "", sfx = (op.suffix || "") + psfx;
             if (f != null) display[c][i] = pfx + f + sfx;
             else if (pfx || sfx) display[c][i] = pfx + String(v) + sfx;
@@ -1173,6 +1216,18 @@ th, td{ padding: 5px; }
         }
       }
     }
+
+    // Default display for missing (null/NA) cells: an em dash unless spec.missing
+    // overrides it (set to "" to keep them blank). A per-column lt_sub(missing=)
+    // has already filled its cells above, so only still-empty null cells get the
+    // default; empty strings in the data stay empty.
+    const miss = spec.missing === undefined ? "—" : spec.missing;
+    if (miss) {
+      for (const c of colNames)
+        for (let i = 0; i < nRow; i++)
+          if (data[c][i] == null && display[c][i] === "") display[c][i] = miss;
+    }
+
     return { display, nRow };
   }
 
@@ -1492,7 +1547,7 @@ th, td{ padding: 5px; }
       for (const rs of rowSpans) {
         const span = rs.spans[r - 1], fill = (rs.spans[r - 2] || 0) - 1;
         if (span > 0)
-          out.push(`<th scope="row" class="lt-row-group${span > 1 ? " lt-row-open" : ""}">${escIf(isRaw(rs.col), cell(rs.col, r))}</th>`);
+          out.push(`<th scope="row" class="lt-row-group${span > 1 ? " lt-row-open" : ""}">${escIf(isRaw(rs.col), cell(rs.col, r))}${mark("row_groups", str(data[rs.col][r - 1]))}</th>`);
         else if (fill > 0)
           out.push(`<th class="lt-row-group"${attr("rowspan", fill > 1 ? fill : 0)}></th>`);
       }

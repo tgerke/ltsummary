@@ -16,7 +16,7 @@ computing environment every package in that tree is a risk assessment to
 write and an upgrade to keep under change control, so the difference
 outlasts install time. Every statistic in ltsummary is computed in base
 R and tested against the matching `stats::` call or hand arithmetic
-executed in the test suite, and parity with gtsummary 2.5.1 is verified
+executed in the test suite, and parity with gtsummary 2.6.1 is verified
 cell for cell whenever gtsummary and broom are installed. The
 [validation
 article](https://tgerke.github.io/ltsummary/articles/validation.html)
@@ -46,7 +46,7 @@ remotes::install_github("tgerke/ltsummary")
 ```
 
 The package is marked experimental because functions are still being
-added. The functions that exist mirror gtsummary 2.5.1, and their
+added. The functions that exist mirror gtsummary 2.6.1, and their
 signatures are not expected to move.
 
 ## Example
@@ -145,9 +145,10 @@ hierarchical and regression tables, and the functions that combine them:
   [`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
   for adverse-event-style nested tables, with
   [`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md),
-  [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md)
+  [`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md),
+  [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)
   and
-  [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md);
+  [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md);
 - [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md)
   (with
   [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md)),
@@ -171,9 +172,11 @@ hierarchical and regression tables, and the functions that combine them:
   [`add_global_p()`](https://tgerke.github.io/ltsummary/reference/add_global_p.md),
   [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md),
   [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md),
-  [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md)
+  [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md),
+  [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md),
+  [`add_significance_stars()`](https://tgerke.github.io/ltsummary/reference/add_significance_stars.md)
   and
-  [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md);
+  [`add_vif()`](https://tgerke.github.io/ltsummary/reference/add_vif.md);
 - [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
   [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md),
   [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
@@ -206,14 +209,17 @@ hierarchical and regression tables, and the functions that combine them:
 - the `style_*()` formatters and
   [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md);
 - themes:
-  [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md),
+  [`with_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
+  and
+  [`without_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md),
   and the `theme_ltsummary_*()` constructors (compact, journal
-  conventions, mean and SD, exploratory statistics, and sixteen
+  conventions, mean and SD, exploratory statistics, and seventeen
   languages);
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   with print, knitr and data frame methods.
 
-That is the whole gtsummary 2.5.1 surface except the survey and ARD
+That is the whole gtsummary 2.6.1 surface except the survey and ARD
 families and a few functions that need packages outside base R; the
 [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
@@ -222,7 +228,7 @@ lists them.
 ## Differences from gtsummary
 
 Function names, arguments, defaults and output strings follow gtsummary
-2.5.1. Functions that gtsummary has deprecated (`modify_footnote()`,
+2.6.1. Functions that gtsummary has deprecated (`modify_footnote()`,
 `modify_column_indent()`, `tbl_split()`, `continuous_summary()`) are not
 mirrored. Beyond that:
 

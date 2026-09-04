@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ltsummary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,26 @@
       <small>Source: <a href="https://github.com/tgerke/ltsummary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="ltsummary-080">ltsummary 0.8.0<a class="anchor" aria-label="anchor" href="#ltsummary-080"></a></h2>
+<ul><li>The mirrored interface moves from gtsummary 2.5.1 to gtsummary 2.6.1, the CRAN release of 2026-09-04 (<a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md" class="external-link">decisions/0021</a>). The 2.6 releases change no table defaults and deprecate nothing; their additions are adopted below. lt 0.4 is supported as is: its new em dash for missing cells never shows because <code><a href="../reference/as_lt.html">as_lt()</a></code> blanks every missing cell before rendering, and spanning headers remain a single row.</li>
+<li>
+<code><a href="../reference/theme_ltsummary.html">theme_ltsummary_language()</a></code> gains Bosnian (<code>"ba"</code>), and the embedded translation table is gtsummary 2.6.1’s: the French strings were revised there, so the p-value header reads “Valeur p” and the Welch and Student t-tests are named apart.</li>
+<li>
+<code><a href="../reference/modify_abbreviation.html">modify_abbreviation()</a></code> follows the released form of gtsummary 2.6.0: <code>prefix</code> is two strings, singular and plural (<code>c("Key", "Keys")</code>; <code>c("", "")</code> drops the leading text and its separator), <code>prefix</code>, <code>sep1</code> and <code>sep2</code> default to the new theme elements <code>"modify_abbreviation-arg:prefix"</code>, <code>"modify_abbreviation-arg:sep1"</code> and <code>"modify_abbreviation-arg:sep2"</code>, only the default prefix is translated, and the values persist across calls. A single-string <code>prefix</code>, accepted since 0.2.0, is an error now.</li>
+<li>
+<code><a href="../reference/add_difference.html">add_difference()</a></code> gains <code>levels</code>, the two <code>by</code> levels to compare in the order <code>levels[1]</code> minus <code>levels[2]</code>: required when <code>by</code> has more than two levels, and a way to flip the direction when it has two. The table keeps every group’s column, and a header footnote names the pair, as in gtsummary 2.6.0.</li>
+<li>
+<code><a href="../reference/sort_hierarchical.html">sort_hierarchical()</a></code> gains <code>by_level</code>, one level of the <code>by</code> variable whose counts alone rank the rows of a <code>"descending"</code> sort, as in gtsummary 2.6.0.</li>
+<li>
+<code><a href="../reference/add_difference.html">add_difference()</a></code> gains a method for <code><a href="../reference/tbl_hierarchical.html">tbl_hierarchical()</a></code> tables: a “Rate Difference” column with the difference between the event rates of two <code>by</code> levels on every row, chosen and ordered with <code>levels</code>, shown through the <code>statistic</code> pattern and formatted by <code>estimate_fun</code>, with a footnote naming the pair, as in gtsummary 2.6.0. gtsummary computes it on its cards ARD; ltsummary subtracts the stored rates, so sorted and filtered tables work too. See <code><a href="../reference/add_difference_hierarchical.html">?add_difference_hierarchical</a></code>.</li>
+<li>
+<code><a href="../reference/set_ltsummary_theme.html">without_ltsummary_theme()</a></code> evaluates an expression with no theme active, the package defaults, and then restores the theme, the counterpart of gtsummary 2.6.0’s <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/set_gtsummary_theme.html" class="external-link">without_gtsummary_theme()</a></code>.</li>
+<li>
+<code><a href="../reference/add_significance_stars.html">add_significance_stars()</a></code> adds stars for small p-values next to the estimates of a regression table, or the p-values of any other table, with the <code>pattern</code>, <code>thresholds</code>, <code>hide_ci</code>, <code>hide_p</code> and <code>hide_se</code> arguments. <code>theme_ltsummary_journal("qjecon")</code> now applies it to regression tables, with the standard error under the estimate, so the journal theme is complete.</li>
+<li>
+<code><a href="../reference/add_vif.html">add_vif()</a></code> adds the variance inflation factors of a regression model, or the generalized factors with their degrees of freedom and the adjusted form when a term has several coefficients, with the <code>statistic</code> and <code>estimate_fun</code> arguments. The factors are computed in base R from the coefficient covariance, as <code><a href="https://rdrr.io/pkg/car/man/vif.html" class="external-link">car::vif()</a></code> does; car stays a test oracle in Suggests.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="ltsummary-070">ltsummary 0.7.0<a class="anchor" aria-label="anchor" href="#ltsummary-070"></a></h2>
 <ul><li>

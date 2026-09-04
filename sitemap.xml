@@ -18,6 +18,7 @@
 <url><loc>https://tgerke.github.io/ltsummary/news/index.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_ci.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_difference.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/add_difference_hierarchical.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_difference_row.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_glance_table.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_global_p.html</loc></url>
@@ -32,9 +33,11 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_p_cross.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_p_survfit.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_q.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/add_significance_stars.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_stat.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_stat_label.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/add_variable_group_header.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/add_vif.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/as_lt.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/as_ltsummary.html</loc></url>

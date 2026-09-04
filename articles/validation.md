@@ -47,7 +47,7 @@ tools::package_dependencies(c("ltsummary", "gtsummary"), db = db,
                             recursive = TRUE)
 ```
 
-Run against a library holding ltsummary 0.7.0 and gtsummary 2.5.1, the
+Run against a library holding ltsummary 0.8.0 and gtsummary 2.6.1, the
 closure for ltsummary is `lt` and `xfun`, both pure R. The closure for
 gtsummary is 62 packages, including C and C++ toolchain dependencies
 (cpp11, Rcpp, stringi, V8, curl). Both trees produce the same tables;
@@ -86,7 +86,7 @@ hand-derived in decimal arithmetic and annotated in the test.
 
 Two further layers back this up. Snapshot tests pin the full numeric
 body of each table type as a regression net, and a live parity suite
-compares ltsummary’s output cell for cell against gtsummary 2.5.1 across
+compares ltsummary’s output cell for cell against gtsummary 2.6.1 across
 a configuration matrix whenever gtsummary is installed. The parity suite
 is compatibility evidence, not accuracy evidence: it shows the two
 packages agree on the displayed convention, while the oracle tests carry
@@ -111,8 +111,10 @@ Inputs an assessor will want:
 - **Maintenance**: development happens in the open at
   [github.com/tgerke/ltsummary](https://github.com/tgerke/ltsummary),
   with design decisions recorded as numbered entries in `decisions/` and
-  behavior pinned to gtsummary 2.5.1
-  ([`decisions/0008`](https://github.com/tgerke/ltsummary/blob/main/decisions/0008-api-version-target.md)).
+  behavior pinned to gtsummary 2.6.1
+  ([`decisions/0008`](https://github.com/tgerke/ltsummary/blob/main/decisions/0008-api-version-target.md)
+  and
+  [`decisions/0021`](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)).
 - **Community usage**: low. The package is new, and on this Hub
   criterion it scores below gtsummary, which is widely used. A sponsor
   weighing the two is trading assessment surface (2 packages against 62)
