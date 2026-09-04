@@ -8,6 +8,7 @@
 * `add_difference()` gains a method for `tbl_hierarchical()` tables: a "Rate Difference" column with the difference between the event rates of two `by` levels on every row, chosen and ordered with `levels`, shown through the `statistic` pattern and formatted by `estimate_fun`, with a footnote naming the pair, as in gtsummary 2.6.0. gtsummary computes it on its cards ARD; ltsummary subtracts the stored rates, so sorted and filtered tables work too. See `?add_difference_hierarchical`.
 * `without_ltsummary_theme()` evaluates an expression with no theme active, the package defaults, and then restores the theme, the counterpart of gtsummary 2.6.0's `without_gtsummary_theme()`.
 * `add_significance_stars()` adds stars for small p-values next to the estimates of a regression table, or the p-values of any other table, with the `pattern`, `thresholds`, `hide_ci`, `hide_p` and `hide_se` arguments. `theme_ltsummary_journal("qjecon")` now applies it to regression tables, with the standard error under the estimate, so the journal theme is complete.
+* `add_vif()` adds the variance inflation factors of a regression model, or the generalized factors with their degrees of freedom and the adjusted form when a term has several coefficients, with the `statistic` and `estimate_fun` arguments. The factors are computed in base R from the coefficient covariance, as `car::vif()` does; car stays a test oracle in Suggests.
 
 # ltsummary 0.7.0
 

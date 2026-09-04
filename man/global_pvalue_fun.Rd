@@ -36,6 +36,7 @@ Other regression tables:
 \code{\link{add_n_regression}},
 \code{\link[=add_nevent]{add_nevent()}},
 \code{\link[=add_significance_stars]{add_significance_stars()}},
+\code{\link[=add_vif]{add_vif()}},
 \code{\link[=combine_terms]{combine_terms()}},
 \code{\link[=glance_fun_s3]{glance_fun_s3()}},
 \code{\link[=tbl_regression]{tbl_regression()}},

@@ -1749,3 +1749,42 @@ test_that("add_significance_stars() matches gtsummary", {
     )
   )
 })
+
+test_that("add_vif() matches gtsummary", {
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  skip_if_not_installed("car")
+  skip_if_not_installed("cardx")
+  expect_vif_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+    num <- intersect(c("VIF", "GVIF", "df", "aGVIF"), names(lt_tbl$table_body))
+    expect_equal(as.data.frame(lt_tbl$table_body[num]), as.data.frame(gt_tbl$table_body[num]), ignore_attr = TRUE, tolerance = 1e-8)
+    gt_ab <- gt_tbl$table_styling$abbreviation
+    gt_ab <- gt_ab[is.na(gt_ab$column) | gt_ab$column %in% gh$column[!gh$hide], ]
+    expect_equal(sort(finalize_styling(lt_tbl)$abbreviation$abbreviation), sort(unique(gt_ab$abbreviation)))
+  }
+  m_gvif <- lm(age ~ grade + marker, gtrial)
+  m_vif <- lm(age ~ marker + ttdeath, gtrial)
+  expect_vif_parity(add_vif(tbl_regression(m_gvif)), gtsummary::add_vif(gtsummary::tbl_regression(m_gvif)))
+  expect_vif_parity(
+    add_vif(tbl_regression(m_gvif), c("aGVIF", "df")),
+    gtsummary::add_vif(gtsummary::tbl_regression(m_gvif), c("aGVIF", "df"))
+  )
+  expect_vif_parity(add_vif(tbl_regression(m_vif)), gtsummary::add_vif(gtsummary::tbl_regression(m_vif)))
+  expect_vif_parity(
+    add_vif(tbl_regression(m_vif), estimate_fun = label_style_number(digits = 3)),
+    gtsummary::add_vif(gtsummary::tbl_regression(m_vif), estimate_fun = gtsummary::label_style_number(digits = 3))
+  )
+  m_glm <- glm(response ~ age + grade, gtrial, family = binomial)
+  expect_vif_parity(
+    add_vif(tbl_regression(m_glm, exponentiate = TRUE)),
+    gtsummary::add_vif(gtsummary::tbl_regression(m_glm, exponentiate = TRUE))
+  )
+  m_int <- lm(age ~ marker * grade, gtrial)
+  expect_vif_parity(add_vif(tbl_regression(m_int)), gtsummary::add_vif(gtsummary::tbl_regression(m_int)))
+  skip_if_not_installed("survival")
+  m_cox <- survival::coxph(survival::Surv(ttdeath, death) ~ grade + marker, gtrial)
+  expect_vif_parity(add_vif(tbl_regression(m_cox)), gtsummary::add_vif(gtsummary::tbl_regression(m_cox)))
+})

@@ -105,7 +105,7 @@ relocated statistic labels and merged columns.
 mark, and p-values rounded to the journal's rules.
 \item \code{"qjecon"}, \emph{The Quarterly Journal of Economics}: percentages with one
 decimal place, and regression tables with the standard error under the
-estimate, significance stars from \code{\link[gtsummary:add_significance_stars]{add_significance_stars()}} and no
+estimate, significance stars from \code{\link[=add_significance_stars]{add_significance_stars()}} and no
 confidence interval column.
 }
 }
