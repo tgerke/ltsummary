@@ -1487,6 +1487,10 @@ test_that("sort_hierarchical() and filter_hierarchical() match gtsummary", {
   cnt_lt <- tbl_hierarchical_count(ae, variables = c(soc, term), by = trt)
   cnt_gt <- gtsummary::tbl_hierarchical_count(ae, variables = c(soc, term), by = trt)
   expect_parity(sort_hierarchical(cnt_lt), gtsummary::sort_hierarchical(cnt_gt))
+  # by_level restricts the descending sums to one arm (gtsummary 2.6.0)
+  expect_parity(sort_hierarchical(lt_tbl, by_level = "A"), gtsummary::sort_hierarchical(gt_tbl, by_level = "A"))
+  expect_parity(sort_hierarchical(lt_tbl, by_level = "B"), gtsummary::sort_hierarchical(gt_tbl, by_level = "B"))
+  expect_parity(sort_hierarchical(cnt_lt, by_level = "A"), gtsummary::sort_hierarchical(cnt_gt, by_level = "A"))
   expect_parity(filter_hierarchical(cnt_lt, n > 1), gtsummary::filter_hierarchical(cnt_gt, n > 1))
 
   expect_hier_overall_parity <- function(lt, gt) {
@@ -1517,6 +1521,14 @@ test_that("tbl_hierarchical() reproduces the gtsummary ADAE example", {
       gtsummary::tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA,
                                   denominator = cards::ADSL, id = USUBJID, overall_row = TRUE)
     )
+  )
+  expect_parity(
+    sort_hierarchical(tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA,
+                                       denominator = cards::ADSL, id = USUBJID), by_level = "Placebo"),
+    suppressMessages(gtsummary::sort_hierarchical(
+      gtsummary::tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA,
+                                  denominator = cards::ADSL, id = USUBJID), by_level = "Placebo"
+    ))
   )
 })
 

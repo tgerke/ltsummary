@@ -17,6 +17,11 @@
 #' @param sort ([formula-list][syntax])\cr `"descending"` (the default) or
 #'   `"alphanumeric"`, keyed by the hierarchy variables; a single string
 #'   applies to all of them.
+#' @param by_level (`scalar`)\cr One level of the table's `by` variable, e.g.
+#'   `by_level = "Placebo"`: `"descending"` then ranks the rows by the counts in
+#'   that level's column alone. Default is `NULL`, the sum over the `by`
+#'   levels. It has no effect on `"alphanumeric"`, and errors when the table
+#'   has no `by` variable.
 #' @param ... Not used.
 #'
 #' @return The table with its rows reordered.
@@ -37,21 +42,27 @@
 #' tbl_hierarchical(ae, variables = c(soc, term), by = trt,
 #'                  denominator = enrolled, id = id) |>
 #'   sort_hierarchical()
-sort_hierarchical <- function(x, sort = everything() ~ "descending", ...) {
+#'
+#' # Example 2 ----------------------------------
+#' # order by the counts of one arm
+#' tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+#'                  denominator = enrolled, id = id) |>
+#'   sort_hierarchical(by_level = "B")
+sort_hierarchical <- function(x, sort = everything() ~ "descending", by_level = NULL, ...) {
   check_ltsummary(x)
   UseMethod("lts_sort_hierarchical")
 }
 
 #' @exportS3Method
 #' @noRd
-lts_sort_hierarchical.tbl_hierarchical <- function(x, sort = everything() ~ "descending", ...) {
-  sort_hierarchical_impl(x, sort, env = parent.frame())
+lts_sort_hierarchical.tbl_hierarchical <- function(x, sort = everything() ~ "descending", by_level = NULL, ...) {
+  sort_hierarchical_impl(x, sort, by_level, env = parent.frame())
 }
 
 #' @exportS3Method
 #' @noRd
-lts_sort_hierarchical.tbl_hierarchical_count <- function(x, sort = everything() ~ "descending", ...) {
-  sort_hierarchical_impl(x, sort, env = parent.frame())
+lts_sort_hierarchical.tbl_hierarchical_count <- function(x, sort = everything() ~ "descending", by_level = NULL, ...) {
+  sort_hierarchical_impl(x, sort, by_level, env = parent.frame())
 }
 
 #' @exportS3Method
@@ -63,7 +74,7 @@ lts_sort_hierarchical.default <- function(x, ...) {
   )
 }
 
-sort_hierarchical_impl <- function(x, sort, env) {
+sort_hierarchical_impl <- function(x, sort, by_level, env) {
   variables <- x$inputs$variables
   include <- x$inputs$include
   rates <- inherits(x, "tbl_hierarchical")
@@ -84,6 +95,22 @@ sort_hierarchical_impl <- function(x, sort, env) {
   body <- x$table_body
   stats <- x$stats[[class(x)[1]]]
   own_cols <- x$df_by$by_col
+  if (!is.null(by_level)) {
+    if (is.null(x$inputs$by)) {
+      abort("The `by_level` argument cannot be used because `x` has no `by` variable.")
+    }
+    if (length(by_level) != 1L || is.na(by_level)) {
+      abort("The `by_level` argument must be a single level of the `by` variable.")
+    }
+    idx <- match(as.character(by_level), x$df_by$by_chr)
+    if (is.na(idx)) {
+      abort(
+        "The `by_level` argument must be one of ",
+        paste0("\"", x$df_by$by_chr, "\"", collapse = ", "), ", not \"", by_level, "\"."
+      )
+    }
+    own_cols <- own_cols[idx]
+  }
   overall_key <- "..ard_hierarchical_overall.."
   gcols <- grep("^group[0-9]+(_level)?$", names(body), value = TRUE)
   body_key <- do.call(paste, c(body[c(gcols, "variable", "label")], list(sep = "\r")))

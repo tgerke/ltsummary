@@ -59,3 +59,28 @@ test_that("sort_hierarchical() validates its input", {
   expect_snapshot(sort_hierarchical(tbl_summary(trial, include = age)), error = TRUE)
   expect_snapshot(sort_hierarchical(trial), error = TRUE)
 })
+
+test_that("by_level ranks the rows by one arm's counts", {
+  # arm A: GI has 3 subjects and Nerv 2; Naus 2 and Vomi 1; Head and Dizz tie
+  # at 1, so they keep the alphanumeric order (the sum over arms put Head first)
+  x <- sort_hierarchical(tbl, by_level = "A")
+  b <- x$table_body
+  expect_equal(b$label[b$variable == "soc"], c("GI", "Nerv"))
+  expect_equal(b$label[b$variable == "term"], c("Naus", "Vomi", "Dizz", "Head"))
+  # arm B: GI 2 and Nerv 1; Naus 2 and Vomi 0; Head 1 and Dizz 0
+  y <- sort_hierarchical(tbl, by_level = "B")
+  expect_equal(y$table_body$label[y$table_body$variable == "term"], c("Naus", "Vomi", "Head", "Dizz"))
+  # alphanumeric ignores it
+  z <- sort_hierarchical(tbl, "alphanumeric", by_level = "B")
+  expect_equal(z$table_body, tbl$table_body)
+  # a count table: arm A has 3 rows in each class, so GI keeps first place;
+  # Head (2 rows) outranks Dizz (1) and Naus (2) outranks Vomi (1)
+  cnt <- sort_hierarchical(tbl_hierarchical_count(ae_small, variables = c(soc, term), by = trt), by_level = "A")
+  expect_equal(cnt$table_body$label[cnt$table_body$variable == "soc"], c("GI", "Nerv"))
+  expect_equal(cnt$table_body$label[cnt$table_body$variable == "term"], c("Naus", "Vomi", "Head", "Dizz"))
+  expect_snapshot(snap_body(x))
+  expect_snapshot(sort_hierarchical(tbl, by_level = "C"), error = TRUE)
+  expect_snapshot(sort_hierarchical(tbl, by_level = c("A", "B")), error = TRUE)
+  no_by <- tbl_hierarchical(ae_small, variables = c(soc, term), denominator = adsl_small, id = id)
+  expect_snapshot(sort_hierarchical(no_by, by_level = "A"), error = TRUE)
+})

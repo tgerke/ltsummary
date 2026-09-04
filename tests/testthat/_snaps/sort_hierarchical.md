@@ -94,3 +94,41 @@
       Error:
       ! The `x` argument must be an object created by a table function such as `tbl_summary()`, not <data.frame>.
 
+# by_level ranks the rows by one arm's counts
+
+    Code
+      snap_body(x)
+    Output
+       row_type group1                       group1_level var_label variable                     label                         stat_1  stat_2 
+       level    ..ard_hierarchical_overall.. <NA>         <NA>      ..ard_hierarchical_overall.. Number of patients with event 3 (75%) 2 (50%)
+       level    soc                          GI           <NA>      soc                          GI                            3 (75%) 2 (50%)
+       level    soc                          GI           <NA>      term                         Naus                          2 (50%) 2 (50%)
+       level    soc                          GI           <NA>      term                         Vomi                          1 (25%) 0 (0%) 
+       level    soc                          Nerv         <NA>      soc                          Nerv                          2 (50%) 1 (25%)
+       level    soc                          Nerv         <NA>      term                         Dizz                          1 (25%) 0 (0%) 
+       level    soc                          Nerv         <NA>      term                         Head                          1 (25%) 1 (25%)
+
+---
+
+    Code
+      sort_hierarchical(tbl, by_level = "C")
+    Condition
+      Error:
+      ! The `by_level` argument must be one of "A", "B", not "C".
+
+---
+
+    Code
+      sort_hierarchical(tbl, by_level = c("A", "B"))
+    Condition
+      Error:
+      ! The `by_level` argument must be a single level of the `by` variable.
+
+---
+
+    Code
+      sort_hierarchical(no_by, by_level = "A")
+    Condition
+      Error:
+      ! The `by_level` argument cannot be used because `x` has no `by` variable.
+

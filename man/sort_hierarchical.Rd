@@ -4,7 +4,7 @@
 \alias{sort_hierarchical}
 \title{Sort a hierarchical table}
 \usage{
-sort_hierarchical(x, sort = everything() ~ "descending", ...)
+sort_hierarchical(x, sort = everything() ~ "descending", by_level = NULL, ...)
 }
 \arguments{
 \item{x}{(\code{tbl_hierarchical}, \code{tbl_hierarchical_count})\cr A hierarchical
@@ -13,6 +13,12 @@ table.}
 \item{sort}{(\link[=syntax]{formula-list})\cr \code{"descending"} (the default) or
 \code{"alphanumeric"}, keyed by the hierarchy variables; a single string
 applies to all of them.}
+
+\item{by_level}{(\code{scalar})\cr One level of the table's \code{by} variable, e.g.
+\code{by_level = "Placebo"}: \code{"descending"} then ranks the rows by the counts in
+that level's column alone. Default is \code{NULL}, the sum over the \code{by}
+levels. It has no effect on \code{"alphanumeric"}, and errors when the table
+has no \code{by} variable.}
 
 \item{...}{Not used.}
 }
@@ -48,6 +54,12 @@ enrolled <- data.frame(id = 1:8, trt = rep(c("A", "B"), each = 4))
 tbl_hierarchical(ae, variables = c(soc, term), by = trt,
                  denominator = enrolled, id = id) |>
   sort_hierarchical()
+
+# Example 2 ----------------------------------
+# order by the counts of one arm
+tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+                 denominator = enrolled, id = id) |>
+  sort_hierarchical(by_level = "B")
 }
 \seealso{
 Other hierarchical tables:
