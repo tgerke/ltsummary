@@ -6,8 +6,8 @@
 #' the difference in proportions for dichotomous variables, and the
 #' standardized mean difference for categorical variables.
 #'
-#' @param x (`tbl_summary`)\cr A table created with [tbl_summary()] whose
-#'   `by` variable has exactly two levels.
+#' @param x (`tbl_summary`)\cr A table created with [tbl_summary()] with a
+#'   `by` variable: two levels, or more when `levels` names the two compared.
 #' @param test ([formula-list][syntax])\cr The method for each variable,
 #'   e.g. `list(all_continuous() ~ "t.test", all_dichotomous() ~ "prop.test", all_categorical(FALSE) ~ "smd")`.
 #'   See the section below for the defaults and [?tests][tests] for the
@@ -18,6 +18,10 @@
 #'   Difference". Default is `NULL`.
 #' @param conf.level (`scalar numeric`)\cr Confidence level of the interval.
 #'   Default is `0.95`.
+#' @param levels (`vector`)\cr The two `by` levels to compare, the difference
+#'   being `levels[1]` minus `levels[2]`. Required when `by` has more than two
+#'   levels; with two levels it can flip the direction. Default is `NULL`,
+#'   the two levels in their order.
 #' @param estimate_fun ([formula-list][syntax])\cr Functions that format the
 #'   difference and its confidence limits, per variable. The default formats
 #'   differences in proportions as percentages and everything else with
@@ -79,12 +83,24 @@
 #'     estimate_fun = all_continuous() ~ label_style_number(digits = 2),
 #'     conf.level = 0.9
 #'   )
+#'
+#' # Example 4 ----------------------------------
+#' # two of three groups, in the order given
+#' trial |>
+#'   tbl_summary(
+#'     by = grade,
+#'     include = c(age, marker),
+#'     statistic = all_continuous() ~ "{mean} ({sd})",
+#'     missing = "no"
+#'   ) |>
+#'   add_difference(levels = c("I", "III"))
 add_difference <- function(x,
                            test = NULL,
                            group = NULL,
                            adj.vars = NULL,
                            test.args = NULL,
                            conf.level = 0.95,
+                           levels = NULL,
                            include = everything(),
                            pvalue_fun = label_style_pvalue(digits = 1),
                            estimate_fun = list(
@@ -105,6 +121,7 @@ lts_add_difference.tbl_summary <- function(x,
                                            adj.vars = NULL,
                                            test.args = NULL,
                                            conf.level = 0.95,
+                                           levels = NULL,
                                            include = everything(),
                                            pvalue_fun = label_style_pvalue(digits = 1),
                                            estimate_fun = list(
@@ -121,11 +138,13 @@ lts_add_difference.tbl_summary <- function(x,
       "`estimate_fun = everything() ~ label_style_sigfig()`."
     )
   }
-  data <- x$inputs$data
   by <- x$inputs$by
-  if (is.null(by) || length(unique(stats::na.omit(data[[by]]))) != 2L) {
-    abort("Cannot run `add_difference()` when the `tbl_summary(by)` column does not have exactly two levels.")
+  if (is.null(by)) {
+    abort("Cannot run `add_difference()` when `tbl_summary(by)` is not specified.")
   }
+  original_data <- x$inputs$data
+  x$inputs$data <- difference_levels_data(original_data, by, levels)
+  data <- x$inputs$data
   if (missing(pvalue_fun)) pvalue_fun <- theme_element("pkgwide-fn:pvalue_fun", pvalue_fun)
   check_function(pvalue_fun)
   check_conf_level(conf.level)
@@ -151,6 +170,15 @@ lts_add_difference.tbl_summary <- function(x,
     pvalue_fun = pvalue_fun, env = env, conf.level = conf.level, estimate_fun = estimate_fun,
     calling_fun = "add_difference"
   )
+  if (!is.null(levels)) {
+    # the compared pair and its direction, after the method footnote
+    columns <- intersect(c("estimate", "conf.low", "conf.high", "p.value"), names(x$table_body))
+    x <- append_styling(x, "footnote_header", styling_rows(
+      columns, footnote = paste0(translate_string("Difference"), ": ", levels[1], " - ", levels[2]),
+      text_interpret = "md", replace = FALSE, remove = FALSE
+    ))
+  }
+  x$inputs$data <- original_data
   x$call_list <- updated_call_list
   do.call(theme_element("add_difference-fn:addnl-fn-to-run", identity), list(x))
 }
@@ -159,4 +187,48 @@ lts_add_difference.tbl_summary <- function(x,
 # later entries of a formula list win.
 as_formula_list <- function(x) {
   if (is.null(x)) list() else if (inherits(x, "formula")) list(x) else as.list(x)
+}
+
+# The data the tests run on. Without `levels`, `by` must have exactly two
+# levels; with `levels`, the data is cut to those two and `by` re-levelled in
+# their order, so every method computes levels[1] minus levels[2] (gtsummary
+# 2.6.1's .process_difference_levels()). The table keeps its columns and the
+# caller restores the full data afterwards.
+difference_levels_data <- function(data, by, levels) {
+  column <- data[[by]]
+  by_levels <- if (is.factor(column)) levels(droplevels(column)) else sort(unique(column[!is.na(column)]))
+  if (is.null(levels)) {
+    if (length(by_levels) != 2L) {
+      hint <- if (length(by_levels) >= 2L) {
+        paste0(
+          " Use the `levels` argument to select the two groups to compare, e.g. `levels = c(",
+          paste0("\"", by_levels[1:2], "\"", collapse = ", "), ")`."
+        )
+      }
+      abort(
+        "Cannot run `add_difference()` when the `tbl_summary(by)` column does not have exactly ",
+        "two levels. The `by` variable has ", length(by_levels), " level",
+        if (length(by_levels) != 1L) "s", " (",
+        paste0("\"", by_levels, "\"", collapse = ", "), ").", hint
+      )
+    }
+    return(data)
+  }
+  if (length(levels) != 2L) {
+    abort("The `levels` argument must be a length-two vector; it has length ", length(levels), ".")
+  }
+  if (anyNA(levels) || identical(as.character(levels[1]), as.character(levels[2]))) {
+    abort("The `levels` argument must contain two distinct, non-missing values.")
+  }
+  absent <- setdiff(as.character(levels), as.character(by_levels))
+  if (length(absent)) {
+    abort(
+      "Each value in the `levels` argument must be one of the `tbl_summary(by)` levels: ",
+      paste0("\"", absent, "\"", collapse = ", "), if (length(absent) > 1L) " are" else " is",
+      " not present. Valid levels are ", paste0("\"", by_levels, "\"", collapse = ", "), "."
+    )
+  }
+  data <- data[as.character(column) %in% as.character(levels), , drop = FALSE]
+  data[[by]] <- factor(as.character(data[[by]]), levels = as.character(levels))
+  data
 }

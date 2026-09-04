@@ -112,3 +112,44 @@
       }
       })</script>
 
+# levels picks the two groups compared and the direction
+
+    Code
+      add_difference(three)
+    Condition
+      Error:
+      ! Cannot run `add_difference()` when the `tbl_summary(by)` column does not have exactly two levels. The `by` variable has 3 levels ("a", "b", "c"). Use the `levels` argument to select the two groups to compare, e.g. `levels = c("a", "b")`.
+
+---
+
+    Code
+      add_difference(three, levels = "a")
+    Condition
+      Error:
+      ! The `levels` argument must be a length-two vector; it has length 1.
+
+---
+
+    Code
+      add_difference(three, levels = c("a", "a"))
+    Condition
+      Error:
+      ! The `levels` argument must contain two distinct, non-missing values.
+
+---
+
+    Code
+      add_difference(three, levels = c("a", "z"))
+    Condition
+      Error:
+      ! Each value in the `levels` argument must be one of the `tbl_summary(by)` levels: "z" is not present. Valid levels are "a", "b", "c".
+
+---
+
+    Code
+      snap_body(modify_table_body(x, function(b) b[setdiff(names(b), c("conf.low",
+        "conf.high", "statistic"))]))
+    Output
+       variable test_name var_type   var_label row_type label    stat_1         stat_2            stat_3         estimate parameter p.value
+       num      t.test    continuous A number  label    A number 2.0 (1.0, 3.0) 15.0 (10.0, 20.0) 5.0 (4.0, 6.0) -3       1.684     0.1444 
+

@@ -516,6 +516,15 @@ test_that("add_difference() matches gtsummary", {
     l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> add_p(adj.vars = c(grade, stage), test = age ~ "ancova"),
     g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> gtsummary::add_p(adj.vars = c(grade, stage), test = age ~ "ancova")
   )
+  # levels: two of three groups, and a flipped pair (gtsummary 2.6.0)
+  expect_difference_parity(
+    l_summary(gtrial, by = grade, include = c(age, marker, response), statistic = all_continuous() ~ "{mean} ({sd})", missing = "no") |> l_diff(levels = c("I", "III")),
+    g_summary(gtrial, by = grade, include = c(age, marker, response), statistic = gtsummary::all_continuous() ~ "{mean} ({sd})", missing = "no") |> g_diff(levels = c("I", "III"))
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = age, missing = "no") |> l_diff(levels = c("Drug B", "Drug A")),
+    g_summary(gtrial, by = trt, include = age, missing = "no") |> g_diff(levels = c("Drug B", "Drug A"))
+  )
 })
 
 test_that("add_difference_row() matches gtsummary", {

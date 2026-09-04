@@ -3,6 +3,7 @@
 * The mirrored interface moves from gtsummary 2.5.1 to gtsummary 2.6.1, the CRAN release of 2026-09-04 ([decisions/0021](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)). The 2.6 releases change no table defaults and deprecate nothing; their additions are adopted below. lt 0.4 is supported as is: its new em dash for missing cells never shows because `as_lt()` blanks every missing cell before rendering, and spanning headers remain a single row.
 * `theme_ltsummary_language()` gains Bosnian (`"ba"`), and the embedded translation table is gtsummary 2.6.1's: the French strings were revised there, so the p-value header reads "Valeur p" and the Welch and Student t-tests are named apart.
 * `modify_abbreviation()` follows the released form of gtsummary 2.6.0: `prefix` is two strings, singular and plural (`c("Key", "Keys")`; `c("", "")` drops the leading text and its separator), `prefix`, `sep1` and `sep2` default to the new theme elements `"modify_abbreviation-arg:prefix"`, `"modify_abbreviation-arg:sep1"` and `"modify_abbreviation-arg:sep2"`, only the default prefix is translated, and the values persist across calls. A single-string `prefix`, accepted since 0.2.0, is an error now.
+* `add_difference()` gains `levels`, the two `by` levels to compare in the order `levels[1]` minus `levels[2]`: required when `by` has more than two levels, and a way to flip the direction when it has two. The table keeps every group's column, and a header footnote names the pair, as in gtsummary 2.6.0.
 
 # ltsummary 0.7.0
 

@@ -162,7 +162,7 @@ test_that("paired methods use group, and unused arguments are reported", {
 })
 
 test_that("add_difference() validates its input", {
-  expect_error(add_difference(tbl_summary(df_small, include = num)), "exactly two levels")
+  expect_error(add_difference(tbl_summary(df_small, include = num)), "not specified")
   expect_error(add_difference(tbl_summary(trial, by = grade, include = age)), "exactly two levels")
   expect_error(add_difference(tbl, conf.level = 1), "`conf.level`")
   expect_error(add_difference(tbl, pvalue_fun = "x"), "`pvalue_fun`")
@@ -192,4 +192,36 @@ test_that("the difference columns work with the other functions", {
   expect_equal(cols_to_show(y), c("label", "stat_0", "stat_1", "stat_2", "estimate", "conf.low"))
   expect_equal(all_tests("smd")$fn(table_meta(y), NULL), "cat")
   expect_snapshot(snap_lt(y))
+})
+
+test_that("levels picks the two groups compared and the direction", {
+  # a third group c with num 4, 6 (mean 5): a - c is 2 - 5 = -3
+  d <- rbind(df_small, data.frame(grp = "c", num = c(4, 6), cat = factor(c("x", "y")), flag = c(TRUE, FALSE)))
+  three <- tbl_summary(d, by = grp, include = num, type = num ~ "continuous", missing = "no")
+  expect_snapshot(add_difference(three), error = TRUE)
+  x <- add_difference(three, levels = c("a", "c"))
+  tt <- t.test(num ~ grp, d[d$grp %in% c("a", "c"), ])
+  expect_equal(x$table_body$estimate[1], -3)
+  expect_equal(x$table_body$estimate[1], unname(tt$estimate[1] - tt$estimate[2]))
+  expect_equal(c(x$table_body$conf.low[1], x$table_body$conf.high[1]), as.numeric(tt$conf.int))
+  expect_equal(x$table_body$p.value[1], tt$p.value)
+  # every group keeps its column, and the full data is restored
+  expect_equal(cols_to_show(x), c("label", "stat_1", "stat_2", "stat_3", "estimate", "conf.low", "p.value"))
+  expect_equal(nrow(x$inputs$data), nrow(d))
+  expect_equal(levels(x$inputs$data$grp), NULL)
+  fh <- x$table_styling$footnote_header
+  expect_equal(fh$column[fh$footnote == "Difference: a - c"], c("estimate", "conf.low", "conf.high", "p.value"))
+  expect_equal(p_footnote(x), c("Welch Two Sample t-test", "Difference: a - c"))
+  # the reverse order flips the sign, and two levels can be flipped too
+  y <- add_difference(three, levels = c("c", "a"))
+  expect_equal(y$table_body$estimate[1], 3)
+  expect_equal(y$table_body$p.value[1], tt$p.value)
+  expect_equal(p_footnote(y)[2], "Difference: c - a")
+  z <- add_difference(tbl, include = num, levels = c("b", "a"))
+  expect_equal(z$table_body$estimate[1], 13)
+  expect_equal(p_footnote(add_difference(tbl, include = num)), "Welch Two Sample t-test")
+  expect_snapshot(add_difference(three, levels = "a"), error = TRUE)
+  expect_snapshot(add_difference(three, levels = c("a", "a")), error = TRUE)
+  expect_snapshot(add_difference(three, levels = c("a", "z")), error = TRUE)
+  expect_snapshot(snap_body(modify_table_body(x, function(b) b[setdiff(names(b), c("conf.low", "conf.high", "statistic"))])))
 })

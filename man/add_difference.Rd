@@ -11,6 +11,7 @@ add_difference(
   adj.vars = NULL,
   test.args = NULL,
   conf.level = 0.95,
+  levels = NULL,
   include = everything(),
   pvalue_fun = label_style_pvalue(digits = 1),
   estimate_fun = list(c(all_continuous(), all_categorical(FALSE)) ~ label_style_sigfig(),
@@ -20,8 +21,8 @@ add_difference(
 )
 }
 \arguments{
-\item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}} whose
-\code{by} variable has exactly two levels.}
+\item{x}{(\code{tbl_summary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}} with a
+\code{by} variable: two levels, or more when \code{levels} names the two compared.}
 
 \item{test}{(\link[=syntax]{formula-list})\cr The method for each variable,
 e.g. \code{list(all_continuous() ~ "t.test", all_dichotomous() ~ "prop.test", all_categorical(FALSE) ~ "smd")}.
@@ -43,6 +44,11 @@ every t-test, use \code{test.args = all_tests("t.test") ~ list(var.equal = TRUE)
 
 \item{conf.level}{(\verb{scalar numeric})\cr Confidence level of the interval.
 Default is \code{0.95}.}
+
+\item{levels}{(\code{vector})\cr The two \code{by} levels to compare, the difference
+being \code{levels[1]} minus \code{levels[2]}. Required when \code{by} has more than two
+levels; with two levels it can flip the direction. Default is \code{NULL},
+the two levels in their order.}
 
 \item{include}{(\link[=select_helpers]{selector})\cr Variables to compute a
 p-value for. Default is \code{everything()}.}
@@ -123,6 +129,17 @@ trial |>
     estimate_fun = all_continuous() ~ label_style_number(digits = 2),
     conf.level = 0.9
   )
+
+# Example 4 ----------------------------------
+# two of three groups, in the order given
+trial |>
+  tbl_summary(
+    by = grade,
+    include = c(age, marker),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  add_difference(levels = c("I", "III"))
 }
 \seealso{
 \code{\link[=add_p]{add_p()}} for p-values alone, \code{\link[=add_ci]{add_ci()}} for an interval around
