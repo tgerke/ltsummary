@@ -1,3 +1,7 @@
+# ltsummary 0.8.0
+
+* The mirrored interface moves from gtsummary 2.5.1 to gtsummary 2.6.1, the CRAN release of 2026-09-04 ([decisions/0021](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)). The 2.6 releases change no table defaults and deprecate nothing; their additions are adopted below. lt 0.4 is supported as is: its new em dash for missing cells never shows because `as_lt()` blanks every missing cell before rendering, and spanning headers remain a single row.
+
 # ltsummary 0.7.0
 
 * `tbl_hierarchical()` and `tbl_hierarchical_count()` build nested rate and count tables (adverse events by system organ class and preferred term, for example) with the `variables`, `id`, `denominator`, `by`, `include`, `statistic`, `overall_row`, `label` and `digits` arguments. Rates count each subject once per cell via `id`, and an ordered-factor last variable tabulates each subject at its highest level. gtsummary computes these tables on its cards ARD stack; ltsummary counts directly in base R, and the outputs match cell for cell in the parity suite ([decisions/0020](https://github.com/tgerke/ltsummary/blob/main/decisions/0020-hierarchical-tables.md)). Two upstream failures are fixed rather than mirrored: an ordered factor in a count table (upstream crashes), and a count-table `statistic` using `{N}` or `{p}` (a clean error here).

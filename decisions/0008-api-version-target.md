@@ -22,3 +22,9 @@ Three features from gtsummary's unreleased development version are adopted early
 ## Addendum (2026-08-21): attribution
 
 The reference pages and articles follow gtsummary's wording and structure on purpose, so that gtsummary's documentation describes ltsummary's behaviour too. gtsummary is MIT-licensed (copyright gtsummary authors); its notice is reproduced in `LICENSE.md`, the gtsummary authors are listed as copyright holders in `DESCRIPTION`, and the README states that ltsummary is an independent re-implementation with no affiliation. Articles that follow a gtsummary article say so in their first line.
+
+## Addendum (2026-09-04): target moved to 2.6.1
+
+gtsummary 2.6.0 and 2.6.1 were surveyed and adopted in ltsummary 0.8.0; see
+`0021` for what changed and what stays unmirrored. The rules above are
+unchanged.

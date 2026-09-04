@@ -127,8 +127,8 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) 
     ))
   }
 
-  # lt 0.3 renders one row of spanners, so only the lowest level is emitted;
-  # higher levels stay in table_styling for when lt stacks them
+  # lt renders one row of spanners (still true in lt 0.4), so only the lowest
+  # level is emitted; higher levels stay in table_styling for when lt stacks them
   sh <- styling$spanning_header
   if (nrow(sh)) {
     sh <- sh[sh$level == min(sh$level), , drop = FALSE]

@@ -1,9 +1,9 @@
-# Oracle tests: the formatted cells must match gtsummary 2.5.1 on its own
+# Oracle tests: the formatted cells must match gtsummary 2.6.1 on its own
 # trial data. See decisions/0004-testing-policy.md for what is and is not
 # compared. gtsummary's selectors are namespaced because ltsummary's mask
 # them while the package is attached.
 
-skip_if_not_installed("gtsummary", "2.5.1")
+skip_if_not_installed("gtsummary", "2.6.1")
 # gtsummary's add_p() computes through cardx, which needs broom
 skip_if_not_installed("broom", "1.0.8")
 gtrial <- gtsummary::trial

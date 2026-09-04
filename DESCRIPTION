@@ -29,7 +29,7 @@ Suggests:
     broom.helpers (>= 1.20.0),
     car,
     cards,
-    gtsummary (>= 2.5.1),
+    gtsummary (>= 2.6.1),
     knitr,
     parameters,
     pkgdown,

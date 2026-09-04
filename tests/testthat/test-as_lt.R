@@ -144,3 +144,13 @@ test_that("as.data.frame() mirrors gtsummary's as_tibble()", {
   expect_equal(as.data.frame(y, fmt_missing = TRUE)[[2]][3], "-")
   expect_snapshot(as.data.frame(x, col_labels = "yes"), error = TRUE)
 })
+
+test_that("no NA cell reaches lt, whatever lt shows for missing values", {
+  # lt 0.4 shows an em dash for NA cells by default; flatten_table_body()
+  # blanks them first, so label rows and reference rows stay empty
+  x <- tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p()
+  expect_false(anyNA(unlist(as_lt(x)$data)))
+  m <- tbl_regression(lm(age ~ grade + marker, trial))
+  expect_true(anyNA(m$table_body$estimate))
+  expect_false(anyNA(unlist(as_lt(m)$data)))
+})
