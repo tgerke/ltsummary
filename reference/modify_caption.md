@@ -1,12 +1,16 @@
-# Modify table caption
+# Modify the caption and source notes
 
-The caption is shown as the title above the table. `{N}` in the text is
-replaced by the number of observations.
+The caption is shown as the table title. Source notes are unnumbered
+notes below the table.
 
 ## Usage
 
 ``` r
 modify_caption(x, caption, text_interpret = c("md", "html", "none"))
+
+modify_source_note(x, source_note, text_interpret = c("md", "html", "none"))
+
+remove_source_note(x, source_note_id = NULL)
 ```
 
 ## Arguments
@@ -19,15 +23,24 @@ modify_caption(x, caption, text_interpret = c("md", "html", "none"))
 - caption:
 
   (`string`)  
-  The caption text. `{N}` is replaced by the number of observations in
-  the table.
+  Caption text; `{N}` is replaced by the number of observations.
 
 - text_interpret:
 
   (`string`)  
-  How the text is interpreted: `"md"` (the default; the markdown subset
-  `**bold**`, `_italic_` and line breaks), `"html"` (raw HTML) or
-  `"none"` (shown verbatim).
+  How the text is interpreted: `"md"` (markdown subset: `**bold**`,
+  `_italic_`, line breaks), `"html"` or `"none"`.
+
+- source_note:
+
+  (`string`)  
+  Source note text.
+
+- source_note_id:
+
+  (`integer`)  
+  Ids of the source notes to remove, in the order they were added.
+  `NULL` removes all of them.
 
 ## Value
 
@@ -36,24 +49,19 @@ An ltsummary object.
 ## See also
 
 Other modify and format:
-[`add_variable_group_header()`](https://tgerke.github.io/ltsummary/reference/add_variable_group_header.md),
-[`bold_italicize_labels_levels`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
-[`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md),
+[`bold_italicize`](https://tgerke.github.io/ltsummary/reference/bold_italicize.md),
 [`modify_abbreviation()`](https://tgerke.github.io/ltsummary/reference/modify_abbreviation.md),
-[`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
+[`modify_column`](https://tgerke.github.io/ltsummary/reference/modify_column.md),
+[`modify_footnote`](https://tgerke.github.io/ltsummary/reference/modify_footnote.md),
 [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
-[`modify_source_note()`](https://tgerke.github.io/ltsummary/reference/modify_source_note.md),
-[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md),
-[`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md),
-[`sort_p()`](https://tgerke.github.io/ltsummary/reference/sort_p.md)
+[`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md)
 
 ## Examples
 
 ``` r
-# Example 1 ----------------------------------
-trial |>
-  tbl_summary(by = trt, include = c(marker, stage)) |>
-  modify_caption(caption = "**Baseline Characteristics** N = {N}")
+tbl_summary(trial, by = trt, include = c(age, grade)) |>
+  modify_caption("**Table 1. Patient characteristics (N = {N})**") |>
+  modify_source_note("Data are simulated.")
 
 
 th, td{ padding: 5px; }
@@ -120,9 +128,9 @@ th, td{ padding: 5px; }
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Marker Level (ng/mL)", "Unknown", "T Stage", "T1", "T2", "T3", "T4"],
-    "stat_1": ["0.72 (0.39, 1.19)", "8", "", "27 (28%)", "25 (26%)", "25 (26%)", "18 (19%)"],
-    "stat_2": ["0.68 (0.29, 1.25)", "2", "", "24 (23%)", "29 (28%)", "20 (19%)", "32 (30%)"]
+    "label": ["Age", "Unknown", "Grade", "I", "II", "III"],
+    "stat_1": ["59 (51, 66)", "4", "", "25 (26%)", "40 (42%)", "30 (32%)"],
+    "stat_2": ["62 (54, 71)", "7", "", "37 (35%)", "43 (41%)", "25 (24%)"]
   },
   "ops": [
     {
@@ -145,14 +153,14 @@ th, td{ padding: 5px; }
     },
     {
       "type": "indent",
-      "rows": [2, 4, 5, 6, 7],
+      "rows": [2, 4, 5, 6],
       "level": 1
     }
   ],
   "auto_format": false,
   "auto_label": false,
   "header": {
-    "title": ["<strong>Baseline Characteristics</strong> N = 200"]
+    "title": ["<strong>Table 1. Patient characteristics (N = 200)</strong>"]
   },
   "footnotes": [
     {
@@ -162,6 +170,9 @@ th, td{ padding: 5px; }
         "columns": ["stat_1", "stat_2"]
       }
     }
+  ],
+  "notes": [
+    ["Data are simulated."]
   ]
 }
 })

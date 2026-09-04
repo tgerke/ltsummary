@@ -1,8 +1,7 @@
-# Add column with N
+# Add a column with the number of observations
 
-For each variable in a `tbl_summary` or `tbl_likert` table, `add_n()`
-adds a column with the total number of non-missing (or missing)
-observations.
+Adds a column with the number of non-missing observations for each
+variable (across all `by` levels).
 
 ## Usage
 
@@ -21,50 +20,32 @@ add_n(
 
 - x:
 
-  (`tbl_summary`, `tbl_likert`)  
+  (`tbl_summary`)  
   A table created with
-  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
-  or
-  [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md).
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md).
 
 - statistic:
 
   (`string`)  
-  The statistic to report. Default is the number of non-missing
-  observations for each variable, `statistic = "{N_nonmiss}"`. The
-  available statistics are:
-
-  - `"{N_obs}"` total number of observations,
-
-  - `"{N_nonmiss}"` number of non-missing observations,
-
-  - `"{N_miss}"` number of missing observations,
-
-  - `"{p_nonmiss}"` percent non-missing data,
-
-  - `"{p_miss}"` percent missing data.
-
-  Several statistics may be combined, e.g.
-  `statistic = "{N_nonmiss} / {N_obs} ({p_nonmiss}%)"`. The short forms
-  `{N}`, `{n}`, `{n_miss}` and `{p}` are accepted for `N_obs`,
-  `N_nonmiss`, `N_miss` and `p_nonmiss`.
+  Statistic to show, built from `{N_obs}`, `{N_miss}`, `{N_nonmiss}`,
+  `{p_miss}` and `{p_nonmiss}` (aliases `{N}`, `{n_miss}`, `{n}` and
+  `{p}` are accepted).
 
 - col_label:
 
   (`string`)  
-  The column header. Default is `"**N**"`.
+  Header of the new column.
 
 - footnote:
 
   (`scalar logical`)  
-  Whether to add a footnote naming the statistics shown. Default is
-  `FALSE`.
+  Whether to add a footnote describing the statistic.
 
 - last:
 
   (`scalar logical`)  
-  Whether to place the N column last in the table. Default is `FALSE`,
-  which places it after the label column.
+  Whether to place the column last (`TRUE`) or after the label column
+  (`FALSE`, the default).
 
 - ...:
 
@@ -72,28 +53,20 @@ add_n(
 
 ## Value
 
-A table of class `c("tbl_summary", "ltsummary")` with an `n` column.
+An ltsummary object with an `n` column.
 
 ## See also
 
 Other add statistics:
-[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md),
-[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
-[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md),
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md),
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
-[`add_p_continuous`](https://tgerke.github.io/ltsummary/reference/add_p_continuous.md),
-[`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md),
-[`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md),
 [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md),
 [`tests`](https://tgerke.github.io/ltsummary/reference/tests.md)
 
 ## Examples
 
 ``` r
-# Example 1 ----------------------------------
-trial |>
-  tbl_summary(by = trt, include = c(age, grade, response)) |>
+tbl_summary(trial, by = trt, include = c(age, grade)) |>
   add_n()
 
 
@@ -161,10 +134,10 @@ th, td{ padding: 5px; }
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "Unknown", "Grade", "I", "II", "III", "Tumor Response", "Unknown"],
-    "n": ["189", "", "200", "", "", "", "193", ""],
-    "stat_1": ["59 (51, 66)", "4", "", "25 (26%)", "40 (42%)", "30 (32%)", "22 (24%)", "2"],
-    "stat_2": ["62 (54, 71)", "7", "", "37 (35%)", "43 (41%)", "25 (24%)", "24 (24%)", "5"]
+    "label": ["Age", "Unknown", "Grade", "I", "II", "III"],
+    "n": ["189", "", "200", "", "", ""],
+    "stat_1": ["59 (51, 66)", "4", "", "25 (26%)", "40 (42%)", "30 (32%)"],
+    "stat_2": ["62 (54, 71)", "7", "", "37 (35%)", "43 (41%)", "25 (24%)"]
   },
   "ops": [
     {
@@ -188,7 +161,7 @@ th, td{ padding: 5px; }
     },
     {
       "type": "indent",
-      "rows": [2, 4, 5, 6, 8],
+      "rows": [2, 4, 5, 6],
       "level": 1
     }
   ],
@@ -820,16 +793,8 @@ th, td{ padding: 5px; }
 
 
 
-# Example 2 ----------------------------------
-# show the number missing as well, with a footnote, as the last column
-trial |>
-  tbl_summary(include = c(age, marker, response), missing = "no") |>
-  add_n(
-    statistic = "{N_nonmiss} / {N_obs} ({p_miss}% missing)",
-    col_label = "**N (missing)**",
-    footnote = TRUE,
-    last = TRUE
-  )
+tbl_summary(trial, include = c(age, grade)) |>
+  add_n(statistic = "{N_nonmiss} ({p_miss}% missing)", footnote = TRUE)
 
 
 th, td{ padding: 5px; }
@@ -896,17 +861,17 @@ th, td{ padding: 5px; }
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "Marker Level (ng/mL)", "Tumor Response"],
-    "stat_0": ["60 (53, 68)", "0.68 (0.36, 1.19)", "46 (24%)"],
-    "n": ["189 / 200 (5.5% missing)", "190 / 200 (5.0% missing)", "193 / 200 (3.5% missing)"]
+    "label": ["Age", "Unknown", "Grade", "I", "II", "III"],
+    "n": ["189 (5.5% missing)", "", "200 (0% missing)", "", "", ""],
+    "stat_0": ["60 (53, 68)", "11", "", "62 (31%)", "83 (42%)", "55 (28%)"]
   },
   "ops": [
     {
       "type": "label",
       "labels": {
         "label": ["<strong>Characteristic</strong>"],
-        "stat_0": ["<strong>N = 200</strong>"],
-        "n": ["<strong>N (missing)</strong>"]
+        "n": ["<strong>N</strong>"],
+        "stat_0": ["<strong>N = 200</strong>"]
       }
     },
     {
@@ -916,25 +881,30 @@ th, td{ padding: 5px; }
     },
     {
       "type": "align",
-      "columns": ["stat_0", "n"],
+      "columns": ["n", "stat_0"],
       "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [2, 4, 5, 6],
+      "level": 1
     }
   ],
   "auto_format": false,
   "auto_label": false,
   "footnotes": [
     {
+      "text": ["N Non-missing (% Missing% missing)"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["n"]
+      }
+    },
+    {
       "text": ["Median (Q1, Q3); n (%)"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_0"]
-      }
-    },
-    {
-      "text": ["N Non-missing / No. obs. (% Missing% missing)"],
-      "location": {
-        "type": "column_labels",
-        "columns": ["n"]
       }
     }
   ]

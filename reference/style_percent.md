@@ -73,10 +73,8 @@ Other style helpers:
 ## Examples
 
 ``` r
-percent_vals <- c(-1, 0, 0.0001, 0.005, 0.01, 0.10, 0.45356, 0.99, 1.45)
-style_percent(percent_vals)
-#> [1] NA     "0"    "<0.1" "0.5"  "1.0"  "10"   "45"   "99"   "145" 
-style_percent(percent_vals, suffix = "%", digits = 1)
-#> [1] NA       "0%"     "0.01%"  "0.50%"  "1.00%"  "10.0%"  "45.4%"  "99.0%" 
-#> [9] "145.0%"
+style_percent(c(0, 0.0001, 0.004, 0.0149, 0.099, 0.1, 0.995, NA))
+#> [1] "0"    "<0.1" "0.4"  "1.5"  "9.9"  "10"   "100"  NA    
+style_percent(0.125, digits = 1, suffix = "%")
+#> [1] "12.5%"
 ```

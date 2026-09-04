@@ -15,8 +15,8 @@ library(ltsummary)
 ```
 
 The package ships `trial`, a simulated data set of 200 patients with the
-same columns as gtsummary’s example data: treatment arm, age, a tumor
-marker, stage, grade, response, death and survival time.
+same columns as gtsummary’s example data: treatment arm, age, a tumour
+marker, stage, grade, response and survival time.
 
 ``` r
 
@@ -33,7 +33,7 @@ head(trial)
 ## A first table
 
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
-summarizes every column it is given. Continuous variables get the median
+summarises every column it is given. Continuous variables get the median
 and quartiles, categorical variables get counts and percentages, and
 variables coded 0/1, TRUE/FALSE or yes/no are shown on one line. Column
 labels come from the `label` attribute of the data when there is one.
@@ -56,10 +56,10 @@ tbl_summary(trial, by = trt, include = c(age, marker, grade, response))
 Most arguments accept a formula list: the left-hand side selects
 variables and the right-hand side gives the value. Variables can be
 selected by name, with a character vector, or with
-[`all_continuous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md),
-[`all_categorical()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md)
+[`all_continuous()`](https://tgerke.github.io/ltsummary/reference/selectors.md),
+[`all_categorical()`](https://tgerke.github.io/ltsummary/reference/selectors.md)
 and
-[`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/select_helpers.md).
+[`all_dichotomous()`](https://tgerke.github.io/ltsummary/reference/selectors.md).
 
 ``` r
 
@@ -90,8 +90,8 @@ such as `list(mean = 1, sd = 2)`. Functions such as
 [`label_style_sigfig()`](https://tgerke.github.io/ltsummary/reference/label_style.md)
 are accepted too.
 
-`type` changes how a variable is summarized. The usual reason is to show
-every level of a 0/1 variable, or to summarize a numeric variable with
+`type` changes how a variable is summarised. The usual reason is to show
+every level of a 0/1 variable, or to summarise a numeric variable with
 few distinct values as continuous.
 
 ``` r
@@ -141,14 +141,6 @@ tbl <- trial |>
 tbl
 ```
 
-[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
-reports the difference between two groups with its confidence interval
-instead of a p-value alone,
-[`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md)
-puts an interval next to every statistic, and
-[`add_stat()`](https://tgerke.github.io/ltsummary/reference/add_stat.md)
-adds a column computed by a function you write.
-
 By default
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md)
 compares continuous variables with the Wilcoxon rank sum test (or the
@@ -184,8 +176,8 @@ tbl |>
   modify_header(label = "**Variable**", all_stat_cols() ~ "**{level}**  \nn = {n} ({style_percent(p)}%)") |>
   modify_spanning_header(c(stat_1, stat_2) ~ "**Treatment arm**") |>
   modify_caption("**Table 1. Baseline characteristics (N = {N})**") |>
-  modify_footnote_header("Randomized 1:1", columns = c(stat_1, stat_2)) |>
-  modify_abbreviation(c("Q1 = first quartile", "Q3 = third quartile")) |>
+  modify_footnote_header("Randomised 1:1", columns = c(stat_1, stat_2)) |>
+  modify_abbreviation("IQR = interquartile range") |>
   modify_source_note("Simulated data.") |>
   bold_labels() |>
   italicize_levels() |>
@@ -197,13 +189,13 @@ prints the column names and the values available to each header, which
 is the quickest way to see what `{n}` and `{level}` will resolve to.
 
 Cells can be formatted after the fact with
-[`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_fmt_fun.md),
+[`modify_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_column.md),
 missing values replaced with
-[`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_missing_symbol.md),
+[`modify_missing_symbol()`](https://tgerke.github.io/ltsummary/reference/modify_column.md),
 columns hidden with
-[`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column_hide.md)
+[`modify_column_hide()`](https://tgerke.github.io/ltsummary/reference/modify_column.md)
 or merged with
-[`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column_merge.md),
+[`modify_column_merge()`](https://tgerke.github.io/ltsummary/reference/modify_column.md),
 and rows removed with
 [`remove_row_type()`](https://tgerke.github.io/ltsummary/reference/remove_row_type.md).
 
@@ -245,8 +237,6 @@ which is how to quote two arms and their p-value in one go. `column`
 defaults to the overall column when the table has one, so this form
 needs a table without
 [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md).
-The p-value sits on the variable’s label row, so pair it with `variable`
-alone; a `level` row has the counts but no p-value.
 
 ``` r
 
@@ -254,10 +244,8 @@ tbl_arms <- trial |>
   tbl_summary(by = trt, include = c(age, grade)) |>
   add_p()
 
-inline_text(tbl_arms, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
-#> [1] "59 (51, 66) vs. 62 (54, 71) (p=0.043)"
-inline_text(tbl_arms, variable = grade, level = "III", pattern = "{stat_1} vs. {stat_2}")
-#> [1] "30 (32%) vs. 25 (24%)"
+inline_text(tbl_arms, variable = grade, level = "III", pattern = "{stat_1} vs. {stat_2} ({p.value})")
+#> [1] "30 (32%) vs. 25 (24%) (NA)"
 ```
 
 In a Quarto or R Markdown document these calls go in inline code, so the
@@ -299,41 +287,3 @@ as.data.frame(tbl)[1:4, 1:4]
 #> 3    0.72 (0.39, 1.19)
 #> 4                    8
 ```
-
-## Further reading
-
-- The [tbl_summary()
-  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
-  goes through every argument with an example.
-- The [tbl_regression()
-  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html)
-  does the same for regression models, with
-  [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
-  and
-  [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
-- The [inline_text()
-  tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
-  covers quoting cells and patterns in report text, for every kind of
-  table.
-- The [modifier functions
-  article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
-  covers the formatting functions one by one.
-- The [FAQ and
-  gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
-  collects recipes, including cross tables with
-  [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
-  survival curves with
-  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
-  and tables combined with
-  [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
-  and
-  [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md).
-- The [Quarto and R Markdown
-  article](https://tgerke.github.io/ltsummary/articles/quarto.html)
-  explains the output formats.
-- [Migrating from
-  gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-  lists what carries over, what is planned and where behavior differs.
-- [Definition of an ltsummary
-  object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html)
-  documents the object for people who build on it.
