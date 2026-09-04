@@ -21,6 +21,7 @@ glm
 gt's
 gtsummary
 gtsummary's
+GVIF
 Helmert
 htmlwidgets
 huxtable
@@ -80,6 +81,7 @@ Univariable
 univariable
 unrounded
 Valeur
+VIF
 walkthrough
 Welch
 Welch's

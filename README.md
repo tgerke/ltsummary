@@ -27,7 +27,7 @@ computing environment every package in that tree is a risk assessment to
 write and an upgrade to keep under change control, so the difference
 outlasts install time. Every statistic in ltsummary is computed in base
 R and tested against the matching `stats::` call or hand arithmetic
-executed in the test suite, and parity with gtsummary 2.5.1 is verified
+executed in the test suite, and parity with gtsummary 2.6.1 is verified
 cell for cell whenever gtsummary and broom are installed. The
 [validation
 article](https://tgerke.github.io/ltsummary/articles/validation.html)
@@ -56,7 +56,7 @@ remotes::install_github("tgerke/ltsummary")
 ```
 
 The package is marked experimental because functions are still being
-added. The functions that exist mirror gtsummary 2.5.1, and their
+added. The functions that exist mirror gtsummary 2.6.1, and their
 signatures are not expected to move.
 
 ## Example
@@ -127,7 +127,7 @@ hierarchical and regression tables, and the functions that combine them:
 - `tbl_cross()` with its `add_p()` and `inline_text()` methods;
 - `tbl_hierarchical()` and `tbl_hierarchical_count()` for
   adverse-event-style nested tables, with `sort_hierarchical()`,
-  `filter_hierarchical()` and `add_overall()`;
+  `filter_hierarchical()`, `add_overall()` and `add_difference()`;
 - `tbl_likert()` (with `add_n()`), `tbl_wide_summary()`, and
   `tbl_custom_summary()` with the `ratio_summary()` and
   `proportion_summary()` helpers;
@@ -135,8 +135,8 @@ hierarchical and regression tables, and the functions that combine them:
   with `add_p()`, `add_n()` and `add_nevent()`;
 - `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model
   with a tidier) and `tbl_uvregression()`, with `add_global_p()`,
-  `add_nevent()`, `add_glance_table()`, `add_glance_source_note()` and
-  `combine_terms()`;
+  `add_nevent()`, `add_glance_table()`, `add_glance_source_note()`,
+  `combine_terms()`, `add_significance_stars()` and `add_vif()`;
 - `tbl_stack()`, `tbl_merge()`, `tbl_strata()`, `tbl_strata2()` and
   `tbl_strata_nested_stack()` to combine tables, and
   `tbl_split_by_rows()` and `tbl_split_by_columns()` to split them;
@@ -148,12 +148,13 @@ hierarchical and regression tables, and the functions that combine them:
   `italicize_levels()` and `bold_p()`, with `remove_row_type()`,
   `add_variable_group_header()` and `tbl_butcher()`;
 - the `style_*()` formatters and `inline_text()`;
-- themes: `set_ltsummary_theme()` and the `theme_ltsummary_*()`
+- themes: `set_ltsummary_theme()`, `with_ltsummary_theme()` and
+  `without_ltsummary_theme()`, and the `theme_ltsummary_*()`
   constructors (compact, journal conventions, mean and SD, exploratory
-  statistics, and sixteen languages);
+  statistics, and seventeen languages);
 - `as_lt()` with print, knitr and data frame methods.
 
-That is the whole gtsummary 2.5.1 surface except the survey and ARD
+That is the whole gtsummary 2.6.1 surface except the survey and ARD
 families and a few functions that need packages outside base R; the
 [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
@@ -162,7 +163,7 @@ lists them.
 ## Differences from gtsummary
 
 Function names, arguments, defaults and output strings follow gtsummary
-2.5.1. Functions that gtsummary has deprecated (`modify_footnote()`,
+2.6.1. Functions that gtsummary has deprecated (`modify_footnote()`,
 `modify_column_indent()`, `tbl_split()`, `continuous_summary()`) are not
 mirrored. Beyond that:
 

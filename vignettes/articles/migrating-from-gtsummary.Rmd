@@ -6,7 +6,7 @@ title: "Migrating from gtsummary"
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
 ```
 
-ltsummary mirrors gtsummary 2.5.1 on purpose: the same function names, the same argument names and defaults, the same output strings. Most gtsummary code runs after changing the `library()` call, and `as_gt()` becomes `as_lt()`. This article shows the same table built with both packages, lists the few functions that stay out of scope, and explains the few places where behavior differs.
+ltsummary mirrors gtsummary 2.6.1 on purpose: the same function names, the same argument names and defaults, the same output strings. Most gtsummary code runs after changing the `library()` call, and `as_gt()` becomes `as_lt()`. This article shows the same table built with both packages, lists the few functions that stay out of scope, and explains the few places where behavior differs.
 
 ```{r setup}
 library(ltsummary)
@@ -63,14 +63,14 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `add_difference()`, `add_difference_row()`, `add_ci()` | same, with the methods that can be computed in base R; see `?tests` and `?add_ci` |
 | `tbl_continuous()` and its `add_p()`, `add_overall()` and `inline_text()` methods | same, with the tests that can be computed in base R; see `?add_p_continuous` |
 | `tbl_cross()` and its `add_p()` and `inline_text()` methods | same |
-| `tbl_hierarchical()`, `tbl_hierarchical_count()`, `sort_hierarchical()`, `filter_hierarchical()` and their `add_overall()` methods | same, counted directly in base R |
+| `tbl_hierarchical()`, `tbl_hierarchical_count()`, `sort_hierarchical()`, `filter_hierarchical()` and their `add_overall()` and `add_difference()` methods | same, counted directly in base R |
 | `tbl_likert()` and its `add_n()` method | same |
 | `tbl_wide_summary()` | same |
 | `tbl_custom_summary()`, `ratio_summary()`, `proportion_summary()` | same; the deprecated `continuous_summary()` is not mirrored |
 | `tbl_survfit()` and its `add_p()`, `add_n()`, `add_nevent()` and `inline_text()` methods | same, as one plain function for `survfit` objects, lists and data frames |
 | `modify_header()`, `modify_spanning_header()`, `remove_spanning_header()`, `show_header_names()` | same |
 | `modify_footnote_header()`, `modify_footnote_body()`, `modify_footnote_spanning_header()` and the `remove_footnote_*()` functions | same |
-| `modify_abbreviation()`, `remove_abbreviation()` | same, plus a character vector of abbreviations and `prefix`, `sep1`, `sep2` arguments (from gtsummary's development version) |
+| `modify_abbreviation()`, `remove_abbreviation()` | same |
 | `modify_caption()`, `modify_source_note()`, `remove_source_note()` | same |
 | `modify_column_hide()`, `modify_column_unhide()`, `modify_column_alignment()`, `modify_indent()`, `modify_column_merge()`, `remove_column_merge()`, `modify_fmt_fun()`, `modify_post_fmt_fun()`, `modify_missing_symbol()` | same |
 | `bold_labels()`, `bold_levels()`, `italicize_labels()`, `italicize_levels()`, `bold_p()`, `modify_bold()`, `modify_italic()`, `remove_bold()`, `remove_italic()` | same |
@@ -79,7 +79,7 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `tbl_split_by_rows()`, `tbl_split_by_columns()` | same; the split list has class `"ltsummary_split"` (also `"tbl_split"`) |
 | `tbl_strata()`, `tbl_strata2()`, `tbl_strata_nested_stack()` | same, for data frames; the deprecated `.quiet` is not mirrored |
 | `tbl_regression()`, `tbl_uvregression()` | same, for `lm`, `glm` and `coxph` models; other classes through `tidy_fun` or `broom::tidy()` |
-| `add_global_p()`, `add_nevent()`, `add_n()` on regression tables, `add_glance_table()`, `add_glance_source_note()`, `glance_fun_s3()` | same |
+| `add_global_p()`, `add_nevent()`, `add_n()` on regression tables, `add_glance_table()`, `add_glance_source_note()`, `glance_fun_s3()`, `add_significance_stars()`, `add_vif()` | same; the variance inflation factors are computed in base R |
 | `add_q()`, `sort_p()`, `filter_p()`, `combine_terms()` | same; `combine_terms()`'s deprecated `quiet` is not mirrored |
 | `all_interaction()`, `all_intercepts()`, `all_contrasts()` | same |
 | `style_number()`, `style_percent()`, `style_pvalue()`, `style_sigfig()`, `style_ratio()` and the `label_style_*()` factories | same |
@@ -90,9 +90,9 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-With 0.7.0 the mirrored surface is complete: every gtsummary 2.5.1 function outside the deprecated rows above and the list below exists here with the same arguments.
+With 0.8.0 the mirrored surface follows gtsummary 2.6.1: every function outside the deprecated rows above and the list below exists here with the same arguments.
 
-Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, `add_vif()` (its variance inflation factors come from car), `add_significance_stars()`, the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()` and `as_kable_extra()`.
+Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()`, `as_kable_extra()` and `save_flex_docx()`.
 
 ## Where behavior differs
 
@@ -112,7 +112,7 @@ Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard
 
 | gtsummary | ltsummary |
 |---|---|
-| `set_gtsummary_theme()`, `get_gtsummary_theme()`, `reset_gtsummary_theme()`, `check_gtsummary_theme()`, `with_gtsummary_theme()` | `set_ltsummary_theme()` and so on; the deprecated `quiet` argument is not mirrored |
+| `set_gtsummary_theme()`, `get_gtsummary_theme()`, `reset_gtsummary_theme()`, `check_gtsummary_theme()`, `with_gtsummary_theme()`, `without_gtsummary_theme()` | `set_ltsummary_theme()` and so on; the deprecated `quiet` argument is not mirrored |
 | `theme_gtsummary_compact()`, `theme_gtsummary_journal()`, `theme_gtsummary_language()`, `theme_gtsummary_continuous2()`, `theme_gtsummary_mean_sd()`, `theme_gtsummary_eda()` | `theme_ltsummary_compact()` and so on |
 | `theme_gtsummary_printer()` | not mirrored; use `options(ltsummary.print_engine =)` or the `pkgwide-str:print_engine` element |
 
@@ -124,7 +124,7 @@ A few defaults can also be set with options (`ltsummary.big.mark`, `ltsummary.de
 
 **Survival tables.** `tbl_survfit()` is one function rather than a generic. The formula and data of each `survfit()` call are evaluated where `tbl_survfit()` is called, so a formula stored in a variable works and a data frame local to the calling function is found, where gtsummary evaluates them from its own namespace. `add_n()` counts `sum(x$n)` from the `survfit` object rather than the rows of `model.frame()`, which is the same number unless the call used `subset`.
 
-**Footnote symbols.** gtsummary's development version adds `modify_footnote_symbol()`. lt numbers footnotes itself, so there is no equivalent.
+**Footnote symbols.** gtsummary 2.6.0 adds `modify_footnote_symbol()`, `remove_footnote_symbol()` and the `pkgwide-chr:footnote_symbol` theme element. lt numbers footnotes itself, so there is no equivalent, and the element is rejected by name.
 
 **Custom tests.** A custom test function may return a one-row data frame, as in gtsummary, or a list with scalar elements.
 

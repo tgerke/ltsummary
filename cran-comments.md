@@ -11,5 +11,5 @@
 ## Notes
 
 The package mirrors the interface of 'gtsummary' and renders with 'lt'.
-When 'gtsummary' (>= 2.5.1) is installed, the test suite compares output
+When 'gtsummary' (>= 2.6.1) is installed, the test suite compares output
 against it cell for cell; without it those tests skip.
