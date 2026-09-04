@@ -28,7 +28,7 @@ theme_ltsummary_journal(
 
 theme_ltsummary_language(
   language = c("de", "en", "es", "fr", "gu", "hi", "is", "ja", "kr", "mr", "nl", "no",
-    "pt", "se", "zh-cn", "zh-tw"),
+    "pt", "se", "zh-cn", "zh-tw", "ba"),
   decimal.mark = NULL,
   big.mark = NULL,
   iqr.sep = NULL,
@@ -55,8 +55,8 @@ Default is 13.}
 \code{"es"} (Spanish), \code{"fr"} (French), \code{"gu"} (Gujarati), \code{"hi"} (Hindi),
 \code{"is"} (Icelandic), \code{"ja"} (Japanese), \code{"kr"} (Korean), \code{"mr"}
 (Marathi), \code{"nl"} (Dutch), \code{"no"} (Norwegian), \code{"pt"} (Portuguese),
-\code{"se"} (Swedish), \code{"zh-cn"} (Chinese Simplified) and \code{"zh-tw"} (Chinese
-Traditional).}
+\code{"se"} (Swedish), \code{"zh-cn"} (Chinese Simplified), \code{"zh-tw"} (Chinese
+Traditional) and \code{"ba"} (Bosnian).}
 
 \item{decimal.mark, big.mark}{(\code{string})\cr The marks passed to the
 \verb{style_*()} formatters while the theme is active. Default is \code{NULL},

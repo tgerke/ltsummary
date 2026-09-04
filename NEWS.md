@@ -1,6 +1,7 @@
 # ltsummary 0.8.0
 
 * The mirrored interface moves from gtsummary 2.5.1 to gtsummary 2.6.1, the CRAN release of 2026-09-04 ([decisions/0021](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)). The 2.6 releases change no table defaults and deprecate nothing; their additions are adopted below. lt 0.4 is supported as is: its new em dash for missing cells never shows because `as_lt()` blanks every missing cell before rendering, and spanning headers remain a single row.
+* `theme_ltsummary_language()` gains Bosnian (`"ba"`), and the embedded translation table is gtsummary 2.6.1's: the French strings were revised there, so the p-value header reads "Valeur p" and the Welch and Student t-tests are named apart.
 
 # ltsummary 0.7.0
 

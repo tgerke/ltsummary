@@ -185,7 +185,7 @@ test_that("theme_ltsummary_language() translates the default strings", {
   x <- add_p(tbl_summary(trial, by = trt, include = c(age, grade)))
   h <- x$table_styling$header
   expect_equal(h$label[h$column == "label"], "**Caractéristique**")
-  expect_equal(h$label[h$column == "p.value"], "**p-valeur**")
+  expect_equal(h$label[h$column == "p.value"], "**Valeur p**")
   expect_equal(x$table_body$label[x$table_body$row_type == "missing"], "Manquant")
   fh <- x$table_styling$footnote_header
   expect_equal(fh$footnote[fh$column == "stat_1"][1], "Médiane (Q1, Q3); n (%)")
@@ -199,6 +199,22 @@ test_that("theme_ltsummary_language() translates the default strings", {
   local_theme(theme_ltsummary_language("de", decimal.mark = ",", set_theme = FALSE))
   y <- tbl_summary(trial, include = marker, missing = "no")
   expect_match(y$table_body$stat_0[1], ",\\d+ – ")
+})
+
+test_that("theme_ltsummary_language(\"ba\") carries the Bosnian table added in gtsummary 2.6", {
+  local_theme(theme_ltsummary_language("ba", set_theme = FALSE))
+  x <- add_overall(add_p(tbl_summary(trial, by = trt, include = c(age, grade))))
+  h <- x$table_styling$header
+  expect_equal(h$label[h$column == "label"], "**Karakteristika**")
+  expect_match(h$label[h$column == "stat_0"], "^\\*\\*Ukupno\\*\\*")
+  expect_equal(h$label[h$column == "p.value"], "**p-vrijednost**")
+  expect_equal(x$table_body$label[x$table_body$row_type == "missing"], "Nepoznato")
+  fh <- x$table_styling$footnote_header
+  expect_equal(fh$footnote[fh$column == "stat_1"][1], "Medijana (Q1, Q3); n (%)")
+  expect_equal(
+    fh$footnote[fh$column == "p.value"],
+    "Mann-Whitney-Wilcoxon test; Pearsonov hi-kvadrat test"
+  )
 })
 
 test_that("theme_ltsummary_compact() styles the rendered table", {

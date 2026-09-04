@@ -1219,6 +1219,33 @@ test_that("themes match gtsummary", {
     }
   )
 
+  # Bosnian, added in gtsummary 2.6.0: the same table, headers and footnotes
+  lt_ba <- expect_theme_parity(
+    theme_ltsummary_language("ba", set_theme = FALSE),
+    gtsummary::theme_gtsummary_language("ba", set_theme = FALSE),
+    function() add_overall(add_p(tbl_summary(gtrial, by = trt, include = c(age, grade)))),
+    function() gtsummary::add_overall(gtsummary::add_p(gtsummary::tbl_summary(gtrial, by = trt, include = c(age, grade))))
+  )
+  gt_ba <- gtsummary::with_gtsummary_theme(
+    gtsummary::theme_gtsummary_language("ba", set_theme = FALSE),
+    suppressMessages(gtsummary::add_overall(gtsummary::add_p(gtsummary::tbl_summary(gtrial, by = trt, include = c(age, grade)))))
+  )
+  header_labels <- function(x) {
+    h <- x$table_styling$header
+    h$label[match(c("label", "stat_0", "p.value"), h$column)]
+  }
+  expect_equal(header_labels(lt_ba), header_labels(gt_ba))
+  expect_equal(
+    {
+      fh <- lt_ba$table_styling$footnote_header
+      fh$footnote[fh$column == "p.value"]
+    },
+    {
+      fh <- gt_ba$table_styling$footnote_header
+      fh$footnote[fh$column == "p.value" & !fh$remove]
+    }
+  )
+
   # language with a comma decimal mark: marks and separators flow to the cells
   expect_theme_parity(
     theme_ltsummary_language("de", decimal.mark = ",", big.mark = ".", set_theme = FALSE),

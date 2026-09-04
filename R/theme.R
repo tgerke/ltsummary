@@ -258,8 +258,8 @@ with_ltsummary_theme <- function(x, expr) {
 #'   `"es"` (Spanish), `"fr"` (French), `"gu"` (Gujarati), `"hi"` (Hindi),
 #'   `"is"` (Icelandic), `"ja"` (Japanese), `"kr"` (Korean), `"mr"`
 #'   (Marathi), `"nl"` (Dutch), `"no"` (Norwegian), `"pt"` (Portuguese),
-#'   `"se"` (Swedish), `"zh-cn"` (Chinese Simplified) and `"zh-tw"` (Chinese
-#'   Traditional).
+#'   `"se"` (Swedish), `"zh-cn"` (Chinese Simplified), `"zh-tw"` (Chinese
+#'   Traditional) and `"ba"` (Bosnian).
 #' @param decimal.mark,big.mark (`string`)\cr The marks passed to the
 #'   `style_*()` formatters while the theme is active. Default is `NULL`,
 #'   which leaves the marks unchanged.
@@ -479,7 +479,7 @@ lancet_pvalue_fun <- function(prepend_p_default) {
 #' @export
 theme_ltsummary_language <- function(language = c(
                                        "de", "en", "es", "fr", "gu", "hi", "is", "ja", "kr",
-                                       "mr", "nl", "no", "pt", "se", "zh-cn", "zh-tw"
+                                       "mr", "nl", "no", "pt", "se", "zh-cn", "zh-tw", "ba"
                                      ),
                                      decimal.mark = NULL,
                                      big.mark = NULL,
@@ -488,7 +488,7 @@ theme_ltsummary_language <- function(language = c(
                                      set_theme = TRUE) {
   language <- arg_match(language, c(
     "de", "en", "es", "fr", "gu", "hi", "is", "ja", "kr",
-    "mr", "nl", "no", "pt", "se", "zh-cn", "zh-tw"
+    "mr", "nl", "no", "pt", "se", "zh-cn", "zh-tw", "ba"
   ))
   check_string(decimal.mark, allow_null = TRUE)
   check_string(big.mark, allow_null = TRUE)

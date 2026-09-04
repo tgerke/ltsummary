@@ -1,8 +1,8 @@
 # Internal translation table for theme_ltsummary_language(), extracted from
-# gtsummary 2.5.1 (gtsummary:::lst_translations). gtsummary is MIT-licensed
+# gtsummary 2.6.1 (gtsummary:::lst_translations). gtsummary is MIT-licensed
 # and its authors hold copyright in this package (see DESCRIPTION and
 # decisions/0015). Re-run after a gtsummary upgrade changes the table.
-stopifnot(packageVersion("gtsummary") >= "2.5.1")
+stopifnot(packageVersion("gtsummary") >= "2.6.1")
 
 lst_translations <- lapply(gtsummary:::lst_translations, function(e) {
   keys <- ls(e, all.names = TRUE)
