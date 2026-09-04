@@ -63,6 +63,7 @@ tbl_hierarchical(ae, variables = c(soc, term), by = trt,
 }
 \seealso{
 Other hierarchical tables:
+\code{\link{add_difference_hierarchical}},
 \code{\link[=filter_hierarchical]{filter_hierarchical()}},
 \code{\link[=tbl_hierarchical]{tbl_hierarchical()}}
 }

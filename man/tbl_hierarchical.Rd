@@ -118,6 +118,7 @@ tbl_hierarchical_count(ae, variables = c(soc, term), by = trt)
 works on both classes.
 
 Other hierarchical tables:
+\code{\link{add_difference_hierarchical}},
 \code{\link[=filter_hierarchical]{filter_hierarchical()}},
 \code{\link[=sort_hierarchical]{sort_hierarchical()}}
 }

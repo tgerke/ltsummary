@@ -5,6 +5,7 @@
 * `modify_abbreviation()` follows the released form of gtsummary 2.6.0: `prefix` is two strings, singular and plural (`c("Key", "Keys")`; `c("", "")` drops the leading text and its separator), `prefix`, `sep1` and `sep2` default to the new theme elements `"modify_abbreviation-arg:prefix"`, `"modify_abbreviation-arg:sep1"` and `"modify_abbreviation-arg:sep2"`, only the default prefix is translated, and the values persist across calls. A single-string `prefix`, accepted since 0.2.0, is an error now.
 * `add_difference()` gains `levels`, the two `by` levels to compare in the order `levels[1]` minus `levels[2]`: required when `by` has more than two levels, and a way to flip the direction when it has two. The table keeps every group's column, and a header footnote names the pair, as in gtsummary 2.6.0.
 * `sort_hierarchical()` gains `by_level`, one level of the `by` variable whose counts alone rank the rows of a `"descending"` sort, as in gtsummary 2.6.0.
+* `add_difference()` gains a method for `tbl_hierarchical()` tables: a "Rate Difference" column with the difference between the event rates of two `by` levels on every row, chosen and ordered with `levels`, shown through the `statistic` pattern and formatted by `estimate_fun`, with a footnote naming the pair, as in gtsummary 2.6.0. gtsummary computes it on its cards ARD; ltsummary subtracts the stored rates, so sorted and filtered tables work too. See `?add_difference_hierarchical`.
 
 # ltsummary 0.7.0
 

@@ -1491,6 +1491,9 @@ test_that("sort_hierarchical() and filter_hierarchical() match gtsummary", {
   expect_parity(sort_hierarchical(lt_tbl, by_level = "A"), gtsummary::sort_hierarchical(gt_tbl, by_level = "A"))
   expect_parity(sort_hierarchical(lt_tbl, by_level = "B"), gtsummary::sort_hierarchical(gt_tbl, by_level = "B"))
   expect_parity(sort_hierarchical(cnt_lt, by_level = "A"), gtsummary::sort_hierarchical(cnt_gt, by_level = "A"))
+  # rate differences between the two arms, in both directions (gtsummary 2.6.0)
+  expect_parity(add_difference(lt_tbl), gtsummary::add_difference(gt_tbl))
+  expect_parity(add_difference(lt_tbl, levels = c("B", "A")), gtsummary::add_difference(gt_tbl, levels = c("B", "A")))
   expect_parity(filter_hierarchical(cnt_lt, n > 1), gtsummary::filter_hierarchical(cnt_gt, n > 1))
 
   expect_hier_overall_parity <- function(lt, gt) {
@@ -1530,6 +1533,37 @@ test_that("tbl_hierarchical() reproduces the gtsummary ADAE example", {
                                   denominator = cards::ADSL, id = USUBJID), by_level = "Placebo"
     ))
   )
+})
+
+test_that("add_difference() on a hierarchical table matches gtsummary", {
+  skip_if_not_installed("cards")
+  adae <- cards::ADAE[cards::ADAE$AESOC %in% unique(cards::ADAE$AESOC)[1:3], ]
+  lt <- tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA, denominator = cards::ADSL, id = USUBJID)
+  gt <- suppressMessages(
+    gtsummary::tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA, denominator = cards::ADSL, id = USUBJID)
+  )
+  lv <- c("Xanomeline High Dose", "Placebo")
+  expect_parity(add_difference(lt, levels = lv), gtsummary::add_difference(gt, levels = lv))
+  expect_parity(
+    add_difference(add_overall(lt), levels = lv),
+    gtsummary::add_difference(gtsummary::add_overall(gt), levels = lv)
+  )
+  expect_parity(
+    add_difference(sort_hierarchical(lt), levels = lv),
+    gtsummary::add_difference(gtsummary::sort_hierarchical(gt), levels = lv)
+  )
+  expect_parity(
+    add_difference(lt, levels = lv, statistic = "{estimate}", estimate_fun = label_style_sigfig(digits = 3)),
+    gtsummary::add_difference(gt, levels = lv, statistic = "{estimate}", estimate_fun = gtsummary::label_style_sigfig(digits = 3))
+  )
+  lt_row <- tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA, denominator = cards::ADSL,
+                             id = USUBJID, overall_row = TRUE)
+  gt_row <- suppressMessages(
+    gtsummary::tbl_hierarchical(adae, variables = c(AESOC, AETERM), by = TRTA, denominator = cards::ADSL,
+                                id = USUBJID, overall_row = TRUE)
+  )
+  expect_parity(add_difference(lt_row, levels = lv), gtsummary::add_difference(gt_row, levels = lv))
+
 })
 
 test_that("tbl_wide_summary() matches gtsummary", {

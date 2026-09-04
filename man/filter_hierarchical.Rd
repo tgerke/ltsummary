@@ -75,6 +75,7 @@ filter_hierarchical(tbl, p_overall > 0.4)
 }
 \seealso{
 Other hierarchical tables:
+\code{\link{add_difference_hierarchical}},
 \code{\link[=sort_hierarchical]{sort_hierarchical()}},
 \code{\link[=tbl_hierarchical]{tbl_hierarchical()}}
 }

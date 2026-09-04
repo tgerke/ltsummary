@@ -73,6 +73,7 @@ reference:
   - tbl_hierarchical
   - sort_hierarchical
   - filter_hierarchical
+  - add_difference_hierarchical
 - title: Survival tables
   contents:
   - tbl_survfit

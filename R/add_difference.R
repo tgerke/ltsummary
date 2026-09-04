@@ -6,6 +6,10 @@
 #' the difference in proportions for dichotomous variables, and the
 #' standardized mean difference for categorical variables.
 #'
+#' On a [tbl_hierarchical()] table, `add_difference()` adds the difference
+#' between the event rates of two `by` levels instead; see
+#' [add_difference_hierarchical].
+#'
 #' @param x (`tbl_summary`)\cr A table created with [tbl_summary()] with a
 #'   `by` variable: two levels, or more when `levels` names the two compared.
 #' @param test ([formula-list][syntax])\cr The method for each variable,

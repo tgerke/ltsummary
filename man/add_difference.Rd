@@ -79,6 +79,11 @@ method provides one: the difference in means for continuous variables,
 the difference in proportions for dichotomous variables, and the
 standardized mean difference for categorical variables.
 }
+\details{
+On a \code{\link[=tbl_hierarchical]{tbl_hierarchical()}} table, \code{add_difference()} adds the difference
+between the event rates of two \code{by} levels instead; see
+\link{add_difference_hierarchical}.
+}
 \section{test argument}{
 
 The default method depends on the summary type of the variable:
