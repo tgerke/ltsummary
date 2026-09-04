@@ -31,6 +31,7 @@ Other regression tables:
 \code{\link[=add_global_p]{add_global_p()}},
 \code{\link{add_n_regression}},
 \code{\link[=add_nevent]{add_nevent()}},
+\code{\link[=add_significance_stars]{add_significance_stars()}},
 \code{\link[=combine_terms]{combine_terms()}},
 \code{\link[=global_pvalue_fun]{global_pvalue_fun()}},
 \code{\link[=tbl_regression]{tbl_regression()}},

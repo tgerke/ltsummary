@@ -90,8 +90,8 @@
     Code
       names(theme_ltsummary_journal("qjecon", set_theme = FALSE))
     Output
-      [1] "pkgwide-str:theme_name"      "tbl_regression-arg:conf.int"
-      [3] "tbl_summary-fn:percent_fun" 
+      [1] "pkgwide-str:theme_name"            "tbl_regression-arg:conf.int"      
+      [3] "tbl_summary-fn:percent_fun"        "tbl_regression-fn:addnl-fn-to-run"
 
 ---
 

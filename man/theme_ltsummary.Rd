@@ -104,10 +104,9 @@ relocated statistic labels and merged columns.
 \item \code{"lancet"}, \emph{The Lancet}: the interpunct as decimal mark, a space as big
 mark, and p-values rounded to the journal's rules.
 \item \code{"qjecon"}, \emph{The Quarterly Journal of Economics}: percentages with one
-decimal place and regression tables without the confidence interval
-column. gtsummary's counterpart also adds significance stars;
-\code{add_significance_stars()} is not in ltsummary, so that part is not
-applied.
+decimal place, and regression tables with the standard error under the
+estimate, significance stars from \code{\link[gtsummary:add_significance_stars]{add_significance_stars()}} and no
+confidence interval column.
 }
 }
 

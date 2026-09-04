@@ -1698,3 +1698,54 @@ test_that("tbl_split_by_rows() and tbl_split_by_columns() match gtsummary", {
       gtsummary::tbl_split_by_columns(groups = list("stat_1", "stat_2"))
   )
 })
+
+test_that("add_significance_stars() matches gtsummary", {
+  skip_if_not_installed("broom.helpers", "1.20.0")
+  skip_if_not_installed("survival")
+  expect_stars_parity <- function(lt_tbl, gt_tbl) {
+    expect_parity(lt_tbl, gt_tbl)
+    lh <- lt_tbl$table_styling$header
+    gh <- gt_tbl$table_styling$header
+    expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
+    lt_fh <- finalize_styling(lt_tbl)$footnote_header
+    gt_fh <- gt_tbl$table_styling$footnote_header
+    col <- lt_fh$column[grepl("p<", lt_fh$footnote, fixed = TRUE)][1]
+    expect_equal(lt_fh$footnote[lt_fh$column == col], gt_fh$footnote[gt_fh$column == col & !gt_fh$remove])
+  }
+  m_lung <- lm(time ~ ph.ecog + sex, survival::lung)
+  lt_reg <- tbl_regression(m_lung, label = list(ph.ecog = "ECOG Score", sex = "Sex"))
+  gt_reg <- gtsummary::tbl_regression(m_lung, label = list(ph.ecog = "ECOG Score", sex = "Sex"))
+  expect_stars_parity(add_significance_stars(lt_reg), gtsummary::add_significance_stars(gt_reg))
+  expect_stars_parity(
+    add_significance_stars(lt_reg, hide_ci = FALSE, hide_p = FALSE),
+    gtsummary::add_significance_stars(gt_reg, hide_ci = FALSE, hide_p = FALSE)
+  )
+  expect_stars_parity(
+    add_significance_stars(lt_reg, pattern = "{estimate} ({conf.low}, {conf.high}){stars}", hide_ci = TRUE, hide_se = TRUE),
+    gtsummary::add_significance_stars(gt_reg, pattern = "{estimate} ({conf.low}, {conf.high}){stars}", hide_ci = TRUE, hide_se = TRUE)
+  )
+  expect_stars_parity(
+    add_significance_stars(lt_reg, thresholds = c(0.1, 0.05)),
+    gtsummary::add_significance_stars(gt_reg, thresholds = c(0.1, 0.05))
+  )
+  expect_stars_parity(
+    l_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> add_p() |> add_significance_stars(),
+    g_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> gtsummary::add_p() |> gtsummary::add_significance_stars()
+  )
+  # the qjecon theme is built on it
+  m <- lm(age ~ grade + marker, gtrial)
+  expect_stars_parity(
+    with_ltsummary_theme(theme_ltsummary_journal("qjecon", set_theme = FALSE), tbl_regression(m)),
+    gtsummary::with_gtsummary_theme(gtsummary::theme_gtsummary_journal("qjecon", set_theme = FALSE), gtsummary::tbl_regression(m))
+  )
+  expect_parity(
+    with_ltsummary_theme(
+      theme_ltsummary_journal("qjecon", set_theme = FALSE),
+      tbl_uvregression(gtrial, y = age, include = c(marker, grade), method = lm)
+    ),
+    gtsummary::with_gtsummary_theme(
+      gtsummary::theme_gtsummary_journal("qjecon", set_theme = FALSE),
+      gtsummary::tbl_uvregression(gtrial, y = age, include = c(marker, grade), method = lm)
+    )
+  )
+})

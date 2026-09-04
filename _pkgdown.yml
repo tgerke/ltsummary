@@ -87,6 +87,7 @@ reference:
   - tbl_uvregression
   - add_global_p
   - combine_terms
+  - add_significance_stars
   - add_n_regression
   - add_nevent
   - add_glance_table

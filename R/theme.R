@@ -257,10 +257,9 @@ without_ltsummary_theme <- function(expr, env = parent.frame()) {
 #' - `"lancet"`, *The Lancet*: the interpunct as decimal mark, a space as big
 #'   mark, and p-values rounded to the journal's rules.
 #' - `"qjecon"`, *The Quarterly Journal of Economics*: percentages with one
-#'   decimal place and regression tables without the confidence interval
-#'   column. gtsummary's counterpart also adds significance stars;
-#'   `add_significance_stars()` is not in ltsummary, so that part is not
-#'   applied.
+#'   decimal place, and regression tables with the standard error under the
+#'   estimate, significance stars from [add_significance_stars()] and no
+#'   confidence interval column.
 #'
 #' @section Languages:
 #' `theme_ltsummary_language()` translates the default headers, labels and
@@ -467,7 +466,13 @@ theme_ltsummary_journal <- function(journal = c("jama", "lancet", "nejm", "qjeco
     qjecon = list(
       "pkgwide-str:theme_name" = "The Quarterly Journal of Economics",
       "tbl_regression-arg:conf.int" = FALSE,
-      "tbl_summary-fn:percent_fun" = label_style_number(digits = 1, scale = 100)
+      "tbl_summary-fn:percent_fun" = label_style_number(digits = 1, scale = 100),
+      "tbl_regression-fn:addnl-fn-to-run" = function(x) {
+        header <- x$table_styling$header
+        estimate_header <- paste(header$label[header$column == "estimate"], "**(SE)**", sep = "  \n")
+        x <- add_significance_stars(x, pattern = "{estimate}{stars}  \n({std.error})", hide_se = TRUE)
+        modify_header(x, estimate = estimate_header)
+      }
     )
   )
   if (isTRUE(set_theme)) set_ltsummary_theme(lst_theme)
