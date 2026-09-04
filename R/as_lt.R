@@ -174,14 +174,8 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) 
   notes <- list()
   ab <- styling$abbreviation
   if (nrow(ab)) {
-    fmt <- styling$abbreviation_format %||% list()
-    prefix <- fmt$prefix %||% translate_string(if (nrow(ab) > 1L) "Abbreviations" else "Abbreviation")
     notes[[length(notes) + 1L]] <- lt_call(
-      "lt_note",
-      text(
-        paste0(prefix, fmt$sep1 %||% ": ", paste(ab$abbreviation, collapse = fmt$sep2 %||% ", ")),
-        ab$text_interpret[nrow(ab)]
-      )
+      "lt_note", text(abbreviation_note(ab, styling$abbreviation_format), ab$text_interpret[nrow(ab)])
     )
   }
   sn <- styling$source_note

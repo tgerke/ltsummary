@@ -12,11 +12,12 @@ theme_element <- function(name, default = NULL) {
 
 # The accepted theme elements. The names follow gtsummary's grammar,
 # "<fn>-<kind>:<name>", so a theme list written for gtsummary carries over
-# element by element. Elements of gtsummary 2.5.1 that are not mirrored
-# (decisions/0015): the tbl_svysummary/tbl_likert/tbl_hierarchical/
+# element by element. Elements of gtsummary 2.6.1 that are not mirrored
+# (decisions/0015, 0021): the tbl_svysummary/tbl_likert/tbl_hierarchical/
 # tbl_custom_summary families (functions absent), the four print-engine
-# `addl_cmds` lists (as_lt-lst:table_style replaces them), the elements with
-# no consumer in gtsummary 2.5.1 (tbl_summary-fn:N_fun,
+# `addl_cmds` lists (as_lt-lst:table_style replaces them), the save_flex_docx
+# elements and pkgwide-chr:footnote_symbol (functions absent), the elements
+# with no consumer in gtsummary 2.5.1 (tbl_summary-fn:N_fun,
 # tbl_summary-str:missing_stat, tbl_regression-arg:tidy_fun,
 # add_q-arg:method), the lme4-defaulting test attributes, and the deprecated
 # elements.
@@ -35,6 +36,7 @@ df_theme_elements <- data.frame(
     "add_ci.tbl_summary",
     "add_q",
     "add_global_p",
+    rep("modify_abbreviation", 3L),
     rep("tbl_regression", 7L),
     "tbl_survfit",
     "tbl_stack",
@@ -63,6 +65,7 @@ df_theme_elements <- data.frame(
     "add_ci.tbl_summary-arg:method",
     "add_q-arg:pvalue_fun",
     "add_global_p-str:type",
+    "modify_abbreviation-arg:prefix", "modify_abbreviation-arg:sep1", "modify_abbreviation-arg:sep2",
     "tbl_regression-arg:conf.level", "tbl_regression-arg:conf.int",
     "tbl_regression-arg:estimate_fun", "tbl_regression-arg:add_estimate_to_reference_rows",
     "tbl_regression-str:coef_header", "tbl_regression-str:ref_row_text",

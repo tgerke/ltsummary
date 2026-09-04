@@ -10,8 +10,8 @@ modify_abbreviation(
   abbreviation,
   text_interpret = c("md", "html", "none"),
   prefix = NULL,
-  sep1 = ": ",
-  sep2 = ", "
+  sep1 = NULL,
+  sep2 = NULL
 )
 
 remove_abbreviation(x, abbreviation = NULL)
@@ -27,15 +27,20 @@ the default \code{NULL} removes every abbreviation.}
 (the default; the markdown subset \verb{**bold**}, \verb{_italic_} and line
 breaks), \code{"html"} (raw HTML) or \code{"none"} (shown verbatim).}
 
-\item{prefix}{(\code{string})\cr Text before the list of abbreviations. Default
-is \code{"Abbreviation"} or \code{"Abbreviations"}, depending on how many there
-are.}
+\item{prefix}{(\code{character})\cr Two strings, the leading text for one
+abbreviation and for several, e.g. \code{c("Key", "Keys")}; \code{c("", "")} drops
+the leading text together with \code{sep1}. Default is \code{NULL}, which uses the
+theme element \code{"modify_abbreviation-arg:prefix"}, or else
+\code{"Abbreviation"} and \code{"Abbreviations"} in the theme's language. A prefix
+passed here or set in the theme is used as is, not translated.}
 
 \item{sep1}{(\code{string})\cr Separator between the prefix and the list.
-Default is \code{": "}.}
+Default is \code{NULL}, which uses the theme element
+\code{"modify_abbreviation-arg:sep1"}, or else \code{": "}.}
 
 \item{sep2}{(\code{string})\cr Separator between abbreviations. Default is
-\code{", "}.}
+\code{NULL}, which uses the theme element \code{"modify_abbreviation-arg:sep2"}, or
+else \code{", "}.}
 }
 \value{
 An ltsummary object.
@@ -43,7 +48,10 @@ An ltsummary object.
 \description{
 All abbreviations are collected, de-duplicated and sorted when the table is
 printed, and shown as one note below the table, e.g.
-"Abbreviations: CI = Confidence Interval, IQR = Interquartile Range".
+"Abbreviations: CI = Confidence Interval, IQR = Interquartile Range". The
+note is \code{paste0(prefix, sep1, paste(abbreviations, collapse = sep2))}, and
+the prefix and separators persist across calls: a later call changes only
+the values it passes.
 }
 \examples{
 # Example 1 ----------------------------------
@@ -57,9 +65,12 @@ tbl <- trial |>
 tbl
 
 # Example 2 ----------------------------------
-# several abbreviations, with a custom prefix
+# several abbreviations, with a custom prefix and separator
 tbl |>
-  modify_abbreviation(c("Q1 = First Quartile", "Q3 = Third Quartile"), prefix = "Key") |>
+  modify_abbreviation(
+    c("Q1 = First Quartile", "Q3 = Third Quartile"),
+    prefix = c("Key", "Keys"), sep2 = "; "
+  ) |>
   remove_abbreviation("IQR = Interquartile Range")
 }
 \seealso{

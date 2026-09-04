@@ -30,3 +30,11 @@
       Error:
       ! The `sep2` argument must be a string.
 
+---
+
+    Code
+      modify_abbreviation(tbl, "A = a", prefix = "Key")
+    Condition
+      Error:
+      ! The `prefix` argument must be a character vector of length 2.
+

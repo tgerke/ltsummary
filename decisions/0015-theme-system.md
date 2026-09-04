@@ -27,3 +27,11 @@ Deliberate deviations beyond the names: `theme_gtsummary_printer()` is not mirro
 - `default_stat_labels()` output passes through `translate_string()`, which routes translations into footnotes, `stat_label` columns and `add_stat_label()` at one point.
 - A theme set mid-session does not alter tables already built (formatters and templates were captured at build time); rebuilding under `with_ltsummary_theme()` is the supported way to compare.
 - JAMA's merged estimate column surfaced a rendering rule: merge patterns now read the pre-merge cells (a snapshot), as gtsummary's do, so a pattern on one column may reference another column that is itself merged. No existing snapshot changed.
+
+## Addendum (2026-09-04): three abbreviation elements
+
+gtsummary 2.6.0 released `modify_abbreviation()` with the theme elements
+`modify_abbreviation-arg:prefix`, `modify_abbreviation-arg:sep1` and
+`modify_abbreviation-arg:sep2`, and the registry gains them (50 elements).
+The `save_flex_docx-*` elements and `pkgwide-chr:footnote_symbol` of the same
+release are not mirrored: their functions are absent (`0021`).
