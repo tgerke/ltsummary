@@ -184,7 +184,7 @@ test_that("tbl_summary-only functions have no tbl_continuous method", {
   expect_error(add_n(x), "no applicable method")
   expect_error(add_stat_label(x), "no applicable method")
   expect_error(add_ci(x), "no applicable method")
-  expect_error(add_difference(x), "no applicable method")
+  expect_error(add_difference(x), "available for `tbl_summary` and `tbl_hierarchical` tables")
 })
 
 test_that("tbl_continuous() table bodies are stable", {

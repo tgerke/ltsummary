@@ -104,7 +104,14 @@ add_significance_stars <- function(x,
   for (col in intersect(names(hide), names(x$table_body))) {
     x <- .modify_table_styling(x, col, hide = hide[[col]])
   }
-  x <- modify_column_merge(x, pattern, rows = !is.na(p.value))
+  unknown <- setdiff(pattern_cols, names(x$table_body))
+  if (length(unknown)) {
+    abort_missing_columns(unknown, names(x$table_body), "pattern")
+  }
+  x <- .remove_column_merge(x, pattern_cols)
+  x <- .modify_table_styling(
+    x, pattern_cols[1], rows = rows_predicate(quote(!is.na(p.value))), cols_merge_pattern = pattern
+  )
   x <- fill_header_stats(x)
   x$call_list <- updated_call_list
   x
