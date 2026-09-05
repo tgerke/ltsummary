@@ -40,7 +40,7 @@ pak::pak("tgerke/ltsummary")
 remotes::install_github("tgerke/ltsummary")
 ```
 
-The package is marked experimental because functions are still being added. The functions that exist mirror gtsummary 2.6.1, and their signatures are not expected to move.
+The package keeps the experimental badge until it reaches CRAN. Its functions mirror gtsummary 2.6.1, and their signatures are not expected to move.
 
 ## Example
 

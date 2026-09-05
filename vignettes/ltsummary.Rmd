@@ -193,5 +193,5 @@ as.data.frame(tbl)[1:4, 1:4]
 - The [modifier functions article](https://tgerke.github.io/ltsummary/articles/modify-functions.html) covers the formatting functions one by one.
 - The [FAQ and gallery](https://tgerke.github.io/ltsummary/articles/gallery.html) collects recipes, including cross tables with `tbl_cross()`, survival curves with `tbl_survfit()`, and tables combined with `tbl_merge()` and `tbl_strata()`.
 - The [Quarto and R Markdown article](https://tgerke.github.io/ltsummary/articles/quarto.html) explains the output formats.
-- [Migrating from gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists what carries over, what is planned and where behavior differs.
+- [Migrating from gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists what carries over, what is not planned and where behavior differs.
 - [Definition of an ltsummary object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html) documents the object for people who build on it.
