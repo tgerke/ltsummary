@@ -5,6 +5,7 @@ Extracts and returns statistics from a
 [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
 [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
 or
 [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md)
@@ -40,6 +41,7 @@ inline_text(
   [`tbl_continuous()`](https://tgerke.github.io/ltsummary/reference/tbl_continuous.md),
   [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
   [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+  [`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md),
   [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
   or
   [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
@@ -125,6 +127,20 @@ statistics available in `pattern` are `estimate`, `conf.low`,
 `conf.high`, and with `times` also `n.risk` and `std.error`, formatted
 by `estimate_fun`; `p.value` is available after
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md).
+
+## Results tables
+
+For a table created with
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md),
+`variable` is the label of the design row (made unique with `_1`, `_2`,
+... when labels repeat, and `row_<i>` for a blank label), `column` is a
+level of the exposure or a column name (`stat_0` for the overall column,
+`trend` for the trend column), and `pattern` may use the statistics
+behind the cell: for a comparative row `estimate`, `conf.low`,
+`conf.high`, `std.error`, `statistic` and `p.value`; for a descriptive
+row the counts (`n`, `N`, `events`, `time`), `estimate`, and whatever
+the type computes (`sd`, `p25`, `p75`, `min`, `max`, `conf.low`,
+`conf.high`, `timepoint`).
 
 ## Cross tables
 

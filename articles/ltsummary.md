@@ -333,7 +333,8 @@ as.data.frame(tbl)[1:4, 1:4]
   explains the output formats.
 - [Migrating from
   gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-  lists what carries over, what is planned and where behavior differs.
+  lists what carries over, what is not planned and where behavior
+  differs.
 - [Definition of an ltsummary
   object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html)
   documents the object for people who build on it.

@@ -78,7 +78,15 @@ model; a p-value column is compared to the matching
 [`fisher.test()`](https://rdrr.io/r/stats/fisher.test.html); a
 Kaplan-Meier cell is compared to `summary(survfit(...))`. The review
 criterion is that every expected number can be checked without any other
-table package installed.
+table package installed. Where gtsummary hands a statistic to another
+package, that package is installed as a second oracle in Suggests and
+compared directly: smd for the standardized mean difference, car for the
+variance inflation factors and effectsize for the effect sizes. The
+results tables of
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+follow the same rule: sandwich for the HC0 covariance, risks for the
+risk ratios and differences, cardx for the survival difference and the
+incidence rate, and rifttable for every cell of its own article designs.
 
 Formatting rules (how many decimals, when “\<0.001” appears) are tested
 against the documented rounding rules, with the boundary cases
@@ -87,10 +95,11 @@ hand-derived in decimal arithmetic and annotated in the test.
 Two further layers back this up. Snapshot tests pin the full numeric
 body of each table type as a regression net, and a live parity suite
 compares ltsummary’s output cell for cell against gtsummary 2.6.1 across
-a configuration matrix whenever gtsummary is installed. The parity suite
-is compatibility evidence, not accuracy evidence: it shows the two
-packages agree on the displayed convention, while the oracle tests carry
-the claim that the numbers are right.
+a configuration matrix whenever gtsummary is installed, and a second one
+against rifttable 0.7 whenever rifttable is. The parity suite is
+compatibility evidence, not accuracy evidence: it shows the two packages
+agree on the displayed convention, while the oracle tests carry the
+claim that the numbers are right.
 
 The suite runs on every push across macOS, Windows, and three Ubuntu R
 versions through GitHub Actions, and `R CMD check` must pass with no

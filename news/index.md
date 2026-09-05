@@ -1,5 +1,47 @@
 # Changelog
 
+## ltsummary 0.10.0
+
+- [`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+  builds a results table from a `design` data frame in the manner of the
+  rifttable package: one row per estimand (counts, risks, rates, means,
+  survival and cumulative incidence at a time point, median follow-up,
+  and model-based risk ratios, risk differences, odds, rate and hazard
+  ratios, mean differences and fold changes), one column per exposure
+  level, with effect-modifier strata, joint models with a single
+  reference, a per-unit trend column, an overall column, `nmin`
+  suppression and rifttable’s rounding rules. A design written for
+  [`rifttable::rifttable()`](https://stopsack.github.io/rifttable/reference/rifttable.html)
+  builds the same table, computed in base R plus survival; see
+  [`?tbl_rift_design`](https://tgerke.github.io/ltsummary/reference/tbl_rift_design.md)
+  for the vocabulary and
+  [decisions/0022](https://github.com/tgerke/ltsummary/blob/main/decisions/0022-rift-tables.md)
+  for what differs. This is the first family of functions in ltsummary
+  without a gtsummary counterpart; the names collide with nothing in
+  gtsummary or rifttable.
+- [`rift_risk_ratio()`](https://tgerke.github.io/ltsummary/reference/rift_risk.md),
+  [`rift_risk_difference()`](https://tgerke.github.io/ltsummary/reference/rift_risk.md),
+  [`rift_survival_difference()`](https://tgerke.github.io/ltsummary/reference/rift_survival.md),
+  [`rift_survival_ratio()`](https://tgerke.github.io/ltsummary/reference/rift_survival.md)
+  and
+  [`rift_rate()`](https://tgerke.github.io/ltsummary/reference/rift_rate.md)
+  are the estimators behind those rows, exported on their own: marginal
+  standardization after logistic regression with delta-method limits (or
+  a log-binomial model, with Poisson starting values, or a Poisson model
+  with the HC0 sandwich variance), Kaplan-Meier and Aalen-Johansen
+  contrasts at a time point with MOVER limits (Zou and Donner, 2008),
+  and incidence rates with normal-log, normal or exact limits. The risk
+  functions are custom methods for
+  [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md),
+  and all of them fit `tbl_custom_summary(stat_fns =)`.
+- [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md)
+  gains a method for `tbl_rift` tables, and
+  [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
+  reads their cells and the statistics behind them.
+- [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
+  no longer fails when a `stat_fns` function returns a text column and
+  `digits` is a single value.
+
 ## ltsummary 0.9.0
 
 - [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
@@ -18,6 +60,9 @@
   to within 1e-6 and the formatted cells match. effectsize joins
   Suggests as the test oracle, as car does for
   [`add_vif()`](https://tgerke.github.io/ltsummary/reference/add_vif.md).
+- [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
+  reports a warning raised inside a `stat_fns` function, as it already
+  did an error; the warning was muffled without a report before.
 
 ## ltsummary 0.8.0
 

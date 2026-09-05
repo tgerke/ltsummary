@@ -27,7 +27,13 @@ by Daniel D. Sjoberg and the gtsummary authors. Function names,
 arguments, defaults and output strings follow gtsummary deliberately,
 and so do the wording of the reference pages and the structure of the
 articles, so that gtsummary’s documentation applies here too. ltsummary
-is not affiliated with or endorsed by the gtsummary project.
+is not affiliated with or endorsed by the gtsummary project. One family
+goes beyond gtsummary:
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+follows the design vocabulary of Konrad Stopsack’s
+[rifttable](https://stopsack.github.io/rifttable/) package, again as an
+independent implementation that reproduces none of rifttable’s code or
+documentation.
 
 ## Installation
 
@@ -45,9 +51,9 @@ pak::pak("tgerke/ltsummary")
 remotes::install_github("tgerke/ltsummary")
 ```
 
-The package is marked experimental because functions are still being
-added. The functions that exist mirror gtsummary 2.6.1, and their
-signatures are not expected to move.
+The package keeps the experimental badge until it reaches CRAN. Its
+functions mirror gtsummary 2.6.1, and their signatures are not expected
+to move.
 
 ## Example
 
@@ -165,6 +171,15 @@ hierarchical and regression tables, and the functions that combine them:
   [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md),
   [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) and
   [`add_nevent()`](https://tgerke.github.io/ltsummary/reference/add_nevent.md);
+- [`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md),
+  a results table built from a rifttable-style design (counts, risks,
+  rates, survival, and risk ratios and differences, odds, rate and
+  hazard ratios, mean differences and survival contrasts by exposure
+  level, with strata, joint models and a trend column), with the
+  `rift_*()` estimators behind it exported for use in
+  [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
+  and
+  [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md);
 - [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
   for `lm`, `glm` and `coxph` models (and any model with a tidier) and
   [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md),
@@ -224,6 +239,10 @@ families and a few functions that need packages outside base R; the
 [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists them.
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+and the `rift_*()` estimators sit beyond that surface: they have no
+gtsummary counterpart and mask nothing when gtsummary or rifttable is
+attached.
 
 ## Differences from gtsummary
 
@@ -252,6 +271,12 @@ mirrored. Beyond that:
   be set with options; the [tbl_summary()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
   lists them, and a theme outranks them.
+- [`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+  and the `rift_*()` estimators are an addition, not a mirror. The
+  [tbl_rift()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_rift.html)
+  describes the design vocabulary and where the numbers differ from
+  rifttable’s.
 
 ## Design notes
 
@@ -341,6 +366,21 @@ the reference) are recorded in
   : Add number of events to a survival table
 - [`tbl_survfit_errors`](https://tgerke.github.io/ltsummary/reference/tbl_survfit_errors.md)
   : Common sources of error with tbl_survfit()
+
+## Results tables from a design
+
+- [`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+  : Results table from a design
+- [`tbl_rift_design`](https://tgerke.github.io/ltsummary/reference/tbl_rift_design.md)
+  : The design of a results table
+- [`rift_risk_ratio()`](https://tgerke.github.io/ltsummary/reference/rift_risk.md)
+  [`rift_risk_difference()`](https://tgerke.github.io/ltsummary/reference/rift_risk.md)
+  : Model-based risk ratios and risk differences
+- [`rift_survival_difference()`](https://tgerke.github.io/ltsummary/reference/rift_survival.md)
+  [`rift_survival_ratio()`](https://tgerke.github.io/ltsummary/reference/rift_survival.md)
+  : Differences and ratios of survival at a time point
+- [`rift_rate()`](https://tgerke.github.io/ltsummary/reference/rift_rate.md)
+  : Incidence rate per person-time
 
 ## Regression model summary tables
 
@@ -552,6 +592,8 @@ the reference) are recorded in
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.md):
 - [tbl_regression()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.md):
+- [tbl_rift()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_rift.md):
 - [inline_text()
   tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.md):
 - [Modifier

@@ -11,6 +11,7 @@
 <url><loc>https://tgerke.github.io/ltsummary/articles/modify-functions.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/articles/quarto.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/articles/tbl_regression.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/articles/tbl_rift.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/articles/tbl_summary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/articles/validation.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/authors.html</loc></url>
@@ -72,6 +73,9 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/proportion_summary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/ratio_summary.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/remove_row_type.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/rift_rate.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/rift_risk.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/rift_survival.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/select_helpers.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.html</loc></url>
@@ -91,6 +95,8 @@
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_likert.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_merge.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_regression.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_rift.html</loc></url>
+<url><loc>https://tgerke.github.io/ltsummary/reference/tbl_rift_design.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_stack.html</loc></url>
 <url><loc>https://tgerke.github.io/ltsummary/reference/tbl_strata.html</loc></url>

@@ -80,6 +80,21 @@
 - [`tbl_survfit_errors`](https://tgerke.github.io/ltsummary/reference/tbl_survfit_errors.md)
   : Common sources of error with tbl_survfit()
 
+## Results tables from a design
+
+- [`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+  : Results table from a design
+- [`tbl_rift_design`](https://tgerke.github.io/ltsummary/reference/tbl_rift_design.md)
+  : The design of a results table
+- [`rift_risk_ratio()`](https://tgerke.github.io/ltsummary/reference/rift_risk.md)
+  [`rift_risk_difference()`](https://tgerke.github.io/ltsummary/reference/rift_risk.md)
+  : Model-based risk ratios and risk differences
+- [`rift_survival_difference()`](https://tgerke.github.io/ltsummary/reference/rift_survival.md)
+  [`rift_survival_ratio()`](https://tgerke.github.io/ltsummary/reference/rift_survival.md)
+  : Differences and ratios of survival at a time point
+- [`rift_rate()`](https://tgerke.github.io/ltsummary/reference/rift_rate.md)
+  : Incidence rate per person-time
+
 ## Regression model summary tables
 
 - [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)

@@ -136,6 +136,15 @@ wrappers around broom.helpers,
 and
 [`save_flex_docx()`](https://www.danieldsjoberg.com/gtsummary/reference/save_flex_docx.html).
 
+Beyond gtsummary:
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+and the `rift_*()` estimators build results tables of risks, rates,
+ratios and differences by exposure level from a design in the manner of
+the rifttable package. They have no gtsummary counterpart, their names
+collide with nothing in gtsummary or rifttable, and the [tbl_rift()
+tutorial](https://tgerke.github.io/ltsummary/articles/tbl_rift.md)
+describes them.
+
 ## Where behavior differs
 
 **Rendering.** lt builds the HTML table in the browser from a JSON

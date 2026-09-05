@@ -8,6 +8,8 @@
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.md):
 - [tbl_regression()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.md):
+- [tbl_rift()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_rift.md):
 - [inline_text()
   tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.md):
 - [Modifier

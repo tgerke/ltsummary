@@ -81,6 +81,7 @@ Other table builders:
 [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md),
 [`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md),
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md),
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md),
 [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md),
 [`tbl_strata_nested_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_strata_nested_stack.md),
