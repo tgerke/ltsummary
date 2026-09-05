@@ -349,7 +349,9 @@ survfit_stat_rows <- function(model, times, probs, type, estimate_fun, missing) 
   rows
 }
 
-survfit_at_times <- function(fit, times, type, term) {
+# `state` names the state of a multi-state model to read; without it the
+# first state after censoring is used, with a message.
+survfit_at_times <- function(fit, times, type, term, state = NULL) {
   start.time <- 0
   if (min(fit$time) < 0) {
     inform(
@@ -362,9 +364,17 @@ survfit_at_times <- function(fit, times, type, term) {
     if (!is.null(type)) {
       abort("Cannot use the `type` argument with multi-state survfit models.")
     }
-    state <- setdiff(s$states, "(s0)")[1]
-    inform("Multi-state model detected. Showing probabilities into state '", state, "'.")
+    if (is.null(state)) {
+      state <- setdiff(s$states, "(s0)")[1]
+      inform("Multi-state model detected. Showing probabilities into state '", state, "'.")
+    }
     j <- match(state, colnames(s$pstate))
+    if (is.na(j)) {
+      abort(
+        "State \"", state, "\" is not a state of the model. Available: ",
+        paste0("\"", setdiff(s$states, "(s0)"), "\"", collapse = ", "), "."
+      )
+    }
     estimate <- s$pstate[, j]
     lower <- s$lower[, j]
     upper <- s$upper[, j]

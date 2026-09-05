@@ -1,8 +1,8 @@
 #' Report statistics from tables inline
 #'
 #' Extracts and returns statistics from a [tbl_summary()], [tbl_continuous()],
-#' [tbl_cross()], [tbl_survfit()], [tbl_regression()] or [tbl_uvregression()]
-#' table for
+#' [tbl_cross()], [tbl_survfit()], [tbl_rift()], [tbl_regression()] or
+#' [tbl_uvregression()] table for
 #' inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
 #' `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
 #' updates with the data. See the
@@ -10,8 +10,8 @@
 #' for detailed examples.
 #'
 #' @param x (`ltsummary`)\cr A table created with [tbl_summary()],
-#'   [tbl_continuous()], [tbl_cross()], [tbl_survfit()], [tbl_regression()] or
-#'   [tbl_uvregression()]. Combined tables ([tbl_stack()], [tbl_merge()],
+#'   [tbl_continuous()], [tbl_cross()], [tbl_survfit()], [tbl_rift()],
+#'   [tbl_regression()] or [tbl_uvregression()]. Combined tables ([tbl_stack()], [tbl_merge()],
 #'   [tbl_strata()], [tbl_strata_nested_stack()]) and tables built with
 #'   [as_ltsummary()] are also accepted: the cell is addressed by `variable`,
 #'   `level` and a `column` of `x$table_body` (e.g. `stat_1_2` in a merged
@@ -55,6 +55,17 @@
 #' statistics available in `pattern` are `estimate`, `conf.low`,
 #' `conf.high`, and with `times` also `n.risk` and `std.error`, formatted by
 #' `estimate_fun`; `p.value` is available after [add_p()].
+#'
+#' @section Results tables:
+#' For a table created with [tbl_rift()], `variable` is the label of the
+#' design row (made unique with `_1`, `_2`, ... when labels repeat, and
+#' `row_<i>` for a blank label), `column` is a level of the exposure or a
+#' column name (`stat_0` for the overall column, `trend` for the trend
+#' column), and `pattern` may use the statistics behind the cell: for a
+#' comparative row `estimate`, `conf.low`, `conf.high`, `std.error`,
+#' `statistic` and `p.value`; for a descriptive row the counts (`n`, `N`,
+#' `events`, `time`), `estimate`, and whatever the type computes (`sd`,
+#' `p25`, `p75`, `min`, `max`, `conf.low`, `conf.high`, `timepoint`).
 #'
 #' @section Cross tables:
 #' For a table created with [tbl_cross()], cells are selected by the levels

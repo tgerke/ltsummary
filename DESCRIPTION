@@ -9,7 +9,9 @@ Authors@R: c(
 Description: Builds presentation-ready tables of descriptive statistics,
     cross tables, survival curves and regression models for clinical and
     epidemiological research, following the interface of 'gtsummary' while
-    computing everything in base R. Tables are rendered
+    computing everything in base R, and results tables of risks, rates,
+    ratios and differences by exposure level from a design in the manner of
+    'rifttable'. Tables are rendered
     with 'lt', a lightweight grammar of tables whose small JavaScript
     runtime builds the HTML in the browser, so they display in 'knitr',
     'Quarto' and 'litedown' documents and can be exported to static HTML,
@@ -29,12 +31,16 @@ Suggests:
     broom.helpers (>= 1.20.0),
     car,
     cards,
+    cardx,
     effectsize,
     gtsummary (>= 2.6.1),
     knitr,
     parameters,
     pkgdown,
+    rifttable (>= 0.7.1),
+    risks (>= 0.4.3),
     rmarkdown,
+    sandwich,
     smd,
     spelling,
     survival,

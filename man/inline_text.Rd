@@ -17,8 +17,8 @@ inline_text(
 }
 \arguments{
 \item{x}{(\code{ltsummary})\cr A table created with \code{\link[=tbl_summary]{tbl_summary()}},
-\code{\link[=tbl_continuous]{tbl_continuous()}}, \code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
-\code{\link[=tbl_uvregression]{tbl_uvregression()}}. Combined tables (\code{\link[=tbl_stack]{tbl_stack()}}, \code{\link[=tbl_merge]{tbl_merge()}},
+\code{\link[=tbl_continuous]{tbl_continuous()}}, \code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_rift]{tbl_rift()}},
+\code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}}. Combined tables (\code{\link[=tbl_stack]{tbl_stack()}}, \code{\link[=tbl_merge]{tbl_merge()}},
 \code{\link[=tbl_strata]{tbl_strata()}}, \code{\link[=tbl_strata_nested_stack]{tbl_strata_nested_stack()}}) and tables built with
 \code{\link[=as_ltsummary]{as_ltsummary()}} are also accepted: the cell is addressed by \code{variable},
 \code{level} and a \code{column} of \code{x$table_body} (e.g. \code{stat_1_2} in a merged
@@ -65,8 +65,8 @@ A string.
 }
 \description{
 Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_continuous]{tbl_continuous()}},
-\code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_regression]{tbl_regression()}} or \code{\link[=tbl_uvregression]{tbl_uvregression()}}
-table for
+\code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_rift]{tbl_rift()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
+\code{\link[=tbl_uvregression]{tbl_uvregression()}} table for
 inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
 \code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
 updates with the data. See the
@@ -83,6 +83,19 @@ given; \code{variable} defaults to the first model of the table. The
 statistics available in \code{pattern} are \code{estimate}, \code{conf.low},
 \code{conf.high}, and with \code{times} also \code{n.risk} and \code{std.error}, formatted by
 \code{estimate_fun}; \code{p.value} is available after \code{\link[=add_p]{add_p()}}.
+}
+
+\section{Results tables}{
+
+For a table created with \code{\link[=tbl_rift]{tbl_rift()}}, \code{variable} is the label of the
+design row (made unique with \verb{_1}, \verb{_2}, ... when labels repeat, and
+\verb{row_<i>} for a blank label), \code{column} is a level of the exposure or a
+column name (\code{stat_0} for the overall column, \code{trend} for the trend
+column), and \code{pattern} may use the statistics behind the cell: for a
+comparative row \code{estimate}, \code{conf.low}, \code{conf.high}, \code{std.error},
+\code{statistic} and \code{p.value}; for a descriptive row the counts (\code{n}, \code{N},
+\code{events}, \code{time}), \code{estimate}, and whatever the type computes (\code{sd},
+\code{p25}, \code{p75}, \code{min}, \code{max}, \code{conf.low}, \code{conf.high}, \code{timepoint}).
 }
 
 \section{Cross tables}{

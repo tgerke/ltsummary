@@ -38,7 +38,11 @@ by Daniel D. Sjoberg and the gtsummary authors. Function names,
 arguments, defaults and output strings follow gtsummary deliberately,
 and so do the wording of the reference pages and the structure of the
 articles, so that gtsummary’s documentation applies here too. ltsummary
-is not affiliated with or endorsed by the gtsummary project.
+is not affiliated with or endorsed by the gtsummary project. One family
+goes beyond gtsummary: `tbl_rift()` follows the design vocabulary of
+Konrad Stopsack’s [rifttable](https://stopsack.github.io/rifttable/)
+package, again as an independent implementation that reproduces none of
+rifttable’s code or documentation.
 
 ## Installation
 
@@ -133,6 +137,12 @@ hierarchical and regression tables, and the functions that combine them:
   `proportion_summary()` helpers;
 - `tbl_survfit()` for `survfit` objects, lists of them, or a data frame,
   with `add_p()`, `add_n()` and `add_nevent()`;
+- `tbl_rift()`, a results table built from a rifttable-style design
+  (counts, risks, rates, survival, and risk ratios and differences,
+  odds, rate and hazard ratios, mean differences and survival contrasts
+  by exposure level, with strata, joint models and a trend column), with
+  the `rift_*()` estimators behind it exported for use in
+  `add_difference()` and `tbl_custom_summary()`;
 - `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model
   with a tidier) and `tbl_uvregression()`, with `add_global_p()`,
   `add_nevent()`, `add_glance_table()`, `add_glance_source_note()`,
@@ -158,7 +168,9 @@ That is the whole gtsummary 2.6.1 surface except the survey and ARD
 families and a few functions that need packages outside base R; the
 [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-lists them.
+lists them. `tbl_rift()` and the `rift_*()` estimators sit beyond that
+surface: they have no gtsummary counterpart and mask nothing when
+gtsummary or rifttable is attached.
 
 ## Differences from gtsummary
 
@@ -182,6 +194,11 @@ mirrored. Beyond that:
   over. A few defaults can also be set with options; the [tbl_summary()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html#options)
   lists them, and a theme outranks them.
+- `tbl_rift()` and the `rift_*()` estimators are an addition, not a
+  mirror. The [tbl_rift()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_rift.html)
+  describes the design vocabulary and where the numbers differ from
+  rifttable’s.
 
 ## Design notes
 

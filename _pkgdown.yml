@@ -21,6 +21,8 @@ navbar:
         href: articles/tbl_summary.html
       - text: "tbl_regression() tutorial"
         href: articles/tbl_regression.html
+      - text: "tbl_rift() tutorial"
+        href: articles/tbl_rift.html
       - text: "inline_text() tutorial"
         href: articles/inline_text.html
       - text: "Modifier functions"
@@ -81,6 +83,13 @@ reference:
   - add_n_survfit
   - add_nevent_survfit
   - tbl_survfit_errors
+- title: Results tables from a design
+  contents:
+  - tbl_rift
+  - tbl_rift_design
+  - rift_risk
+  - rift_survival
+  - rift_rate
 - title: Regression model summary tables
   contents:
   - tbl_regression
@@ -169,6 +178,7 @@ articles:
   - ltsummary
   - articles/tbl_summary
   - articles/tbl_regression
+  - articles/tbl_rift
   - articles/inline_text
   - articles/modify-functions
   - articles/gallery

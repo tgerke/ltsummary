@@ -94,6 +94,8 @@ With 0.8.0 the mirrored surface follows gtsummary 2.6.1: every function outside 
 
 Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, the comparison methods that need emmeans or lme4 (`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()`, `as_kable_extra()` and `save_flex_docx()`.
 
+Beyond gtsummary: `tbl_rift()` and the `rift_*()` estimators build results tables of risks, rates, ratios and differences by exposure level from a design in the manner of the rifttable package. They have no gtsummary counterpart, their names collide with nothing in gtsummary or rifttable, and the [tbl_rift() tutorial](tbl_rift.html) describes them.
+
 ## Where behavior differs
 
 **Rendering.** lt builds the HTML table in the browser from a JSON specification with a 10 KB JavaScript file. The table reflows and styles with CSS, and hovering a formatted cell shows the unrounded value. There is no LaTeX or RTF output; `lt::lt_export()` writes static HTML, PDF or PNG files through a headless browser, and Quarto can turn lt's static HTML into Word and PDF tables. The [Quarto and R Markdown article](quarto.html) covers each output format.

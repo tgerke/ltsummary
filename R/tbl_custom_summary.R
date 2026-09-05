@@ -328,8 +328,10 @@ compute_custom_stats <- function(data, by, include, type, value, statistic, stat
   for (v in include) {
     fmt <- digits[[v]]
     fmt_for <- function(stat_name, stat) {
-      if ((is.character(stat) || inherits(stat, "Date")) &&
-          is.null(user_digits[[v]][[stat_name]])) {
+      # a text statistic the user gave no formatter for is shown as is; the
+      # user's digits may be a single value or function rather than a list
+      user_fmt <- if (is.list(user_digits[[v]])) user_digits[[v]][[stat_name]]
+      if ((is.character(stat) || inherits(stat, "Date")) && is.null(user_fmt)) {
         return(as.character)
       }
       fmt[[stat_name]]
