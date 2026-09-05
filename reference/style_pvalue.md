@@ -62,6 +62,16 @@ style_pvalue(
 
 A character vector the same length as `x`.
 
+## Details
+
+With `digits = 1`, values above 0.9 are shown as `">0.9"`; a value gets
+1 decimal place when it rounds to at least 0.2 at 1 decimal place, 2
+when it rounds to at least 0.1 at 2 decimal places, and 3 down to 0.001;
+anything smaller is `"<0.001"`. With `digits = 2` the ceiling moves to
+`">0.99"` and the 1-place branch drops out; with `digits = 3` the
+ceiling is `">0.999"` and every value from 0.001 to the ceiling gets 3
+decimal places. Rounding is half away from zero throughout.
+
 ## See also
 
 Other style helpers:
@@ -74,10 +84,20 @@ Other style helpers:
 ## Examples
 
 ``` r
-style_pvalue(c(0.0001, 0.0099, 0.049, 0.123, 0.15, 0.95))
-#> [1] "<0.001" "0.010"  "0.049"  "0.12"   "0.2"    ">0.9"  
-style_pvalue(c(0.0001, 0.049, 0.95), prepend_p = TRUE)
-#> [1] "p<0.001" "p=0.049" "p>0.9"  
-style_pvalue(0.994, digits = 2)
-#> [1] ">0.99"
+pvals <- c(
+  1.5, 1, 0.999, 0.5, 0.25, 0.2, 0.197, 0.12, 0.10, 0.0999, 0.06,
+  0.03, 0.002, 0.001, 0.00099, 0.0002, 0.00002, -1
+)
+style_pvalue(pvals)
+#>  [1] NA       ">0.9"   ">0.9"   "0.5"    "0.3"    "0.2"    "0.2"    "0.12"  
+#>  [9] "0.10"   "0.10"   "0.060"  "0.030"  "0.002"  "0.001"  "<0.001" "<0.001"
+#> [17] "<0.001" NA      
+style_pvalue(pvals, digits = 2, prepend_p = TRUE)
+#>  [1] NA        "p>0.99"  "p>0.99"  "p=0.50"  "p=0.25"  "p=0.20"  "p=0.20" 
+#>  [8] "p=0.12"  "p=0.10"  "p=0.10"  "p=0.060" "p=0.030" "p=0.002" "p=0.001"
+#> [15] "p<0.001" "p<0.001" "p<0.001" NA       
+style_pvalue(pvals, digits = 3)
+#>  [1] NA       ">0.999" "0.999"  "0.500"  "0.250"  "0.200"  "0.197"  "0.120" 
+#>  [9] "0.100"  "0.100"  "0.060"  "0.030"  "0.002"  "0.001"  "<0.001" "<0.001"
+#> [17] "<0.001" NA      
 ```

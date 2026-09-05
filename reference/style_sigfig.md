@@ -1,9 +1,10 @@
-# Style with significant figures
+# Style significant figure-like rounding
 
-Rounds each value to `digits` significant figures and formats it, so
-that `0.123` becomes `"0.12"`, `1.23` becomes `"1.2"` and `12.3` becomes
-`"12"`. Values with more integer digits than `digits` are shown without
-decimals.
+Converts a numeric vector into strings rounded to a
+significant-figure-like number of digits. Scientific notation is
+avoided, and additional significant figures may be displayed for large
+numbers: with 2 significant figures requested, 123 is displayed as
+`"123"` rather than `"120"` or `"1.2e2"`.
 
 ## Usage
 
@@ -69,6 +70,18 @@ style_sigfig(
 
 A character vector the same length as `x`.
 
+## Details
+
+- Scientific notation output is avoided.
+
+- If 2 significant figures are requested, the number is rounded to no
+  more than 2 decimal places: a number is rounded to 2 decimal places
+  when `abs(x) < 1`, to 1 decimal place when
+  `abs(x) >= 1 & abs(x) < 10`, and to the nearest integer when
+  `abs(x) >= 10`.
+
+- Additional significant figures may be displayed for large numbers.
+
 ## See also
 
 Other style helpers:
@@ -81,8 +94,11 @@ Other style helpers:
 ## Examples
 
 ``` r
-style_sigfig(c(0.12345, 1.2345, 12.345, 1234.5))
-#> [1] "0.12"  "1.2"   "12"    "1,235"
-style_sigfig(c(0.9949, 1.005), digits = 3)
-#> [1] "0.995" "1.01" 
+c(0.123, 0.9, 1.1234, 12.345, -0.123, -0.9, -1.1234, -132.345, NA, -0.001) |>
+  style_sigfig()
+#>  [1] "0.12"  "0.90"  "1.1"   "12"    "-0.12" "-0.90" "-1.1"  "-132"  NA     
+#> [10] "0.00" 
+c(0.9949, 0.995, 1.005, 12.345) |>
+  style_sigfig(digits = 3)
+#> [1] "0.995" "0.995" "1.01"  "12.3" 
 ```
