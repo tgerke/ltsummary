@@ -1,3 +1,7 @@
+# ltsummary 0.9.0
+
+* `add_difference()` gains the `"cohens_d"`, `"hedges_g"`, `"paired_cohens_d"` and `"paired_hedges_g"` methods, the standardized mean differences gtsummary computes with effectsize, here in base R: the difference in means over the pooled standard deviation (or over the root mean of the two variances, with Welch's degrees of freedom, when `test.args` passes `pooled_sd = FALSE`), the mean of the pair differences over their standard deviation for the paired forms, the noncentral t interval, and the exact small-sample correction for Hedges' g. `test.args` also accepts `mu` and `alternative`; a name effectsize would ignore is an error here. The interval solves the noncentral t equations exactly where effectsize approximates them with `optim()`, so the limits agree to within 1e-6 and the formatted cells match. effectsize joins Suggests as the test oracle, as car does for `add_vif()`.
+
 # ltsummary 0.8.0
 
 * The mirrored interface moves from gtsummary 2.5.1 to gtsummary 2.6.1, the CRAN release of 2026-09-04 ([decisions/0021](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)). The 2.6 releases change no table defaults and deprecate nothing; their additions are adopted below. lt 0.4 is supported as is: its new em dash for missing cells never shows because `as_lt()` blanks every missing cell before rendering, and spanning headers remain a single row.

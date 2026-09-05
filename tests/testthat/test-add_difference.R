@@ -128,6 +128,49 @@ test_that("methods can be chosen, with arguments, and the SMD follows the variab
   expect_equal(as.data.frame(w, col_labels = FALSE)$estimate[1], style_sigfig(abs(d_flag)))
 })
 
+test_that("the effect sizes add the standardized difference without a p-value", {
+  x <- add_diff(tbl, include = num, test = num ~ "cohens_d")
+  b <- x$table_body
+  expect_equal(b$test_name[1], "cohens_d")
+  # a is 1, 2, 3 and b is 10, 20: d = -13 over the pooled sd sqrt(52 / 3)
+  d <- -13 / sqrt(52 / 3)
+  expect_equal(b$estimate[1], d)
+  expect_false("p.value" %in% names(b))
+  expect_equal(cols_to_show(x), c("label", "stat_1", "stat_2", "estimate", "conf.low"))
+  h <- x$table_styling$header
+  expect_equal(h$label[h$column %in% c("estimate", "conf.low")], c("**Difference**", "**95% CI**"))
+  fh <- finalize_styling(x)$footnote_header
+  expect_equal(fh$footnote[fh$column == "estimate"], "Cohen's D")
+  expect_equal(as.data.frame(x, col_labels = FALSE)$estimate[1], style_sigfig(d))
+  expect_equal(x$stats$add_difference$stat_name, c("estimate", "conf.low", "conf.high", "method"))
+
+  J <- gamma(3 / 2) / (sqrt(3 / 2) * gamma(1))
+  y <- add_diff(tbl, include = num, test = num ~ "hedges_g", estimate_fun = all_tests("hedges_g") ~ label_style_number(digits = 3))
+  expect_equal(y$table_body$estimate[1], d * J)
+  expect_equal(as.data.frame(y, col_labels = FALSE)$estimate[1], style_number(d * J, digits = 3))
+  expect_equal(all_tests("hedges_g")$fn(table_meta(y), NULL), "num")
+  expect_equal(inline_text(y, variable = num, column = "estimate"), style_number(d * J, digits = 3))
+  expect_snapshot(snap_body(y))
+
+  # the paired forms pair on group, and the row functions label the estimate
+  paired <- data.frame(
+    id = rep(1:4, 2), time = factor(rep(c("pre", "post"), each = 4), levels = c("pre", "post")),
+    score = c(10, 12, 9, 14, 11, 15, 9, 16)
+  )
+  z <- tbl_summary(paired, by = time, include = score, type = score ~ "continuous", missing = "no") |>
+    add_difference(test = score ~ "paired_hedges_g", group = id)
+  # pre minus post is -1, -3, 0, -2 over its sd, times J(3)
+  expect_equal(z$table_body$estimate[1], -1.5 / sqrt(5 / 3) * J)
+  zh <- finalize_styling(z)$footnote_header
+  expect_equal(zh$footnote[zh$column == "estimate"], "Paired Hedge's G")
+  r <- add_difference_row(tbl, include = num, reference = "a", test = num ~ "cohens_d", statistic = num ~ c("{estimate}", "{conf.low}"))
+  rb <- r$table_body
+  expect_equal(rb$label[rb$row_type == "difference_row"], c("Effect Size Estimate", "CI Lower Bound"))
+  expect_equal(rb$stat_2[rb$row_type == "difference_row"][1], style_sigfig(d))
+  # not built in for add_p(), and then not the name of a function either
+  expect_error(add_p(tbl, include = num, test = num ~ "cohens_d"), "neither a built-in test")
+})
+
 test_that("estimate_fun is a formula list applied per variable", {
   x <- add_diff(tbl, estimate_fun = num ~ label_style_number(digits = 2))
   df <- as.data.frame(x, col_labels = FALSE)

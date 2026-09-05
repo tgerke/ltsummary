@@ -92,7 +92,7 @@ The functions below exist in both packages with the same arguments. Arguments th
 
 With 0.8.0 the mirrored surface follows gtsummary 2.6.1: every function outside the deprecated rows above and the list below exists here with the same arguments.
 
-Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, the comparison methods that need effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()`, `as_kable_extra()` and `save_flex_docx()`.
+Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, the comparison methods that need emmeans or lme4 (`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()`, `as_kable_extra()` and `save_flex_docx()`.
 
 ## Where behavior differs
 
@@ -120,7 +120,7 @@ The element names inside a theme are gtsummary's (`"tbl_summary-arg:statistic"`,
 
 A few defaults can also be set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`, `ltsummary.cat_threshold`, `ltsummary.default_con_type`, `ltsummary.print_engine`); the [tbl_summary() tutorial](tbl_summary.html#options) lists them. A theme outranks the options, and an argument passed explicitly outranks both.
 
-**Comparison methods.** The built-in tests come from the stats package, and two of gtsummary's methods are re-implemented in base R: `ancova` (an `lm()` fit, so `add_p(adj.vars =)` and `add_difference(adj.vars =)` work) and `smd`, which reproduces `smd::smd()` including its standard error. The standardized mean difference uses `conf.level`, where gtsummary always reports 95% limits. The methods that need effectsize, emmeans or lme4 are not available; see `?tests` for the full list.
+**Comparison methods.** The built-in tests come from the stats package, and three groups of gtsummary's methods are re-implemented in base R: `ancova` (an `lm()` fit, so `add_p(adj.vars =)` and `add_difference(adj.vars =)` work), `smd`, which reproduces `smd::smd()` including its standard error, and the effect sizes `cohens_d`, `hedges_g`, `paired_cohens_d` and `paired_hedges_g`, which reproduce the estimates and noncentral t intervals of effectsize. The standardized mean difference uses `conf.level`, where gtsummary always reports 95% limits. The methods that need emmeans or lme4 are not available; see `?tests` for the full list.
 
 **Survival tables.** `tbl_survfit()` is one function rather than a generic. The formula and data of each `survfit()` call are evaluated where `tbl_survfit()` is called, so a formula stored in a variable works and a data frame local to the calling function is found, where gtsummary evaluates them from its own namespace. `add_n()` counts `sum(x$n)` from the `survfit` object rather than the rows of `model.frame()`, which is the same number unless the call used `subset`.
 

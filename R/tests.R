@@ -43,10 +43,13 @@
 #' | `"prop.test"` | Test for equality of proportions | `prop.test(x = successes by level, n = observations by level, conf.level = conf.level, ...)` | Dichotomous variables only; the difference in proportions. |
 #' | `"ancova"` | ANCOVA | `lm(variable ~ by + adj.vars, data = data)` | The adjusted difference in means, with `confint()`'s interval. "One-way ANOVA" in the footnote without `adj.vars`. |
 #' | `"smd"` | Standardized mean difference | `smd::smd(x = data[[variable]], g = data[[by]], std.error = TRUE)`, computed in base R | Continuous variables use the population variance of each group; factors use the multinomial covariance of the level proportions (Yang and Dalton, 2012). The interval is normal. No p-value. |
+#' | `"cohens_d"` | Cohen's d | `effectsize::cohens_d(variable ~ by, data = data, ci = conf.level, ...)`, computed in base R | Numeric variables; `by` must have two levels. The difference in means over the pooled standard deviation, or over the root mean of the two variances with Welch's degrees of freedom when `test.args` passes `pooled_sd = FALSE`; `mu` and `alternative` are also accepted. The interval is the noncentral t interval. No p-value. |
+#' | `"hedges_g"` | Hedges' g | `effectsize::hedges_g(variable ~ by, data = data, ci = conf.level, ...)`, computed in base R | Cohen's d and its limits times the exact small-sample correction. |
+#' | `"paired_cohens_d"` | Paired Cohen's d | `effectsize::cohens_d(x = variable in by level 1, y = variable in by level 2, paired = TRUE, ci = conf.level, ...)`, computed in base R | Observations are paired on `group`; the mean of the pair differences over their standard deviation. `mu` and `alternative` are accepted in `test.args`. |
+#' | `"paired_hedges_g"` | Paired Hedges' g | `effectsize::hedges_g(x = variable in by level 1, y = variable in by level 2, paired = TRUE, ci = conf.level, ...)`, computed in base R | Paired Cohen's d and its limits times the exact small-sample correction. |
 #'
-#' Not available in ltsummary: `"cohens_d"`, `"hedges_g"` and their paired
-#' forms (effectsize), `"emmeans"` (emmeans), `"lme4"` and `"ancova_lme4"`
-#' (lme4).
+#' Not available in ltsummary: `"emmeans"` (emmeans), `"lme4"` and
+#' `"ancova_lme4"` (lme4).
 #'
 #' @section `tbl_continuous() |> add_p()`:
 #'
@@ -184,7 +187,11 @@ test_registry <- function() {
     prop.test = list(fun = test_prop_test, base = stats::prop.test, add_p = TRUE, add_difference = TRUE),
     mcnemar.test = list(fun = test_mcnemar_test, base = stats::mcnemar.test, add_p = TRUE, add_difference = FALSE),
     ancova = list(fun = test_ancova, base = NULL, add_p = TRUE, add_difference = TRUE),
-    smd = list(fun = test_smd, base = NULL, add_p = FALSE, add_difference = TRUE)
+    smd = list(fun = test_smd, base = NULL, add_p = FALSE, add_difference = TRUE),
+    cohens_d = list(fun = test_cohens_d, base = NULL, add_p = FALSE, add_difference = TRUE),
+    hedges_g = list(fun = test_hedges_g, base = NULL, add_p = FALSE, add_difference = TRUE),
+    paired_cohens_d = list(fun = test_paired_cohens_d, base = NULL, add_p = FALSE, add_difference = TRUE),
+    paired_hedges_g = list(fun = test_paired_hedges_g, base = NULL, add_p = FALSE, add_difference = TRUE)
   )
 }
 
@@ -425,6 +432,171 @@ pseudo_inverse <- function(X, tol = sqrt(.Machine$double.eps)) {
   } else {
     s$v[, positive, drop = FALSE] %*% ((1 / s$d[positive]) * t(s$u[, positive, drop = FALSE]))
   }
+}
+
+# effectsize::cohens_d() and hedges_g() (effectsize 1.0.3) in base R: the
+# difference in means over the pooled standard deviation, or over the root
+# mean of the two variances with Welch's degrees of freedom when
+# `pooled_sd = FALSE`; for the paired forms, the mean of the pair differences
+# over their standard deviation. The limits are the noncentral t interval,
+# the two noncentrality parameters whose alpha/2 and 1 - alpha/2 quantiles at
+# the degrees of freedom equal the t statistic, scaled by the root of the
+# variance factor. Hedges' g multiplies the estimate and the limits by the
+# exact small-sample correction J. The method strings are cardx's.
+test_effect_size <- function(data, variable, by, test_name, adjust, paired, group = NULL,
+                             adj.vars = NULL, test.args = list(), conf.level = 0.95) {
+  if (paired) {
+    check_unused_args(test_name, adj.vars = adj.vars)
+  } else {
+    check_unused_args(test_name, group = group, adj.vars = adj.vars)
+  }
+  args <- effect_size_args(test_name, test.args, paired)
+  if (!is.numeric(data[[variable]])) {
+    abort(
+      "The \"", test_name, "\" test requires a numeric variable; `", variable, "` is ",
+      class(data[[variable]])[1], "."
+    )
+  }
+  if (paired) {
+    w <- paired_wide(data, variable, by, group, test_name)
+    keep <- !is.na(w$x1) & !is.na(w$x2)
+    differences <- as.numeric(w$x1[keep]) - as.numeric(w$x2[keep])
+    n <- length(differences)
+    diff <- mean(differences)
+    s <- stats::sd(differences)
+    hn <- 1 / n
+    se <- s / sqrt(n)
+    df <- n - 1
+  } else {
+    check_two_levels(data, by, test_name)
+    keep <- !is.na(data[[variable]]) & !is.na(data[[by]])
+    groups <- split(as.numeric(data[[variable]][keep]), droplevels(as_factor_full(data[[by]][keep])))
+    if (length(groups) != 2L) {
+      abort("The \"", test_name, "\" test requires observations of `", variable, "` in both `by` levels.")
+    }
+    x <- groups[[1]]
+    y <- groups[[2]]
+    n1 <- length(x)
+    n2 <- length(y)
+    diff <- mean(x) - mean(y)
+    s1 <- stats::sd(x)
+    s2 <- stats::sd(y)
+    if (args$pooled_sd) {
+      s <- sqrt(((n1 - 1) * s1^2 + (n2 - 1) * s2^2) / (n1 + n2 - 2))
+      hn <- 1 / n1 + 1 / n2
+      se <- s * sqrt(hn)
+      df <- n1 + n2 - 2
+    } else {
+      s <- sqrt((s1^2 + s2^2) / 2)
+      hn <- 2 * (n2 * s1^2 + n1 * s2^2) / (n1 * n2 * (s1^2 + s2^2))
+      se1 <- sqrt(s1^2 / n1)
+      se2 <- sqrt(s2^2 / n2)
+      se <- sqrt(se1^2 + se2^2)
+      df <- se^4 / (se1^4 / (n1 - 1) + se2^4 / (n2 - 1))
+    }
+  }
+  estimate <- (diff - args$mu) / s
+  # a one-sided interval is the two-sided one at 2 * conf.level - 1 with the
+  # open side unbounded, as in effectsize
+  level <- if (args$alternative == "two.sided") conf.level else 2 * conf.level - 1
+  limits <- ncp_t_limits((diff - args$mu) / se, df, level) * sqrt(hn)
+  if (args$alternative == "less") limits[1] <- -Inf
+  if (args$alternative == "greater") limits[2] <- Inf
+  if (adjust) {
+    J <- exp(lgamma(df / 2) - log(sqrt(df / 2)) - lgamma((df - 1) / 2))
+    estimate <- estimate * J
+    limits <- limits * J
+  }
+  method <- switch(test_name,
+    cohens_d = "Cohen's D", hedges_g = "Hedge's G",
+    paired_cohens_d = "Paired Cohen's D", paired_hedges_g = "Paired Hedge's G"
+  )
+  data.frame(
+    estimate = estimate, conf.low = limits[1], conf.high = limits[2], method = method,
+    stringsAsFactors = FALSE
+  )
+}
+
+test_cohens_d <- function(data, variable, by, group = NULL, adj.vars = NULL, test.args = list(),
+                          conf.level = 0.95, ...) {
+  test_effect_size(data, variable, by, "cohens_d", adjust = FALSE, paired = FALSE, group = group,
+                   adj.vars = adj.vars, test.args = test.args, conf.level = conf.level)
+}
+
+test_hedges_g <- function(data, variable, by, group = NULL, adj.vars = NULL, test.args = list(),
+                          conf.level = 0.95, ...) {
+  test_effect_size(data, variable, by, "hedges_g", adjust = TRUE, paired = FALSE, group = group,
+                   adj.vars = adj.vars, test.args = test.args, conf.level = conf.level)
+}
+
+test_paired_cohens_d <- function(data, variable, by, group = NULL, adj.vars = NULL, test.args = list(),
+                                 conf.level = 0.95, ...) {
+  test_effect_size(data, variable, by, "paired_cohens_d", adjust = FALSE, paired = TRUE, group = group,
+                   adj.vars = adj.vars, test.args = test.args, conf.level = conf.level)
+}
+
+test_paired_hedges_g <- function(data, variable, by, group = NULL, adj.vars = NULL, test.args = list(),
+                                 conf.level = 0.95, ...) {
+  test_effect_size(data, variable, by, "paired_hedges_g", adjust = TRUE, paired = TRUE, group = group,
+                   adj.vars = adj.vars, test.args = test.args, conf.level = conf.level)
+}
+
+# The `test.args` an effect-size method accepts: `pooled_sd`, or its alias
+# `var.equal` which wins when both are given, `mu` and `alternative`.
+# effectsize drops any other name silently; here it is an error.
+effect_size_args <- function(test_name, test.args, paired) {
+  accepted <- c("mu", "alternative", if (!paired) c("pooled_sd", "var.equal"))
+  nms <- names(test.args)
+  if (length(test.args) && (is.null(nms) || any(!nzchar(nms)))) {
+    abort("Every element of `test.args` for the \"", test_name, "\" test must be named.")
+  }
+  unknown <- setdiff(nms, accepted)
+  if (length(unknown)) {
+    abort(
+      "The `", unknown[1], "` argument is not used for the \"", test_name, "\" test; `test.args` ",
+      "accepts ", paste0("`", accepted, "`", collapse = ", "), "."
+    )
+  }
+  pooled_sd <- test.args[["var.equal"]] %||% test.args[["pooled_sd"]] %||% TRUE
+  if (!is.logical(pooled_sd) || length(pooled_sd) != 1L || is.na(pooled_sd)) {
+    abort("The `pooled_sd` argument for the \"", test_name, "\" test must be TRUE or FALSE.")
+  }
+  mu <- test.args[["mu"]] %||% 0
+  if (!is.numeric(mu) || length(mu) != 1L || is.na(mu)) {
+    abort("The `mu` argument for the \"", test_name, "\" test must be a single number.")
+  }
+  alternative <- tryCatch(
+    match.arg(test.args[["alternative"]] %||% "two.sided", c("two.sided", "less", "greater")),
+    error = function(e) {
+      abort(
+        "The `alternative` argument for the \"", test_name, "\" test must be one of ",
+        "\"two.sided\", \"less\" or \"greater\"."
+      )
+    }
+  )
+  list(pooled_sd = pooled_sd, mu = mu, alternative = alternative)
+}
+
+# The two noncentrality parameters whose alpha/2 and 1 - alpha/2 quantiles at
+# `df` equal `t`, in increasing order. pt() decreases in the noncentrality
+# parameter, so each is the root of pt(t, df, ncp) - p, found with uniroot()
+# to 1e-10 where effectsize approximates the pair jointly with optim() to
+# 1e-9. NA when `t` or `df` is not finite, as when a group has no variance.
+ncp_t_limits <- function(t, df, conf.level) {
+  if (!is.finite(t) || !is.finite(df)) {
+    return(c(NA_real_, NA_real_))
+  }
+  alpha <- 1 - conf.level
+  root <- function(p) {
+    f <- function(ncp) suppressWarnings(stats::pt(t, df, ncp = ncp)) - p
+    for (width in 2^(0:60)) {
+      if (f(t - width) > 0 && f(t + width) < 0) {
+        return(stats::uniroot(f, c(t - width, t + width), tol = 1e-10)$root)
+      }
+    }
+    NA_real_
+  }
+  c(root(1 - alpha / 2), root(alpha / 2))
 }
 
 # Resolve a user-supplied `test` value to a function carrying a `test_name`

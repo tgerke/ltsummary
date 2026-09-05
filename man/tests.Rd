@@ -47,12 +47,15 @@ The method names reported in the footnote are R's, with three shortened:
    \code{"prop.test"} \tab Test for equality of proportions \tab \verb{prop.test(x = successes by level, n = observations by level, conf.level = conf.level, ...)} \tab Dichotomous variables only; the difference in proportions. \cr
    \code{"ancova"} \tab ANCOVA \tab \code{lm(variable ~ by + adj.vars, data = data)} \tab The adjusted difference in means, with \code{confint()}'s interval. "One-way ANOVA" in the footnote without \code{adj.vars}. \cr
    \code{"smd"} \tab Standardized mean difference \tab \code{smd::smd(x = data[[variable]], g = data[[by]], std.error = TRUE)}, computed in base R \tab Continuous variables use the population variance of each group; factors use the multinomial covariance of the level proportions (Yang and Dalton, 2012). The interval is normal. No p-value. \cr
+   \code{"cohens_d"} \tab Cohen's d \tab \code{effectsize::cohens_d(variable ~ by, data = data, ci = conf.level, ...)}, computed in base R \tab Numeric variables; \code{by} must have two levels. The difference in means over the pooled standard deviation, or over the root mean of the two variances with Welch's degrees of freedom when \code{test.args} passes \code{pooled_sd = FALSE}; \code{mu} and \code{alternative} are also accepted. The interval is the noncentral t interval. No p-value. \cr
+   \code{"hedges_g"} \tab Hedges' g \tab \code{effectsize::hedges_g(variable ~ by, data = data, ci = conf.level, ...)}, computed in base R \tab Cohen's d and its limits times the exact small-sample correction. \cr
+   \code{"paired_cohens_d"} \tab Paired Cohen's d \tab \verb{effectsize::cohens_d(x = variable in by level 1, y = variable in by level 2, paired = TRUE, ci = conf.level, ...)}, computed in base R \tab Observations are paired on \code{group}; the mean of the pair differences over their standard deviation. \code{mu} and \code{alternative} are accepted in \code{test.args}. \cr
+   \code{"paired_hedges_g"} \tab Paired Hedges' g \tab \verb{effectsize::hedges_g(x = variable in by level 1, y = variable in by level 2, paired = TRUE, ci = conf.level, ...)}, computed in base R \tab Paired Cohen's d and its limits times the exact small-sample correction. \cr
 }
 
 
-Not available in ltsummary: \code{"cohens_d"}, \code{"hedges_g"} and their paired
-forms (effectsize), \code{"emmeans"} (emmeans), \code{"lme4"} and \code{"ancova_lme4"}
-(lme4).
+Not available in ltsummary: \code{"emmeans"} (emmeans), \code{"lme4"} and
+\code{"ancova_lme4"} (lme4).
 }
 
 \section{\code{tbl_continuous() |> add_p()}}{

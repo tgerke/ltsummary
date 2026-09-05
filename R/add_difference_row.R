@@ -331,6 +331,10 @@ difference_row_stat_labels <- function(test_name, returned) {
     prop.test = list(estimate = "Rate Difference", statistic = "X-squared Statistic", parameter = "Degrees of Freedom"),
     ancova = list(estimate = "Coefficient", std.error = "Standard Error"),
     smd = list(estimate = "Standardized Mean Difference", std.error = "Standard Error"),
+    cohens_d = ,
+    hedges_g = ,
+    paired_cohens_d = ,
+    paired_hedges_g = list(estimate = "Effect Size Estimate"),
     list()
   )
   utils::modifyList(labels, lapply(per_test, translate_string))

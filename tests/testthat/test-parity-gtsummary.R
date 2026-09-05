@@ -421,13 +421,13 @@ test_that("tbl_survfit() matches gtsummary", {
 })
 
 test_that("add_difference() matches gtsummary", {
-  expect_difference_parity <- function(lt_tbl, gt_tbl) {
+  expect_difference_parity <- function(lt_tbl, gt_tbl, tolerance = 1e-8) {
     expect_parity(lt_tbl, gt_tbl)
     lh <- lt_tbl$table_styling$header
     gh <- gt_tbl$table_styling$header
     expect_equal(lh[!lh$hide, c("column", "label")], gh[!gh$hide, c("column", "label")], ignore_attr = TRUE)
     num <- intersect(c("estimate", "std.error", "statistic", "parameter", "conf.low", "conf.high", "p.value"), names(lt_tbl$table_body))
-    expect_equal(as.data.frame(lt_tbl$table_body[num]), as.data.frame(gt_tbl$table_body[num]), ignore_attr = TRUE, tolerance = 1e-8)
+    expect_equal(as.data.frame(lt_tbl$table_body[num]), as.data.frame(gt_tbl$table_body[num]), ignore_attr = TRUE, tolerance = tolerance)
     # the method footnote, read from a column both tables show
     col <- if ("p.value" %in% names(lt_tbl$table_body)) "p.value" else "estimate"
     gt_fh <- gt_tbl$table_styling$footnote_header
@@ -496,6 +496,41 @@ test_that("add_difference() matches gtsummary", {
   expect_difference_parity(
     l_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> l_diff(estimate_fun = everything() ~ label_style_number(digits = 3)),
     g_summary(gtrial, by = trt, include = c(age, grade), missing = "no") |> g_diff(estimate_fun = gtsummary::everything() ~ gtsummary::label_style_number(digits = 3))
+  )
+
+  # the effect sizes come from effectsize in gtsummary, which approximates the
+  # noncentral t roots with optim(); ltsummary solves them exactly, so the
+  # limits agree to about 1e-7 and the formatted cells match (decisions/0012)
+  skip_if_not_installed("effectsize", "0.8.8")
+  skip_if_not_installed("parameters")
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker, response), missing = "no") |> l_diff(test = everything() ~ "cohens_d"),
+    g_summary(gtrial, by = trt, include = c(age, marker, response), missing = "no") |> g_diff(test = gtsummary::everything() ~ "cohens_d"),
+    tolerance = 1e-6
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> l_diff(test = everything() ~ "hedges_g", test.args = age ~ list(alternative = "greater"), levels = c("Drug B", "Drug A")),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> g_diff(test = gtsummary::everything() ~ "hedges_g", test.args = age ~ list(alternative = "greater"), levels = c("Drug B", "Drug A")),
+    tolerance = 1e-6
+  )
+  expect_difference_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> l_diff(test = everything() ~ "cohens_d", test.args = everything() ~ list(pooled_sd = FALSE, mu = 0.5), conf.level = 0.9),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> g_diff(test = gtsummary::everything() ~ "cohens_d", test.args = gtsummary::everything() ~ list(pooled_sd = FALSE, mu = 0.5), conf.level = 0.9),
+    tolerance = 1e-6
+  )
+  expect_difference_parity(
+    l_summary(paired, by = trt, include = marker, missing = "no") |> l_diff(test = marker ~ "paired_cohens_d", group = id),
+    g_summary(paired, by = trt, include = marker, missing = "no") |> g_diff(test = marker ~ "paired_cohens_d", group = id),
+    tolerance = 1e-6
+  )
+  expect_difference_parity(
+    l_summary(paired, by = trt, include = marker, missing = "no") |> l_diff(test = marker ~ "paired_hedges_g", group = id, test.args = marker ~ list(mu = 0.1)),
+    g_summary(paired, by = trt, include = marker, missing = "no") |> g_diff(test = marker ~ "paired_hedges_g", group = id, test.args = marker ~ list(mu = 0.1)),
+    tolerance = 1e-6
+  )
+  expect_parity(
+    l_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> add_difference_row(reference = "Drug A", test = everything() ~ "cohens_d", statistic = everything() ~ c("{estimate}", "{conf.low}", "{conf.high}")),
+    g_summary(gtrial, by = trt, include = c(age, marker), missing = "no") |> gtsummary::add_difference_row(reference = "Drug A", test = gtsummary::everything() ~ "cohens_d", statistic = gtsummary::everything() ~ c("{estimate}", "{conf.low}", "{conf.high}"))
   )
 
   # ANCOVA goes through broom.helpers in gtsummary

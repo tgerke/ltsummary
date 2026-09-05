@@ -53,3 +53,92 @@
       Error:
       ! The value passed in the `test` argument for variable "age" must be a string or a function.
 
+---
+
+    Code
+      test_cohens_d(df_small, "cat", "grp")
+    Condition
+      Error:
+      ! The "cohens_d" test requires a numeric variable; `cat` is factor.
+
+---
+
+    Code
+      test_cohens_d(df_small, "num", "grp", group = "flag")
+    Condition
+      Error:
+      ! The `group` argument is not used for the "cohens_d" test.
+
+---
+
+    Code
+      test_paired_cohens_d(df_small, "num", "grp", group = "flag", adj.vars = "cat")
+    Condition
+      Error:
+      ! The `adj.vars` argument is not used for the "paired_cohens_d" test.
+
+---
+
+    Code
+      test_cohens_d(df_small, "num", "grp", test.args = list(reference = "a"))
+    Condition
+      Error:
+      ! The `reference` argument is not used for the "cohens_d" test; `test.args` accepts `mu`, `alternative`, `pooled_sd`, `var.equal`.
+
+---
+
+    Code
+      test_paired_hedges_g(df_small, "num", "grp", group = "flag", test.args = list(
+        pooled_sd = FALSE))
+    Condition
+      Error:
+      ! The `pooled_sd` argument is not used for the "paired_hedges_g" test; `test.args` accepts `mu`, `alternative`.
+
+---
+
+    Code
+      test_cohens_d(df_small, "num", "grp", test.args = list(TRUE))
+    Condition
+      Error:
+      ! Every element of `test.args` for the "cohens_d" test must be named.
+
+---
+
+    Code
+      test_cohens_d(df_small, "num", "grp", test.args = list(pooled_sd = NA))
+    Condition
+      Error:
+      ! The `pooled_sd` argument for the "cohens_d" test must be TRUE or FALSE.
+
+---
+
+    Code
+      test_cohens_d(df_small, "num", "grp", test.args = list(mu = "0"))
+    Condition
+      Error:
+      ! The `mu` argument for the "cohens_d" test must be a single number.
+
+---
+
+    Code
+      test_cohens_d(df_small, "num", "grp", test.args = list(alternative = "both"))
+    Condition
+      Error:
+      ! The `alternative` argument for the "cohens_d" test must be one of "two.sided", "less" or "greater".
+
+---
+
+    Code
+      test_cohens_d(one_sided, "v", "g")
+    Condition
+      Error:
+      ! The "cohens_d" test requires observations of `v` in both `by` levels.
+
+---
+
+    Code
+      resolve_test("cohens_d", "age", environment(), "add_p")
+    Condition
+      Error:
+      ! Could not process the `test` argument for variable "age": "cohens_d" is neither a built-in test nor the name of a function. See `?tests` for the built-in tests.
+

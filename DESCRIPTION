@@ -29,6 +29,7 @@ Suggests:
     broom.helpers (>= 1.20.0),
     car,
     cards,
+    effectsize,
     gtsummary (>= 2.6.1),
     knitr,
     parameters,

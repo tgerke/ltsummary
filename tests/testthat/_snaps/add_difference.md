@@ -20,6 +20,18 @@
       The following warnings were returned during `add_difference()`:
       * For variable "two": x has two levels, but they are not code as 0/1. SMD is being computed based on the values 1,2.
 
+# the effect sizes add the standardized difference without a p-value
+
+    Code
+      snap_body(y)
+    Output
+       variable test_name var_type    var_label row_type label    stat_1         stat_2            estimate conf.low conf.high
+       num      hedges_g  continuous  A number  label    A number 2.0 (1.0, 3.0) 15.0 (10.0, 20.0) -2.259   -4.362   -0.06821 
+       cat      <NA>      categorical cat       label    cat      <NA>           <NA>                  NA       NA         NA 
+       cat      <NA>      categorical cat       level    x        2 (67%)        1 (33%)               NA       NA         NA 
+       cat      <NA>      categorical cat       level    y        1 (33%)        2 (67%)               NA       NA         NA 
+       flag     <NA>      dichotomous flag      label    flag     2 (67%)        1 (50%)               NA       NA         NA 
+
 # paired methods use group, and unused arguments are reported
 
     Code

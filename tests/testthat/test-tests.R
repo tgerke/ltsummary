@@ -81,6 +81,105 @@ test_that("paired tests reshape on the group column", {
   expect_snapshot(paired_wide(long[-1, ], "score", "time", "id", "paired.t.test"))
 })
 
+test_that("the effect sizes reproduce effectsize's definitions", {
+  # df_small: a is 1, 2, 3 (mean 2, variance 1) and b is 10, 20 (mean 15,
+  # variance 50); the pooled variance is (2 * 1 + 1 * 50) / 3
+  x <- c(1, 2, 3)
+  y <- c(10, 20)
+  s_pooled <- sqrt(52 / 3)
+  hn <- 1 / 3 + 1 / 2
+  d <- test_cohens_d(df_small, "num", "grp")
+  expect_equal(names(d), c("estimate", "conf.low", "conf.high", "method"))
+  expect_equal(d$estimate, -13 / s_pooled)
+  expect_equal(d$method, "Cohen's D")
+  # the limits are noncentrality parameters, scaled, whose 97.5% and 2.5%
+  # quantiles at df = 3 equal the t statistic
+  t <- -13 / (s_pooled * sqrt(hn))
+  expect_equal(pt(t, 3, ncp = d$conf.low / sqrt(hn)), 0.975)
+  expect_equal(pt(t, 3, ncp = d$conf.high / sqrt(hn)), 0.025)
+  expect_equal(ncp_t_limits(t, 3, 0.95), c(d$conf.low, d$conf.high) / sqrt(hn))
+  # Hedges' g is d times the exact correction J(df) = G(df/2) / (sqrt(df/2) G((df-1)/2))
+  J <- gamma(3 / 2) / (sqrt(3 / 2) * gamma(1))
+  g <- test_hedges_g(df_small, "num", "grp")
+  expect_equal(g$estimate, d$estimate * J)
+  expect_equal(c(g$conf.low, g$conf.high), c(d$conf.low, d$conf.high) * J)
+  expect_equal(g$method, "Hedge's G")
+
+  # unpooled: the root mean of the variances, and Welch's degrees of freedom
+  u <- test_cohens_d(df_small, "num", "grp", test.args = list(pooled_sd = FALSE))
+  expect_equal(u$estimate, -13 / sqrt((1 + 50) / 2))
+  se <- sqrt(1 / 3 + 50 / 2)
+  hn_u <- 2 * (2 * 1 + 3 * 50) / (3 * 2 * (1 + 50))
+  df_welch <- unname(t.test(x, y)$parameter)
+  expect_equal(pt(-13 / se, df_welch, ncp = u$conf.low / sqrt(hn_u)), 0.975)
+  expect_equal(test_cohens_d(df_small, "num", "grp", test.args = list(var.equal = FALSE))$estimate, u$estimate)
+  # var.equal wins over pooled_sd, as in effectsize
+  expect_equal(test_cohens_d(df_small, "num", "grp", test.args = list(pooled_sd = FALSE, var.equal = TRUE))$estimate, d$estimate)
+
+  # mu shifts the difference; a one-sided interval is the two-sided one at
+  # 2 * conf.level - 1 with the open side unbounded
+  expect_equal(test_cohens_d(df_small, "num", "grp", test.args = list(mu = -3))$estimate, -10 / s_pooled)
+  ninety <- test_cohens_d(df_small, "num", "grp", conf.level = 0.9)
+  greater <- test_cohens_d(df_small, "num", "grp", test.args = list(alternative = "greater"))
+  expect_equal(c(greater$conf.low, greater$conf.high), c(ninety$conf.low, Inf))
+  less <- test_cohens_d(df_small, "num", "grp", test.args = list(alternative = "l"))
+  expect_equal(c(less$conf.low, less$conf.high), c(-Inf, ninety$conf.high))
+
+  # paired: post (x1) minus pre (x2) is 1, 3, 0, 2, over its standard deviation
+  long <- data.frame(
+    id = rep(1:4, 2), time = rep(c("pre", "post"), each = 4),
+    score = c(10, 12, 9, 14, 11, 15, 9, 16)
+  )
+  pd <- test_paired_cohens_d(long, "score", "time", group = "id")
+  expect_equal(pd$estimate, 1.5 / sqrt(5 / 3))
+  t_p <- 1.5 / (sqrt(5 / 3) / 2)
+  expect_equal(pt(t_p, 3, ncp = pd$conf.low * 2), 0.975)
+  expect_equal(pt(t_p, 3, ncp = pd$conf.high * 2), 0.025)
+  expect_equal(pd$method, "Paired Cohen's D")
+  pg <- test_paired_hedges_g(long, "score", "time", group = "id")
+  expect_equal(pg$estimate, pd$estimate * J)
+  expect_equal(pg$method, "Paired Hedge's G")
+  # an incomplete pair is dropped, with the reshape's warning
+  long$score[8] <- NA
+  expect_warning(pd3 <- test_paired_cohens_d(long, "score", "time", group = "id"), "unpaired observations")
+  expect_equal(pd3$estimate, mean(c(1, 3, 0)) / sd(c(1, 3, 0)))
+
+  # no variance: an infinite estimate and missing limits, as in effectsize
+  flat <- data.frame(g = c("a", "a", "b", "b"), v = c(1, 1, 2, 2))
+  z <- test_cohens_d(flat, "v", "g")
+  expect_equal(z$estimate, -Inf)
+  expect_equal(c(z$conf.low, z$conf.high), c(NA_real_, NA_real_))
+  expect_equal(ncp_t_limits(NA_real_, 3, 0.95), c(NA_real_, NA_real_))
+})
+
+test_that("the effect sizes match effectsize", {
+  skip_if_not_installed("effectsize")
+  # effectsize approximates the noncentral t roots with optim(), so its
+  # limits sit about 1e-7 from the exact ones (decisions/0012)
+  expect_effectsize <- function(res, ref) {
+    expect_equal(res$estimate, ref[[1]])
+    expect_equal(c(res$conf.low, res$conf.high), c(ref$CI_low, ref$CI_high), tolerance = 1e-6)
+  }
+  complete <- trial[!is.na(trial$marker), ]
+  quiet <- function(...) effectsize::cohens_d(..., verbose = FALSE)
+  expect_effectsize(test_cohens_d(trial, "marker", "trt"), quiet(marker ~ trt, data = complete))
+  expect_effectsize(test_hedges_g(trial, "marker", "trt"), effectsize::hedges_g(marker ~ trt, data = complete, verbose = FALSE))
+  expect_effectsize(
+    test_cohens_d(trial, "marker", "trt", test.args = list(pooled_sd = FALSE, mu = 0.2), conf.level = 0.9),
+    quiet(marker ~ trt, data = complete, pooled_sd = FALSE, mu = 0.2, ci = 0.9)
+  )
+  expect_effectsize(
+    test_cohens_d(trial, "marker", "trt", test.args = list(alternative = "greater")),
+    quiet(marker ~ trt, data = complete, alternative = "greater")
+  )
+  long <- data.frame(
+    id = rep(1:4, 2), time = rep(c("pre", "post"), each = 4),
+    score = c(10, 12, 9, 14, 11, 15, 9, 16)
+  )
+  expect_effectsize(test_paired_cohens_d(long, "score", "time", group = "id"), quiet(long$score[5:8], long$score[1:4], paired = TRUE))
+  expect_effectsize(test_paired_hedges_g(long, "score", "time", group = "id"), effectsize::hedges_g(long$score[5:8], long$score[1:4], paired = TRUE, verbose = FALSE))
+})
+
 test_that("htest_to_df() keeps only the components the test produced", {
   res <- chisq.test(trial$grade, trial$trt)
   df <- htest_to_df(res)
@@ -111,4 +210,19 @@ test_that("the registry functions validate the design", {
   doubled <- data.frame(id = c(1, 1, 2, 2), time = c("a", "a", "b", "b"), score = 1:4)
   expect_snapshot(paired_wide(doubled, "score", "time", "id", "paired.t.test"), error = TRUE)
   expect_snapshot(resolve_test(1, "age", environment()), error = TRUE)
+  # the effect sizes: numeric variables, no group or adj.vars, and named,
+  # known test.args
+  expect_snapshot(test_cohens_d(df_small, "cat", "grp"), error = TRUE)
+  expect_snapshot(test_cohens_d(df_small, "num", "grp", group = "flag"), error = TRUE)
+  expect_snapshot(test_paired_cohens_d(df_small, "num", "grp", group = "flag", adj.vars = "cat"), error = TRUE)
+  expect_snapshot(test_cohens_d(df_small, "num", "grp", test.args = list(reference = "a")), error = TRUE)
+  expect_snapshot(test_paired_hedges_g(df_small, "num", "grp", group = "flag", test.args = list(pooled_sd = FALSE)), error = TRUE)
+  expect_snapshot(test_cohens_d(df_small, "num", "grp", test.args = list(TRUE)), error = TRUE)
+  expect_snapshot(test_cohens_d(df_small, "num", "grp", test.args = list(pooled_sd = NA)), error = TRUE)
+  expect_snapshot(test_cohens_d(df_small, "num", "grp", test.args = list(mu = "0")), error = TRUE)
+  expect_snapshot(test_cohens_d(df_small, "num", "grp", test.args = list(alternative = "both")), error = TRUE)
+  one_sided <- data.frame(g = c("a", "a", "b"), v = c(1, 2, NA))
+  expect_snapshot(test_cohens_d(one_sided, "v", "g"), error = TRUE)
+  # built in for add_difference() only
+  expect_snapshot(resolve_test("cohens_d", "age", environment(), "add_p"), error = TRUE)
 })
