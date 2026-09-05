@@ -194,3 +194,27 @@ test_that("coefficients_type() and coefficients_label() follow the model family"
   expect_equal(coefficients_label("relative_risk", FALSE), "log(RR)")
   expect_equal(coefficients_label("prop_hazard", TRUE), "HR")
 })
+
+test_that("the tidier handles matrix contrasts, intercept-free factors and lone interactions", {
+  expect_equal(
+    contrast_info(contr.treatment(3), 3),
+    list(contrasts = "contr.treatment", contrasts_type = "treatment", reference = 1L)
+  )
+  # without an intercept every level of grade has a column, so there is no reference row
+  m <- lm(age ~ grade - 1, trial)
+  b <- tbl_regression(m)$table_body
+  expect_equal(b$estimate[b$row_type == "level"], unname(coef(m)))
+  expect_false(any(b$reference_row %in% TRUE))
+  expect_equal(b$contrasts_type[b$row_type == "label"], "no.contrast")
+  # an interaction without main effects is typed as one
+  bi <- tbl_regression(lm(age ~ marker:grade, trial))$table_body
+  expect_equal(bi$var_type[bi$row_type == "label"], "interaction")
+})
+
+test_that("model_events() counts events for factor and matrix responses", {
+  used <- trial[complete.cases(trial[c("age", "response")]), ]
+  mf <- glm(factor(response) ~ age, used, family = binomial)
+  expect_equal(model_events(mf, model_design(mf))$N_event, sum(used$response == 1))
+  mm <- glm(cbind(response, 1 - response) ~ age, used, family = binomial)
+  expect_equal(model_events(mm, model_design(mm))$N_event, sum(used$response == 1))
+})

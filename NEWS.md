@@ -1,6 +1,7 @@
 # ltsummary 0.9.0
 
 * `add_difference()` gains the `"cohens_d"`, `"hedges_g"`, `"paired_cohens_d"` and `"paired_hedges_g"` methods, the standardized mean differences gtsummary computes with effectsize, here in base R: the difference in means over the pooled standard deviation (or over the root mean of the two variances, with Welch's degrees of freedom, when `test.args` passes `pooled_sd = FALSE`), the mean of the pair differences over their standard deviation for the paired forms, the noncentral t interval, and the exact small-sample correction for Hedges' g. `test.args` also accepts `mu` and `alternative`; a name effectsize would ignore is an error here. The interval solves the noncentral t equations exactly where effectsize approximates them with `optim()`, so the limits agree to within 1e-6 and the formatted cells match. effectsize joins Suggests as the test oracle, as car does for `add_vif()`.
+* `tbl_custom_summary()` reports a warning raised inside a `stat_fns` function, as it already did an error; the warning was muffled without a report before.
 
 # ltsummary 0.8.0
 

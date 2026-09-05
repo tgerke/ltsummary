@@ -81,3 +81,7 @@ test_that("add_vif() errors are clean", {
   expect_snapshot(add_vif(tbl_regression(lm(age ~ marker, trial))), error = TRUE)
   expect_snapshot(add_vif(tbl_regression(fit_vif), estimate_fun = 1), error = TRUE)
 })
+
+test_that("add_vif() refuses aliased models", {
+  expect_error(add_vif(tbl_regression(lm(age ~ marker + I(2 * marker), trial))), "aliased coefficients")
+})

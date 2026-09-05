@@ -36,3 +36,18 @@ test_that("add_q() works on regression tables and validates its input", {
   expect_snapshot(add_q(tbl, pvalue_fun = "style_pvalue"), error = TRUE)
   expect_snapshot(add_q(mtcars), error = TRUE)
 })
+
+test_that("add_q() labels every p.adjust() method", {
+  p <- tbl$table_body$p.value
+  labels <- c(
+    holm = "Holm correction for multiple testing",
+    hochberg = "Hochberg correction for multiple testing",
+    hommel = "Hommel correction for multiple testing"
+  )
+  for (m in names(labels)) {
+    x <- add_q(tbl, method = m)
+    expect_equal(x$table_body$q.value, p.adjust(p, method = m))
+    fh <- finalize_styling(x)$footnote_header
+    expect_equal(fh$footnote[fh$column == "q.value"], unname(labels[m]))
+  }
+})

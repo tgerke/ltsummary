@@ -161,3 +161,11 @@ test_that("the modifier functions work on a cross table", {
   expect_equal(as.data.frame(x)[[1]], c("__cat__", "x", "y", "__Total__"))
   expect_snapshot(snap_lt(x))
 })
+
+test_that("inline_text() on a cross table takes levels as names, even a function's, or NULL", {
+  d <- data.frame(r = c("mean", "sd", "mean"), c = c("u", "v", "u"), stringsAsFactors = FALSE)
+  x <- tbl_cross(d, row = r, col = c)
+  expect_equal(inline_text(x, row_level = mean, col_level = u), "2")
+  nothing <- NULL
+  expect_identical(inline_text(x, row_level = nothing, col_level = u), inline_text(x, col_level = u))
+})

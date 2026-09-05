@@ -109,3 +109,13 @@ test_that("inline_text() reports estimates from regression tables", {
   expect_snapshot(inline_text(x, variable = age, pattern = "{nope}"), error = TRUE)
   expect_snapshot(inline_text(x, variable = age, estimate_fun = "style_sigfig"), error = TRUE)
 })
+
+test_that("inline_text() rejects missing or multiple selections", {
+  reg <- tbl_regression(lm(age ~ marker + grade, trial))
+  expect_error(inline_text(reg), "`variable` argument cannot be missing")
+  expect_error(inline_text(reg, variable = c(marker, grade)), "single variable")
+  st <- tbl_stack(list(tbl, tbl), quiet = TRUE)
+  expect_error(inline_text(st), "`variable` argument cannot be missing")
+  expect_error(inline_text(st, variable = c(age, grade)), "single variable")
+  expect_error(inline_text(st, variable = age, column = c(stat_1, stat_2)), "single column")
+})

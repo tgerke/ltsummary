@@ -204,3 +204,41 @@ test_that("tbl_custom_summary() validates and reports", {
   # the failed cell renders "NA", as a failed tbl_summary() statistic does
   expect_equal(x$table_body$stat_0[1], "NA")
 })
+
+test_that("add_overall() on a custom summary forwards digits and needs a by variable", {
+  mean_num <- function(data, variable, ...) data.frame(m = mean(data[[variable]], na.rm = TRUE))
+  x <- tbl_custom_summary(df_small, by = grp, include = num, stat_fns = ~mean_num, statistic = ~"{m}",
+                          type = num ~ "continuous")
+  y <- add_overall(x, digits = ~2)
+  # mean of 1, 2, 3, 10, 20
+  expect_equal(y$table_body$stat_0[1], style_number(7.2, digits = 2))
+  noby <- tbl_custom_summary(df_small, include = num, stat_fns = ~mean_num, statistic = ~"{m}",
+                             type = num ~ "continuous")
+  expect_message(same <- add_overall(noby), "Returning table unaltered")
+  expect_identical(same, noby)
+  expect_error(inline_text(noby), "`variable` argument cannot be missing")
+})
+
+test_that("tbl_custom_summary() validates its arguments and reports stat_fns conditions", {
+  mean_num <- function(data, variable, ...) data.frame(m = mean(data[[variable]], na.rm = TRUE))
+  expect_error(tbl_custom_summary(df_small[0, ], include = num, stat_fns = ~mean_num, statistic = ~"{m}"), "at least one row")
+  expect_error(tbl_custom_summary(df_small, by = c(grp, cat), include = num, stat_fns = ~mean_num, statistic = ~"{m}"), "length 1 or empty")
+  expect_error(tbl_custom_summary(df_small, by = grp, include = grp, stat_fns = ~mean_num, statistic = ~"{m}"), "at least one variable")
+  expect_error(tbl_custom_summary(df_small, include = num, stat_fns = ~mean_num, statistic = ~"{m}", missing_stat = "{foo}"), "`missing_stat`")
+  expect_error(tbl_custom_summary(df_small, include = c(num, cat), stat_fns = ~mean_num, statistic = num ~ "{m}"), "no value for variable \"cat\"")
+  expect_error(tbl_custom_summary(df_small, include = num, stat_fns = ~mean_num, statistic = ~1), "must be a string")
+  expect_error(tbl_custom_summary(df_small, include = c(num, cat), stat_fns = num ~ mean_num, statistic = ~"{m}"), "`stat_fns` argument has no value")
+  boom <- function(...) stop("boom")
+  noisy <- function(data, variable, ...) {
+    warning("careful")
+    data.frame(m = 1)
+  }
+  expect_snapshot(x <- tbl_custom_summary(df_small, include = num, stat_fns = ~boom, statistic = ~"{m}", type = num ~ "continuous"))
+  expect_equal(x$table_body$stat_0[1], "NA")
+  st <- x$stats$tbl_custom_summary
+  expect_equal(st$error[st$stat_name == "m"], "boom")
+  expect_snapshot(y <- tbl_custom_summary(df_small, include = num, stat_fns = ~noisy, statistic = ~"{m}", type = num ~ "continuous"))
+  expect_match(y$table_body$stat_0[1], "^1")
+  expect_error(proportion_summary("response", 1, conf.level = 2), "`conf.level`")
+  expect_error(proportion_summary(value = 1), "`variable` argument cannot be missing")
+})

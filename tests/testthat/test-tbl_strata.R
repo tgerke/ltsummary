@@ -107,3 +107,10 @@ test_that("tbl_strata() validates its input", {
   )
   expect_snapshot(tbl_strata(df_small, strata = starts_with("zzz"), .tbl_fun = ~ tbl_summary(.x)), error = TRUE)
 })
+
+test_that("tbl_strata() and tbl_strata2() require their arguments", {
+  expect_error(tbl_strata(), "`data` argument cannot be missing")
+  expect_error(tbl_strata2(), "`data` argument cannot be missing")
+  expect_error(tbl_strata2(df_small), "`strata` argument cannot be missing")
+  expect_error(tbl_strata2(df_small, strata = grp), "`.tbl_fun` argument cannot be missing")
+})

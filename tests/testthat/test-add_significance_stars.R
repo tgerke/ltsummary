@@ -89,3 +89,7 @@ test_that("theme_ltsummary_journal(\"qjecon\") puts the SE under the starred est
   hu <- u$table_styling$header
   expect_equal(hu$label[hu$column == "estimate"], "**Beta**  \n**(SE)**")
 })
+
+test_that("add_significance_stars() names a column the pattern lacks", {
+  expect_error(add_significance_stars(tbl, pattern = "{estimate}{stars} {nope}"), "nope")
+})

@@ -128,3 +128,20 @@ test_that("add_overall() works on hierarchical tables", {
   # a sorted table no longer matches the rebuilt overall rows
   expect_snapshot(add_overall(sort_hierarchical(tbl)), error = TRUE)
 })
+
+test_that("add_overall() forwards digits on hierarchical count tables", {
+  ae <- data.frame(
+    id = c(1L, 1L, 2L, 3L, 3L), trt = c("A", "A", "A", "B", "B"),
+    soc = c("Nerv", "GI", "Nerv", "GI", "GI"), stringsAsFactors = FALSE
+  )
+  cnt <- tbl_hierarchical_count(ae, variables = soc, by = trt)
+  x <- add_overall(cnt, digits = everything() ~ 1)
+  b <- x$table_body
+  # two Nerv events and three GI events over both arms, shown with one decimal
+  expect_equal(b$stat_0[b$label == "Nerv"], "2.0")
+  expect_equal(b$stat_0[b$label == "GI"], "3.0")
+  expect_equal(b$stat_1[b$label == "Nerv"], "2")
+  noby <- tbl_hierarchical_count(ae, variables = soc)
+  expect_message(same <- add_overall(noby), "tbl_hierarchical_count\\(by\\)")
+  expect_identical(same, noby)
+})

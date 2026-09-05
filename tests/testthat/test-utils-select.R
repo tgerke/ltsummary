@@ -154,3 +154,8 @@ test_that("the regression selectors pick terms by type and contrast", {
   expect_snapshot(eval_select(quote(all_contrasts()), nms, meta = data.frame(name = nms)), error = TRUE)
   expect_snapshot(eval_select(quote(all_interaction()), nms), error = TRUE)
 })
+
+test_that("the selector stubs refuse to run outside a selection", {
+  expect_error(all_of("age"), "inside an argument that selects columns")
+  expect_error(any_of("age"), "inside an argument that selects columns")
+})

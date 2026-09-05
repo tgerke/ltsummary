@@ -314,7 +314,7 @@ compute_custom_stats <- function(data, by, include, type, value, statistic, stat
         NULL
       }),
       warning = function(w) {
-        warn <- conditionMessage(w)
+        warn <<- conditionMessage(w)
         invokeRestart("muffleWarning")
       }
     )

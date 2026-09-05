@@ -226,3 +226,7 @@ test_that("the registry functions validate the design", {
   # built in for add_difference() only
   expect_snapshot(resolve_test("cohens_d", "age", environment(), "add_p"), error = TRUE)
 })
+
+test_that("pseudo_inverse() of a zero matrix is the transposed zero matrix", {
+  expect_equal(pseudo_inverse(matrix(0, 2, 3)), matrix(0, 3, 2))
+})

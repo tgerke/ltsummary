@@ -66,3 +66,7 @@ test_that("tbl_likert() validates its input", {
   expect_snapshot(tbl_likert(df_lik, statistic = ~"{mean}"), error = TRUE)
   expect_snapshot(tbl_likert(df_lik, statistic = ~c("{n}", "{p}")), error = TRUE)
 })
+
+test_that("tbl_likert() needs at least one variable", {
+  expect_error(tbl_likert(df_lik, include = starts_with("zz")), "at least one variable")
+})

@@ -268,3 +268,7 @@ test_that("levels picks the two groups compared and the direction", {
   expect_snapshot(add_difference(three, levels = c("a", "z")), error = TRUE)
   expect_snapshot(snap_body(modify_table_body(x, function(b) b[setdiff(names(b), c("conf.low", "conf.high", "statistic"))])))
 })
+
+test_that("estimate_fun = NULL keeps the defaults", {
+  expect_equal(add_diff(tbl, estimate_fun = NULL)$table_body, add_diff(tbl)$table_body)
+})

@@ -328,3 +328,16 @@ test_that("translate_string() looks up the active language", {
   )
   expect_equal(translate_string(character()), character())
 })
+
+test_that("the theme constructors set the theme themselves by default", {
+  withr::defer(suppressMessages(reset_ltsummary_theme()))
+  constructors <- list(
+    theme_ltsummary_mean_sd, theme_ltsummary_continuous2, theme_ltsummary_eda,
+    theme_ltsummary_compact, theme_ltsummary_journal
+  )
+  for (constructor in constructors) {
+    suppressMessages(reset_ltsummary_theme())
+    lst <- suppressMessages(constructor())
+    expect_setequal(names(get_ltsummary_theme()), names(lst))
+  }
+})

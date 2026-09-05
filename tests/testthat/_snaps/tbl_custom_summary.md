@@ -102,3 +102,21 @@
       The following errors were returned during `tbl_custom_summary()`:
       * For variable "age" and "m" statistic: the `stat_fns` function must return a one-row data frame
 
+# tbl_custom_summary() validates its arguments and reports stat_fns conditions
+
+    Code
+      x <- tbl_custom_summary(df_small, include = num, stat_fns = ~boom, statistic = ~
+        "{m}", type = num ~ "continuous")
+    Message
+      The following errors were returned during `tbl_custom_summary()`:
+      * For variable "num" and "m" statistic: boom
+
+---
+
+    Code
+      y <- tbl_custom_summary(df_small, include = num, stat_fns = ~noisy, statistic = ~
+        "{m}", type = num ~ "continuous")
+    Message
+      The following warnings were returned during `tbl_custom_summary()`:
+      * For variable "num" and "m" statistic: careful
+

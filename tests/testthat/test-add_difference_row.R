@@ -201,3 +201,11 @@ test_that("add_difference_row() validates its input", {
   tt <- t.test(num ~ factor(g, levels = c("0", "1")), d)
   expect_equal(n$table_body$stat_2[2], style_sigfig(unname(tt$estimate[1] - tt$estimate[2])))
 })
+
+test_that("add_difference_row() warns about non-column percentages and needs a test", {
+  expect_warning(
+    tbl_summary(df_small, by = grp, include = cat, percent = "row") |> add_difference_row(reference = "a"),
+    "column percentages"
+  )
+  expect_error(add_difference_row(tbl, include = num, reference = "a", group = flag), "no default test")
+})

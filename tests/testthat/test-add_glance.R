@@ -134,3 +134,10 @@ test_that("the glance functions validate their input", {
   expect_snapshot(add_glance_source_note(tbl_regression(m), text_interpret = "none"), error = TRUE)
   expect_snapshot(add_glance_table(tbl_uvregression(trial, y = age, include = marker, method = lm)), error = TRUE)
 })
+
+test_that("add_glance_table() needs at least one statistic", {
+  expect_error(
+    add_glance_table(tbl_regression(lm(age ~ marker, trial)), include = starts_with("zz")),
+    "`include` argument cannot be empty"
+  )
+})

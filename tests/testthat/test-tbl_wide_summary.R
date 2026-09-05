@@ -51,3 +51,7 @@ test_that("tbl_wide_summary() validates its input", {
   expect_snapshot(tbl_wide_summary(trial, include = age, statistic = ~"{median}"), error = TRUE)
   expect_snapshot(tbl_wide_summary(trial, include = age, statistic = character()), error = TRUE)
 })
+
+test_that("tbl_wide_summary() needs at least one variable", {
+  expect_error(tbl_wide_summary(trial, include = starts_with("zz")), "at least one variable")
+})

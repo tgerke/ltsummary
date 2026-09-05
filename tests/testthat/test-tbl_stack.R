@@ -157,3 +157,20 @@ test_that("combining keeps every table_styling element in place", {
   capped <- tbl_stack(list(modify_caption(t1, "**Cap**"), t1), quiet = TRUE)
   expect_equal(as.character(finalize_styling(capped)$caption), "**Cap**")
 })
+
+test_that("tbl_stack() combines the merge selectors of the stacked tables", {
+  t1 <- tbl_summary(df_small, include = num, by = grp, missing = "no", type = list(num = "continuous"))
+  d1 <- suppressMessages(add_difference(t1))
+  cut <- 1
+  u1 <- modify_column_merge(t1, pattern = "{stat_1} / {stat_2}", rows = row_type == "label" & cut == 1)
+  u2 <- modify_column_merge(t1, pattern = "{stat_1} / {stat_2}", rows = row_type == "label")
+  merged <- paste(t1$table_body$stat_1[1], "/", t1$table_body$stat_2[1])
+  # selectors of different patterns stay separate
+  s1 <- tbl_stack(list(d1, u2), quiet = TRUE)
+  df1 <- as.data.frame(s1, col_labels = FALSE)
+  expect_equal(df1$conf.low[1], as.data.frame(d1, col_labels = FALSE)$conf.low[1])
+  expect_equal(df1$stat_1[2], merged)
+  # selectors of the same pattern are combined, keeping the user's environment
+  s2 <- tbl_stack(list(u1, u2), quiet = TRUE)
+  expect_equal(as.data.frame(s2, col_labels = FALSE)$stat_1, rep(merged, 2))
+})

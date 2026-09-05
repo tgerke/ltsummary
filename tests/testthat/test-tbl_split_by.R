@@ -113,3 +113,28 @@ test_that("tbl_split_by_rows() and tbl_split_by_columns() validate their input",
   expect_snapshot(tbl_split_by_columns(tbl, groups = list(1)), error = TRUE)
   expect_snapshot(tbl_split_by_columns(tbl, groups = list("nope")), error = TRUE)
 })
+
+test_that("a chained split forwards variables, and keys can be chosen", {
+  # rows 1-3 are age and the first two grade rows, so both pieces hold grade
+  s <- tbl_split_by_rows(tbl, row_numbers = 3)
+  chained <- tbl_split_by_rows(s, variables = grade)
+  expect_length(chained, 3)
+  expect_equal(lapply(chained, function(t) unique(t$table_body$variable)), list(c("age", "grade"), "grade", "stage"))
+  k <- tbl_split_by_columns(tbl, keys = label, groups = list("stat_1", "stat_2"))
+  expect_equal(cols_to_show(k[[1]]), c("label", "stat_1"))
+  expect_equal(cols_to_show(k[[2]]), c("label", "stat_2"))
+})
+
+test_that("the litedown and pkgdown print methods render every piece", {
+  s <- tbl_split_by_rows(tbl, variables = age)
+  p <- pkgdown_print.ltsummary_split(s)
+  expect_s3_class(p, "html")
+  expect_length(p, 1L)
+  for (piece in s) {
+    expect_true(grepl(as.character(pkgdown_print.ltsummary(piece)), p, fixed = TRUE))
+  }
+  expect_null(pkgdown_print.ltsummary_split(s, visible = FALSE))
+  skip_if_not_installed("xfun")
+  r <- record_print.ltsummary_split(s)
+  expect_equal(r, do.call(c, lapply(s, function(piece) xfun::record_print(as_lt(piece)))))
+})

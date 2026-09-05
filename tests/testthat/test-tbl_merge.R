@@ -121,3 +121,17 @@ test_that("merging keeps every table_styling element in place", {
   capped <- tbl_merge(list(modify_caption(t1, "**Cap**"), t1))
   expect_equal(as.character(finalize_styling(capped)$caption), "**Cap**")
 })
+
+test_that("tbl_merge() carries the abbreviation format and the horizontal line, and flags duplicate keys", {
+  t1 <- tbl_summary(df_small, include = num, by = grp, missing = "no", type = list(num = "continuous")) |>
+    modify_abbreviation("SD = Standard Deviation", prefix = c("Key", "Keys"))
+  t2 <- tbl_summary(df_small, include = num, by = grp, missing = "no", type = list(num = "continuous")) |> add_n()
+  m <- tbl_merge(list(t1, t2))
+  expect_equal(m$table_styling$abbreviation_format, t1$table_styling$abbreviation_format)
+  fit <- lm(num ~ grp, df_small)
+  r <- tbl_regression(fit) |> add_glance_table()
+  mr <- tbl_merge(list(r, tbl_regression(fit)))
+  expect_false(is.null(mr$table_styling$horizontal_line_above))
+  dup <- modify_table_body(t2, function(b) rbind(b, b))
+  expect_message(tbl_merge(list(dup, dup)), "uniquely identify")
+})

@@ -212,3 +212,16 @@ test_that("tbl_continuous() rejects malformed arguments", {
   expect_snapshot(tbl_continuous(df_small, variable = num, include = cat, value = list(cat = "zzz")), error = TRUE)
   expect_snapshot(tbl_continuous(df_small, variable = num, include = cat, label = list(cat = 1)), error = TRUE)
 })
+
+test_that("tbl_continuous() and its add_p() validate their input", {
+  expect_error(
+    tbl_continuous(data.frame(num = numeric(0), cat = character(0)), variable = num, include = cat),
+    "at least one row"
+  )
+  x <- tbl_continuous(df_small, variable = num, include = cat)
+  expect_error(add_p(x, test = ~"nope"), "neither a built-in test")
+  expect_error(add_p(x, test = ~1), "must be a string or a function")
+  half_p <- function(data, variable, by, ...) list(p.value = 0.5)
+  expect_equal(add_p(x, test = ~"half_p")$table_body$p.value[1], 0.5)
+  expect_error(inline_text(x), "`variable` argument cannot be missing")
+})

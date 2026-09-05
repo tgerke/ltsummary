@@ -156,3 +156,7 @@ test_that("finalize_styling() checks spanning header levels", {
   x <- .modify_table_styling(x, "estimate", spanning_header = "Top", level = 2L)
   expect_snapshot(finalize_styling(x), error = TRUE)
 })
+
+test_that(".modify_table_styling() names columns absent from the table", {
+  expect_error(.modify_table_styling(tbl_summary(trial, include = age), "nope", label = "x"), "nope")
+})

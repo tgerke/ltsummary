@@ -53,3 +53,7 @@ test_that("formula_to_function() implements the lambda arguments", {
   expect_identical(formula_to_function(h), h)
   expect_snapshot(formula_to_function("no"), error = TRUE)
 })
+
+test_that("translate_string() leaves text alone for a language without a table", {
+  with_ltsummary_theme(list("pkgwide-str:language" = "zz"), expect_equal(translate_string("p-value"), "p-value"))
+})

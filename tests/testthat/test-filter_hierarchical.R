@@ -62,3 +62,10 @@ test_that("filter_hierarchical() validates its input", {
   expect_snapshot(filter_hierarchical(cnt, p > 0.5), error = TRUE)
   expect_snapshot(filter_hierarchical(trial, n > 1), error = TRUE)
 })
+
+test_that("filter_hierarchical() validates its input", {
+  cnt <- tbl_hierarchical_count(ae_small, variables = c(soc, term), by = trt)
+  expect_error(filter_hierarchical(cnt), "`filter` argument cannot be missing")
+  expect_error(filter_hierarchical(tbl_summary(df_small, include = num), n > 1), "available for `tbl_hierarchical`", fixed = TRUE)
+  expect_error(filter_hierarchical(tbl, nope > 1), "could not be evaluated")
+})

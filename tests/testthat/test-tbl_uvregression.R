@@ -245,3 +245,16 @@ test_that("tbl_uvregression() validates its input", {
   expect_snapshot(tbl_uvregression(gtrial, y = age, include = c(marker, trt), method = lm, label = list(trt ~ 1)), error = TRUE)
   expect_snapshot(add_global_p(tbl_uvregression(gtrial, x = trt, include = c(marker, age), method = lm)), error = TRUE)
 })
+
+test_that("tbl_uvregression() reports formula, model and argument problems", {
+  expect_error(tbl_uvregression(method = lm, y = age), "`data` argument cannot be missing")
+  expect_error(
+    tbl_uvregression(trial, method = lm, y = age, include = marker, formula = "{y} ~ {x} +"),
+    "constructing the formula"
+  )
+  expect_error(
+    tbl_uvregression(trial, method = lm, y = age, include = marker, tidy_fun = function(...) stop("bad tidier")),
+    "running `tbl_regression()`", fixed = TRUE
+  )
+  expect_error(tbl_uvregression(trial, method = lm, y = 1, include = marker), "must be a column name or a string")
+})

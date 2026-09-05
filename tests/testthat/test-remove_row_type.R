@@ -30,3 +30,10 @@ test_that("remove_row_type() validates its input", {
   expect_snapshot(x <- remove_row_type(tbl, type = "missing", level_value = "a"))
   expect_snapshot(remove_row_type(tbl, nope, type = "missing"), error = TRUE)
 })
+
+test_that("remove_row_type() uses header_row where the body records it", {
+  reg <- tbl_regression(lm(age ~ marker + grade, trial))
+  x <- remove_row_type(reg, type = "header")
+  expect_false(any(x$table_body$header_row %in% TRUE))
+  expect_true(all(c("marker", "grade") %in% x$table_body$variable))
+})

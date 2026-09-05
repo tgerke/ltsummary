@@ -84,3 +84,8 @@ test_that("by_level ranks the rows by one arm's counts", {
   no_by <- tbl_hierarchical(ae_small, variables = c(soc, term), denominator = adsl_small, id = id)
   expect_snapshot(sort_hierarchical(no_by, by_level = "A"), error = TRUE)
 })
+
+test_that("sort_hierarchical() keeps emptied sections", {
+  x <- filter_hierarchical(tbl, n > 100, keep_empty = TRUE)
+  expect_setequal(sort_hierarchical(x)$table_body$label, x$table_body$label)
+})

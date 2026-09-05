@@ -89,3 +89,27 @@ test_that("add_global_p() accepts another anova_fun and creates the p-value colu
   expect_snapshot(add_global_p(tbl_regression(m), keep = "yes"), error = TRUE)
   expect_snapshot(add_global_p(tbl_summary(trial, include = age)), error = TRUE)
 })
+
+test_that("global_pvalue_fun() handles aliased terms, Wald tests, strata and single-term models", {
+  aliased <- lm(age ~ marker + I(2 * marker), trial)
+  g <- global_pvalue_fun(aliased)
+  expect_equal(g$df, c(1, 0))
+  expect_true(is.na(g$p.value[2]))
+  # a survreg model gets the Wald chi-square of each term's coefficients
+  sr <- survreg(Surv(ttdeath, death) ~ age + grade, trial)
+  w <- global_pvalue_fun(sr)
+  b <- coef(sr)[c("gradeII", "gradeIII")]
+  V <- vcov(sr)[names(b), names(b)]
+  chisq <- as.numeric(t(b) %*% solve(V) %*% b)
+  expect_equal(w$statistic[2], chisq)
+  expect_equal(w$p.value[2], pchisq(chisq, 2, lower.tail = FALSE))
+  # a strata() term has no coefficients; a single term is tested against the null model
+  cs <- coxph(Surv(ttdeath, death) ~ age + strata(grade), trial)
+  s <- global_pvalue_fun(cs)
+  expect_equal(s$term, c("age", "strata(grade)"))
+  expect_equal(s$df, c(1, 0))
+  one <- coxph(Surv(ttdeath, death) ~ age, trial)
+  o <- global_pvalue_fun(one)
+  expect_equal(o$statistic, 2 * diff(one$loglik))
+  expect_equal(o$p.value, pchisq(2 * diff(one$loglik), 1, lower.tail = FALSE))
+})

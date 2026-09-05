@@ -174,3 +174,9 @@ test_that("compute_summary_stats() produces the long table", {
   expect_equal(get("flag", "stat_2", "p", "TRUE"), "50")
   expect_equal(nrow(s[s$variable == "flag" & s$context == "tabulate", ]), 6L)
 })
+
+test_that("guess_continuous_digits() falls back to no decimals when the spread is undefined", {
+  # a list column has no quantiles: quantile() errors and the guess is 0 digits
+  expect_equal(guess_continuous_digits(list(1:2, 3:4))(1234.56), style_number(1234.56, digits = 0))
+  expect_equal(guess_continuous_digits(c(NA_real_, NA_real_))(1234.56), style_number(1234.56, digits = 0))
+})

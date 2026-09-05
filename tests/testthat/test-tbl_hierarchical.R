@@ -170,3 +170,25 @@ test_that("tbl_hierarchical() and tbl_hierarchical_count() validate their input"
     error = TRUE
   )
 })
+
+test_that("an integer denominator without by sets the column N and the rates", {
+  x <- tbl_hierarchical(ae_small, variables = c(soc, term), id = id, denominator = 8)
+  b <- x$table_body
+  # subjects 1, 2 and 5 have a Nerv event: 3 of 8
+  expect_equal(b$stat_0[b$variable == "soc" & b$label == "Nerv"], "3 (38%)")
+  h <- x$table_styling$header
+  expect_match(h$label[h$column == "stat_0"], "8")
+})
+
+test_that("the hierarchical builders validate their arguments", {
+  expect_error(tbl_hierarchical(ae_small), "`variables` argument cannot be missing")
+  expect_error(tbl_hierarchical(ae_small, variables = soc, id = starts_with("zz"), denominator = 8), "`id` argument cannot be empty")
+  expect_error(tbl_hierarchical_count(ae_small), "`variables` argument cannot be missing")
+  expect_error(tbl_hierarchical_count(ae_small[0, ], variables = soc), "at least one row")
+  expect_error(tbl_hierarchical_count(ae_small, variables = starts_with("zz")), "at least one variable")
+  bad <- ae_small
+  bad[["..ard_hierarchical_overall.."]] <- 1
+  expect_error(tbl_hierarchical_count(bad, variables = c("soc", "..ard_hierarchical_overall..")), "cannot include a column named")
+  expect_error(tbl_hierarchical_count(ae_small, variables = soc, by = c(trt, term)), "length 1 or empty")
+  expect_error(tbl_hierarchical_count(ae_small, variables = soc, denominator = "n"), "empty, a data frame, or an integer")
+})

@@ -93,3 +93,18 @@ test_that("tbl_strata_nested_stack() validates its input", {
     error = TRUE
   )
 })
+
+test_that("the strata tables must share their first shown column", {
+  expect_error(
+    tbl_strata_nested_stack(
+      df_small, strata = grp,
+      .tbl_fun = function(x, ...) {
+        t <- tbl_summary(x, include = num, missing = "no", type = list(num = "continuous"))
+        # stratum a holds 1, 2, 3 and stratum b holds 10, 20
+        if (max(x$num, na.rm = TRUE) < 5) t else modify_column_hide(t, columns = label)
+      },
+      quiet = TRUE
+    ),
+    "first column shown in each table must be the same"
+  )
+})

@@ -291,3 +291,43 @@ test_that("the header stats and the modifier functions work on survival tables",
   expect_true("q.value" %in% names(z$table_body))
   expect_snapshot(snap_lt(y))
 })
+
+test_that("tbl_survfit() recovers the variable from the strata when the formula is out of reach", {
+  make_fit <- function() {
+    f <- Surv(time, status) ~ grp
+    survfit(f, data = df_surv)
+  }
+  x <- tbl_survfit(make_fit(), times = 2)
+  ref <- tbl_survfit(fit_grp, times = 2)
+  expect_equal(x$table_body$label, c("Group", "a", "b"))
+  expect_equal(x$table_body$stat_1, ref$table_body$stat_1)
+})
+
+test_that("tbl_survfit() starts at the minimum observed time when times are negative", {
+  neg <- df_surv
+  neg$time[1] <- -1
+  fit <- survfit(Surv(time, status) ~ 1, neg)
+  expect_message(x <- tbl_survfit(fit, times = 2), "Negative times")
+  s <- summary(survfit0(fit, -1), times = 2, extend = TRUE)
+  expect_equal(
+    x$table_body$stat_1[1],
+    paste0(style_percent(s$surv), "% (", style_percent(s$lower), "%, ", style_percent(s$upper), "%)")
+  )
+})
+
+test_that("add_p() names the Tarone-Ware test for rho = 1.5", {
+  tw <- tbl_survfit(fit_grp, times = 2) |> add_p(test = "survdiff", test.args = list(rho = 1.5))
+  expect_equal(tw$table_body$statistic[1], survdiff(Surv(time, status) ~ grp, df_surv, rho = 1.5)$chisq)
+  expect_equal(finalize_styling(tw)$footnote_header$footnote[1], "Tarone-Ware test")
+})
+
+test_that("tbl_survfit() and its inline_text() reject unsupported input", {
+  cox <- suppressWarnings(coxph(Surv(time, status) ~ grp, df_surv))
+  expect_error(tbl_survfit(survfit(cox), times = 2), "Cox model")
+  x <- tbl_survfit(fit_grp, times = c(2, 6))
+  expect_error(inline_text(x, variable = grp, column = c(stat_1, stat_2)), "single column")
+  d2 <- df_surv
+  d2$sex <- rep(c("m", "f"), 4)
+  two <- tbl_survfit(list(fit_grp, survfit(Surv(time, status) ~ sex, d2)), times = 2)
+  expect_error(inline_text(two, variable = c(grp, sex), column = stat_1), "single variable")
+})
