@@ -70,7 +70,7 @@
       <h1>Migrating from gtsummary</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.8.0/vignettes/articles/migrating-from-gtsummary.Rmd" class="external-link"><code>vignettes/articles/migrating-from-gtsummary.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/migrating-from-gtsummary.Rmd" class="external-link"><code>vignettes/articles/migrating-from-gtsummary.Rmd</code></a></small>
       <div class="d-none name"><code>migrating-from-gtsummary.Rmd</code></div>
     </div>
 
@@ -1653,8 +1653,7 @@ here with the same arguments.</p>
 <p>Not planned: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code> and the survey functions,
 the ARD-based <code>tbl_ard_*()</code> builders and their
 <code>brdg_*()</code>/<code>pier_*()</code> infrastructure, the
-comparison methods that need effectsize, emmeans or lme4
-(<code>cohens_d</code>, <code>hedges_g</code>, <code>emmeans</code>,
+comparison methods that need emmeans or lme4 (<code>emmeans</code>,
 <code>lme4</code>, <code>ancova_lme4</code>), regression models that
 need lme4, mice or other packages to tidy, the
 <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_robust()</a></code>-style wrappers around broom.helpers,
@@ -1782,15 +1781,17 @@ for the accepted list.</p>
 theme outranks the options, and an argument passed explicitly outranks
 both.</p>
 <p><strong>Comparison methods.</strong> The built-in tests come from the
-stats package, and two of gtsummary’s methods are re-implemented in base
-R: <code>ancova</code> (an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> fit, so
-<code>add_p(adj.vars =)</code> and
-<code>add_difference(adj.vars =)</code> work) and <code>smd</code>,
-which reproduces <code><a href="https://bsaul.github.io/smd/reference/smd.html" class="external-link">smd::smd()</a></code> including its standard error.
-The standardized mean difference uses <code>conf.level</code>, where
-gtsummary always reports 95% limits. The methods that need effectsize,
-emmeans or lme4 are not available; see <code><a href="../reference/tests.html">?tests</a></code> for the full
-list.</p>
+stats package, and three groups of gtsummary’s methods are
+re-implemented in base R: <code>ancova</code> (an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> fit,
+so <code>add_p(adj.vars =)</code> and
+<code>add_difference(adj.vars =)</code> work), <code>smd</code>, which
+reproduces <code><a href="https://bsaul.github.io/smd/reference/smd.html" class="external-link">smd::smd()</a></code> including its standard error, and the
+effect sizes <code>cohens_d</code>, <code>hedges_g</code>,
+<code>paired_cohens_d</code> and <code>paired_hedges_g</code>, which
+reproduce the estimates and noncentral t intervals of effectsize. The
+standardized mean difference uses <code>conf.level</code>, where
+gtsummary always reports 95% limits. The methods that need emmeans or
+lme4 are not available; see <code><a href="../reference/tests.html">?tests</a></code> for the full list.</p>
 <p><strong>Survival tables.</strong> <code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code> is one
 function rather than a generic. The formula and data of each
 <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit()</a></code> call are evaluated where

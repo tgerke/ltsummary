@@ -48,10 +48,13 @@ The method names reported in the footnote are R's, with three shortened:
 | `"prop.test"` | Test for equality of proportions | `prop.test(x = successes by level, n = observations by level, conf.level = conf.level, ...)` | Dichotomous variables only; the difference in proportions. |
 | `"ancova"` | ANCOVA | `lm(variable ~ by + adj.vars, data = data)` | The adjusted difference in means, with [`confint()`](https://rdrr.io/r/stats/confint.html)'s interval. "One-way ANOVA" in the footnote without `adj.vars`. |
 | `"smd"` | Standardized mean difference | `smd::smd(x = data[[variable]], g = data[[by]], std.error = TRUE)`, computed in base R | Continuous variables use the population variance of each group; factors use the multinomial covariance of the level proportions (Yang and Dalton, 2012). The interval is normal. No p-value. |
+| `"cohens_d"` | Cohen's d | `effectsize::cohens_d(variable ~ by, data = data, ci = conf.level, ...)`, computed in base R | Numeric variables; `by` must have two levels. The difference in means over the pooled standard deviation, or over the root mean of the two variances with Welch's degrees of freedom when `test.args` passes `pooled_sd = FALSE`; `mu` and `alternative` are also accepted. The interval is the noncentral t interval. No p-value. |
+| `"hedges_g"` | Hedges' g | `effectsize::hedges_g(variable ~ by, data = data, ci = conf.level, ...)`, computed in base R | Cohen's d and its limits times the exact small-sample correction. |
+| `"paired_cohens_d"` | Paired Cohen's d | `effectsize::cohens_d(x = variable in by level 1, y = variable in by level 2, paired = TRUE, ci = conf.level, ...)`, computed in base R | Observations are paired on `group`; the mean of the pair differences over their standard deviation. `mu` and `alternative` are accepted in `test.args`. |
+| `"paired_hedges_g"` | Paired Hedges' g | `effectsize::hedges_g(x = variable in by level 1, y = variable in by level 2, paired = TRUE, ci = conf.level, ...)`, computed in base R | Paired Cohen's d and its limits times the exact small-sample correction. |
 
-Not available in ltsummary: `"cohens_d"`, `"hedges_g"` and their paired
-forms (effectsize), `"emmeans"` (emmeans), `"lme4"` and `"ancova_lme4"`
-(lme4).
+Not available in ltsummary: `"emmeans"` (emmeans), `"lme4"` and
+`"ancova_lme4"` (lme4).
 
 ## `tbl_continuous() |> add_p()`
 

@@ -125,9 +125,8 @@ Not planned:
 [`tbl_svysummary()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html)
 and the survey functions, the ARD-based `tbl_ard_*()` builders and their
 `brdg_*()`/`pier_*()` infrastructure, the comparison methods that need
-effectsize, emmeans or lme4 (`cohens_d`, `hedges_g`, `emmeans`, `lme4`,
-`ancova_lme4`), regression models that need lme4, mice or other packages
-to tidy, the
+emmeans or lme4 (`emmeans`, `lme4`, `ancova_lme4`), regression models
+that need lme4, mice or other packages to tidy, the
 [`tidy_robust()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html)-style
 wrappers around broom.helpers,
 [`as_flex_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html),
@@ -241,14 +240,16 @@ lists them. A theme outranks the options, and an argument passed
 explicitly outranks both.
 
 **Comparison methods.** The built-in tests come from the stats package,
-and two of gtsummary’s methods are re-implemented in base R: `ancova`
-(an [`lm()`](https://rdrr.io/r/stats/lm.html) fit, so
-`add_p(adj.vars =)` and `add_difference(adj.vars =)` work) and `smd`,
-which reproduces
+and three groups of gtsummary’s methods are re-implemented in base R:
+`ancova` (an [`lm()`](https://rdrr.io/r/stats/lm.html) fit, so
+`add_p(adj.vars =)` and `add_difference(adj.vars =)` work), `smd`, which
+reproduces
 [`smd::smd()`](https://bsaul.github.io/smd/reference/smd.html) including
-its standard error. The standardized mean difference uses `conf.level`,
-where gtsummary always reports 95% limits. The methods that need
-effectsize, emmeans or lme4 are not available; see
+its standard error, and the effect sizes `cohens_d`, `hedges_g`,
+`paired_cohens_d` and `paired_hedges_g`, which reproduce the estimates
+and noncentral t intervals of effectsize. The standardized mean
+difference uses `conf.level`, where gtsummary always reports 95% limits.
+The methods that need emmeans or lme4 are not available; see
 [`?tests`](https://tgerke.github.io/ltsummary/reference/tests.md) for
 the full list.
 

@@ -43,9 +43,14 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.8.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/tgerke/ltsummary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.0" id="ltsummary-090">ltsummary 0.9.0<a class="anchor" aria-label="anchor" href="#ltsummary-090"></a></h2>
+<ul><li>
+<code><a href="../reference/add_difference.html">add_difference()</a></code> gains the <code>"cohens_d"</code>, <code>"hedges_g"</code>, <code>"paired_cohens_d"</code> and <code>"paired_hedges_g"</code> methods, the standardized mean differences gtsummary computes with effectsize, here in base R: the difference in means over the pooled standard deviation (or over the root mean of the two variances, with Welch’s degrees of freedom, when <code>test.args</code> passes <code>pooled_sd = FALSE</code>), the mean of the pair differences over their standard deviation for the paired forms, the noncentral t interval, and the exact small-sample correction for Hedges’ g. <code>test.args</code> also accepts <code>mu</code> and <code>alternative</code>; a name effectsize would ignore is an error here. The interval solves the noncentral t equations exactly where effectsize approximates them with <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim()</a></code>, so the limits agree to within 1e-6 and the formatted cells match. effectsize joins Suggests as the test oracle, as car does for <code><a href="../reference/add_vif.html">add_vif()</a></code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="ltsummary-080">ltsummary 0.8.0<a class="anchor" aria-label="anchor" href="#ltsummary-080"></a></h2>
 <ul><li>The mirrored interface moves from gtsummary 2.5.1 to gtsummary 2.6.1, the CRAN release of 2026-09-04 (<a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md" class="external-link">decisions/0021</a>). The 2.6 releases change no table defaults and deprecate nothing; their additions are adopted below. lt 0.4 is supported as is: its new em dash for missing cells never shows because <code><a href="../reference/as_lt.html">as_lt()</a></code> blanks every missing cell before rendering, and spanning headers remain a single row.</li>
