@@ -54,6 +54,25 @@ Inputs an assessor will want:
 
 For the submission record itself, document the package version with `sessionInfo()` output as usual, and pin the environment (renv or an equivalent lockfile) so the table code reruns against the same versions.
 
+## Tables in a submission document
+
+The eCTD technical specifications call for PDF documents, and FDA's [*Portable Document Format (PDF) Specifications*](https://www.fda.gov/files/drugs/published/Portable-Document-Format-Specifications.pdf) (v4.1, September 2016, nonbinding) say what a PDF should look like. lt renders HTML, so a table reaches a PDF by one of two routes; the [Quarto and R Markdown article](quarto.html) has the code for both.
+
+For a report or an appendix, write a Quarto document, set `options(lt.lt_static = list(fragment = TRUE, css = FALSE))` before the first table, and render to PDF, either through LaTeX or with `format: typst`, which needs no LaTeX installation. Quarto converts each baked HTML table into a native table (a `longtable` in LaTeX, so a long table paginates with its header repeated). The conversion drops the inline styling: the indentation of the levels under a variable, and the bold or italics that `bold_labels()` and its relatives add. Column headers keep their bold. Check a rendered table for that before it goes into a submission. Without the option the table is absent from the PDF, with no warning.
+
+For a table as a file of its own, `lt::lt_export(as_lt(tbl), "table.pdf")` writes a vector PDF through a headless Chromium-based browser, cropped to the table by default or on letter-size pages with `crop = FALSE`.
+
+Against the PDF specification:
+
+- Version: 1.4 through 1.7 is acceptable. LaTeX writes 1.5, typst 1.7, the browser 1.4.
+- Text searchable, no JavaScript: all routes. The static table carries none of lt's JavaScript.
+- Page size 8.5 by 11 inches, left margin at least 3/4 inch, other margins at least 3/8 inch: the Quarto route takes the document's page setup. A cropped browser export is sized to the table and is meant to be placed into a document, not submitted as one; with `crop = FALSE` the browser prints letter-size pages, and an `@page` rule in a stylesheet sets the margins (the article shows one).
+- Fonts: non-standard fonts fully embedded, with Times New Roman, Arial and Courier New recommended. Every route embeds a subset of each font, as Word and LaTeX generally do. lt names no font, so a browser export uses the system font unless a stylesheet sets one; a Quarto document uses its own.
+- Sizes: 9 to 12 point, 9 to 10 for tables, 10 for footnotes, with Times New Roman 12 recommended for narrative (ICH M4 General Principles say the same). lt's sizes are relative to the browser default of 16 pixels, so cells are 12 point and footnotes about 10; a stylesheet brings cells to 10.
+- Navigation: documents of five pages or more need a table of contents and bookmarks. Quarto's PDF and typst formats provide both with `toc: true`.
+
+Two runtime dependencies belong in the environment qualification although neither is an R package: baking the static table needs Node.js or a Chromium-based browser, and `lt_export()` to PDF or PNG needs the browser. Record the version next to the `sessionInfo()` output.
+
 ## Scope limits
 
 The statistical scope is the gtsummary interface for data frames: `tbl_summary()`, `tbl_continuous()`, `tbl_cross()`, the hierarchical tables, `tbl_likert()`, `tbl_wide_summary()`, `tbl_custom_summary()`, the regression tables for `lm`, `glm`, and `coxph`, `tbl_survfit()`, and their add-on functions. Survey designs, multiply-imputed models, and mixed models are out of scope, and the [migration article](migrating-from-gtsummary.html) lists every function that is deliberately not mirrored. Where ltsummary's behavior departs from gtsummary on purpose (upstream bugs it fixes rather than reproduces), the departure is recorded in `decisions/` and in the migration article.

@@ -43,6 +43,12 @@ Markdown, Quarto and litedown documents it renders as HTML. The methods
 for \code{knitr::knit_print()}, \code{xfun::record_print()} (litedown) and
 \code{pkgdown::pkgdown_print()} are registered when those packages are loaded.
 
+For Word, PDF or typst output from Quarto, set
+\code{options(lt.lt_static = list(fragment = TRUE, css = FALSE))} before the
+first table; lt then emits a static HTML table that Quarto converts to a
+native one, at the cost of indentation and bold cells. The article linked
+below says what each format keeps.
+
 The \code{"data.frame"} print engine prints the formatted data frame from
 \code{\link[=as.data.frame.ltsummary]{as.data.frame.ltsummary()}} instead, which is useful in the console and in plain
 text output.

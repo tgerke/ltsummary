@@ -4,6 +4,7 @@
 * `rift_risk_ratio()`, `rift_risk_difference()`, `rift_survival_difference()`, `rift_survival_ratio()` and `rift_rate()` are the estimators behind those rows, exported on their own: marginal standardization after logistic regression with delta-method limits (or a log-binomial model, with Poisson starting values, or a Poisson model with the HC0 sandwich variance), Kaplan-Meier and Aalen-Johansen contrasts at a time point with MOVER limits (Zou and Donner, 2008), and incidence rates with normal-log, normal or exact limits. The risk functions are custom methods for `add_difference()`, and all of them fit `tbl_custom_summary(stat_fns =)`.
 * `add_overall()` gains a method for `tbl_rift` tables, and `inline_text()` reads their cells and the statistics behind them.
 * `tbl_custom_summary()` no longer fails when a `stat_fns` function returns a text column and `digits` is a single value.
+* The [Quarto and R Markdown article](https://tgerke.github.io/ltsummary/articles/quarto.html) now covers typst output, the two shapes of PDF that `lt::lt_export()` writes and the browser flags for a paginated one, and the [validation article](https://tgerke.github.io/ltsummary/articles/validation.html) gains a section on tables in a submission document, measured against FDA's PDF specifications. The output-format stance is recorded in [decisions/0023](https://github.com/tgerke/ltsummary/blob/main/decisions/0023-output-formats.md).
 
 # ltsummary 0.9.0
 

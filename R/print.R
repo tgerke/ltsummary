@@ -7,6 +7,12 @@
 #' for `knitr::knit_print()`, `xfun::record_print()` (litedown) and
 #' `pkgdown::pkgdown_print()` are registered when those packages are loaded.
 #'
+#' For Word, PDF or typst output from Quarto, set
+#' `options(lt.lt_static = list(fragment = TRUE, css = FALSE))` before the
+#' first table; lt then emits a static HTML table that Quarto converts to a
+#' native one, at the cost of indentation and bold cells. The article linked
+#' below says what each format keeps.
+#'
 #' The `"data.frame"` print engine prints the formatted data frame from
 #' [as.data.frame.ltsummary()] instead, which is useful in the console and in plain
 #' text output.
