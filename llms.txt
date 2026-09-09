@@ -103,6 +103,15 @@ tbl2 <- glm(response ~ age + grade + trt, trial, family = binomial) |>
 
 ![](reference/figures/README-regression.png)
 
+## Output formats
+
+HTML is the native format: in a knitr, Quarto or litedown document the
+table renders as is. For Word, PDF or typst output, set
+`options(lt.lt_static = list(fragment = TRUE, css = FALSE))` at the top
+of a Quarto document and Quarto converts the table to a native one
+(indentation and bold cells are lost in the conversion).
+[`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes a
+table to an HTML, PDF or PNG file, and
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
 returns the lt object itself, so the lt verbs keep working after the
 ltsummary ones:
@@ -113,6 +122,13 @@ as_lt(tbl) |>
   lt::lt_width("70%") |>
   lt::lt_export("table1.pdf")
 ```
+
+The [Quarto and R Markdown
+article](https://tgerke.github.io/ltsummary/articles/quarto.html) covers
+each format, and the [validation
+article](https://tgerke.github.io/ltsummary/articles/validation.html)
+measures the PDF routes against FDA’s PDF specifications for
+submissions.
 
 ## What is implemented
 

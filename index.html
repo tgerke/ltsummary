@@ -113,11 +113,16 @@
 <span>  <span class="fu"><a href="reference/add_global_p.html">add_global_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-regression.png" alt="" width="100%"></p>
-<p><code><a href="reference/as_lt.html">as_lt()</a></code> returns the lt object itself, so the lt verbs keep working after the ltsummary ones:</p>
+</div>
+<div class="section level2">
+<h2 id="output-formats">Output formats<a class="anchor" aria-label="anchor" href="#output-formats"></a>
+</h2>
+<p>HTML is the native format: in a knitr, Quarto or litedown document the table renders as is. For Word, PDF or typst output, set <code>options(lt.lt_static = list(fragment = TRUE, css = FALSE))</code> at the top of a Quarto document and Quarto converts the table to a native one (indentation and bold cells are lost in the conversion). <code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> writes a table to an HTML, PDF or PNG file, and <code><a href="reference/as_lt.html">as_lt()</a></code> returns the lt object itself, so the lt verbs keep working after the ltsummary ones:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_width.html" class="external-link">lt_width</a></span><span class="op">(</span><span class="st">"70%"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="st">"table1.pdf"</span><span class="op">)</span></span></code></pre></div>
+<p>The <a href="https://tgerke.github.io/ltsummary/articles/quarto.html">Quarto and R Markdown article</a> covers each format, and the <a href="https://tgerke.github.io/ltsummary/articles/validation.html">validation article</a> measures the PDF routes against FDA’s PDF specifications for submissions.</p>
 </div>
 <div class="section level2">
 <h2 id="what-is-implemented">What is implemented<a class="anchor" aria-label="anchor" href="#what-is-implemented"></a>

@@ -87,9 +87,9 @@ the table to a file. This article says what works where, and how.</p>
 </h2>
 <table class="table">
 <colgroup>
-<col width="27%">
-<col width="33%">
-<col width="38%">
+<col width="25%">
+<col width="30%">
+<col width="44%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Format</th>
@@ -108,7 +108,7 @@ the table to a file. This article says what works where, and how.</p>
 <td align="left">full output</td>
 </tr>
 <tr class="odd">
-<td align="left">Word and PDF (Quarto)</td>
+<td align="left">Word, PDF and typst (Quarto)</td>
 <td align="left">print the table with the static option set</td>
 <td align="left">native table; indentation and bold cells are lost</td>
 </tr>
@@ -120,7 +120,16 @@ the table to a file. This article says what works where, and how.</p>
 <tr class="odd">
 <td align="left">PNG, PDF and HTML files</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code></td>
-<td align="left">full output</td>
+<td align="left">full output, one page sized to the table</td>
+</tr>
+<tr class="even">
+<td align="left">Paginated PDF file</td>
+<td align="left">
+<code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> with
+<code>crop = FALSE</code>
+</td>
+<td align="left">full output on letter-size pages, header and footnotes
+repeated</td>
 </tr>
 </tbody>
 </table>
@@ -868,12 +877,12 @@ th, td{ padding: 5px; }
 with the first table.</p>
 </div>
 <div class="section level2">
-<h2 id="word-and-pdf-with-quarto">Word and PDF with Quarto<a class="anchor" aria-label="anchor" href="#word-and-pdf-with-quarto"></a>
+<h2 id="word-pdf-and-typst-with-quarto">Word, PDF and typst with Quarto<a class="anchor" aria-label="anchor" href="#word-pdf-and-typst-with-quarto"></a>
 </h2>
 <p>lt can bake a static <code>&lt;table&gt;</code> instead of the
 JavaScript specification. Set the <code>lt.lt_static</code> option at
 the top of the document and print tables as usual; Quarto then converts
-the HTML table into a native Word or LaTeX table.</p>
+the HTML table into a native Word, LaTeX or typst table.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="in">#| include: false</span></span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="in">options(lt.lt_static = list(fragment = TRUE, css = FALSE))</span></span>
@@ -889,6 +898,12 @@ conversion keeps the headers, the values and the footnotes, and drops
 the inline styles, so the indentation of the levels and bold or italic
 cells do not survive. This is the same limitation that gtsummary
 documents for its <code>kable</code> output.</p>
+<p>The option is what makes the table appear at all in these formats.
+Without it the chunk emits lt’s JavaScript specification, Pandoc drops
+that from Word, PDF and typst output, and the table is missing from the
+document with no warning from Quarto or knitr. A
+<code>format: typst</code> document renders with the same option and
+needs no LaTeX installation.</p>
 <p>The same option makes the table render in GitHub Flavored Markdown,
 for example in a README built from an R Markdown file, because GitHub
 displays raw HTML tables.</p>
@@ -915,14 +930,45 @@ above gives a real table that Word users can edit.</p>
 </h2>
 <p><code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> writes a table to disk. The file
 extension chooses the format: <code>.html</code> for a standalone web
-page, <code>.pdf</code> for a vector PDF, and anything else for a
-PNG.</p>
+page, <code>.pdf</code> for a vector PDF, and anything else for a PNG.
+PDF and PNG are rendered by a headless Chromium-based browser, which lt
+finds on its own.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span><span class="va">trial</span>, by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.html"</span><span class="op">)</span></span>
 <span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.pdf"</span><span class="op">)</span></span>
 <span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.png"</span>, width <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></code></pre></div>
+<p>A PDF comes in two shapes. The default, <code>crop = TRUE</code>, is
+a single page sized to the table, for placing the table into another
+document as a figure. lt 0.4 measures that page a fraction of a pixel
+too short when the table has two rows of footnotes, as a summary table
+with <code><a href="../reference/add_p.html">add_p()</a></code> does, and the browser then adds a second page
+holding a repeated header and the footnotes. The fix is in <a href="https://github.com/yihui/lt/pull/6" class="external-link">lt’s development version</a>;
+until it reaches CRAN, check the page count of a cropped export.</p>
+<p>With <code>crop = FALSE</code> the table is printed on letter-size
+pages, and the column header and the footnotes repeat on every page. The
+browser also prints its own header and footer (the date, the page title
+and the path of a temporary file) unless it is told not to. Keep
+<code>"default"</code> in <code>args</code>: it stands for the headless
+flags, and without it the browser opens the file in a window and writes
+no PDF.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.pdf"</span>, crop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>              args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"--no-pdf-header-footer"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The exported page uses the system font. A stylesheet changes it, and
+for <code>crop = FALSE</code> an <code>@page</code> rule in the same
+stylesheet sets the page size and margins. Give <code><a href="../reference/as_lt.html">as_lt()</a></code> an
+absolute path: a relative one is written into the page as a link that
+does not resolve from the temporary directory the browser renders
+in.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># submission.css:</span></span>
+<span><span class="co"># @page { size: letter; margin: 0.375in 0.375in 0.375in 0.75in; }</span></span>
+<span><span class="co"># body { font-family: "Times New Roman", Times, serif; }</span></span>
+<span><span class="co"># td, th { font-size: 10pt; }</span></span>
+<span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span>, css <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath</a></span><span class="op">(</span><span class="st">"submission.css"</span><span class="op">)</span><span class="op">)</span>, <span class="st">"table1.pdf"</span>,</span>
+<span>              crop <span class="op">=</span> <span class="cn">FALSE</span>, args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"--no-pdf-header-footer"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The README of the package is built this way: the table is exported to
 PNG and the image is included, which is why it shows on GitHub.</p>
 </div>
@@ -934,7 +980,7 @@ frame, with the header labels as column names. Print it, or pass it to
 <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code>, when a plain table is all that is needed.
 The <code>data.frame</code> print engine does the same at the
 console.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span><span class="va">trial</span>, by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   **Characteristic** **Drug A**  \nN = 95 **Drug B**  \nN = 105 **p-value**</span></span>
@@ -947,7 +993,7 @@ console.</p>
 <p>The header labels carry markdown (<code>**Drug A**</code>) and line
 breaks, which <code>kable()</code> does not interpret, and empty cells
 are <code>NA</code>. Tidy both before passing the data frame on:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"  \n"</span>, <span class="st">", "</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"**"</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">df</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">""</span></span>
@@ -1004,12 +1050,12 @@ are <code>NA</code>. Tidy both before passing the data frame on:</p>
 </h2>
 <p>When printing tables in a loop, use <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> in a chunk
 with <code>results = "asis"</code>:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="in">```{r loop_print, results = "asis"}</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="in">for (v in c("age", "grade")) {</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="in">  tbl &lt;- tbl_summary(trial, by = trt, include = all_of(v))</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="in">  print(tbl)</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="in">}</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="in">```{r loop_print, results = "asis"}</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="in">for (v in c("age", "grade")) {</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="in">  tbl &lt;- tbl_summary(trial, by = trt, include = all_of(v))</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="in">  print(tbl)</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <p>If <code>print(tbl)</code> does not render, try
 <code>knitr::knit_print(tbl)</code> or
 <code>cat(knitr::knit_print(tbl))</code>.</p>

@@ -4,6 +4,11 @@ table: in an interactive session it opens in the viewer, and in knitr, R
 Markdown, Quarto and litedown documents it renders as HTML. The methods
 for knitr::knit_print(), xfun::record_print() (litedown) and
 pkgdown::pkgdown_print() are registered when those packages are loaded.
+For Word, PDF or typst output from Quarto, set
+options(lt.lt_static = list(fragment = TRUE, css = FALSE)) before the
+first table; lt then emits a static HTML table that Quarto converts to a
+native one, at the cost of indentation and bold cells. The article linked
+below says what each format keeps.
 The "data.frame" print engine prints the formatted data frame from
 as.data.frame.ltsummary() instead, which is useful in the console and in plain
 text output.'><meta property="og:description" content='Printing an ltsummary object converts it with as_lt() and prints the lt
@@ -11,6 +16,11 @@ table: in an interactive session it opens in the viewer, and in knitr, R
 Markdown, Quarto and litedown documents it renders as HTML. The methods
 for knitr::knit_print(), xfun::record_print() (litedown) and
 pkgdown::pkgdown_print() are registered when those packages are loaded.
+For Word, PDF or typst output from Quarto, set
+options(lt.lt_static = list(fragment = TRUE, css = FALSE)) before the
+first table; lt then emits a static HTML table that Quarto converts to a
+native one, at the cost of indentation and bold cells. The article linked
+below says what each format keeps.
 The "data.frame" print engine prints the formatted data frame from
 as.data.frame.ltsummary() instead, which is useful in the console and in plain
 text output.'><!-- dependencies from examples --></head><body>
@@ -68,6 +78,11 @@ table: in an interactive session it opens in the viewer, and in knitr, R
 Markdown, Quarto and litedown documents it renders as HTML. The methods
 for <code><a href="https://rdrr.io/pkg/knitr/man/knit_print.html" class="external-link">knitr::knit_print()</a></code>, <code><a href="https://rdrr.io/pkg/xfun/man/record_print.html" class="external-link">xfun::record_print()</a></code> (litedown) and
 <code><a href="https://pkgdown.r-lib.org/reference/pkgdown_print.html" class="external-link">pkgdown::pkgdown_print()</a></code> are registered when those packages are loaded.</p>
+<p>For Word, PDF or typst output from Quarto, set
+<code>options(lt.lt_static = list(fragment = TRUE, css = FALSE))</code> before the
+first table; lt then emits a static HTML table that Quarto converts to a
+native one, at the cost of indentation and bold cells. The article linked
+below says what each format keeps.</p>
 <p>The <code>"data.frame"</code> print engine prints the formatted data frame from
 <code><a href="as.data.frame.ltsummary.html">as.data.frame.ltsummary()</a></code> instead, which is useful in the console and in plain
 text output.</p>

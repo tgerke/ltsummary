@@ -1409,11 +1409,18 @@ years in the Drug A arm” updates with the data.</p>
 </h2>
 <p><code><a href="../reference/as_lt.html">as_lt()</a></code> converts the table to an lt object. Printing
 does this for you, but calling it yourself gives access to the lt verbs,
-for example to set the table width or to save a static copy.</p>
+for example to set the table width or to save a static copy as HTML, PDF
+or PNG.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_width.html" class="external-link">lt_width</a></span><span class="op">(</span><span class="st">"80%"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="st">"table1.html"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="st">"table1.html"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.pdf"</span><span class="op">)</span></span></code></pre></div>
+<p>For a Word, PDF or typst document, set
+<code>options(lt.lt_static = list(fragment = TRUE, css = FALSE))</code>
+at the top of a Quarto document; the <a href="https://tgerke.github.io/ltsummary/articles/quarto.html">Quarto
+and R Markdown article</a> says what each format keeps.</p>
 <p><code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the formatted cells as a plain
 data frame, with the header labels as column names. The underlying
 object is a list with a <code>table_body</code> data frame and a

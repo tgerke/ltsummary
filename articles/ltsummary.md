@@ -270,14 +270,22 @@ the Drug A arm” updates with the data.
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
 converts the table to an lt object. Printing does this for you, but
 calling it yourself gives access to the lt verbs, for example to set the
-table width or to save a static copy.
+table width or to save a static copy as HTML, PDF or PNG.
 
 ``` r
 
 as_lt(tbl) |>
   lt::lt_width("80%") |>
   lt::lt_export("table1.html")
+
+lt::lt_export(as_lt(tbl), "table1.pdf")
 ```
+
+For a Word, PDF or typst document, set
+`options(lt.lt_static = list(fragment = TRUE, css = FALSE))` at the top
+of a Quarto document; the [Quarto and R Markdown
+article](https://tgerke.github.io/ltsummary/articles/quarto.html) says
+what each format keeps.
 
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
 the formatted cells as a plain data frame, with the header labels as

@@ -12,9 +12,10 @@ table to a file. This article says what works where, and how.
 |:---|:---|:---|
 | HTML (Quarto, R Markdown, litedown) | print the table | full output |
 | GitHub Flavored Markdown | print the table with the static option set | full output |
-| Word and PDF (Quarto) | print the table with the static option set | native table; indentation and bold cells are lost |
+| Word, PDF and typst (Quarto) | print the table with the static option set | native table; indentation and bold cells are lost |
 | Word and PDF (R Markdown) | export to PNG and include the image | image of the full table |
-| PNG, PDF and HTML files | [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) | full output |
+| PNG, PDF and HTML files | [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) | full output, one page sized to the table |
+| Paginated PDF file | [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) with `crop = FALSE` | full output on letter-size pages, header and footnotes repeated |
 
 ## HTML
 
@@ -35,12 +36,12 @@ tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p()
 The JavaScript and CSS that lt needs are emitted once per document, with
 the first table.
 
-## Word and PDF with Quarto
+## Word, PDF and typst with Quarto
 
 lt can bake a static `<table>` instead of the JavaScript specification.
 Set the `lt.lt_static` option at the top of the document and print
-tables as usual; Quarto then converts the HTML table into a native Word
-or LaTeX table.
+tables as usual; Quarto then converts the HTML table into a native Word,
+LaTeX or typst table.
 
 ```` markdown
 ```{r}
@@ -60,6 +61,12 @@ conversion keeps the headers, the values and the footnotes, and drops
 the inline styles, so the indentation of the levels and bold or italic
 cells do not survive. This is the same limitation that gtsummary
 documents for its `kable` output.
+
+The option is what makes the table appear at all in these formats.
+Without it the chunk emits lt’s JavaScript specification, Pandoc drops
+that from Word, PDF and typst output, and the table is missing from the
+document with no warning from Quarto or knitr. A `format: typst`
+document renders with the same option and needs no LaTeX installation.
 
 The same option makes the table render in GitHub Flavored Markdown, for
 example in a README built from an R Markdown file, because GitHub
@@ -91,7 +98,8 @@ gives a real table that Word users can edit.
 [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes a
 table to disk. The file extension chooses the format: `.html` for a
 standalone web page, `.pdf` for a vector PDF, and anything else for a
-PNG.
+PNG. PDF and PNG are rendered by a headless Chromium-based browser,
+which lt finds on its own.
 
 ``` r
 
@@ -100,6 +108,46 @@ tbl <- tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p()
 lt::lt_export(as_lt(tbl), "table1.html")
 lt::lt_export(as_lt(tbl), "table1.pdf")
 lt::lt_export(as_lt(tbl), "table1.png", width = 500)
+```
+
+A PDF comes in two shapes. The default, `crop = TRUE`, is a single page
+sized to the table, for placing the table into another document as a
+figure. lt 0.4 measures that page a fraction of a pixel too short when
+the table has two rows of footnotes, as a summary table with
+[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) does,
+and the browser then adds a second page holding a repeated header and
+the footnotes. The fix is in [lt’s development
+version](https://github.com/yihui/lt/pull/6); until it reaches CRAN,
+check the page count of a cropped export.
+
+With `crop = FALSE` the table is printed on letter-size pages, and the
+column header and the footnotes repeat on every page. The browser also
+prints its own header and footer (the date, the page title and the path
+of a temporary file) unless it is told not to. Keep `"default"` in
+`args`: it stands for the headless flags, and without it the browser
+opens the file in a window and writes no PDF.
+
+``` r
+
+lt::lt_export(as_lt(tbl), "table1.pdf", crop = FALSE,
+              args = c("default", "--no-pdf-header-footer"))
+```
+
+The exported page uses the system font. A stylesheet changes it, and for
+`crop = FALSE` an `@page` rule in the same stylesheet sets the page size
+and margins. Give
+[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) an
+absolute path: a relative one is written into the page as a link that
+does not resolve from the temporary directory the browser renders in.
+
+``` r
+
+# submission.css:
+# @page { size: letter; margin: 0.375in 0.375in 0.375in 0.75in; }
+# body { font-family: "Times New Roman", Times, serif; }
+# td, th { font-size: 10pt; }
+lt::lt_export(as_lt(tbl, css = normalizePath("submission.css")), "table1.pdf",
+              crop = FALSE, args = c("default", "--no-pdf-header-footer"))
 ```
 
 The README of the package is built this way: the table is exported to

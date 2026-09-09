@@ -41,6 +41,15 @@
 - [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
   no longer fails when a `stat_fns` function returns a text column and
   `digits` is a single value.
+- The [Quarto and R Markdown
+  article](https://tgerke.github.io/ltsummary/articles/quarto.html) now
+  covers typst output, the two shapes of PDF that
+  [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes
+  and the browser flags for a paginated one, and the [validation
+  article](https://tgerke.github.io/ltsummary/articles/validation.html)
+  gains a section on tables in a submission document, measured against
+  FDA’s PDF specifications. The output-format stance is recorded in
+  [decisions/0023](https://github.com/tgerke/ltsummary/blob/main/decisions/0023-output-formats.md).
 
 ## ltsummary 0.9.0
 
