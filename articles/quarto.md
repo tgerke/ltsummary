@@ -116,16 +116,18 @@ figure. lt 0.4 measures that page a fraction of a pixel too short when
 the table has two rows of footnotes, as a summary table with
 [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) does,
 and the browser then adds a second page holding a repeated header and
-the footnotes. The fix is in [lt’s development
-version](https://github.com/yihui/lt/pull/6); until it reaches CRAN,
-check the page count of a cropped export.
+the footnotes. lt’s development version fixes this
+([yihui/lt#6](https://github.com/yihui/lt/pull/6), for lt 0.5); with lt
+0.4 from CRAN, check the page count of a cropped export.
 
 With `crop = FALSE` the table is printed on letter-size pages, and the
-column header and the footnotes repeat on every page. The browser also
-prints its own header and footer (the date, the page title and the path
-of a temporary file) unless it is told not to. Keep `"default"` in
-`args`: it stands for the headless flags, and without it the browser
-opens the file in a window and writes no PDF.
+column header and the footnotes repeat on every page. With xfun 0.60
+from CRAN the browser also prints its own header and footer (the date,
+the page title and the path of a temporary file); the flag below turns
+that off, and xfun’s development version passes it by default
+([yihui/xfun#130](https://github.com/yihui/xfun/pull/130), for xfun
+0.61). Keep `"default"` in `args`: it stands for the headless flags, and
+without it the browser opens the file in a window and writes no PDF.
 
 ``` r
 
@@ -135,10 +137,12 @@ lt::lt_export(as_lt(tbl), "table1.pdf", crop = FALSE,
 
 The exported page uses the system font. A stylesheet changes it, and for
 `crop = FALSE` an `@page` rule in the same stylesheet sets the page size
-and margins. Give
+and margins. With lt 0.4, give
 [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) an
 absolute path: a relative one is written into the page as a link that
 does not resolve from the temporary directory the browser renders in.
+lt’s development version resolves relative paths at export time
+([yihui/lt#8](https://github.com/yihui/lt/pull/8)).
 
 ``` r
 

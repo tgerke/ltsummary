@@ -944,24 +944,29 @@ a single page sized to the table, for placing the table into another
 document as a figure. lt 0.4 measures that page a fraction of a pixel
 too short when the table has two rows of footnotes, as a summary table
 with <code><a href="../reference/add_p.html">add_p()</a></code> does, and the browser then adds a second page
-holding a repeated header and the footnotes. The fix is in <a href="https://github.com/yihui/lt/pull/6" class="external-link">lt’s development version</a>;
-until it reaches CRAN, check the page count of a cropped export.</p>
+holding a repeated header and the footnotes. lt’s development version
+fixes this (<a href="https://github.com/yihui/lt/pull/6" class="external-link">yihui/lt#6</a>,
+for lt 0.5); with lt 0.4 from CRAN, check the page count of a cropped
+export.</p>
 <p>With <code>crop = FALSE</code> the table is printed on letter-size
-pages, and the column header and the footnotes repeat on every page. The
-browser also prints its own header and footer (the date, the page title
-and the path of a temporary file) unless it is told not to. Keep
-<code>"default"</code> in <code>args</code>: it stands for the headless
-flags, and without it the browser opens the file in a window and writes
-no PDF.</p>
+pages, and the column header and the footnotes repeat on every page.
+With xfun 0.60 from CRAN the browser also prints its own header and
+footer (the date, the page title and the path of a temporary file); the
+flag below turns that off, and xfun’s development version passes it by
+default (<a href="https://github.com/yihui/xfun/pull/130" class="external-link">yihui/xfun#130</a>, for
+xfun 0.61). Keep <code>"default"</code> in <code>args</code>: it stands
+for the headless flags, and without it the browser opens the file in a
+window and writes no PDF.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.pdf"</span>, crop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>              args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"--no-pdf-header-footer"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The exported page uses the system font. A stylesheet changes it, and
 for <code>crop = FALSE</code> an <code>@page</code> rule in the same
-stylesheet sets the page size and margins. Give <code><a href="../reference/as_lt.html">as_lt()</a></code> an
-absolute path: a relative one is written into the page as a link that
-does not resolve from the temporary directory the browser renders
-in.</p>
+stylesheet sets the page size and margins. With lt 0.4, give
+<code><a href="../reference/as_lt.html">as_lt()</a></code> an absolute path: a relative one is written into
+the page as a link that does not resolve from the temporary directory
+the browser renders in. lt’s development version resolves relative paths
+at export time (<a href="https://github.com/yihui/lt/pull/8" class="external-link">yihui/lt#8</a>).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># submission.css:</span></span>
 <span><span class="co"># @page { size: letter; margin: 0.375in 0.375in 0.375in 0.75in; }</span></span>
