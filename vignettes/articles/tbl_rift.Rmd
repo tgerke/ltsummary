@@ -197,7 +197,7 @@ trial |>
 A design moves over unchanged: the column names, the `type` strings, the `arguments` list column and the arguments of `tbl_rift()` are those of rifttable 0.7. `rt_gt()` has no counterpart because the result is already a table; print it, or convert it with `as_lt()`. The cells match rifttable's on its own examples, with these differences:
 
 * Numbers are rounded half away from zero and carry the theme's decimal and big marks, where rifttable rounds to even and prints no big mark.
-* The cumulative-incidence contrasts (`cumincdiff`, `cumincratio`) pair each arm's lower limit with its lower limit, as Zou and Donner describe; rifttable 0.7 pairs them the other way round, which mirrors its interval about the estimate. The survival contrasts agree.
+* The cumulative-incidence contrasts (`cumincdiff`, `cumincratio`) pair each arm's lower limit with its lower limit, as Zou and Donner describe. rifttable 0.7.2 from CRAN pairs them the other way round, which mirrors its interval about the estimate; rifttable's development version corrects this ([stopsack/rifttable#14](https://github.com/stopsack/rifttable/pull/14), for rifttable 0.7.3), and these rows then agree. The survival contrasts agree in every version.
 * A model that cannot be fit, or does not converge, shows `--` and the message is reported once after the table is built; a continuous exposure is an error rather than a warning.
 * `type2`, `layout = "cols"`, `weights`, `id`, custom `estimate_*()` functions and the `quantreg` type are not available in this version.
 

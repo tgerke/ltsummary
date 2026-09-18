@@ -67,10 +67,12 @@
 #' marks. A continuous exposure is an error rather than a warning. The
 #' reference level's mean interval is the normal interval, as in rifttable,
 #' where [add_ci()] uses the t interval. Cumulative-incidence contrasts pair
-#' each level's own limits as Zou and Donner (2008) describe. Models that do
-#' not converge, or cannot be fit, show `"--"` and the message is reported
-#' once after the table is built. Custom `estimate_*()` functions, `type2`,
-#' `layout = "cols"`, `weights` and `id` are not available in this version.
+#' each level's own limits as Zou and Donner (2008) describe; rifttable does
+#' the same from version 0.7.3, and versions up to 0.7.2 mirror the interval
+#' about the estimate. Models that do not converge, or cannot be fit, show
+#' `"--"` and the message is reported once after the table is built. Custom
+#' `estimate_*()` functions, `type2`, `layout = "cols"`, `weights` and `id`
+#' are not available in this version.
 #'
 #' @references
 #' Rothman KJ. The growing rift between epidemiologists and their data.
