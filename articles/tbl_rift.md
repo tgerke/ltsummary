@@ -324,8 +324,12 @@ cells match rifttable’s on its own examples, with these differences:
   and big marks, where rifttable rounds to even and prints no big mark.
 - The cumulative-incidence contrasts (`cumincdiff`, `cumincratio`) pair
   each arm’s lower limit with its lower limit, as Zou and Donner
-  describe; rifttable 0.7 pairs them the other way round, which mirrors
-  its interval about the estimate. The survival contrasts agree.
+  describe. rifttable 0.7.2 from CRAN pairs them the other way round,
+  which mirrors its interval about the estimate; rifttable’s development
+  version corrects this
+  ([stopsack/rifttable#14](https://github.com/stopsack/rifttable/pull/14),
+  for rifttable 0.7.3), and these rows then agree. The survival
+  contrasts agree in every version.
 - A model that cannot be fit, or does not converge, shows `--` and the
   message is reported once after the table is built; a continuous
   exposure is an error rather than a warning.

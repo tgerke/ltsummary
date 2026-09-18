@@ -210,10 +210,12 @@ The numbers behind every cell are in <code>x$stats$tbl_rift</code>, and
 marks. A continuous exposure is an error rather than a warning. The
 reference level's mean interval is the normal interval, as in rifttable,
 where <code><a href="add_ci.html">add_ci()</a></code> uses the t interval. Cumulative-incidence contrasts pair
-each level's own limits as Zou and Donner (2008) describe. Models that do
-not converge, or cannot be fit, show <code>"--"</code> and the message is reported
-once after the table is built. Custom <code>estimate_*()</code> functions, <code>type2</code>,
-<code>layout = "cols"</code>, <code>weights</code> and <code>id</code> are not available in this version.</p>
+each level's own limits as Zou and Donner (2008) describe; rifttable does
+the same from version 0.7.3, and versions up to 0.7.2 mirror the interval
+about the estimate. Models that do not converge, or cannot be fit, show
+<code>"--"</code> and the message is reported once after the table is built. Custom
+<code>estimate_*()</code> functions, <code>type2</code>, <code>layout = "cols"</code>, <code>weights</code> and <code>id</code>
+are not available in this version.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

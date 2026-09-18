@@ -1397,9 +1397,11 @@ decimal and big marks, where rifttable rounds to even and prints no big
 mark.</li>
 <li>The cumulative-incidence contrasts (<code>cumincdiff</code>,
 <code>cumincratio</code>) pair each arm’s lower limit with its lower
-limit, as Zou and Donner describe; rifttable 0.7 pairs them the other
-way round, which mirrors its interval about the estimate. The survival
-contrasts agree.</li>
+limit, as Zou and Donner describe. rifttable 0.7.2 from CRAN pairs them
+the other way round, which mirrors its interval about the estimate;
+rifttable’s development version corrects this (<a href="https://github.com/stopsack/rifttable/pull/14" class="external-link">stopsack/rifttable#14</a>,
+for rifttable 0.7.3), and these rows then agree. The survival contrasts
+agree in every version.</li>
 <li>A model that cannot be fit, or does not converge, shows
 <code>--</code> and the message is reported once after the table is
 built; a continuous exposure is an error rather than a warning.</li>
