@@ -25,6 +25,24 @@ test_that("assign_summary_type() follows the gtsummary rules", {
   expect_equal(assign_summary_type(d, "few", value = list())$few, "continuous")
 })
 
+test_that("dichotomous_values replaces the detection of dichotomous variables", {
+  types <- function(...) unlist(assign_summary_type(trial, c("age", "grade", "response"), ...))
+  expect_equal(
+    types(value = NULL, dichotomous_values = list(grade = "III")),
+    c(age = "continuous", grade = "dichotomous", response = "categorical")
+  )
+  expect_equal(
+    types(value = NULL, dichotomous_values = list()),
+    c(age = "continuous", grade = "categorical", response = "categorical")
+  )
+  # `type` and `value` come first
+  expect_equal(
+    types(value = NULL, type = list(grade = "categorical"), dichotomous_values = list(grade = "III"))[["grade"]],
+    "categorical"
+  )
+  expect_equal(types(value = list(response = 0), dichotomous_values = list())[["response"]], "dichotomous")
+})
+
 test_that("default_dichotomous_value() returns the level to show", {
   expect_true(default_dichotomous_value(c(TRUE, NA)))
   expect_equal(default_dichotomous_value(c(0, 1, 1)), 1)

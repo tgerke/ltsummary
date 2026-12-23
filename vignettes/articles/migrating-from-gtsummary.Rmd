@@ -90,7 +90,7 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-Every other function of gtsummary 2.7.0 exists here with the same arguments, apart from the ones listed next and one argument: `assign_summary_type()` does not have `dichotomous_values`.
+Every other function of gtsummary 2.7.0 exists here with the same arguments, apart from the ones listed next.
 
 Not available:
 

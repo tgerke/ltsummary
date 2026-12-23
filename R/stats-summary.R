@@ -19,6 +19,11 @@
 #' @param cat_threshold (`integer`)\cr Numeric variables with fewer than this
 #'   many distinct non-missing values are treated as categorical. The default
 #'   can be set with `options(ltsummary.cat_threshold = )`.
+#' @param dichotomous_values (named `list`)\cr The level to show for each
+#'   dichotomous variable, keyed by variable name. The list takes the place of
+#'   the rule for logical, `0/1` and yes/no variables: a variable in it is
+#'   dichotomous, and one that is missing from it is not. Default is `NULL`,
+#'   which applies the rule. `type` and `value` come before either.
 #'
 #' @return A named list of summary types.
 #' @family summary engine
@@ -34,8 +39,17 @@
 #' df <- data.frame(x = rep(1:3, 10))
 #' assign_summary_type(df, "x", value = NULL)
 #' assign_summary_type(df, "x", value = NULL, cat_threshold = 3L)
+#'
+#' # name the dichotomous variables instead of having them detected
+#' assign_summary_type(
+#'   data = trial,
+#'   variables = c("age", "grade", "response"),
+#'   value = NULL,
+#'   dichotomous_values = list(grade = "III")
+#' )
 assign_summary_type <- function(data, variables, value, type = NULL,
-                                cat_threshold = getOption("ltsummary.cat_threshold", 10L)) {
+                                cat_threshold = getOption("ltsummary.cat_threshold", 10L),
+                                dichotomous_values = NULL) {
   check_data_frame(data)
   # theme > option > built-in default (decisions/0015)
   if (missing(cat_threshold)) {
@@ -55,7 +69,12 @@ assign_summary_type <- function(data, variables, value, type = NULL,
     if (!is.null(value[[variable]])) {
       return("dichotomous")
     }
-    if (!is.null(default_dichotomous_value(x))) {
+    default_value <- if (is.null(dichotomous_values)) {
+      default_dichotomous_value(x)
+    } else {
+      dichotomous_values[[variable]]
+    }
+    if (!is.null(default_value)) {
       return("dichotomous")
     }
     if (is.factor(x)) {

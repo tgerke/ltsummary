@@ -59,3 +59,14 @@ call. The translation table is unchanged.
 - Comments that say where a behaviour was observed stay, as in `0021`.
 - The next gtsummary release goes through the same survey before the pin
   moves again.
+
+## Addendum (2026-12-23): an argument the surveys missed
+
+`assign_summary_type()` has had a `dichotomous_values` argument since
+gtsummary 2.6.0. gtsummary's NEWS does not mention it, and NEWS and the
+NAMESPACE were what `0021` surveyed. The comparison above was between 2.6.1 and
+2.7.0, which both have it. ltsummary mirrors it now.
+
+The next survey should compare the arguments of gtsummary's functions with
+those of ltsummary's own. On 2.7.0 that comparison finds nothing else missing,
+apart from deprecated arguments and those of the survey and ARD methods.

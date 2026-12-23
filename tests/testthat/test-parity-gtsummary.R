@@ -62,6 +62,20 @@ test_that("statistic, digits, label, type, value, and sort options match gtsumma
   )
 })
 
+test_that("assign_summary_type() matches gtsummary", {
+  expect_equal(names(formals(assign_summary_type)), names(formals(gtsummary::assign_summary_type)))
+  d <- data.frame(l = c(TRUE, FALSE), y = c("Yes", "No"), f = factor(c("no", "yes")), z = c(0, 1), n = c(1.5, 2))
+  expect_type_parity <- function(...) {
+    expect_identical(assign_summary_type(...), gtsummary::assign_summary_type(...))
+  }
+  expect_type_parity(d, names(d), value = NULL)
+  expect_type_parity(d, names(d), value = NULL, dichotomous_values = list())
+  expect_type_parity(d, names(d), value = NULL, dichotomous_values = list(y = "Yes", n = 2))
+  expect_type_parity(d, names(d), value = list(l = FALSE), type = list(y = "categorical"),
+                     dichotomous_values = list(y = "Yes"))
+  expect_type_parity(trial, names(trial), value = NULL, dichotomous_values = list(grade = "III"))
+})
+
 test_that("percent and missing options match gtsummary", {
   for (pct in c("column", "row", "cell")) {
     expect_parity(

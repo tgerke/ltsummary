@@ -9,7 +9,8 @@ assign_summary_type(
   variables,
   value,
   type = NULL,
-  cat_threshold = getOption("ltsummary.cat_threshold", 10L)
+  cat_threshold = getOption("ltsummary.cat_threshold", 10L),
+  dichotomous_values = NULL
 )
 }
 \arguments{
@@ -25,6 +26,12 @@ variable name.}
 \item{cat_threshold}{(\code{integer})\cr Numeric variables with fewer than this
 many distinct non-missing values are treated as categorical. The default
 can be set with \code{options(ltsummary.cat_threshold = )}.}
+
+\item{dichotomous_values}{(named \code{list})\cr The level to show for each
+dichotomous variable, keyed by variable name. The list takes the place of
+the rule for logical, \code{0/1} and yes/no variables: a variable in it is
+dichotomous, and one that is missing from it is not. Default is \code{NULL},
+which applies the rule. \code{type} and \code{value} come before either.}
 }
 \value{
 A named list of summary types.
@@ -51,6 +58,14 @@ assign_summary_type(
 df <- data.frame(x = rep(1:3, 10))
 assign_summary_type(df, "x", value = NULL)
 assign_summary_type(df, "x", value = NULL, cat_threshold = 3L)
+
+# name the dichotomous variables instead of having them detected
+assign_summary_type(
+  data = trial,
+  variables = c("age", "grade", "response"),
+  value = NULL,
+  dichotomous_values = list(grade = "III")
+)
 }
 \seealso{
 Other summary engine:

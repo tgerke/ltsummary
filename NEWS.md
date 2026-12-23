@@ -1,5 +1,6 @@
 # ltsummary (development version)
 
+* `assign_summary_type()` gains the `dichotomous_values` argument of gtsummary 2.6.0: a named list of the levels to show, which takes the place of the rule for logical, `0/1` and yes/no variables.
 * `show_header_names()` prints a line break in a header as `\n`, the way it is typed in `modify_header()`. It printed `\\n`.
 
 # ltsummary 0.10.0
