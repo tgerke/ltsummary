@@ -21,7 +21,7 @@ you expect, and it renders the result with
 tables.
 
 The point is the footprint. Installing ltsummary pulls in two packages
-beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it
+beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it
 renders through gt, which needs sass, V8 and htmlwidgets. In a validated
 computing environment every package in that tree is a risk assessment to
 write and an upgrade to keep under change control, so the difference

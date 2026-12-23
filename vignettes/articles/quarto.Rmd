@@ -74,7 +74,7 @@ tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p() |> bold_labels(
 
 Baking the table needs Node.js or a Chromium-based browser on the machine that renders the document; lt finds either on its own. The conversion keeps the headers, the values and the footnotes, and drops the inline styles, so the indentation of the levels and bold or italic cells do not survive. This is the same limitation that gtsummary documents for its `kable` output.
 
-The option is what makes the table appear at all in these formats. Without it the chunk emits lt's JavaScript specification, Pandoc drops that from Word, PDF and typst output, and the table is missing from the document with no warning from Quarto or knitr. A `format: typst` document renders with the same option and needs no LaTeX installation. On a Mac without XQuartz it stops with an error from R's svg device, figure or not; `fig-format: png` in the document's header avoids that.
+The option is what makes the table appear at all in these formats. Without it the chunk emits lt's JavaScript specification, Pandoc drops that from Word, PDF and typst output, and the table is missing from the document with no warning from Quarto or knitr. A `format: typst` document renders with the same option and needs no LaTeX installation. On a Mac without XQuartz it stops with an error from R's `svg()` device, with or without a figure; `fig-format: png` in the document's header avoids that.
 
 The same option makes the table render in GitHub Flavored Markdown, for example in a README built from an R Markdown file, because GitHub displays raw HTML tables.
 
