@@ -65,13 +65,17 @@ tbl <- trial |>
 tbl
 
 # Example 2 ----------------------------------
+# remove it again
+remove_abbreviation(tbl, "IQR = Interquartile Range")
+
+# Example 3 ----------------------------------
 # several abbreviations, with a custom prefix and separator
-tbl |>
+trial |>
+  tbl_summary(by = trt, include = age, type = age ~ "continuous2") |>
   modify_abbreviation(
     c("Q1 = First Quartile", "Q3 = Third Quartile"),
     prefix = c("Key", "Keys"), sep2 = "; "
-  ) |>
-  remove_abbreviation("IQR = Interquartile Range")
+  )
 }
 \seealso{
 \code{\link[=modify_footnote_header]{modify_footnote_header()}} and \code{\link[=modify_source_note]{modify_source_note()}}; the

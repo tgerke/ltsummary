@@ -2,8 +2,8 @@
 #'
 #' Extracts and returns statistics from a [tbl_summary()], [tbl_continuous()],
 #' [tbl_cross()], [tbl_survfit()], [tbl_rift()], [tbl_regression()] or
-#' [tbl_uvregression()] table for
-#' inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
+#' [tbl_uvregression()] table for inline reporting in a Quarto or R Markdown
+#' document, so the sentence "The median age was
 #' `` `r inline_text(tbl, variable = age, column = "Drug A")` `` years"
 #' updates with the data. See the
 #' [inline_text() tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
@@ -92,8 +92,14 @@
 #'
 #' # Example 2 ----------------------------------
 #' # a pattern of the statistics behind a cell
-#' inline_text(t1, variable = grade, level = "I", column = "Drug A", pattern = "{n}/{N} ({p}%)")
-#' inline_text(t1, variable = age, column = "Drug B", pattern = "median {median} (IQR {p25} to {p75})")
+#' inline_text(
+#'   t1, variable = grade, level = "I", column = "Drug A",
+#'   pattern = "{n}/{N} ({p}%)"
+#' )
+#' inline_text(
+#'   t1, variable = age, column = "Drug B",
+#'   pattern = "median {median} (IQR {p25} to {p75})"
+#' )
 #'
 #' # Example 3 ----------------------------------
 #' # a pattern of the columns of a row
@@ -104,7 +110,10 @@
 #' t2 <- glm(response ~ age + grade, trial, family = binomial) |>
 #'   tbl_regression(exponentiate = TRUE)
 #' inline_text(t2, variable = age)
-#' inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
+#' inline_text(
+#'   t2, variable = grade, level = "III",
+#'   pattern = "OR {estimate}; {p.value}"
+#' )
 #'
 #' # Example 5 ----------------------------------
 #' # a cross table: cells by level, the total row, and the p-value
@@ -115,16 +124,19 @@
 #' inline_text(t3, row_level = "Total", col_level = "1")
 #' inline_text(t3, col_level = "p.value")
 #'
+#' @examplesIf requireNamespace("survival", quietly = TRUE)
 #' # Example 6 ----------------------------------
 #' # a survival table: the estimate at a time, and the p-value
-#' if (requireNamespace("survival", quietly = TRUE)) {
-#'   t4 <- survival::survfit(survival::Surv(ttdeath, death) ~ trt, trial) |>
-#'     tbl_survfit(times = c(12, 24)) |>
-#'     add_p()
-#'   inline_text(t4, time = 24, level = "Drug B")
-#'   inline_text(t4, time = 24, level = "Drug B", pattern = "{estimate} [{conf.low}, {conf.high}]")
-#'   inline_text(t4, column = p.value)
-#' }
+#' library(survival)
+#' t4 <- survfit(Surv(ttdeath, death) ~ trt, trial) |>
+#'   tbl_survfit(times = c(12, 24)) |>
+#'   add_p()
+#' inline_text(t4, time = 24, level = "Drug B")
+#' inline_text(
+#'   t4, time = 24, level = "Drug B",
+#'   pattern = "{estimate} [{conf.low}, {conf.high}]"
+#' )
+#' inline_text(t4, column = p.value)
 inline_text <- function(x,
                         variable,
                         column = NULL,

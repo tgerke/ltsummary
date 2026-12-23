@@ -121,9 +121,13 @@ glm(response ~ age + grade, trial, family = binomial) |>
   tbl_regression(exponentiate = TRUE)
 
 # Example 2 ----------------------------------
-# linear regression, a variable on a single row, relabelled
+# linear regression with treatment on a single row; its label says which
+# level is compared with which
 lm(marker ~ age + trt + grade, trial) |>
-  tbl_regression(show_single_row = trt, label = list(grade = "Tumor grade"))
+  tbl_regression(
+    show_single_row = trt,
+    label = list(trt = "Drug B vs. Drug A", grade = "Tumor grade")
+  )
 
 # Example 3 ----------------------------------
 # Cox model with hazard ratios and the number of events

@@ -95,6 +95,17 @@ tbl_split_by_rows(tbl, variables = age)
 # Example 2 ----------------------------------
 # split the statistic columns apart, repeating the label column
 tbl_split_by_columns(tbl, groups = list("stat_1", "stat_2"))
+
+# Example 3 ----------------------------------
+# break a long table after a given row
+tbl_split_by_rows(tbl, row_numbers = 3)
+
+# Example 4 ----------------------------------
+# split by columns, then split each of those tables at the values of a
+# column of `table_body`: one flat list of four tables
+tbl |>
+  tbl_split_by_columns(groups = list("stat_1", "stat_2")) |>
+  tbl_split_by_rows(variable_level = variable)
 }
 \seealso{
 Other stack and merge:

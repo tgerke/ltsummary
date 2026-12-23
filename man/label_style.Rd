@@ -61,8 +61,10 @@ label_style_ratio(
 )
 }
 \arguments{
-\item{digits}{(\code{integer})\cr Number of decimal places. Recycled to the
-length of \code{x}.}
+\item{digits}{(\code{integer})\cr Passed to the \verb{style_*()} function of the same
+name: decimal places in \code{label_style_number()}, \code{label_style_percent()}
+and \code{label_style_pvalue()}, significant figures in
+\code{label_style_sigfig()} and \code{label_style_ratio()}.}
 
 \item{big.mark}{(\code{string})\cr Character used between every three digits to
 the left of the decimal mark.}
@@ -104,10 +106,16 @@ trial |>
     by = trt,
     include = c(age, marker),
     statistic = all_continuous() ~ "{mean} ({sd})",
-    digits = list(age = label_style_number(digits = 1), marker = label_style_sigfig(digits = 3)),
+    digits = list(
+      age = label_style_number(digits = 1),
+      marker = label_style_sigfig(digits = 3)
+    ),
     missing = "no"
   ) |>
-  add_p(test = everything() ~ "t.test", pvalue_fun = label_style_pvalue(digits = 3))
+  add_p(
+    test = everything() ~ "t.test",
+    pvalue_fun = label_style_pvalue(digits = 3)
+  )
 }
 \seealso{
 Other style helpers:

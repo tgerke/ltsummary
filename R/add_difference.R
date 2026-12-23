@@ -31,6 +31,8 @@
 #'   differences in proportions as percentages and everything else with
 #'   [label_style_sigfig()]. A single function is not accepted; use a
 #'   formula, e.g. `estimate_fun = everything() ~ label_style_number(digits = 2)`.
+#' @param include ([selector][select_helpers])\cr Variables to compute a
+#'   difference for. Default is `everything()`.
 #' @inheritParams add_p
 #'
 #' @section test argument:
@@ -59,7 +61,10 @@
 #'   tbl_summary(
 #'     by = trt,
 #'     include = c(age, marker, response, death),
-#'     statistic = list(all_continuous() ~ "{mean} ({sd})", all_dichotomous() ~ "{p}%"),
+#'     statistic = list(
+#'       all_continuous() ~ "{mean} ({sd})",
+#'       all_dichotomous() ~ "{p}%"
+#'     ),
 #'     missing = "no"
 #'   ) |>
 #'   add_n() |>
@@ -98,6 +103,18 @@
 #'     missing = "no"
 #'   ) |>
 #'   add_difference(levels = c("I", "III"))
+#'
+#' # Example 5 ----------------------------------
+#' # Cohen's d as an effect size, which comes with an interval and no p-value
+#' trial |>
+#'   tbl_summary(
+#'     by = trt,
+#'     include = c(age, marker),
+#'     statistic = all_continuous() ~ "{mean} ({sd})",
+#'     missing = "no"
+#'   ) |>
+#'   add_difference(test = all_continuous() ~ "cohens_d") |>
+#'   modify_header(estimate = "**Cohen's d**")
 add_difference <- function(x,
                            test = NULL,
                            group = NULL,

@@ -19,7 +19,7 @@
 #' @examples
 #' # Example 1 ----------------------------------
 #' # drop the label row of a categorical variable whose levels speak for themselves
-#' trial$age60 <- ifelse(trial$age < 60, "<60", "60+")
+#' trial$age60 <- cut(trial$age, c(0, 60, Inf), c("<60", "60+"), right = FALSE)
 #' trial |>
 #'   tbl_summary(by = trt, missing = "no", include = c(trt, age, age60)) |>
 #'   remove_row_type(age60, type = "header")

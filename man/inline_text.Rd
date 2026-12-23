@@ -66,8 +66,8 @@ A string.
 \description{
 Extracts and returns statistics from a \code{\link[=tbl_summary]{tbl_summary()}}, \code{\link[=tbl_continuous]{tbl_continuous()}},
 \code{\link[=tbl_cross]{tbl_cross()}}, \code{\link[=tbl_survfit]{tbl_survfit()}}, \code{\link[=tbl_rift]{tbl_rift()}}, \code{\link[=tbl_regression]{tbl_regression()}} or
-\code{\link[=tbl_uvregression]{tbl_uvregression()}} table for
-inline reporting in a Quarto or R Markdown document, so the sentence "The median age was
+\code{\link[=tbl_uvregression]{tbl_uvregression()}} table for inline reporting in a Quarto or R Markdown
+document, so the sentence "The median age was
 \code{`r inline_text(tbl, variable = age, column = "Drug A")`} years"
 updates with the data. See the
 \href{https://tgerke.github.io/ltsummary/articles/inline_text.html}{inline_text() tutorial}
@@ -122,8 +122,14 @@ inline_text(t1, variable = grade, column = "p.value")
 
 # Example 2 ----------------------------------
 # a pattern of the statistics behind a cell
-inline_text(t1, variable = grade, level = "I", column = "Drug A", pattern = "{n}/{N} ({p}\%)")
-inline_text(t1, variable = age, column = "Drug B", pattern = "median {median} (IQR {p25} to {p75})")
+inline_text(
+  t1, variable = grade, level = "I", column = "Drug A",
+  pattern = "{n}/{N} ({p}\%)"
+)
+inline_text(
+  t1, variable = age, column = "Drug B",
+  pattern = "median {median} (IQR {p25} to {p75})"
+)
 
 # Example 3 ----------------------------------
 # a pattern of the columns of a row
@@ -134,7 +140,10 @@ inline_text(t1, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
 t2 <- glm(response ~ age + grade, trial, family = binomial) |>
   tbl_regression(exponentiate = TRUE)
 inline_text(t2, variable = age)
-inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
+inline_text(
+  t2, variable = grade, level = "III",
+  pattern = "OR {estimate}; {p.value}"
+)
 
 # Example 5 ----------------------------------
 # a cross table: cells by level, the total row, and the p-value
@@ -145,16 +154,20 @@ inline_text(t3, row_level = "Drug A", col_level = "1")
 inline_text(t3, row_level = "Total", col_level = "1")
 inline_text(t3, col_level = "p.value")
 
+\dontshow{if (requireNamespace("survival", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 # Example 6 ----------------------------------
 # a survival table: the estimate at a time, and the p-value
-if (requireNamespace("survival", quietly = TRUE)) {
-  t4 <- survival::survfit(survival::Surv(ttdeath, death) ~ trt, trial) |>
-    tbl_survfit(times = c(12, 24)) |>
-    add_p()
-  inline_text(t4, time = 24, level = "Drug B")
-  inline_text(t4, time = 24, level = "Drug B", pattern = "{estimate} [{conf.low}, {conf.high}]")
-  inline_text(t4, column = p.value)
-}
+library(survival)
+t4 <- survfit(Surv(ttdeath, death) ~ trt, trial) |>
+  tbl_survfit(times = c(12, 24)) |>
+  add_p()
+inline_text(t4, time = 24, level = "Drug B")
+inline_text(
+  t4, time = 24, level = "Drug B",
+  pattern = "{estimate} [{conf.low}, {conf.high}]"
+)
+inline_text(t4, column = p.value)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other output:

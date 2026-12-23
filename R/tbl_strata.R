@@ -49,17 +49,22 @@
 #' trial |>
 #'   tbl_strata(
 #'     strata = grade,
-#'     .tbl_fun = ~ .x |> tbl_summary(by = trt, include = c(age, stage), missing = "no"),
+#'     .tbl_fun = ~ .x |>
+#'       tbl_summary(by = trt, include = c(age, stage), missing = "no"),
 #'     .header = "**Grade {strata}**, N = {n}"
 #'   )
 #'
 #' # Example 2 ----------------------------------
-#' # stacked instead of merged, with the header as the group row
+#' # stacked instead of merged, with the header as the group row; the column
+#' # header is the first table's, so it should not carry that stratum's N
 #' trial |>
 #'   tbl_strata(
 #'     strata = grade,
-#'     .tbl_fun = ~ .x |> tbl_summary(include = c(age, response), missing = "no"),
-#'     .combine_with = "tbl_stack"
+#'     .tbl_fun = ~ .x |>
+#'       tbl_summary(include = c(age, response), missing = "no") |>
+#'       modify_header(all_stat_cols() ~ "**Summary statistic**"),
+#'     .combine_with = "tbl_stack",
+#'     .header = "Grade {strata}, N = {n}"
 #'   )
 #'
 #' # Example 3 ----------------------------------
@@ -68,7 +73,9 @@
 #'   tbl_strata2(
 #'     strata = grade,
 #'     .tbl_fun = ~ .x |>
-#'       tbl_summary(include = response, missing = "no", label = list(response = .y)) |>
+#'       tbl_summary(
+#'         include = response, missing = "no", label = list(response = .y)
+#'       ) |>
 #'       modify_header(stat_0 = "**Rate**"),
 #'     .combine_with = "tbl_stack",
 #'     .combine_args = list(group_header = NULL)

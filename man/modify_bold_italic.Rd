@@ -22,10 +22,9 @@ remove_italic(x, columns = everything(), rows = TRUE)
 \item{columns}{(\link[=select_helpers]{selector})\cr Columns of \code{x$table_body}.}
 
 \item{rows}{(predicate \code{expression})\cr Expression selecting rows of
-\code{x$table_body}, e.g. \code{row_type == "label"}. Used for footnotes,
-formatting functions, missing symbols, indentation and text formatting.
-Default is \code{NULL}, which selects every row (or, for a footnote, places
-it in the column header). See the section below.}
+\code{x$table_body}, e.g. \code{row_type == "label"}. Required in \code{modify_bold()}
+and \code{modify_italic()}; use \code{rows = TRUE} for every row, which is the
+default of \code{remove_bold()} and \code{remove_italic()}. See the section below.}
 }
 \value{
 An ltsummary object.

@@ -48,7 +48,9 @@ as.data.frame(tbl)
 # Example 2 ----------------------------------
 # without the header labels, and with the missing-value symbols
 tbl |>
-  modify_missing_symbol("n/a", columns = all_stat_cols(), rows = row_type == "label") |>
+  modify_missing_symbol(
+    "n/a", columns = all_stat_cols(), rows = row_type == "label"
+  ) |>
   as.data.frame(col_labels = FALSE, fmt_missing = TRUE)
 }
 \seealso{

@@ -60,7 +60,13 @@
 #' # Example 3 ----------------------------------
 #' # no margins, missing observations dropped, row percentages
 #' trial |>
-#'   tbl_cross(row = stage, col = response, margin = NULL, missing = "no", percent = "row")
+#'   tbl_cross(
+#'     row = stage,
+#'     col = response,
+#'     margin = NULL,
+#'     missing = "no",
+#'     percent = "row"
+#'   )
 tbl_cross <- function(data,
                       row = 1L,
                       col = 2L,

@@ -141,24 +141,34 @@ tests have run, and the p-value is left \code{NA}.
 # pass arguments to a built-in test
 trial |>
   tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
-  add_p(test = everything() ~ "t.test", test.args = all_tests("t.test") ~ list(var.equal = TRUE))
+  add_p(
+    test = everything() ~ "t.test",
+    test.args = all_tests("t.test") ~ list(var.equal = TRUE)
+  )
 
 # Example 2 ----------------------------------
 # paired tests: `group` identifies the pairs, here a made-up patient id, and
 # the data must hold complete pairs, one row per treatment per patient
 trial_paired <- trial[c("trt", "marker", "response")]
-trial_paired$id <- ave(seq_len(nrow(trial_paired)), trial_paired$trt, FUN = seq_along)
+trial_paired$id <- ave(seq_len(nrow(trial)), trial$trt, FUN = seq_along)
 trial_paired <- trial_paired[complete.cases(trial_paired), ]
-trial_paired <- trial_paired[trial_paired$id \%in\% names(which(table(trial_paired$id) == 2)), ]
+pair_size <- ave(trial_paired$id, trial_paired$id, FUN = length)
+trial_paired <- trial_paired[pair_size == 2, ]
 
 trial_paired |>
   tbl_summary(
     by = trt,
     include = c(marker, response),
-    label = list(marker = "Marker Level (ng/mL)", response = "Tumor Response"),
+    label = list(
+      marker = "Marker Level (ng/mL)",
+      response = "Tumor Response"
+    ),
     missing = "no"
   ) |>
-  add_p(test = list(marker ~ "paired.wilcox.test", response ~ "mcnemar.test"), group = id)
+  add_p(
+    test = list(marker ~ "paired.wilcox.test", response ~ "mcnemar.test"),
+    group = id
+  )
 
 # Example 3 ----------------------------------
 # a custom test function

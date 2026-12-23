@@ -79,11 +79,20 @@ table body, including the variable labels
 \code{remove_footnote_spanning_header()} work on spanning headers
 }
 
-Footnotes are numbered in the order they appear in the table, from top left
-to bottom right, and a footnote that appears in several places is listed
-once. By default a new footnote replaces any footnote already attached to
-the same location; pass \code{replace = FALSE} to keep the existing ones.
+Footnotes are numbered from top left to bottom right, the column headers
+before the table body, and a footnote that appears in several places is
+listed once. By default a new footnote replaces any footnote already
+attached to the same location; pass \code{replace = FALSE} to keep the existing
+ones.
 }
+\section{Footnotes on spanning headers}{
+
+A footnote on a spanning header is listed after the footnotes of the column
+headers and the table body, and the spanning header itself is printed
+without the footnote's number. Word the footnote so that it names the
+columns it describes, or attach it to the column headers instead.
+}
+
 \section{rows argument}{
 
 The \code{rows} argument is a predicate expression that selects the rows the
@@ -105,7 +114,7 @@ table such as \code{\link[=remove_row_type]{remove_row_type()}}.
 tbl <- trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
   modify_footnote_header(
-    footnote = "All but four subjects received both treatments in a crossover design",
+    footnote = "All but four subjects received both treatments",
     columns = all_stat_cols(),
     replace = FALSE
   ) |>
@@ -120,14 +129,20 @@ tbl
 # remove the two footnotes again
 tbl |>
   remove_footnote_header(columns = all_stat_cols()) |>
-  remove_footnote_body(columns = label, rows = variable == "grade" & row_type == "label")
+  remove_footnote_body(
+    columns = label,
+    rows = variable == "grade" & row_type == "label"
+  )
 
 # Example 3 ----------------------------------
-# a footnote on a spanning header, with the total N filled in
+# the counts and the level of each column filled in
 trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
-  modify_spanning_header(all_stat_cols() ~ "**Treatment Received**") |>
-  modify_footnote_spanning_header("Randomized 1:1, N = {N}", columns = all_stat_cols())
+  modify_footnote_header(
+    "{n} of {N} patients received {level}",
+    columns = all_stat_cols(),
+    replace = FALSE
+  )
 }
 \seealso{
 \code{\link[=modify_source_note]{modify_source_note()}} and \code{\link[=modify_abbreviation]{modify_abbreviation()}} for notes

@@ -20,12 +20,12 @@
 #' @export
 #' @examples
 #' # Example 1 ----------------------------------
-#' # Logistic regression, LRT p-value
-#' glm(response ~ marker + I(marker^2) + grade,
-#'     trial[c("response", "marker", "grade")] |> na.omit(), # keep complete cases only!
+#' # logistic regression with a likelihood ratio test of the two marker terms;
+#' # the models must be fit to the same rows, so keep complete cases only
+#' trial_complete <- na.omit(trial[c("response", "marker", "grade")])
+#' glm(response ~ marker + I(marker^2) + grade, trial_complete,
 #'     family = binomial) |>
 #'   tbl_regression(label = grade ~ "Grade", exponentiate = TRUE) |>
-#'   # collapse non-linear terms to a single row in output using anova
 #'   combine_terms(
 #'     formula_update = . ~ . - marker - I(marker^2),
 #'     label = "Marker (non-linear terms)",

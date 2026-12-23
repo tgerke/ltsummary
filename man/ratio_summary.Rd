@@ -28,13 +28,18 @@ when the numerator sum is a whole number.
 }
 \examples{
 # Example 1 ----------------------------------
-# responses per year of follow-up
+# deaths per patient-year of follow-up; `ttdeath` is in months
+trial$years <- trial$ttdeath / 12
 trial |>
   tbl_custom_summary(
     include = grade,
-    stat_fns = ~ratio_summary("response", "ttdeath"),
-    statistic = ~"{ratio} [{conf.low}; {conf.high}] ({num}/{denom})",
-    digits = ~c(3, 2, 2, 0, 0)
+    stat_fns = ~ratio_summary("death", "years"),
+    statistic = ~"{num}/{denom} = {ratio} ({conf.low}, {conf.high})",
+    digits = ~c(0, 0, 2, 2, 2)
+  ) |>
+  modify_footnote_header(
+    "Deaths/patient-years = rate (95\% CI)",
+    columns = all_stat_cols()
   )
 }
 \seealso{

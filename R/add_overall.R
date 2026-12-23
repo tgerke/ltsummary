@@ -8,9 +8,14 @@
 #' `digits` say otherwise. On a `tbl_hierarchical_count()` table without a
 #' denominator the default header is plain `"**Overall**"`.
 #'
+#' On a [tbl_rift()] table the column shows the descriptive rows of the
+#' design over every level of the exposure, and the comparative rows stay
+#' empty. The default header is `"**Overall**"`, and `statistic` and `digits`
+#' do not apply.
+#'
 #' @param x (`tbl_summary`, `tbl_continuous`, `tbl_custom_summary`,
-#'   `tbl_hierarchical`, `tbl_hierarchical_count`)\cr A table with a `by`
-#'   variable.
+#'   `tbl_hierarchical`, `tbl_hierarchical_count`, `tbl_rift`)\cr A table with
+#'   a `by` variable, or a results table with an `exposure`.
 #' @param last (`scalar logical`)\cr Whether to display the overall column
 #'   last in the table. Default is `FALSE`, which displays it first.
 #' @param col_label (`string`)\cr The column header. Default is

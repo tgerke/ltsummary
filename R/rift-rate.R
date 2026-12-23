@@ -44,9 +44,15 @@
 #' trial |>
 #'   tbl_custom_summary(
 #'     include = grade,
-#'     stat_fns = ~ function(data, ...) rift_rate(data, "death", "ttdeath", factor = 100),
+#'     stat_fns = ~ function(data, ...) {
+#'       rift_rate(data, "death", "ttdeath", factor = 100)
+#'     },
 #'     statistic = ~ "{estimate} ({conf.low}, {conf.high})",
 #'     digits = ~ 1
+#'   ) |>
+#'   modify_footnote_header(
+#'     "Deaths per 100 person-months (95% CI)",
+#'     columns = all_stat_cols()
 #'   )
 rift_rate <- function(data,
                       event,

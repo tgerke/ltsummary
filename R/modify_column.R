@@ -73,6 +73,9 @@ modify_column_alignment <- function(x, columns, align = c("left", "right", "cent
 #' missing-value rows of the label column are indented by 4 spaces.
 #'
 #' @inheritParams modify_table_styling
+#' @param rows (predicate `expression`)\cr Expression selecting rows of
+#'   `x$table_body`, e.g. `row_type == "label"`. Default is `NULL`, which
+#'   selects every row. See the section below.
 #' @param indent (`integer`)\cr Number of spaces of indentation. Default is
 #'   `4L`; `0L` removes indentation.
 #' @inheritSection modify_table_styling rows argument
@@ -112,7 +115,11 @@ modify_indent <- function(x, columns, rows = NULL, indent = 4L) {
 #' @param pattern (`string`)\cr A pattern with column names of `x$table_body`
 #'   in curly braces, e.g. `"{conf.low}, {conf.high}"` to build a confidence
 #'   interval. The merged text is shown in the first column named in the
-#'   pattern; the other columns are hidden.
+#'   pattern; the other columns are hidden, in every row.
+#' @param rows (predicate `expression`)\cr Expression selecting the rows to
+#'   merge, e.g. `row_type == "level"`. The other rows keep the first column's
+#'   own text. Default is `NULL`, which merges every row. See the section
+#'   below.
 #' @inheritSection modify_table_styling rows argument
 #'
 #' @section Details:
@@ -134,17 +141,24 @@ modify_indent <- function(x, columns, rows = NULL, indent = 4L) {
 #' # show the test statistic next to the p-value
 #' trial |>
 #'   tbl_summary(by = trt, missing = "no", include = c(age, marker)) |>
-#'   add_p(all_continuous() ~ "t.test", pvalue_fun = label_style_pvalue(prepend_p = TRUE)) |>
+#'   add_p(
+#'     test = all_continuous() ~ "t.test",
+#'     pvalue_fun = label_style_pvalue(prepend_p = TRUE)
+#'   ) |>
 #'   modify_fmt_fun(statistic ~ label_style_sigfig()) |>
 #'   modify_column_merge(pattern = "t = {statistic}; {p.value}") |>
 #'   modify_header(statistic = "**t-test**")
 #'
 #' # Example 2 ----------------------------------
-#' # merge only in some rows
+#' # merge only the rows that have statistics, so the label row of `grade`
+#' # stays empty
 #' trial |>
 #'   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
 #'   add_p() |>
-#'   modify_column_merge(pattern = "{stat_1} / {stat_2}", rows = row_type == "level") |>
+#'   modify_column_merge(
+#'     pattern = "{stat_1} / {stat_2}",
+#'     rows = !is.na(stat_1)
+#'   ) |>
 #'   modify_header(stat_1 = "**Drug A / Drug B**")
 #' @export
 modify_column_merge <- function(x, pattern, rows = NULL) {
@@ -199,6 +213,9 @@ remove_column_merge <- function(x, columns = everything()) {
 #'   formula selects columns, e.g.
 #'   `modify_fmt_fun(c(estimate, conf.low, conf.high) ~ label_style_sigfig())`.
 #'   Run `show_header_names()` to see the column names.
+#' @param rows (predicate `expression`)\cr Expression selecting rows of
+#'   `x$table_body`, e.g. `row_type == "label"`. Default is `NULL`, which
+#'   selects every row. See the section below.
 #' @inheritSection modify_table_styling rows argument
 #'
 #' @return An ltsummary object.
@@ -216,8 +233,14 @@ remove_column_merge <- function(x, columns = everything()) {
 #' trial |>
 #'   tbl_summary(by = trt, include = c(age, marker, grade), missing = "no") |>
 #'   add_p() |>
-#'   modify_fmt_fun(p.value = label_style_pvalue(digits = 2), rows = variable == "grade") |>
-#'   modify_fmt_fun(p.value = label_style_pvalue(digits = 3), rows = variable != "grade")
+#'   modify_fmt_fun(
+#'     p.value = label_style_pvalue(digits = 2),
+#'     rows = variable == "grade"
+#'   ) |>
+#'   modify_fmt_fun(
+#'     p.value = label_style_pvalue(digits = 3),
+#'     rows = variable != "grade"
+#'   )
 #' @export
 modify_fmt_fun <- function(x, ..., rows = NULL) {
   check_ltsummary(x)
@@ -242,6 +265,9 @@ modify_fmt_fun <- function(x, ..., rows = NULL) {
 #' @inheritParams modify_table_styling
 #' @param fmt_fun (`function`)\cr A function applied to the formatted text of
 #'   the selected columns and rows.
+#' @param rows (predicate `expression`)\cr Expression selecting rows of
+#'   `x$table_body`, e.g. `row_type == "label"`. Default is `TRUE`, which
+#'   selects every row. See the section below.
 #' @inheritSection modify_table_styling rows argument
 #'
 #' @return An ltsummary object.
@@ -286,6 +312,9 @@ modify_post_fmt_fun <- function(x, fmt_fun, columns, rows = TRUE) {
 #'
 #' @inheritParams modify_table_styling
 #' @param symbol (`string`)\cr Text shown in place of missing values.
+#' @param rows (predicate `expression`)\cr Expression selecting rows of
+#'   `x$table_body`, e.g. `row_type == "label"`. Required; use `rows = TRUE`
+#'   for every row. See the section below.
 #' @inheritSection modify_table_styling rows argument
 #'
 #' @return An ltsummary object.

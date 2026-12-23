@@ -15,13 +15,12 @@ remove_column_merge(x, columns = everything())
 \item{pattern}{(\code{string})\cr A pattern with column names of \code{x$table_body}
 in curly braces, e.g. \code{"{conf.low}, {conf.high}"} to build a confidence
 interval. The merged text is shown in the first column named in the
-pattern; the other columns are hidden.}
+pattern; the other columns are hidden, in every row.}
 
-\item{rows}{(predicate \code{expression})\cr Expression selecting rows of
-\code{x$table_body}, e.g. \code{row_type == "label"}. Used for footnotes,
-formatting functions, missing symbols, indentation and text formatting.
-Default is \code{NULL}, which selects every row (or, for a footnote, places
-it in the column header). See the section below.}
+\item{rows}{(predicate \code{expression})\cr Expression selecting the rows to
+merge, e.g. \code{row_type == "level"}. The other rows keep the first column's
+own text. Default is \code{NULL}, which merges every row. See the section
+below.}
 
 \item{columns}{(\link[=select_helpers]{selector})\cr Columns of \code{x$table_body}.}
 }
@@ -68,17 +67,24 @@ table such as \code{\link[=remove_row_type]{remove_row_type()}}.
 # show the test statistic next to the p-value
 trial |>
   tbl_summary(by = trt, missing = "no", include = c(age, marker)) |>
-  add_p(all_continuous() ~ "t.test", pvalue_fun = label_style_pvalue(prepend_p = TRUE)) |>
+  add_p(
+    test = all_continuous() ~ "t.test",
+    pvalue_fun = label_style_pvalue(prepend_p = TRUE)
+  ) |>
   modify_fmt_fun(statistic ~ label_style_sigfig()) |>
   modify_column_merge(pattern = "t = {statistic}; {p.value}") |>
   modify_header(statistic = "**t-test**")
 
 # Example 2 ----------------------------------
-# merge only in some rows
+# merge only the rows that have statistics, so the label row of `grade`
+# stays empty
 trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
   add_p() |>
-  modify_column_merge(pattern = "{stat_1} / {stat_2}", rows = row_type == "level") |>
+  modify_column_merge(
+    pattern = "{stat_1} / {stat_2}",
+    rows = !is.na(stat_1)
+  ) |>
   modify_header(stat_1 = "**Drug A / Drug B**")
 }
 \seealso{

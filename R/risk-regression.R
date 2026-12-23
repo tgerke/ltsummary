@@ -91,13 +91,19 @@
 #'
 #' # Example 2 ----------------------------------
 #' # adjusted for grade, with a Poisson model and robust variance
-#' rift_risk_ratio(trial, "response", "trt", adj.vars = "grade", approach = "robpoisson")
+#' rift_risk_ratio(
+#'   trial, "response", "trt",
+#'   adj.vars = "grade", approach = "robpoisson"
+#' )
 #'
 #' # Example 3 ----------------------------------
 #' # as a custom method of add_difference()
 #' trial |>
 #'   tbl_summary(by = trt, include = response, missing = "no") |>
-#'   add_difference(test = ~ "rift_risk_ratio", estimate_fun = ~ label_style_ratio()) |>
+#'   add_difference(
+#'     test = ~ "rift_risk_ratio",
+#'     estimate_fun = ~ label_style_ratio()
+#'   ) |>
 #'   modify_header(estimate = "**Risk Ratio**")
 NULL
 

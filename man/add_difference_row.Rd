@@ -48,10 +48,9 @@ groups of correlated observations, used by the paired tests. Default is
 \item{header}{(\code{string})\cr Text of an unindented label row placed above
 each variable's difference rows. Default is \code{NULL}, no row.}
 
-\item{adj.vars}{(\link[=select_helpers]{selector})\cr Variables to adjust for
-in an ANCOVA. With \code{adj.vars}, the default method for continuous
-variables is \code{"ancova"} and the estimate is headed "Adjusted
-Difference". Default is \code{NULL}.}
+\item{adj.vars}{(\link[=select_helpers]{selector})\cr Variables to adjust for in
+an ANCOVA, which becomes the default method for continuous variables.
+Default is \code{NULL}.}
 
 \item{test.args}{(\link[=syntax]{formula-list})\cr Additional arguments passed to
 the tests, as a named list per variable. To assume equal variances in
@@ -60,8 +59,8 @@ every t-test, use \code{test.args = all_tests("t.test") ~ list(var.equal = TRUE)
 \item{conf.level}{(\verb{scalar numeric})\cr Confidence level of the interval.
 Default is \code{0.95}.}
 
-\item{include}{(\link[=select_helpers]{selector})\cr Variables to compute a
-p-value for. Default is \code{everything()}.}
+\item{include}{(\link[=select_helpers]{selector})\cr Variables to add difference
+rows for. Default is \code{everything()}.}
 
 \item{pvalue_fun}{(\code{function})\cr Function that rounds and formats the
 p-values. Default is \code{label_style_pvalue()}. The function takes a numeric
@@ -101,6 +100,7 @@ See \link[=tests]{?tests} for the methods and how to write your own.
 
 \examples{
 # Example 1 ----------------------------------
+# the difference, its interval and the p-value, each on a row of its own
 trial |>
   tbl_summary(
     by = grade,
@@ -110,7 +110,8 @@ trial |>
   ) |>
   add_difference_row(
     reference = "I",
-    statistic = everything() ~ c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"),
+    statistic = everything() ~
+      c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"),
     header = "Difference vs. Grade I"
   )
 }

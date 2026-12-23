@@ -319,7 +319,8 @@ style_sigfig <- function(x,
 #' @family style helpers
 #' @export
 #' @examples
-#' c(0.123, 0.9, 1.1234, 12.345, 101.234, -0.123, -0.9, -1.1234, -12.345, -101.234) |>
+#' c(0.123, 0.9, 1.1234, 12.345, 101.234,
+#'   -0.123, -0.9, -1.1234, -12.345, -101.234) |>
 #'   style_ratio()
 style_ratio <- function(x,
                         digits = 2,
@@ -362,6 +363,10 @@ style_ratio <- function(x,
 #'
 #' @inheritParams style_number
 #' @inheritParams style_pvalue
+#' @param digits (`integer`)\cr Passed to the `style_*()` function of the same
+#'   name: decimal places in `label_style_number()`, `label_style_percent()`
+#'   and `label_style_pvalue()`, significant figures in
+#'   `label_style_sigfig()` and `label_style_ratio()`.
 #' @return A function that takes a numeric vector and returns a character
 #'   vector.
 #' @family style helpers
@@ -377,10 +382,16 @@ style_ratio <- function(x,
 #'     by = trt,
 #'     include = c(age, marker),
 #'     statistic = all_continuous() ~ "{mean} ({sd})",
-#'     digits = list(age = label_style_number(digits = 1), marker = label_style_sigfig(digits = 3)),
+#'     digits = list(
+#'       age = label_style_number(digits = 1),
+#'       marker = label_style_sigfig(digits = 3)
+#'     ),
 #'     missing = "no"
 #'   ) |>
-#'   add_p(test = everything() ~ "t.test", pvalue_fun = label_style_pvalue(digits = 3))
+#'   add_p(
+#'     test = everything() ~ "t.test",
+#'     pvalue_fun = label_style_pvalue(digits = 3)
+#'   )
 NULL
 
 #' @rdname label_style

@@ -259,7 +259,7 @@ without_ltsummary_theme <- function(expr, env = parent.frame()) {
 #' @section Languages:
 #' `theme_ltsummary_language()` translates the default headers, labels and
 #' footnotes ("Characteristic", "Median", "Unknown", the test names, ...)
-#' with the translation table of gtsummary 2.5.1. Text from your data, such
+#' with the translation table of gtsummary 2.7.0. Text from your data, such
 #' as variable labels and factor levels, is not translated. `decimal.mark`
 #' and `big.mark` change the number formatting; `iqr.sep` and `ci.sep`
 #' change the separators of the interquartile range in `tbl_summary()` and of

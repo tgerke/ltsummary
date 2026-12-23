@@ -36,12 +36,12 @@
 #'   add_n()
 #'
 #' # Example 2 ----------------------------------
-#' # show the number missing as well, with a footnote, as the last column
+#' # show the percent missing as well, with a footnote, as the last column
 #' trial |>
 #'   tbl_summary(include = c(age, marker, response), missing = "no") |>
 #'   add_n(
-#'     statistic = "{N_nonmiss} / {N_obs} ({p_miss}% missing)",
-#'     col_label = "**N (missing)**",
+#'     statistic = "{N_nonmiss} ({p_miss})",
+#'     col_label = "**N (% missing)**",
 #'     footnote = TRUE,
 #'     last = TRUE
 #'   )

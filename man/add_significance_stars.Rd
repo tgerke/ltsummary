@@ -49,26 +49,28 @@ p-value column is hidden; on other tables it is \code{"{p.value}{stars}"} and
 the p-values stay.
 }
 \examples{
-tbl <- lm(marker ~ age + grade, trial) |>
-  tbl_regression(label = list(age = "Age", grade = "Grade"))
+tbl <- glm(death ~ age + stage, trial, family = binomial) |>
+  tbl_regression(exponentiate = TRUE)
 
 # Example 1 ----------------------------------
+# stars on the estimates, with the interval and the p-value kept
 tbl |>
   add_significance_stars(hide_ci = FALSE, hide_p = FALSE)
 
 # Example 2 ----------------------------------
+# the estimate, its interval and the stars in one column
 tbl |>
   add_significance_stars(
     pattern = "{estimate} ({conf.low}, {conf.high}){stars}",
     hide_ci = TRUE, hide_se = TRUE
   ) |>
-  modify_header(estimate = "**Beta (95\% CI)**") |>
+  modify_header(estimate = "**OR (95\% CI)**") |>
   modify_abbreviation("CI = Confidence Interval")
 
 # Example 3 ----------------------------------
 # stars on the p-values of a summary table
 trial |>
-  tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+  tbl_summary(by = stage, include = c(age, death), missing = "no") |>
   add_p() |>
   add_significance_stars()
 }

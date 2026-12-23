@@ -42,13 +42,17 @@
 #' tbl
 #'
 #' # Example 2 ----------------------------------
+#' # remove it again
+#' remove_abbreviation(tbl, "IQR = Interquartile Range")
+#'
+#' # Example 3 ----------------------------------
 #' # several abbreviations, with a custom prefix and separator
-#' tbl |>
+#' trial |>
+#'   tbl_summary(by = trt, include = age, type = age ~ "continuous2") |>
 #'   modify_abbreviation(
 #'     c("Q1 = First Quartile", "Q3 = Third Quartile"),
 #'     prefix = c("Key", "Keys"), sep2 = "; "
-#'   ) |>
-#'   remove_abbreviation("IQR = Interquartile Range")
+#'   )
 NULL
 
 #' @rdname modify_abbreviation

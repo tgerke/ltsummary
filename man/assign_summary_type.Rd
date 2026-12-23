@@ -48,8 +48,9 @@ assign_summary_type(
 )
 
 # a numeric variable with few distinct values is categorical by default
-assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL)
-assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL, cat_threshold = 3L)
+df <- data.frame(x = rep(1:3, 10))
+assign_summary_type(df, "x", value = NULL)
+assign_summary_type(df, "x", value = NULL, cat_threshold = 3L)
 }
 \seealso{
 Other summary engine:

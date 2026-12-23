@@ -31,7 +31,12 @@ glm(response ~ age + grade, trial, family = binomial) |>
 
 # Example 2 ----------------------------------
 trial |>
-  tbl_uvregression(y = age, include = c(marker, grade), method = lm, hide_n = TRUE) |>
+  tbl_uvregression(
+    y = age,
+    include = c(marker, grade),
+    method = lm,
+    hide_n = TRUE
+  ) |>
   add_n(location = c("label", "level"))
 }
 \seealso{

@@ -66,7 +66,9 @@
 #' # Example 2 ----------------------------------
 #' # updating headers with the group counts, and adding a spanning header
 #' tbl |>
-#'   modify_header(all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}%)") |>
+#'   modify_header(
+#'     all_stat_cols() ~ "**{level}**, N = {n} ({style_percent(p)}%)"
+#'   ) |>
 #'   modify_spanning_header(all_stat_cols() ~ "**Treatment Received**")
 #'
 #' # Example 3 ----------------------------------

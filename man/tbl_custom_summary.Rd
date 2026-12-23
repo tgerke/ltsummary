@@ -104,7 +104,7 @@ for continuous variables.
 
 The function must return a one-row data frame; each column becomes a
 statistic available to \code{statistic} under the column's name. (gtsummary
-2.5.1 documents \code{type} and \code{stat_display} arguments, but does not pass
+2.7.0 documents \code{type} and \code{stat_display} arguments, but does not pass
 them; ltsummary matches what is passed.)
 }
 
@@ -130,7 +130,8 @@ trial |>
     digits = ~1,
     overall_row = TRUE
   ) |>
-  add_overall(last = TRUE)
+  add_overall(last = TRUE) |>
+  modify_footnote_header("Mean age, years", columns = all_stat_cols())
 
 # Example 2 ----------------------------------
 # response rate with its confidence interval
@@ -141,6 +142,10 @@ trial |>
     stat_fns = ~proportion_summary("response", value = 1),
     statistic = ~"{prop}\% ({conf.low}, {conf.high})",
     digits = ~label_style_percent(digits = 1)
+  ) |>
+  modify_footnote_header(
+    "Response rate (95\% CI)",
+    columns = all_stat_cols()
   )
 }
 \seealso{

@@ -111,6 +111,10 @@ modify_text_format <- function(x, columns_expr, rows_expr, env, text_format, und
 #' pass `columns` and `rows` to limit them.
 #'
 #' @inheritParams modify_table_styling
+#' @param rows (predicate `expression`)\cr Expression selecting rows of
+#'   `x$table_body`, e.g. `row_type == "label"`. Required in `modify_bold()`
+#'   and `modify_italic()`; use `rows = TRUE` for every row, which is the
+#'   default of `remove_bold()` and `remove_italic()`. See the section below.
 #' @inheritSection modify_table_styling rows argument
 #'
 #' @return An ltsummary object.

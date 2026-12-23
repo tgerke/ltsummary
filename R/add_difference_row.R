@@ -24,6 +24,11 @@
 #'   statistics other than the p-value, per variable. The default formats
 #'   differences in proportions as percentages and everything else with
 #'   [label_style_sigfig()].
+#' @param include ([selector][select_helpers])\cr Variables to add difference
+#'   rows for. Default is `everything()`.
+#' @param adj.vars ([selector][select_helpers])\cr Variables to adjust for in
+#'   an ANCOVA, which becomes the default method for continuous variables.
+#'   Default is `NULL`.
 #' @inheritParams add_difference
 #' @inheritParams add_p
 #'
@@ -43,6 +48,7 @@
 #' @export
 #' @examples
 #' # Example 1 ----------------------------------
+#' # the difference, its interval and the p-value, each on a row of its own
 #' trial |>
 #'   tbl_summary(
 #'     by = grade,
@@ -52,7 +58,8 @@
 #'   ) |>
 #'   add_difference_row(
 #'     reference = "I",
-#'     statistic = everything() ~ c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"),
+#'     statistic = everything() ~
+#'       c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"),
 #'     header = "Difference vs. Grade I"
 #'   )
 add_difference_row <- function(x,

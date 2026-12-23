@@ -11,7 +11,10 @@ gtsummary, computed in base R and rendered with the lt package.
 
 Start with \code{\link[=tbl_summary]{tbl_summary()}} and add to it with \code{\link[=add_p]{add_p()}}, \code{\link[=add_overall]{add_overall()}},
 \code{\link[=add_n]{add_n()}} and \code{\link[=add_stat_label]{add_stat_label()}}, or summarize a model with
-\code{\link[=tbl_regression]{tbl_regression()}} and \code{\link[=tbl_uvregression]{tbl_uvregression()}}. Change the appearance with
+\code{\link[=tbl_regression]{tbl_regression()}} and \code{\link[=tbl_uvregression]{tbl_uvregression()}}. \code{\link[=tbl_cross]{tbl_cross()}} builds cross
+tables, \code{\link[=tbl_survfit]{tbl_survfit()}} survival tables, \code{\link[=tbl_hierarchical]{tbl_hierarchical()}} tables of
+nested counts such as adverse events, and \code{\link[=tbl_rift]{tbl_rift()}} results tables that
+show counts, rates and model estimates together. Change the appearance with
 \code{\link[=modify_header]{modify_header()}}, \code{\link[=modify_footnote_header]{modify_footnote_header()}}, \code{\link[=bold_labels]{bold_labels()}} and the
 other \verb{modify_*()} functions, quote results in text with \code{\link[=inline_text]{inline_text()}},
 and hand the table to lt with \code{\link[=as_lt]{as_lt()}}.
@@ -21,7 +24,7 @@ and the
 \href{https://tgerke.github.io/ltsummary/articles/tbl_regression.html}{tbl_regression() tutorial}
 walk through a complete table each, and the
 \href{https://tgerke.github.io/ltsummary/articles/gallery.html}{FAQ and gallery}
-collects recipes. Users of gtsummary will find the
+collects recipes. For users of gtsummary, the
 \href{https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html}{migration article}
 lists what carries over unchanged.
 }

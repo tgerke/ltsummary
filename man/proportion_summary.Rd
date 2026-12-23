@@ -50,8 +50,16 @@ trial |>
     by = trt,
     include = grade,
     stat_fns = ~proportion_summary("response", value = 1),
-    statistic = ~"{n}/{N} = {prop}\% ({conf.low}; {conf.high})",
-    digits = ~list(prop = label_style_percent(digits = 1))
+    statistic = ~"{n}/{N} = {prop}\% ({conf.low}, {conf.high})",
+    digits = ~list(
+      prop = label_style_percent(),
+      conf.low = label_style_percent(),
+      conf.high = label_style_percent()
+    )
+  ) |>
+  modify_footnote_header(
+    "Responders/N = \% (95\% CI)",
+    columns = all_stat_cols()
   )
 }
 \seealso{

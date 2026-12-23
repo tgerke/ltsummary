@@ -16,10 +16,8 @@ formula selects columns, e.g.
 Run \code{show_header_names()} to see the column names.}
 
 \item{rows}{(predicate \code{expression})\cr Expression selecting rows of
-\code{x$table_body}, e.g. \code{row_type == "label"}. Used for footnotes,
-formatting functions, missing symbols, indentation and text formatting.
-Default is \code{NULL}, which selects every row (or, for a footnote, places
-it in the column header). See the section below.}
+\code{x$table_body}, e.g. \code{row_type == "label"}. Default is \code{NULL}, which
+selects every row. See the section below.}
 }
 \value{
 An ltsummary object.
@@ -60,8 +58,14 @@ trial |>
 trial |>
   tbl_summary(by = trt, include = c(age, marker, grade), missing = "no") |>
   add_p() |>
-  modify_fmt_fun(p.value = label_style_pvalue(digits = 2), rows = variable == "grade") |>
-  modify_fmt_fun(p.value = label_style_pvalue(digits = 3), rows = variable != "grade")
+  modify_fmt_fun(
+    p.value = label_style_pvalue(digits = 2),
+    rows = variable == "grade"
+  ) |>
+  modify_fmt_fun(
+    p.value = label_style_pvalue(digits = 3),
+    rows = variable != "grade"
+  )
 }
 \seealso{
 Other advanced modifiers:

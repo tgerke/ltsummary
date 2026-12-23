@@ -49,12 +49,19 @@ trial |>
 # a data frame of statistics, placed on the level rows
 level_counts <- function(data, variable, by, ...) {
   counts <- table(data[[variable]])
-  data.frame(n_level = as.vector(counts), p_level = as.vector(prop.table(counts)))
+  data.frame(
+    n_level = as.vector(counts),
+    p_level = as.vector(prop.table(counts))
+  )
 }
 trial |>
   tbl_summary(by = trt, include = grade, missing = "no") |>
   add_stat(fns = grade ~ level_counts, location = grade ~ "level") |>
-  modify_header(n_level = "**N**", p_level = "**Fraction**")
+  modify_header(n_level = "**N**", p_level = "**Percent**") |>
+  modify_fmt_fun(
+    n_level = label_style_number(),
+    p_level = label_style_percent(suffix = "\%")
+  )
 }
 \seealso{
 \code{\link[=modify_header]{modify_header()}} to name the new column, \code{\link[=modify_fmt_fun]{modify_fmt_fun()}} to

@@ -16,10 +16,11 @@
 #'
 #' @param x (`ltsummary`)\cr An ltsummary object.
 #' @param include ([selector][select_helpers])\cr The lt calls to include,
-#'   selected by name, e.g. `include = -lt_align` to keep lt's default
-#'   alignment. The `"lt"` call is always included. Run
-#'   `names(as_lt(x, return_calls = TRUE))` to see the names. Default is
-#'   `everything()`.
+#'   selected by name, e.g. `include = -starts_with("lt_align")` to keep lt's
+#'   default alignment. The `"lt"` call is always included. Run
+#'   `names(as_lt(x, return_calls = TRUE))` to see the names; a function that
+#'   is called more than once has a numbered name for each call, such as
+#'   `lt_align` and `lt_align_2`. Default is `everything()`.
 #' @param return_calls (`scalar logical`)\cr When `TRUE`, the list of
 #'   unevaluated lt calls is returned instead of the table. Default is
 #'   `FALSE`.
@@ -47,9 +48,9 @@
 #'   lt::lt_note("Data are simulated")
 #'
 #' # Example 3 ----------------------------------
-#' # the lt calls behind the table, and dropping one of them
+#' # the lt calls behind the table, and the table without its alignment calls
 #' names(as_lt(tbl, return_calls = TRUE))
-#' as_lt(tbl, include = -lt_align)
+#' as_lt(tbl, include = -starts_with("lt_align"))
 as_lt <- function(x, include = everything(), return_calls = FALSE, css = NULL, ...) {
   check_ltsummary(x)
   check_scalar_logical(return_calls)
@@ -364,7 +365,9 @@ flatten_table_body <- function(x, styling = finalize_styling(x), markdown_format
 #' # Example 2 ----------------------------------
 #' # without the header labels, and with the missing-value symbols
 #' tbl |>
-#'   modify_missing_symbol("n/a", columns = all_stat_cols(), rows = row_type == "label") |>
+#'   modify_missing_symbol(
+#'     "n/a", columns = all_stat_cols(), rows = row_type == "label"
+#'   ) |>
 #'   as.data.frame(col_labels = FALSE, fmt_missing = TRUE)
 as.data.frame.ltsummary <- function(x, row.names = NULL, optional = FALSE, ...,
                                     col_labels = TRUE, fmt_missing = FALSE) {

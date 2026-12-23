@@ -285,9 +285,9 @@ lts_add_overall.tbl_continuous <- function(x, last = FALSE,
 #' * `test.args` ([formula-list][syntax])\cr Additional arguments passed
 #'   to the tests, as a named list per variable.
 #' * `group` ([selector][select_helpers])\cr Column identifying the pairs
-#'   or groups of correlated observations. There is no default test with
-#'   `group`; the tests that use it are not mirrored (see
-#'   `decisions/0012` of the ltsummary repository).
+#'   or groups of correlated observations, for a custom test function. There is
+#'   no default test with `group`: gtsummary's `"lme4"` and `"ancova_lme4"`
+#'   need the lme4 package and are not available in ltsummary.
 #' * `...` Not used.
 #'
 #' @return A `tbl_continuous` table with a `p.value` column.

@@ -34,7 +34,8 @@ the statistics is removed.
 
 Each statistic of a \code{"continuous2"} variable has a row of its own, and its
 label is the text of that row. An unnamed vector with one label per
-statistic replaces them all, e.g. \code{label = age ~ c("IQR", "Range")}. A named
+statistic replaces them all, e.g.
+\code{label = age ~ c("Median (IQR)", "Range")}. A named
 vector updates only the labels it names, either as the table shows them or
 by the statistic string given to \code{tbl_summary()}:
 \code{label = age ~ c("Min - Max" = "Range")} or
@@ -81,9 +82,10 @@ trial |>
     by = trt,
     include = c(age, grade),
     type = all_continuous() ~ "continuous2",
-    statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min} - {max}")
+    statistic = all_continuous() ~
+      c("{median} ({p25}, {p75})", "{min} - {max}")
   ) |>
-  add_stat_label(label = age ~ c("IQR", "Range"))
+  add_stat_label(label = age ~ c("Median (IQR)", "Range"))
 
 # Example 4 ----------------------------------
 # a new label for one of the lines
@@ -92,7 +94,8 @@ trial |>
     by = trt,
     include = age,
     type = all_continuous() ~ "continuous2",
-    statistic = all_continuous() ~ c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min} - {max}")
+    statistic = all_continuous() ~
+      c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min} - {max}")
   ) |>
   add_stat_label(label = age ~ c("Min - Max" = "Range"))
 }

@@ -29,25 +29,25 @@
 #' @export
 #' @examples
 #' ae <- data.frame(
-#'   id = c(1L, 1L, 1L, 2L, 2L, 3L, 5L, 5L, 6L),
-#'   trt = c("A", "A", "A", "A", "A", "A", "B", "B", "B"),
-#'   soc = c("Nervous", "Nervous", "Gastro", "Nervous", "Gastro",
-#'           "Gastro", "Nervous", "Gastro", "Gastro"),
-#'   term = c("Headache", "Headache", "Nausea", "Dizziness", "Nausea",
-#'            "Vomiting", "Headache", "Nausea", "Nausea")
+#'   id = c(1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6),
+#'   trt = rep(c("A", "B"), times = c(7, 4)),
+#'   soc = c("Nervous", "Gastro", "Nervous", "Gastro", "Nervous", "Nervous",
+#'           "Nervous", "Nervous", "Gastro", "Gastro", "Gastro"),
+#'   term = c("Headache", "Nausea", "Headache", "Nausea", "Headache",
+#'            "Dizziness", "Headache", "Headache", "Vomiting", "Vomiting",
+#'            "Nausea")
 #' )
 #' enrolled <- data.frame(id = 1:8, trt = rep(c("A", "B"), each = 4))
+#' tbl <- tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+#'                         denominator = enrolled, id = id)
 #'
 #' # Example 1 ----------------------------------
-#' tbl_hierarchical(ae, variables = c(soc, term), by = trt,
-#'                  denominator = enrolled, id = id) |>
-#'   sort_hierarchical()
+#' # most frequent first, counting both arms
+#' sort_hierarchical(tbl)
 #'
 #' # Example 2 ----------------------------------
-#' # order by the counts of one arm
-#' tbl_hierarchical(ae, variables = c(soc, term), by = trt,
-#'                  denominator = enrolled, id = id) |>
-#'   sort_hierarchical(by_level = "B")
+#' # order by the counts of one arm: Gastro and Vomiting move up
+#' sort_hierarchical(tbl, by_level = "B")
 sort_hierarchical <- function(x, sort = everything() ~ "descending", by_level = NULL, ...) {
   check_ltsummary(x)
   UseMethod("lts_sort_hierarchical")

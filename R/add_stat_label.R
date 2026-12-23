@@ -19,7 +19,8 @@
 #' @section continuous2 variables:
 #' Each statistic of a `"continuous2"` variable has a row of its own, and its
 #' label is the text of that row. An unnamed vector with one label per
-#' statistic replaces them all, e.g. `label = age ~ c("IQR", "Range")`. A named
+#' statistic replaces them all, e.g.
+#' `label = age ~ c("Median (IQR)", "Range")`. A named
 #' vector updates only the labels it names, either as the table shows them or
 #' by the statistic string given to `tbl_summary()`:
 #' `label = age ~ c("Min - Max" = "Range")` or
@@ -66,9 +67,10 @@
 #'     by = trt,
 #'     include = c(age, grade),
 #'     type = all_continuous() ~ "continuous2",
-#'     statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min} - {max}")
+#'     statistic = all_continuous() ~
+#'       c("{median} ({p25}, {p75})", "{min} - {max}")
 #'   ) |>
-#'   add_stat_label(label = age ~ c("IQR", "Range"))
+#'   add_stat_label(label = age ~ c("Median (IQR)", "Range"))
 #'
 #' # Example 4 ----------------------------------
 #' # a new label for one of the lines
@@ -77,7 +79,8 @@
 #'     by = trt,
 #'     include = age,
 #'     type = all_continuous() ~ "continuous2",
-#'     statistic = all_continuous() ~ c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min} - {max}")
+#'     statistic = all_continuous() ~
+#'       c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min} - {max}")
 #'   ) |>
 #'   add_stat_label(label = age ~ c("Min - Max" = "Range"))
 add_stat_label <- function(x, location = c("row", "column"), label = NULL, ...) {

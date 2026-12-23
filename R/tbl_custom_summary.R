@@ -30,7 +30,7 @@
 #'
 #' The function must return a one-row data frame; each column becomes a
 #' statistic available to `statistic` under the column's name. (gtsummary
-#' 2.5.1 documents `type` and `stat_display` arguments, but does not pass
+#' 2.7.0 documents `type` and `stat_display` arguments, but does not pass
 #' them; ltsummary matches what is passed.)
 #'
 #' @section Caution:
@@ -89,7 +89,8 @@
 #'     digits = ~1,
 #'     overall_row = TRUE
 #'   ) |>
-#'   add_overall(last = TRUE)
+#'   add_overall(last = TRUE) |>
+#'   modify_footnote_header("Mean age, years", columns = all_stat_cols())
 #'
 #' # Example 2 ----------------------------------
 #' # response rate with its confidence interval
@@ -100,6 +101,10 @@
 #'     stat_fns = ~proportion_summary("response", value = 1),
 #'     statistic = ~"{prop}% ({conf.low}, {conf.high})",
 #'     digits = ~label_style_percent(digits = 1)
+#'   ) |>
+#'   modify_footnote_header(
+#'     "Response rate (95% CI)",
+#'     columns = all_stat_cols()
 #'   )
 tbl_custom_summary <- function(data,
                                by = NULL,
@@ -410,13 +415,18 @@ compute_custom_stats <- function(data, by, include, type, value, statistic, stat
 #' @export
 #' @examples
 #' # Example 1 ----------------------------------
-#' # responses per year of follow-up
+#' # deaths per patient-year of follow-up; `ttdeath` is in months
+#' trial$years <- trial$ttdeath / 12
 #' trial |>
 #'   tbl_custom_summary(
 #'     include = grade,
-#'     stat_fns = ~ratio_summary("response", "ttdeath"),
-#'     statistic = ~"{ratio} [{conf.low}; {conf.high}] ({num}/{denom})",
-#'     digits = ~c(3, 2, 2, 0, 0)
+#'     stat_fns = ~ratio_summary("death", "years"),
+#'     statistic = ~"{num}/{denom} = {ratio} ({conf.low}, {conf.high})",
+#'     digits = ~c(0, 0, 2, 2, 2)
+#'   ) |>
+#'   modify_footnote_header(
+#'     "Deaths/patient-years = rate (95% CI)",
+#'     columns = all_stat_cols()
 #'   )
 ratio_summary <- function(numerator, denominator, na.rm = TRUE, conf.level = 0.95) {
   function(data, ...) {
@@ -463,8 +473,16 @@ ratio_summary <- function(numerator, denominator, na.rm = TRUE, conf.level = 0.9
 #'     by = trt,
 #'     include = grade,
 #'     stat_fns = ~proportion_summary("response", value = 1),
-#'     statistic = ~"{n}/{N} = {prop}% ({conf.low}; {conf.high})",
-#'     digits = ~list(prop = label_style_percent(digits = 1))
+#'     statistic = ~"{n}/{N} = {prop}% ({conf.low}, {conf.high})",
+#'     digits = ~list(
+#'       prop = label_style_percent(),
+#'       conf.low = label_style_percent(),
+#'       conf.high = label_style_percent()
+#'     )
+#'   ) |>
+#'   modify_footnote_header(
+#'     "Responders/N = % (95% CI)",
+#'     columns = all_stat_cols()
 #'   )
 proportion_summary <- function(variable, value, weights = NULL, na.rm = TRUE,
                                conf.level = 0.95,

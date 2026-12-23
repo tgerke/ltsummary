@@ -15,8 +15,8 @@ add_overall(
 }
 \arguments{
 \item{x}{(\code{tbl_summary}, \code{tbl_continuous}, \code{tbl_custom_summary},
-\code{tbl_hierarchical}, \code{tbl_hierarchical_count})\cr A table with a \code{by}
-variable.}
+\code{tbl_hierarchical}, \code{tbl_hierarchical_count}, \code{tbl_rift})\cr A table with
+a \code{by} variable, or a results table with an \code{exposure}.}
 
 \item{last}{(\verb{scalar logical})\cr Whether to display the overall column
 last in the table. Default is \code{FALSE}, which displays it first.}
@@ -47,6 +47,12 @@ every observation regardless of its \code{by} level. The column uses the
 statistics and digits of the rest of the table unless \code{statistic} or
 \code{digits} say otherwise. On a \code{tbl_hierarchical_count()} table without a
 denominator the default header is plain \code{"**Overall**"}.
+}
+\details{
+On a \code{\link[=tbl_rift]{tbl_rift()}} table the column shows the descriptive rows of the
+design over every level of the exposure, and the comparative rows stay
+empty. The default header is \code{"**Overall**"}, and \code{statistic} and \code{digits}
+do not apply.
 }
 \examples{
 # Example 1 ----------------------------------

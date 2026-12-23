@@ -51,7 +51,7 @@ levels; with two levels it can flip the direction. Default is \code{NULL},
 the two levels in their order.}
 
 \item{include}{(\link[=select_helpers]{selector})\cr Variables to compute a
-p-value for. Default is \code{everything()}.}
+difference for. Default is \code{everything()}.}
 
 \item{pvalue_fun}{(\code{function})\cr Function that rounds and formats the
 p-values. Default is \code{label_style_pvalue()}. The function takes a numeric
@@ -106,7 +106,10 @@ trial |>
   tbl_summary(
     by = trt,
     include = c(age, marker, response, death),
-    statistic = list(all_continuous() ~ "{mean} ({sd})", all_dichotomous() ~ "{p}\%"),
+    statistic = list(
+      all_continuous() ~ "{mean} ({sd})",
+      all_dichotomous() ~ "{p}\%"
+    ),
     missing = "no"
   ) |>
   add_n() |>
@@ -145,6 +148,18 @@ trial |>
     missing = "no"
   ) |>
   add_difference(levels = c("I", "III"))
+
+# Example 5 ----------------------------------
+# Cohen's d as an effect size, which comes with an interval and no p-value
+trial |>
+  tbl_summary(
+    by = trt,
+    include = c(age, marker),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  add_difference(test = all_continuous() ~ "cohens_d") |>
+  modify_header(estimate = "**Cohen's d**")
 }
 \seealso{
 \code{\link[=add_p]{add_p()}} for p-values alone, \code{\link[=add_ci]{add_ci()}} for an interval around

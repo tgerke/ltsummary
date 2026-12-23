@@ -10,8 +10,8 @@ add_nevent(x, location = "label", ...)
 \item{x}{(\code{tbl_regression}, \code{tbl_uvregression})\cr A regression table.}
 
 \item{location}{(\code{character})\cr \code{"label"}, \code{"level"} or both. \code{"label"}
-puts the model's N on the label rows, \code{"level"} puts each level's N on
-the level rows. Default is \code{"label"}.}
+puts the number of events in the model on the label rows, \code{"level"} puts
+each level's number of events on the level rows. Default is \code{"label"}.}
 
 \item{...}{Not used.}
 }

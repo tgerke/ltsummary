@@ -34,9 +34,9 @@ p-value for. Default is \code{everything()}.
 \item \code{test.args} (\link[=syntax]{formula-list})\cr Additional arguments passed
 to the tests, as a named list per variable.
 \item \code{group} (\link[=select_helpers]{selector})\cr Column identifying the pairs
-or groups of correlated observations. There is no default test with
-\code{group}; the tests that use it are not mirrored (see
-\code{decisions/0012} of the ltsummary repository).
+or groups of correlated observations, for a custom test function. There is
+no default test with \code{group}: gtsummary's \code{"lme4"} and \code{"ancova_lme4"}
+need the lme4 package and are not available in ltsummary.
 \item \code{...} Not used.
 }
 }

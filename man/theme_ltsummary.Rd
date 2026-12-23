@@ -114,7 +114,7 @@ confidence interval column.
 
 \code{theme_ltsummary_language()} translates the default headers, labels and
 footnotes ("Characteristic", "Median", "Unknown", the test names, ...)
-with the translation table of gtsummary 2.5.1. Text from your data, such
+with the translation table of gtsummary 2.7.0. Text from your data, such
 as variable labels and factor levels, is not translated. \code{decimal.mark}
 and \code{big.mark} change the number formatting; \code{iqr.sep} and \code{ci.sep}
 change the separators of the interquartile range in \code{tbl_summary()} and of

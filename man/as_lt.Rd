@@ -10,10 +10,11 @@ as_lt(x, include = everything(), return_calls = FALSE, css = NULL, ...)
 \item{x}{(\code{ltsummary})\cr An ltsummary object.}
 
 \item{include}{(\link[=select_helpers]{selector})\cr The lt calls to include,
-selected by name, e.g. \code{include = -lt_align} to keep lt's default
-alignment. The \code{"lt"} call is always included. Run
-\code{names(as_lt(x, return_calls = TRUE))} to see the names. Default is
-\code{everything()}.}
+selected by name, e.g. \code{include = -starts_with("lt_align")} to keep lt's
+default alignment. The \code{"lt"} call is always included. Run
+\code{names(as_lt(x, return_calls = TRUE))} to see the names; a function that
+is called more than once has a numbered name for each call, such as
+\code{lt_align} and \code{lt_align_2}. Default is \code{everything()}.}
 
 \item{return_calls}{(\verb{scalar logical})\cr When \code{TRUE}, the list of
 unevaluated lt calls is returned instead of the table. Default is
@@ -55,9 +56,9 @@ as_lt(tbl) |>
   lt::lt_note("Data are simulated")
 
 # Example 3 ----------------------------------
-# the lt calls behind the table, and dropping one of them
+# the lt calls behind the table, and the table without its alignment calls
 names(as_lt(tbl, return_calls = TRUE))
-as_lt(tbl, include = -lt_align)
+as_lt(tbl, include = -starts_with("lt_align"))
 }
 \seealso{
 The

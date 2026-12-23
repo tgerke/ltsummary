@@ -12,10 +12,8 @@ modify_indent(x, columns, rows = NULL, indent = 4L)
 \item{columns}{(\link[=select_helpers]{selector})\cr Columns of \code{x$table_body}.}
 
 \item{rows}{(predicate \code{expression})\cr Expression selecting rows of
-\code{x$table_body}, e.g. \code{row_type == "label"}. Used for footnotes,
-formatting functions, missing symbols, indentation and text formatting.
-Default is \code{NULL}, which selects every row (or, for a footnote, places
-it in the column header). See the section below.}
+\code{x$table_body}, e.g. \code{row_type == "label"}. Default is \code{NULL}, which
+selects every row. See the section below.}
 
 \item{indent}{(\code{integer})\cr Number of spaces of indentation. Default is
 \code{4L}; \code{0L} removes indentation.}
