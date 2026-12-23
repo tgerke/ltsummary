@@ -16,3 +16,9 @@ The reason for the package is install weight. gtsummary has 62 recursive depende
 - `{mean} ({sd})` templates are expanded by an internal substitution function, not glue.
 - Error messages use `stop(..., call. = FALSE)` and name the offending argument; no cli formatting.
 - The summary statistics and hypothesis tests are re-implemented from `stats`. Parity with gtsummary is enforced by tests rather than by sharing code (see 0004).
+
+## Addendum (2026-12-23): what the docs say a dependency costs
+
+The README and the validation article used to say that every package in the dependency tree needs a risk assessment of its own. The R Validation Hub paper says otherwise: the packages a user loads are assessed, and the accuracy of what they import counts as verified through them (sections 4.3, 6.1 and 7). The docs now name the cost the paper does describe (section 4.2), which is installing the tree, pinning it, keeping its versions compatible and putting every upgrade through change control.
+
+The counts beyond the packages that come with R, from CRAN on this date, are 2 for ltsummary (lt 1.0 and xfun) and 68 for gtsummary 2.7.0. The validation article shows the code.

@@ -102,7 +102,7 @@ An example that uses several of them:
 ```{r}
 lm(marker ~ age + trt + grade, trial) |>
   tbl_regression(
-    label = list(grade = "Tumor grade", marker = "Marker"),
+    label = list(trt = "Drug B vs. Drug A", grade = "Tumor grade"),
     show_single_row = trt,
     conf.level = 0.9,
     estimate_fun = label_style_sigfig(digits = 3)
@@ -113,14 +113,18 @@ lm(marker ~ age + trt + grade, trial) |>
 
 ```{r, echo = FALSE}
 data.frame(
-  Function = c("`add_global_p()`", "`add_n()`", "`add_nevent()`", "`add_glance_table()`", "`add_glance_source_note()`", "`add_q()`"),
+  Function = c("`add_global_p()`", "`add_n()`", "`add_nevent()`", "`add_glance_table()`", "`add_glance_source_note()`", "`add_q()`",
+               "`add_significance_stars()`", "`add_vif()`", "`combine_terms()`"),
   Description = c(
     "one p-value per variable, from a type III test of all its coefficients",
     "number of observations in the model, or at each level",
     "number of events, for logistic, Poisson and Cox models",
     "model statistics such as R&sup2;, AIC and the log-likelihood as rows at the bottom",
     "the same statistics as a source note",
-    "q-values adjusted for multiple comparisons"
+    "q-values adjusted for multiple comparisons",
+    "stars next to the estimates in place of the p-values",
+    "variance inflation factors, a check for collinearity",
+    "one row and one p-value for a set of terms, such as the terms of a spline"
   ),
   check.names = FALSE
 ) |>
@@ -177,10 +181,16 @@ tbl_regression(m1, exponentiate = TRUE) |>
 
 ### Example
 
-A table with odds ratios, global p-values, p-values rounded to two decimal places and bold below 0.10, bold labels and italic levels:
+A model for death, shown with odds ratios, global p-values that are rounded to two decimal places and bold below 0.10, bold labels and italic levels:
 
 ```{r}
-tbl_regression(m1, exponentiate = TRUE, pvalue_fun = label_style_pvalue(digits = 2)) |>
+m2 <- glm(death ~ trt + grade, trial, family = binomial)
+
+tbl_regression(
+  m2,
+  exponentiate = TRUE,
+  pvalue_fun = label_style_pvalue(digits = 2)
+) |>
   add_global_p() |>
   bold_p(t = 0.10) |>
   bold_labels() |>
@@ -189,14 +199,16 @@ tbl_regression(m1, exponentiate = TRUE, pvalue_fun = label_style_pvalue(digits =
 
 ## Univariable regression {#tbl_uvregression}
 
-`tbl_uvregression()` fits one model per variable and stacks the results. It is a wrapper around `tbl_regression()`, so it takes nearly the same arguments, and its result can be modified in the same ways. With `y`, every variable in `include` is the predictor of its own model; with `x`, every variable is the outcome.
+`tbl_uvregression()` fits one model per variable and stacks the results. It is a wrapper around `tbl_regression()`, so it takes nearly the same arguments, and its result can be modified in the same ways. With `y`, every variable in `include` is the predictor of its own model; with `x`, every variable is the outcome of its own model.
+
+The first form suits a screen of several predictors of one outcome:
 
 ```{r}
 trial |>
   tbl_uvregression(
     method = glm,
-    y = response,
-    include = c(age, grade),
+    y = death,
+    include = c(age, trt, grade),
     method.args = list(family = binomial),
     exponentiate = TRUE,
     pvalue_fun = label_style_pvalue(digits = 2)
@@ -209,6 +221,19 @@ trial |>
   bold_labels()
 ```
 
+The second form compares the treatment arms on several outcomes. `show_single_row = trt` puts each model on one row, and the header says which way the difference goes:
+
+```{r}
+trial |>
+  tbl_uvregression(
+    method = lm,
+    x = trt,
+    include = c(age, marker),
+    show_single_row = trt
+  ) |>
+  modify_header(estimate = "**Drug B minus Drug A**")
+```
+
 The `formula` argument adjusts every model for the same covariates, e.g. `formula = "{y} ~ {x} + age"`.
 
 ## Quoting the table in text
@@ -218,7 +243,12 @@ The `formula` argument adjusts every model for the same covariates, e.g. `formul
 ```{r}
 tbl <- tbl_regression(m1, exponentiate = TRUE)
 inline_text(tbl, variable = age)
-inline_text(tbl, variable = stage, level = "T4", pattern = "OR {estimate}, {p.value}")
+inline_text(
+  tbl,
+  variable = stage,
+  level = "T4",
+  pattern = "OR {estimate}, {p.value}"
+)
 ```
 
 ## What the tidier does

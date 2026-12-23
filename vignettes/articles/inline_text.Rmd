@@ -35,13 +35,13 @@ tab1
 
 To report the median (Q1, Q3) of the marker level in each group, write the following inline:
 
-> The median (IQR) marker level in the Drug A and Drug B groups are `` `r
+> The median (IQR) marker levels in the Drug A and Drug B groups are `` `r
 inline_text(tab1, variable = marker, column = "Drug A")` `` and `` `r
 inline_text(tab1, variable = marker, column = "Drug B")` ``, respectively.
 
 Here is how the line appears in the report:
 
-> The median (IQR) marker level in the Drug A and Drug B groups are `r inline_text(tab1, variable = marker, column = "Drug A")` and `r inline_text(tab1, variable = marker, column = "Drug B")`, respectively.
+> The median (IQR) marker levels in the Drug A and Drug B groups are `r inline_text(tab1, variable = marker, column = "Drug A")` and `r inline_text(tab1, variable = marker, column = "Drug B")`, respectively.
 
 The `column` argument takes a level of the `by` variable, as above, or the name of a column of the table body such as `stat_1`. When the table has an overall column (from `add_overall()`, or a table without `by`), `column` defaults to it.
 
@@ -58,19 +58,35 @@ After `add_p()`, the p-value of a variable is available through `column = "p.val
 tab2 <- tab1 |> add_p()
 
 inline_text(tab2, variable = marker, column = "p.value")
-inline_text(tab2, variable = stage, column = "p.value", pvalue_fun = label_style_pvalue(digits = 2))
+inline_text(
+  tab2,
+  variable = stage,
+  column = "p.value",
+  pvalue_fun = label_style_pvalue(digits = 2)
+)
 ```
 
-> The marker levels did not differ between arms (`` `r
-inline_text(tab2, variable = marker, column = "p.value")` ``) resolves to "The marker levels did not differ between arms (`r inline_text(tab2, variable = marker, column = "p.value")`)".
+> There was no evidence of a difference in marker level between the arms (`` `r
+inline_text(tab2, variable = marker, column = "p.value")` ``) resolves to "There was no evidence of a difference in marker level between the arms (`r inline_text(tab2, variable = marker, column = "p.value")`)".
 
 ## Patterns
 
 A cell shows one arrangement of the statistics computed for it; `pattern` lets you quote them in another. With `column` set, the pattern draws on the statistics behind that cell: those named in `tbl_summary(statistic =)` plus the missing-value counts `N_obs`, `N_miss`, `N_nonmiss`, `p_miss` and `p_nonmiss`.
 
 ```{r}
-inline_text(tab1, variable = marker, column = "Drug A", pattern = "{median} ng/mL (IQR {p25} to {p75}), {N_miss} missing")
-inline_text(tab1, variable = stage, level = "T1", column = "Drug B", pattern = "{n} of {N} patients ({p}%)")
+inline_text(
+  tab1,
+  variable = marker,
+  column = "Drug A",
+  pattern = "{median} ng/mL (IQR {p25} to {p75}), {N_miss} missing"
+)
+inline_text(
+  tab1,
+  variable = stage,
+  level = "T1",
+  column = "Drug B",
+  pattern = "{n} of {N} patients ({p}%)"
+)
 ```
 
 The statistics are formatted with the same digits as the table. To quote a statistic that the table does not compute, such as the mean of a variable shown as a median, include it in `tbl_summary(statistic =)`; `inline_text()` refuses statistics it does not have rather than computing them on the side.
@@ -78,8 +94,17 @@ The statistics are formatted with the same digits as the table. To quote a stati
 Without `column`, the pattern draws on the columns of the table row instead, which is the way to quote both arms and the p-value in one phrase. The p-value sits on the variable's label row, so pair it with `variable` rather than `level`:
 
 ```{r}
-inline_text(tab2, variable = marker, pattern = "{stat_1} vs. {stat_2} ({p.value})")
-inline_text(tab2, variable = stage, level = "T4", pattern = "{stat_1} and {stat_2}")
+inline_text(
+  tab2,
+  variable = marker,
+  pattern = "{stat_1} vs. {stat_2} ({p.value})"
+)
+inline_text(
+  tab2,
+  variable = stage,
+  level = "T4",
+  pattern = "{stat_1} and {stat_2}"
+)
 inline_text(tab2, variable = stage, pattern = "{p.value} across stages")
 ```
 
@@ -93,7 +118,11 @@ tab3 <- glm(response ~ age + grade, trial, family = binomial) |>
 
 inline_text(tab3, variable = age)
 inline_text(tab3, variable = grade, level = "III")
-inline_text(tab3, variable = age, pattern = "OR {estimate} (95% CI {conf.low} to {conf.high})")
+inline_text(
+  tab3,
+  variable = age,
+  pattern = "OR {estimate} (95% CI {conf.low} to {conf.high})"
+)
 ```
 
 ## Cross tables
@@ -122,7 +151,12 @@ tab5 <- survfit(Surv(ttdeath, death) ~ trt, trial) |>
   add_p()
 
 inline_text(tab5, time = 24, level = "Drug B")
-inline_text(tab5, time = 24, level = "Drug B", pattern = "{estimate} (95% CI {conf.low}, {conf.high})")
+inline_text(
+  tab5,
+  time = 24,
+  level = "Drug B",
+  pattern = "{estimate} (95% CI {conf.low}, {conf.high})"
+)
 inline_text(tab5, column = p.value)
 ```
 
@@ -136,6 +170,29 @@ inline_text(tab6, prob = 0.5, level = "Drug A")
 inline_text(tab6, prob = 0.5, level = "Drug B")
 ```
 
+## Tables of risks, rates and ratios
+
+For a `tbl_rift()` table, `variable` is the label of the row and `column` is a level of the exposure. Without a pattern the cell comes back as the table shows it. A pattern draws on the numbers behind the cell: `events` and `N` for a count, or `estimate`, `conf.low`, `conf.high` and `p.value` for a comparison.
+
+```{r}
+design <- data.frame(
+  label = c("Deaths/N", "Hazard ratio (95% CI)"),
+  type = c("events/total", "hr"),
+  time = "ttdeath",
+  event = "death",
+  exposure = "trt"
+)
+tab_rift <- tbl_rift(design, trial)
+
+inline_text(tab_rift, variable = "Hazard ratio (95% CI)", column = "Drug B")
+inline_text(
+  tab_rift,
+  variable = "Deaths/N",
+  column = "Drug A",
+  pattern = "{events} of {N} patients"
+)
+```
+
 ## Stacked and merged tables
 
 A table built with `tbl_stack()`, `tbl_merge()` or the `tbl_strata()` family is addressed by `variable`, `level` and a column of `table_body`. Merging suffixes the columns with the position of the table they came from, so the statistic column of the second table is `stat_0_2`.
@@ -144,7 +201,9 @@ A table built with `tbl_stack()`, `tbl_merge()` or the `tbl_strata()` family is 
 tab7 <- tbl_merge(
   list(
     trial |> tbl_summary(include = c(age, grade), missing = "no"),
-    trial |> tbl_summary(include = c(age, grade), by = trt, missing = "no") |> add_p()
+    trial |>
+      tbl_summary(include = c(age, grade), by = trt, missing = "no") |>
+      add_p()
   ),
   tab_spanner = c("**Overall**", "**By treatment**")
 )

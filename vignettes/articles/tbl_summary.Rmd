@@ -84,10 +84,12 @@ There are four ways to customize a summary table:
 
 ```{r, echo = FALSE}
 data.frame(
-  Argument = c("`label`", "`type`", "`statistic`", "`digits`", "`missing`", "`missing_text`", "`missing_stat`", "`sort`", "`percent`", "`include`"),
+  Argument = c("`by`", "`label`", "`type`", "`value`", "`statistic`", "`digits`", "`missing`", "`missing_text`", "`missing_stat`", "`sort`", "`percent`", "`include`"),
   Description = c(
+    "variable whose levels become the columns",
     "variable labels printed in the table",
     "variable type (continuous, categorical, ...)",
+    "level shown for a dichotomous variable",
     "summary statistics presented",
     "number of digits the statistics are rounded to",
     "whether to show a row with the number of missing observations",
@@ -136,12 +138,14 @@ data.frame(
 ```{r, echo = FALSE}
 data.frame(
   Function = c(
-    "`add_p()`", "`add_difference()`", "`add_ci()`", "`add_overall()`", "`add_n()`",
-    "`add_stat_label()`", "`add_stat()`"
+    "`add_p()`", "`add_q()`", "`add_difference()`", "`add_difference_row()`", "`add_ci()`",
+    "`add_overall()`", "`add_n()`", "`add_stat_label()`", "`add_stat()`"
   ),
   Description = c(
     "add p-values comparing the groups",
+    "add q-values, which are p-values adjusted for multiple comparisons",
     "add the difference between two groups, with a confidence interval",
+    "add the difference from a reference group in rows under each variable, for two or more groups",
     "add a confidence interval around each statistic",
     "add a column with the overall statistics",
     "add a column with the number of observations (or missing) for each variable",
@@ -159,12 +163,14 @@ data.frame(
 data.frame(
   Function = c(
     "`modify_header()`", "`modify_footnote_header()`", "`modify_footnote_body()`", "`modify_spanning_header()`",
-    "`modify_caption()`", "`bold_labels()`", "`bold_levels()`", "`italicize_labels()`", "`italicize_levels()`", "`bold_p()`"
+    "`modify_caption()`", "`bold_labels()`", "`bold_levels()`", "`italicize_labels()`", "`italicize_levels()`", "`bold_p()`",
+    "`separate_p_footnotes()`"
   ),
   Description = c(
     "update column headers", "update column header footnotes", "update table body footnotes", "update spanning headers",
     "update the table caption", "bold variable labels", "bold variable levels", "italicize variable labels",
-    "italicize variable levels", "bold significant p-values"
+    "italicize variable levels", "bold significant p-values",
+    "give each test its own footnote instead of one that lists them all"
   ),
   check.names = FALSE
 ) |>
@@ -181,7 +187,10 @@ trial |>
   add_n() |>
   modify_header(label ~ "**Variable**") |>
   modify_spanning_header(c("stat_1", "stat_2") ~ "**Treatment Received**") |>
-  modify_footnote_header("Median (Q1, Q3) or Frequency (%)", columns = all_stat_cols()) |>
+  modify_footnote_header(
+    "Median (Q1, Q3) or Frequency (%)",
+    columns = all_stat_cols()
+  ) |>
   modify_caption("**Table 1. Patient Characteristics**") |>
   bold_labels()
 ```
@@ -264,11 +273,11 @@ tbl_summary(trial) |>
   head(n = 4)
 ```
 
-The lt functions are called in the order they appear, beginning with `lt::lt()`. To skip one of them, exclude it in `as_lt()`. In the example below the alignment call is dropped, so lt's default alignment applies, and then an lt function adds a note.
+The lt functions are called in the order they appear, beginning with `lt::lt()`. To skip one of them, exclude it in `as_lt()` by its name in that list. A function that is called several times has a numbered name for each further call (`lt_align`, `lt_align_2`), and `starts_with()` selects them all. In the example below the alignment calls are dropped, so lt's default alignment applies, and then an lt function adds a note.
 
 ```{r as_lt2}
 tbl_summary(trial, by = trt, include = c(age, grade)) |>
-  as_lt(include = -lt_align) |>
+  as_lt(include = -starts_with("lt_align")) |>
   lt::lt_note("Data are simulated")
 ```
 
@@ -315,4 +324,4 @@ with_ltsummary_theme(
 
 ## What comes next
 
-The [inline_text() tutorial](inline_text.html) shows how to quote the table in the text of a report, the [modifier functions article](modify-functions.html) goes through the formatting functions one by one, and the [FAQ and gallery](gallery.html) collects recipes for common requests, including cross tables with `tbl_cross()`, survival curves with `tbl_survfit()`, and tables combined with `tbl_merge()` and `tbl_strata()`.
+The [inline_text() tutorial](inline_text.html) shows how to quote the table in the text of a report, the [modifier functions article](modify-functions.html) goes through the formatting functions one by one, and the [FAQ and gallery](gallery.html) collects recipes for common requests, including effect sizes, cross tables, survival curves, adverse events, survey answers and stratified tables.

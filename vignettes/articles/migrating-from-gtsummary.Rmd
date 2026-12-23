@@ -90,17 +90,26 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-With 0.10.0 the mirrored surface follows gtsummary 2.7.0: every function outside the deprecated rows above and the list below exists here with the same arguments.
+Every other function of gtsummary 2.7.0 exists here with the same arguments, apart from the ones listed next and one argument: `assign_summary_type()` does not have `dichotomous_values`.
 
-Not planned: `tbl_svysummary()`, `tbl_svycontinuous()` and the other survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, `update_header_stats()`, which takes an ARD, the comparison methods that need emmeans or lme4 (`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()`, `as_kable_extra()` and `save_flex_docx()`.
+Not available:
+
+* Survey data: `tbl_svysummary()`, `tbl_svycontinuous()` and the survey methods of the other functions.
+* Tables built from an ARD: the `tbl_ard_*()` functions, `gather_ard()`, `update_header_stats()`, and the `brdg_*()` and `pier_*()` functions behind them.
+* Comparison methods that need emmeans or lme4: `emmeans`, `lme4` and `ancova_lme4`.
+* Regression models that need lme4, mice or other packages to tidy, and the functions that prepare them: `pool_and_tidy_mice()`, `tidy_robust()`, `tidy_bootstrap()`, `tidy_gam()`, `tidy_standardize()` and `tidy_wald_test()`.
+* Conversion to other table packages: `as_flex_table()`, `save_flex_docx()`, `as_hux_table()`, `as_hux_xlsx()`, `as_kable()` and `as_kable_extra()`.
+* Footnote symbols: `modify_footnote_symbol()` and `remove_footnote_symbol()`.
+* Helpers for writing extensions: `assign_tests()`, `scope_header()` and `scope_table_body()`.
+* The dplyr functions that gtsummary makes available: `%>%`, `mutate()`, `select()`, `vars()` and `as_tibble()`. Load dplyr if your code uses them.
 
 Beyond gtsummary: `tbl_rift()` and the `rift_*()` estimators build results tables of risks, rates, ratios and differences by exposure level from a design in the manner of the rifttable package. They have no gtsummary counterpart, their names collide with nothing in gtsummary or rifttable, and the [tbl_rift() tutorial](tbl_rift.html) describes them.
 
 ## Where behavior differs
 
-**Rendering.** lt builds the HTML table in the browser from a JSON specification with a 10 KB JavaScript file. The table reflows and styles with CSS, and hovering a formatted cell shows the unrounded value. There is no LaTeX output, and lt 1.0's RTF files leave out the footnotes; `lt::lt_export()` writes static HTML, PDF or PNG files through a headless browser, and Quarto can turn lt's static HTML into Word and PDF tables. The [Quarto and R Markdown article](quarto.html) covers each output format.
+**Rendering.** lt builds the HTML table in the browser from a JSON specification, with a 16 KB JavaScript file. CSS styles the table. There is no LaTeX output, and lt 1.0's RTF files leave out the footnotes; `lt::lt_export()` writes static HTML, PDF or PNG files through a headless browser, and Quarto can turn lt's static HTML into Word and PDF tables. The [Quarto and R Markdown article](quarto.html) covers each output format.
 
-**Spanning headers.** The current lt release renders a single row of spanning headers. `modify_spanning_header(level = 2)` is accepted and stored, with a message, but only level 1 is shown.
+**Spanning headers.** The current lt release renders a single row of spanning headers. `modify_spanning_header(level = 2)` is accepted and stored, with a message, but only level 1 is shown. A footnote added with `modify_footnote_spanning_header()` is listed after the other footnotes, and the spanning header shows no number for it; gtsummary numbers it first and marks the header.
 
 **Combined tables.** `tbl_stack()`'s group headers render as full-width lt separator rows, the counterpart of gt's row groups, and `bold_labels()` on such a table puts the bold on the label column (in gtsummary it targets the hidden group column and nothing visible changes). `tbl_merge()` writes its spanning headers at level 1, replacing any level-1 spanner the inputs carried, so they render within lt's single spanner row. `tbl_strata()` accepts data frames, not survey designs.
 
@@ -108,9 +117,9 @@ Beyond gtsummary: `tbl_rift()` and the `rift_*()` estimators build results table
 
 **Regression models.** gtsummary tidies models with broom.helpers; ltsummary tidies `lm`, `glm` and `coxph` models in base R and reproduces broom.helpers' rules for variables, levels, reference rows and interactions. The intervals are the ones broom reports: t-based for `lm`, profile likelihood for `glm` (`stats::confint()`, from MASS on R older than 4.4) and Wald for `coxph`. `add_global_p()` computes `car::Anova(type = "III")`'s tests in base R, and `add_glance_table()` computes `broom::glance()`'s statistics in base R for the three model classes. Other model classes are tidied by `broom::tidy()` when broom is installed, or by a `tidy_fun` you supply, and get one row per coefficient when the class has no model matrix. `tbl_regression()`, `tbl_uvregression()` and `glance_fun_s3()` are plain functions rather than S3 generics, so that gtsummary's generics of the same names keep working when both packages are attached.
 
-**Column selection.** gtsummary uses tidyselect. ltsummary implements the common forms in base R: bare names, strings, `c()` including mixed selections such as `c(age:grade, -marker)`, `-` for exclusion, ranges, character vectors held in a variable, the `all_*()` selectors and `everything()`, `all_of()`, `any_of()`, `starts_with()`, `ends_with()`, `contains()`, `matches()`, `where()` and `last_col()`. Boolean operators (`!`, `&`, `|`) are not supported.
+**Column selection.** gtsummary uses tidyselect. ltsummary implements the common forms in base R: bare names, strings, `c()` including mixed selections such as `c(age:grade, -marker)`, `-` for exclusion, ranges, character vectors held in a variable, the `all_*()` selectors and `everything()`, `all_of()`, `any_of()`, `starts_with()`, `ends_with()`, `contains()`, `matches()`, `where()` and `last_col()`. Boolean operators (`!`, `&`, `|`), `num_range()` and `one_of()` are not supported.
 
-**Themes and languages.** The theme functions exist with the ltsummary name, the one place a function name differs between the packages:
+**Themes and languages.** The theme functions exist with `ltsummary` in their names. Together with `as_lt()` and `as_ltsummary()` they are the only functions whose names differ between the packages:
 
 | gtsummary | ltsummary |
 |---|---|
