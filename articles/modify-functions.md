@@ -50,21 +50,21 @@ terms of, as several of the examples below demonstrate.
 ``` r
 
 show_header_names(x, show_hidden = TRUE)
-#>  Column Name Header                   level* N*  n*  p*   
-#>  variable†   "variable"                      200          
-#>  test_name†  "test_name"                     200          
-#>  var_type†   "var_type"                      200          
-#>  var_label†  "var_label"                     200          
-#>  row_type†   "row_type"                      200          
-#>  label       "**Characteristic**"            200          
-#>  stat_1      "**Drug A**  \\nN = 95"  Drug A 200 95  0.475
-#>  stat_2      "**Drug B**  \\nN = 105" Drug B 200 105 0.525
-#>  estimate†   "**Difference**"                200          
-#>  parameter†  "**Parameter**"                 200          
-#>  statistic†  "**Statistic**"                 200          
-#>  conf.low†   "**95% CI**"                    200          
-#>  conf.high†  "conf.high"                     200          
-#>  p.value     "**p-value**"                   200          
+#>  Column Name Header                  level* N*  n*  p*   
+#>  variable†   "variable"                     200          
+#>  test_name†  "test_name"                    200          
+#>  var_type†   "var_type"                     200          
+#>  var_label†  "var_label"                    200          
+#>  row_type†   "row_type"                     200          
+#>  label       "**Characteristic**"           200          
+#>  stat_1      "**Drug A**  \nN = 95"  Drug A 200 95  0.475
+#>  stat_2      "**Drug B**  \nN = 105" Drug B 200 105 0.525
+#>  estimate†   "**Difference**"               200          
+#>  parameter†  "**Parameter**"                200          
+#>  statistic†  "**Statistic**"                200          
+#>  conf.low†   "**95% CI**"                   200          
+#>  conf.high†  "conf.high"                    200          
+#>  p.value     "**p-value**"                  200          
 #> 
 #> * These values may be placed into headers with `modify_header()`, e.g. "**{level}**, N = {n}".
 #> † Hidden columns
@@ -270,9 +270,9 @@ x |>
   footnotes on spanning headers
 
 Each function handles the footnotes of one part of the table. Footnotes
-are numbered from top left to bottom right, the column headers before
-the table body, and a footnote that appears in several places is listed
-once.
+are numbered from top left to bottom right: the spanning headers first,
+then the column headers, then the table body. A footnote that appears in
+several places is listed once.
 
 By default a new footnote replaces any footnote already attached to the
 same location. Pass `replace = FALSE` to keep the existing footnotes
@@ -283,6 +283,14 @@ narrower removals.
 ``` r
 
 x |>
+  modify_spanning_header(
+    all_stat_cols() ~ "**Treatment Received (N = {N})**"
+  ) |>
+  # a footnote on the spanning header
+  modify_footnote_spanning_header(
+    footnote = "Randomized Treatment",
+    columns = all_stat_cols()
+  ) |>
   # a footnote on the grade label
   modify_footnote_body(
     footnote = "Tumor grade was assessed _before_ treatment began",
@@ -302,11 +310,6 @@ x |>
     replace = FALSE
   )
 ```
-
-A footnote on a spanning header has a limitation: it is listed after the
-other footnotes, and the spanning header is printed without its number.
-Word the footnote so that it names the columns it describes, or attach
-it to the column headers instead.
 
 ## Source note, abbreviation and caption modifiers
 

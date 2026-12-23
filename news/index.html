@@ -48,6 +48,15 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="ltsummary-development-version">ltsummary (development version)<a class="anchor" aria-label="anchor" href="#ltsummary-development-version"></a></h2>
+<ul><li>A footnote added with <code><a href="../reference/modify_footnote_header.html">modify_footnote_spanning_header()</a></code> is numbered before those of the column headers and the table body, and the spanning header shows its number, as in gtsummary. It was listed last, and the header had no number. When the columns selected are under several spanning headers, the footnote goes to the first of these, as in gtsummary; it went to all of them. See <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0009-single-spanner-row.md" class="external-link">decisions/0009</a>.</li>
+<li>Footnotes in the table body are numbered row by row, from left to right, as in gtsummary. They were numbered in the order they were added.</li>
+<li>
+<code><a href="../reference/assign_summary_type.html">assign_summary_type()</a></code> gains the <code>dichotomous_values</code> argument of gtsummary 2.6.0: a named list of the levels to show, which takes the place of the rule for logical, <code>0/1</code> and yes/no variables.</li>
+<li>
+<code><a href="../reference/modify_header.html">show_header_names()</a></code> prints a line break in a header as <code>\n</code>, the way it is typed in <code><a href="../reference/modify_header.html">modify_header()</a></code>. It printed <code>\\n</code>.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.0" id="ltsummary-0100">ltsummary 0.10.0<a class="anchor" aria-label="anchor" href="#ltsummary-0100"></a></h2>
 <ul><li>
 <code><a href="../reference/tbl_rift.html">tbl_rift()</a></code> builds a results table from a <code>design</code> data frame in the manner of the rifttable package: one row per estimand (counts, risks, rates, means, survival and cumulative incidence at a time point, median follow-up, and model-based risk ratios, risk differences, odds, rate and hazard ratios, mean differences and fold changes), one column per exposure level, with effect-modifier strata, joint models with a single reference, a per-unit trend column, an overall column, <code>nmin</code> suppression and rifttable’s rounding rules. A design written for <code><a href="https://stopsack.github.io/rifttable/reference/rifttable.html" class="external-link">rifttable::rifttable()</a></code> (0.7.3) builds the same table, computed in base R plus survival; see <code><a href="../reference/tbl_rift_design.html">?tbl_rift_design</a></code> for the vocabulary and <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0022-rift-tables.md" class="external-link">decisions/0022</a> for what differs. This is the first family of functions in ltsummary without a gtsummary counterpart; the names collide with nothing in gtsummary or rifttable.</li>

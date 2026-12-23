@@ -118,9 +118,7 @@ mirrored.
 | [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`continuous_summary()`](https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
 Every other function of gtsummary 2.7.0 exists here with the same
-arguments, apart from the ones listed next and one argument:
-[`assign_summary_type()`](https://tgerke.github.io/ltsummary/reference/assign_summary_type.md)
-does not have `dichotomous_values`.
+arguments, apart from the ones listed next.
 
 Not available:
 
@@ -189,10 +187,7 @@ covers each output format.
 
 **Spanning headers.** The current lt release renders a single row of
 spanning headers. `modify_spanning_header(level = 2)` is accepted and
-stored, with a message, but only level 1 is shown. A footnote added with
-[`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
-is listed after the other footnotes, and the spanning header shows no
-number for it; gtsummary numbers it first and marks the header.
+stored, with a message, but only level 1 and its footnotes are shown.
 
 **Combined tables.**
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)’s

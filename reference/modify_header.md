@@ -122,11 +122,11 @@ tbl <- trial |>
 
 # print the column names that can be modified
 show_header_names(tbl)
-#>  Column Name Header                   level* N*  n*  p*   
-#>  label       "**Characteristic**"            200          
-#>  stat_1      "**Drug A**  \\nN = 95"  Drug A 200 95  0.475
-#>  stat_2      "**Drug B**  \\nN = 105" Drug B 200 105 0.525
-#>  p.value     "**p-value**"                   200          
+#>  Column Name Header                  level* N*  n*  p*   
+#>  label       "**Characteristic**"           200          
+#>  stat_1      "**Drug A**  \nN = 95"  Drug A 200 95  0.475
+#>  stat_2      "**Drug B**  \nN = 105" Drug B 200 105 0.525
+#>  p.value     "**p-value**"                  200          
 #> 
 #> * These values may be placed into headers with `modify_header()`, e.g. "**{level}**, N = {n}".
 

@@ -168,8 +168,10 @@ lt 1.0 also writes `.rtf` and `.csv` files. Check one before you rely on
 it: the RTF file has no numbered footnotes and loses the bold of
 [`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
 the CSV file has no title or notes at all, and in both the two lines of
-a column header run together, as in `Drug AN = 95`. For a table that
-Word users will edit, the Quarto route keeps the footnotes.
+a column header run together, as in `Drug AN = 95`. A spanning header
+with a footnote keeps its number in the RTF file, as in `Treatment [1]`,
+though the note is missing. For a table that Word users will edit, the
+Quarto route keeps the footnotes.
 
 The README of the package is built this way: the table is exported to
 PNG and the image is included, which is why it shows on GitHub.

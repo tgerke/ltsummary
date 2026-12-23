@@ -19,7 +19,8 @@ assign_summary_type(
   variables,
   value,
   type = NULL,
-  cat_threshold = getOption("ltsummary.cat_threshold", 10L)
+  cat_threshold = getOption("ltsummary.cat_threshold", 10L),
+  dichotomous_values = NULL
 )
 ```
 
@@ -51,6 +52,15 @@ assign_summary_type(
   Numeric variables with fewer than this many distinct non-missing
   values are treated as categorical. The default can be set with
   `options(ltsummary.cat_threshold = )`.
+
+- dichotomous_values:
+
+  (named `list`)  
+  The level to show for each dichotomous variable, keyed by variable
+  name. The list takes the place of the rule for logical, `0/1` and
+  yes/no variables: a variable in it is dichotomous, and one that is
+  missing from it is not. Default is `NULL`, which applies the rule.
+  `type` and `value` come before either.
 
 ## Value
 
@@ -88,5 +98,22 @@ assign_summary_type(df, "x", value = NULL)
 assign_summary_type(df, "x", value = NULL, cat_threshold = 3L)
 #> $x
 #> [1] "continuous"
+#> 
+
+# name the dichotomous variables instead of having them detected
+assign_summary_type(
+  data = trial,
+  variables = c("age", "grade", "response"),
+  value = NULL,
+  dichotomous_values = list(grade = "III")
+)
+#> $age
+#> [1] "continuous"
+#> 
+#> $grade
+#> [1] "dichotomous"
+#> 
+#> $response
+#> [1] "categorical"
 #> 
 ```

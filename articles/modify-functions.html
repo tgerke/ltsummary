@@ -172,21 +172,21 @@ and <code>row_type</code> are rarely shown in a table, but they are what
 examples below demonstrate.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/modify_header.html">show_header_names</a></span><span class="op">(</span><span class="va">x</span>, show_hidden <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Column Name Header                   level* N*  n*  p*   </span></span>
-<span><span class="co">#&gt;  variable†   "variable"                      200          </span></span>
-<span><span class="co">#&gt;  test_name†  "test_name"                     200          </span></span>
-<span><span class="co">#&gt;  var_type†   "var_type"                      200          </span></span>
-<span><span class="co">#&gt;  var_label†  "var_label"                     200          </span></span>
-<span><span class="co">#&gt;  row_type†   "row_type"                      200          </span></span>
-<span><span class="co">#&gt;  label       "**Characteristic**"            200          </span></span>
-<span><span class="co">#&gt;  stat_1      "**Drug A**  \\nN = 95"  Drug A 200 95  0.475</span></span>
-<span><span class="co">#&gt;  stat_2      "**Drug B**  \\nN = 105" Drug B 200 105 0.525</span></span>
-<span><span class="co">#&gt;  estimate†   "**Difference**"                200          </span></span>
-<span><span class="co">#&gt;  parameter†  "**Parameter**"                 200          </span></span>
-<span><span class="co">#&gt;  statistic†  "**Statistic**"                 200          </span></span>
-<span><span class="co">#&gt;  conf.low†   "**95% CI**"                    200          </span></span>
-<span><span class="co">#&gt;  conf.high†  "conf.high"                     200          </span></span>
-<span><span class="co">#&gt;  p.value     "**p-value**"                   200          </span></span>
+<span><span class="co">#&gt;  Column Name Header                  level* N*  n*  p*   </span></span>
+<span><span class="co">#&gt;  variable†   "variable"                     200          </span></span>
+<span><span class="co">#&gt;  test_name†  "test_name"                    200          </span></span>
+<span><span class="co">#&gt;  var_type†   "var_type"                     200          </span></span>
+<span><span class="co">#&gt;  var_label†  "var_label"                    200          </span></span>
+<span><span class="co">#&gt;  row_type†   "row_type"                     200          </span></span>
+<span><span class="co">#&gt;  label       "**Characteristic**"           200          </span></span>
+<span><span class="co">#&gt;  stat_1      "**Drug A**  \nN = 95"  Drug A 200 95  0.475</span></span>
+<span><span class="co">#&gt;  stat_2      "**Drug B**  \nN = 105" Drug B 200 105 0.525</span></span>
+<span><span class="co">#&gt;  estimate†   "**Difference**"               200          </span></span>
+<span><span class="co">#&gt;  parameter†  "**Parameter**"                200          </span></span>
+<span><span class="co">#&gt;  statistic†  "**Statistic**"                200          </span></span>
+<span><span class="co">#&gt;  conf.low†   "**95% CI**"                   200          </span></span>
+<span><span class="co">#&gt;  conf.high†  "conf.high"                    200          </span></span>
+<span><span class="co">#&gt;  p.value     "**p-value**"                  200          </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; * These values may be placed into headers with `modify_header()`, e.g. "**{level}**, N = {n}".</span></span>
 <span><span class="co">#&gt; † Hidden columns</span></span></code></pre></div>
@@ -720,9 +720,9 @@ body</li>
 headers</li>
 </ul>
 <p>Each function handles the footnotes of one part of the table.
-Footnotes are numbered from top left to bottom right, the column headers
-before the table body, and a footnote that appears in several places is
-listed once.</p>
+Footnotes are numbered from top left to bottom right: the spanning
+headers first, then the column headers, then the table body. A footnote
+that appears in several places is listed once.</p>
 <p>By default a new footnote replaces any footnote already attached to
 the same location. Pass <code>replace = FALSE</code> to keep the
 existing footnotes alongside the new one. The <code>remove_*()</code>
@@ -730,6 +730,14 @@ functions remove all footnotes of the corresponding part by default; see
 their documentation for narrower removals.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_spanning_header</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**Treatment Received (N = {N})**"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># a footnote on the spanning header</span></span>
+<span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_spanning_header</a></span><span class="op">(</span></span>
+<span>    footnote <span class="op">=</span> <span class="st">"Randomized Treatment"</span>,</span>
+<span>    columns <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># a footnote on the grade label</span></span>
 <span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_body</a></span><span class="op">(</span></span>
 <span>    footnote <span class="op">=</span> <span class="st">"Tumor grade was assessed _before_ treatment began"</span>,</span>
@@ -784,7 +792,20 @@ their documentation for narrower removals.</p>
   ],
   "auto_format": false,
   "auto_label": false,
+  "spanners": [
+    {
+      "label": ["<strong>Treatment Received (N = 200)</strong><span hidden> [</span><sup class=\"lt-fnref\">1</sup><span hidden>]</span>"],
+      "columns": ["stat_1", "stat_2"]
+    }
+  ],
   "footnotes": [
+    {
+      "text": ["Randomized Treatment"],
+      "location": {
+        "type": "column_spanners",
+        "spanners": ["<strong>Treatment Received (N = 200)</strong>"]
+      }
+    },
     {
       "text": ["All subjects received treatment"],
       "location": {
@@ -824,10 +845,7 @@ their documentation for narrower removals.</p>
     }
   ]
 }
-})</script><p>A footnote on a spanning header has a limitation: it is listed after
-the other footnotes, and the spanning header is printed without its
-number. Word the footnote so that it names the columns it describes, or
-attach it to the column headers instead.</p>
+})</script>
 </div>
 <div class="section level2">
 <h2 id="source-note-abbreviation-and-caption-modifiers">Source note, abbreviation and caption modifiers<a class="anchor" aria-label="anchor" href="#source-note-abbreviation-and-caption-modifiers"></a>

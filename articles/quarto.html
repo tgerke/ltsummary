@@ -315,8 +315,10 @@ stylesheet sets the page size and margins.</p>
 Check one before you rely on it: the RTF file has no numbered footnotes
 and loses the bold of <code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, the CSV file has no
 title or notes at all, and in both the two lines of a column header run
-together, as in <code>Drug AN = 95</code>. For a table that Word users
-will edit, the Quarto route keeps the footnotes.</p>
+together, as in <code>Drug AN = 95</code>. A spanning header with a
+footnote keeps its number in the RTF file, as in
+<code>Treatment [1]</code>, though the note is missing. For a table that
+Word users will edit, the Quarto route keeps the footnotes.</p>
 <p>The README of the package is built this way: the table is exported to
 PNG and the image is included, which is why it shows on GitHub.</p>
 </div>
