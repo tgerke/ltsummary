@@ -143,7 +143,8 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) 
   }
 
   # lt numbers footnotes in call order and gt by position, so the calls go from
-  # the spanning headers to the column headers to the body, left to right
+  # the spanning headers to the column headers to the body, left to right and
+  # in the body row by row
   sh <- sh[order(match(sh$column, columns)), , drop = FALSE]
   sh$label <- vapply(seq_len(nrow(sh)), function(i) {
     as.character(text(sh$spanning_header[i], sh$text_interpret[i]))
@@ -156,6 +157,7 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) 
   fh <- styling$footnote_header
   fh <- fh[order(match(fh$column, columns)), , drop = FALSE]
   fb <- styling$footnote_body
+  fb <- fb[order(fb$row_numbers, match(fb$column, columns)), , drop = FALSE]
   fh_key <- paste(fh$footnote, fh$text_interpret, sep = "\r")
   footnotes <- c(
     lapply(unique(fs_key), function(k) {

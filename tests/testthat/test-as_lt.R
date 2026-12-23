@@ -96,6 +96,20 @@ test_that("footnotes on spanning headers are numbered first, from left to right"
   expect_equal(spanner_texts(plain), c("Arm, N = 200 [2]", "All"))
 })
 
+test_that("footnotes in the table body are numbered by row, then by column", {
+  # as gtsummary 2.7.0 shows them with gt 1.3.0
+  x <- tbl_summary(trial, by = trt, include = c(age, grade), missing = "no") |>
+    modify_footnote_body("Lower left", columns = label, rows = variable == "grade" & row_type == "label") |>
+    modify_footnote_body("Upper right", columns = stat_2, rows = variable == "age") |>
+    modify_footnote_body("Upper left", columns = label, rows = variable == "age")
+  expect_equal(footnote_texts(x), c("Median (Q1, Q3); n (%)", "Upper left", "Upper right", "Lower left"))
+  # a text used twice counts where it comes first, and two in one cell in the order added
+  x <- x |>
+    modify_footnote_body("Lower left", columns = stat_1, rows = variable == "age") |>
+    modify_footnote_body("Second", columns = label, rows = variable == "age", replace = FALSE)
+  expect_equal(footnote_texts(x), c("Median (Q1, Q3); n (%)", "Upper left", "Second", "Lower left", "Upper right"))
+})
+
 test_that("the numbers in the rendered header are those of the footnote list", {
   skip_on_cran()
   skip_if(!nzchar(Sys.which("node")), "Node.js is not available")
