@@ -21,15 +21,18 @@ you expect, and it renders the result with
 tables.
 
 The point is the footprint. Installing ltsummary pulls in two packages
-beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it
-renders through gt, which needs sass, V8 and htmlwidgets. In a validated
-computing environment every package in that tree is a risk assessment to
-write and an upgrade to keep under change control, so the difference
-outlasts install time. Every statistic in ltsummary is computed in base
-R and tested against the matching `stats::` call or hand arithmetic
-executed in the test suite, and parity with gtsummary 2.7.0 is verified
-cell for cell whenever gtsummary and broom are installed. The
-[validation
+beyond the ones that come with R: lt and xfun. Installing gtsummary
+pulls in 68, many of them through gt, which needs sass, V8 and
+htmlwidgets. In a validated computing environment every package in that
+tree has to be installed, pinned, kept compatible with the others and
+put through change control when it is upgraded, so the difference
+outlasts install time.
+
+The statistics are computed in base R, with the survival package (which
+comes with R) for survival curves and Cox models. They are tested
+against the matching `stats::` call or hand arithmetic executed in the
+test suite, and parity with gtsummary 2.7.0 is verified cell for cell
+whenever gtsummary and broom are installed. The [validation
 article](https://tgerke.github.io/ltsummary/articles/validation.html)
 collects the evidence for a package risk assessment.
 
@@ -76,13 +79,13 @@ tbl <- trial |>
   modify_caption("**Table 1. Patient characteristics**")
 ```
 
-<img src="man/figures/README-table.png" alt="" width="100%" />
+<img src="man/figures/README-table.png" alt="Table 1, patient characteristics: age, marker level, grade and tumor response for all 200 patients, for Drug A and for Drug B, with a p-value for each variable and footnotes that name the statistics and the tests." width="680px" />
 
 In a knitr, Quarto or litedown document the table is rendered directly;
-the image above is for GitHub, which does not run JavaScript. The object
-behind the table is a data frame of formatted cells plus a list of
-styling instructions, so any cell can be pulled into the text of a
-report:
+the images on this page are for GitHub, which does not run JavaScript.
+The object behind the table is a data frame of formatted cells plus a
+list of styling instructions, so any cell can be pulled into the text of
+a report:
 
 ``` r
 inline_text(tbl, variable = age, column = "Drug A")
@@ -93,9 +96,9 @@ inline_text(tbl, variable = age, column = p.value)
 #> [1] "p=0.043"
 ```
 
-Regression models get the same treatment: `tbl_regression()` summarizes
-a fitted `lm`, `glm` or `coxph` model, and `tbl_uvregression()` fits and
-stacks one model per variable.
+`tbl_regression()` makes a table of a fitted `lm`, `glm` or `coxph`
+model, and `tbl_uvregression()` fits one model per variable and stacks
+the results.
 
 ``` r
 tbl2 <- glm(response ~ age + grade + trt, trial, family = binomial) |>
@@ -104,18 +107,59 @@ tbl2 <- glm(response ~ age + grade + trt, trial, family = binomial) |>
   bold_labels()
 ```
 
-<img src="man/figures/README-regression.png" alt="" width="100%" />
+<img src="man/figures/README-regression.png" alt="Regression table with the odds ratio and 95% confidence interval of age, grade and treatment, a reference row for the first grade and for Drug A, and one p-value per variable." width="500px" />
+
+`tbl_rift()` puts counts, rates, survival and hazard ratios by treatment
+or exposure in one table. A data frame describes the rows:
+
+``` r
+design <- data.frame(
+  label = c(
+    "Deaths/N",
+    "Deaths per 100 person-months (95% CI)",
+    "12-month survival (95% CI)",
+    "Hazard ratio (95% CI)"
+  ),
+  type = c("events/total", "rate (ci)", "surv (ci)", "hr"),
+  timepoint = c(NA, NA, 12, NA),
+  time = "ttdeath",
+  event = "death",
+  exposure = "trt"
+)
+tbl3 <- tbl_rift(design, trial, factor = 100, risk_percent = TRUE)
+```
+
+<img src="man/figures/README-rift.png" alt="Table with one column for Drug A and one for Drug B. The rows are deaths over patients, deaths per 100 person-months, 12-month survival and the hazard ratio, with Drug A as the reference." width="580px" />
+
+## Documentation
+
+- [Getting
+  started](https://tgerke.github.io/ltsummary/articles/ltsummary.html)
+  takes one table from the first draft to the sentence that quotes it.
+- Tutorials cover
+  [tbl_summary()](https://tgerke.github.io/ltsummary/articles/tbl_summary.html),
+  [tbl_regression()](https://tgerke.github.io/ltsummary/articles/tbl_regression.html),
+  [tbl_rift()](https://tgerke.github.io/ltsummary/articles/tbl_rift.html),
+  [inline_text()](https://tgerke.github.io/ltsummary/articles/inline_text.html)
+  and the [modifier
+  functions](https://tgerke.github.io/ltsummary/articles/modify-functions.html).
+- The [FAQ and
+  gallery](https://tgerke.github.io/ltsummary/articles/gallery.html) has
+  a recipe with its output for each common request.
+- [Migrating from
+  gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
+  lists what carries over and what differs.
 
 ## Output formats
 
 HTML is the native format: in a knitr, Quarto or litedown document the
 table renders as is. For Word, PDF or typst output, set
 `options(lt.lt_static = list(fragment = TRUE, css = FALSE))` at the top
-of a Quarto document and Quarto converts the table to a native one
-(indentation and bold cells are lost in the conversion).
-`lt::lt_export()` writes a table to an HTML, PDF or PNG file, and
-`as_lt()` returns the lt object itself, so the lt verbs keep working
-after the ltsummary ones:
+of a Quarto document and Quarto converts the table to a native one. The
+conversion loses the indentation and, in Word and LaTeX, the bold and
+italic cells. `lt::lt_export()` writes a table to an HTML, PDF or PNG
+file, and `as_lt()` returns the lt object itself, so the lt verbs keep
+working after the ltsummary ones:
 
 ``` r
 as_lt(tbl) |>
@@ -132,60 +176,31 @@ submissions.
 
 ## What is implemented
 
-The package covers descriptive, continuous, cross, survival,
-hierarchical and regression tables, and the functions that combine them:
+| Table | Functions |
+|----|----|
+| Descriptive statistics | `tbl_summary()`, `tbl_continuous()`, `tbl_wide_summary()`, `tbl_custom_summary()` |
+| Cross tables and survey answers | `tbl_cross()`, `tbl_likert()` |
+| Adverse events and other nested counts | `tbl_hierarchical()`, `tbl_hierarchical_count()` |
+| Survival curves | `tbl_survfit()` |
+| Regression models | `tbl_regression()`, `tbl_uvregression()` |
+| Risks, rates and ratios by exposure | `tbl_rift()` |
+| Combined and split tables | `tbl_merge()`, `tbl_stack()`, `tbl_strata()`, `tbl_split_by_rows()`, `tbl_split_by_columns()` |
 
-- `tbl_summary()` with the `by`, `label`, `statistic`, `digits`, `type`,
-  `value`, `missing`, `missing_text`, `missing_stat`, `sort`, `percent`
-  and `include` arguments;
-- `add_overall()`, `add_n()`, `add_p()`, `add_difference()`,
-  `add_difference_row()`, `add_ci()`, `add_stat()` and
-  `add_stat_label()`, and `separate_p_footnotes()`;
-- `tbl_continuous()` with its `add_p()`, `add_overall()` and
-  `inline_text()` methods;
-- `tbl_cross()` with its `add_p()` and `inline_text()` methods;
-- `tbl_hierarchical()` and `tbl_hierarchical_count()` for
-  adverse-event-style nested tables, with `sort_hierarchical()`,
-  `filter_hierarchical()`, `add_overall()` and `add_difference()`;
-- `tbl_likert()` (with `add_n()`), `tbl_wide_summary()`, and
-  `tbl_custom_summary()` with the `ratio_summary()` and
-  `proportion_summary()` helpers;
-- `tbl_survfit()` for `survfit` objects, lists of them, or a data frame,
-  with `add_p()`, `add_n()` and `add_nevent()`;
-- `tbl_rift()`, a results table built from a rifttable-style design
-  (counts, risks, rates, survival, and risk ratios and differences,
-  odds, rate and hazard ratios, mean differences and survival contrasts
-  by exposure level, with strata, joint models and a trend column), with
-  the `rift_*()` estimators behind it exported for use in
-  `add_difference()` and `tbl_custom_summary()`;
-- `tbl_regression()` for `lm`, `glm` and `coxph` models (and any model
-  with a tidier) and `tbl_uvregression()`, with `add_global_p()`,
-  `add_nevent()`, `add_glance_table()`, `add_glance_source_note()`,
-  `combine_terms()`, `add_significance_stars()` and `add_vif()`;
-- `tbl_stack()`, `tbl_merge()`, `tbl_strata()`, `tbl_strata2()` and
-  `tbl_strata_nested_stack()` to combine tables, and
-  `tbl_split_by_rows()` and `tbl_split_by_columns()` to split them;
-- `add_q()`, `sort_p()` and `filter_p()`;
-- the `modify_*()` family for headers, spanning headers, footnotes,
-  abbreviations, captions, source notes, column visibility, alignment,
-  indentation, merging and formatting;
-- `bold_labels()`, `bold_levels()`, `italicize_labels()`,
-  `italicize_levels()` and `bold_p()`, with `remove_row_type()`,
-  `add_variable_group_header()` and `tbl_butcher()`;
-- the `style_*()` formatters and `inline_text()`;
-- themes: `set_ltsummary_theme()`, `with_ltsummary_theme()` and
-  `without_ltsummary_theme()`, and the `theme_ltsummary_*()`
-  constructors (compact, journal conventions, mean and SD, exploratory
-  statistics, and seventeen languages);
-- `as_lt()` with print, knitr and data frame methods.
+The `add_*()` functions add p-values, differences, confidence intervals,
+overall columns and counts. The `modify_*()` functions change headers,
+footnotes, captions and formatting. `inline_text()` quotes a cell in a
+sentence, and themes set journal conventions and one of seventeen
+languages. The [reference
+index](https://tgerke.github.io/ltsummary/reference/) lists every
+function.
 
-That is the whole gtsummary 2.7.0 surface except the survey and ARD
-families and a few functions that need packages outside base R; the
-[migration
+This is the interface of gtsummary 2.7.0 without the survey functions,
+the functions that take an ARD, the converters to other table packages
+and a few helpers; the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-lists them. `tbl_rift()` and the `rift_*()` estimators sit beyond that
-surface: they have no gtsummary counterpart and mask nothing when
-gtsummary or rifttable is attached.
+lists them. `tbl_rift()` and the `rift_*()` estimators behind it have no
+gtsummary counterpart, and they mask nothing when gtsummary or rifttable
+is attached.
 
 ## Differences from gtsummary
 
