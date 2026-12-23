@@ -23,6 +23,15 @@ test_that("add_q() adjusts the p-values with p.adjust()", {
   expect_equal(add_q(tbl, method = "none")$table_body$q.value, p)
 })
 
+test_that("add_q() reads the package-wide p-value function of the theme", {
+  shown <- function(x) as.data.frame(x, col_labels = FALSE)$q.value
+  q <- p.adjust(tbl$table_body$p.value, method = "fdr")
+  theme <- list("pkgwide-fn:pvalue_fun" = label_style_pvalue(digits = 3))
+  expect_equal(shown(with_ltsummary_theme(theme, add_q(tbl))), style_pvalue(q, digits = 3))
+  # an explicit function wins
+  expect_equal(shown(with_ltsummary_theme(theme, add_q(tbl, pvalue_fun = label_style_pvalue(digits = 2)))), style_pvalue(q, digits = 2))
+})
+
 test_that("add_q() works on regression tables and validates its input", {
   x <- glm(response ~ age + grade + trt, trial, family = binomial) |>
     tbl_regression(exponentiate = TRUE) |>

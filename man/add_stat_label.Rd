@@ -16,7 +16,8 @@ column with the statistic labels.}
 \item{label}{(\link[=syntax]{formula-list})\cr Updates to the statistic labels,
 e.g. \code{label = all_categorical() ~ "No. (\%)"}. When not specified, the
 default labels are used. For \code{"continuous2"} variables, pass one label per
-statistic line.}
+statistic line, or a named vector that updates some of them; see the
+section below.}
 
 \item{...}{Not used.}
 }
@@ -29,6 +30,19 @@ each variable in a \code{\link[=tbl_summary]{tbl_summary()}} table, for example 
 Because the table then carries this information, the footnote describing
 the statistics is removed.
 }
+\section{continuous2 variables}{
+
+Each statistic of a \code{"continuous2"} variable has a row of its own, and its
+label is the text of that row. An unnamed vector with one label per
+statistic replaces them all, e.g. \code{label = age ~ c("IQR", "Range")}. A named
+vector updates only the labels it names, either as the table shows them or
+by the statistic string given to \code{tbl_summary()}:
+\code{label = age ~ c("Min - Max" = "Range")} or
+\code{label = age ~ c("{min} - {max}" = "Range")}. A language theme translates the
+labels but not the statistic strings, so use the strings in code that runs
+in more than one language.
+}
+
 \section{Tips}{
 
 \code{add_stat_label(location = "row")} works by adding a column named
@@ -70,6 +84,17 @@ trial |>
     statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min} - {max}")
   ) |>
   add_stat_label(label = age ~ c("IQR", "Range"))
+
+# Example 4 ----------------------------------
+# a new label for one of the lines
+trial |>
+  tbl_summary(
+    by = trt,
+    include = age,
+    type = all_continuous() ~ "continuous2",
+    statistic = all_continuous() ~ c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min} - {max}")
+  ) |>
+  add_stat_label(label = age ~ c("Min - Max" = "Range"))
 }
 \seealso{
 Other add statistics:

@@ -39,7 +39,7 @@ Quantities (estimates, confidence limits, p-values, counts) are tested against i
 
 Formatting rules (how many decimals, when "<0.001" appears) are tested against the documented rounding rules, with the boundary cases hand-derived in decimal arithmetic and annotated in the test.
 
-Two further layers back this up. Snapshot tests pin the full numeric body of each table type as a regression net, and a live parity suite compares ltsummary's output cell for cell against gtsummary 2.6.1 across a configuration matrix whenever gtsummary is installed, and a second one against rifttable 0.7 whenever rifttable is. The parity suite is compatibility evidence, not accuracy evidence: it shows the two packages agree on the displayed convention, while the oracle tests carry the claim that the numbers are right.
+Two further layers back this up. Snapshot tests pin the full numeric body of each table type as a regression net, and a live parity suite compares ltsummary's output cell for cell against gtsummary 2.7.0 across a configuration matrix whenever gtsummary is installed, and a second one against rifttable 0.7.3 whenever rifttable is. The parity suite is compatibility evidence, not accuracy evidence: it shows the two packages agree on the displayed convention, while the oracle tests carry the claim that the numbers are right.
 
 The suite runs on every push across macOS, Windows, and three Ubuntu R versions through GitHub Actions, and `R CMD check` must pass with no errors, warnings, or notes. Coverage is checked before each release against a 90% target, with 100% required for the formatting and summary-statistic engines.
 
@@ -49,7 +49,7 @@ Inputs an assessor will want:
 
 - **Purpose**: statistical summary tables; the package computes statistics, so under the Hub model it warrants assessment by a statistician.
 - **Testing**: the oracle policy above; the test suite ships in the package (`tests/testthat/`) and runs at install time via `R CMD check`.
-- **Maintenance**: development happens in the open at [github.com/tgerke/ltsummary](https://github.com/tgerke/ltsummary), with design decisions recorded as numbered entries in `decisions/` and behavior pinned to gtsummary 2.6.1 ([`decisions/0008`](https://github.com/tgerke/ltsummary/blob/main/decisions/0008-api-version-target.md) and [`decisions/0021`](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)).
+- **Maintenance**: development happens in the open at [github.com/tgerke/ltsummary](https://github.com/tgerke/ltsummary), with design decisions recorded as numbered entries in `decisions/` and behavior pinned to gtsummary 2.7.0 ([`decisions/0008`](https://github.com/tgerke/ltsummary/blob/main/decisions/0008-api-version-target.md) and [`decisions/0024`](https://github.com/tgerke/ltsummary/blob/main/decisions/0024-gtsummary-2-7-0-retarget.md)).
 - **Community usage**: low. The package is new, and on this Hub criterion it scores below gtsummary, which is widely used. A sponsor weighing the two is trading assessment surface (2 packages against 68) against usage history, and should say so explicitly in the assessment.
 
 For the submission record itself, document the package version with `sessionInfo()` output as usual, and pin the environment (renv or an equivalent lockfile) so the table code reruns against the same versions.

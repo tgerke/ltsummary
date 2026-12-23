@@ -10,9 +10,9 @@
 #' Run [show_header_names()] to list the column names to split by.
 #'
 #' @param x (`ltsummary` or `list`)\cr An ltsummary object, or the list of
-#'   tables another split returned. When a chained split receives a list, only
-#'   the `variables` argument (rows) or the `keys` and `groups` arguments
-#'   (columns) carry over to the pieces.
+#'   tables another split returned. Every table of a list is split the same
+#'   way, so `row_numbers` count within each table, and `footnotes` and
+#'   `caption` have no effect.
 #' @param variables ([selector][select_helpers])\cr The table is separated
 #'   after each of the selected variables. `x$table_body` must contain a
 #'   `variable` column to use this argument.
@@ -21,7 +21,8 @@
 #'   it. Use one of `variables`, `row_numbers` and `variable_level`.
 #' @param variable_level ([selector][select_helpers])\cr A single column of
 #'   `x$table_body`; the table is split at each of its unique values, and
-#'   each returned table carries its value as the `variable_level` attribute.
+#'   each returned table carries its value as the `variable_level` attribute,
+#'   which a later split keeps.
 #' @param footnotes,caption (`string`)\cr `"all"` (the default), `"first"` or
 #'   `"last"`: which tables keep the abbreviations and source notes
 #'   (`footnotes`) and the caption. Numbered reference footnotes are always
@@ -57,9 +58,9 @@ tbl_split_by_rows <- function(x, variables = NULL, row_numbers = NULL, variable_
   variable_level_expr <- substitute(variable_level)
   env <- parent.frame()
   if (inherits(x, "list")) {
-    # a chained split forwards only `variables`, as in gtsummary
+    # gtsummary does not pass `footnotes` and `caption` on to the pieces either
     pieces <- lapply(x, function(tbl) {
-      split_by_rows_impl(tbl, variables_expr, NULL, NULL, "all", "all", env)
+      split_by_rows_impl(tbl, variables_expr, row_numbers, variable_level_expr, "all", "all", env)
     })
     return(new_ltsummary_split(unlist(pieces, recursive = FALSE)))
   }

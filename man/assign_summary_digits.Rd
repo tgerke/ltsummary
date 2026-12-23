@@ -15,7 +15,9 @@ e.g. \code{list(age = "{mean} ({sd})")}.}
 \item{type}{(named \code{list})\cr Summary types keyed by variable.}
 
 \item{digits}{(named \code{list})\cr User-specified digits keyed by variable:
-an integer, a vector of integers, a function, or a named list of either.}
+an integer, a vector of integers, a function, or a list of either. Named
+elements apply to the statistic they name, unnamed ones to the statistics
+in order.}
 }
 \value{
 A named list (by variable) of named lists (by statistic) of

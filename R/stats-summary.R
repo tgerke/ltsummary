@@ -148,7 +148,9 @@ assign_default_values <- function(data, variables, value, type) {
 #'   e.g. `list(age = "{mean} ({sd})")`.
 #' @param type (named `list`)\cr Summary types keyed by variable.
 #' @param digits (named `list`)\cr User-specified digits keyed by variable:
-#'   an integer, a vector of integers, a function, or a named list of either.
+#'   an integer, a vector of integers, a function, or a list of either. Named
+#'   elements apply to the statistic they name, unnamed ones to the statistics
+#'   in order.
 #'
 #' @return A named list (by variable) of named lists (by statistic) of
 #'   functions.
@@ -178,13 +180,18 @@ assign_summary_digits <- function(data, statistic, type, digits = NULL) {
   out <- lapply(names(statistic), function(variable) {
     user <- digits[[variable]]
     if (!is.null(user)) {
-      if (!is.list(user) && is.atomic(user)) {
+      if (is.function(user)) {
+        user <- list(user)
+      } else if (!is.list(user) && is.atomic(user)) {
         user <- as.list(user)
       }
-      if (is.function(user)) {
-        user <- rep_named(stat_names[[variable]], list(user))
-      } else if (is.null(names(user)) || !all(nzchar(names(user)))) {
-        user <- rep_named(stat_names[[variable]], user)
+      # unnamed values go to the statistics in order, then named ones replace
+      # the value of the statistic they name
+      named <- nzchar(names(user) %||% character(length(user)))
+      if (!all(named)) {
+        user <- utils::modifyList(
+          rep_named(stat_names[[variable]], unname(user[!named])), user[named]
+        )
       }
       user <- lapply(seq_along(user), function(i) {
         convert_digits(user[[i]], names(user)[i], variable)

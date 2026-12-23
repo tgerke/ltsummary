@@ -65,7 +65,7 @@ test_that("inline_text() validates its input", {
 })
 
 test_that("inline_text() reports estimates from regression tables", {
-  skip_if_not_installed("gtsummary", "2.6.1")
+  skip_if_not_installed("gtsummary", "2.7.0")
   gtrial <- gtsummary::trial
   m <- glm(response ~ age + grade + marker, gtrial, family = binomial)
   x <- tbl_regression(m, exponentiate = TRUE)

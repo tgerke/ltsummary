@@ -6,7 +6,7 @@ title: "Migrating from gtsummary"
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
 ```
 
-ltsummary mirrors gtsummary 2.6.1 on purpose: the same function names, the same argument names and defaults, the same output strings. Most gtsummary code runs after changing the `library()` call, and `as_gt()` becomes `as_lt()`. This article shows the same table built with both packages, lists the few functions that stay out of scope, and explains the few places where behavior differs.
+ltsummary mirrors gtsummary 2.7.0 on purpose: the same function names, the same argument names and defaults, the same output strings. Most gtsummary code runs after changing the `library()` call, and `as_gt()` becomes `as_lt()`. This article shows the same table built with both packages, lists the few functions that stay out of scope, and explains the few places where behavior differs.
 
 ```{r setup}
 library(ltsummary)
@@ -90,9 +90,9 @@ The functions below exist in both packages with the same arguments. Arguments th
 | `modify_table_body()`, `modify_table_styling()`, `as_gtsummary()` | same; `as_gtsummary()` is `as_ltsummary()` |
 | `modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()` (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-With 0.8.0 the mirrored surface follows gtsummary 2.6.1: every function outside the deprecated rows above and the list below exists here with the same arguments.
+With 0.10.0 the mirrored surface follows gtsummary 2.7.0: every function outside the deprecated rows above and the list below exists here with the same arguments.
 
-Not planned: `tbl_svysummary()` and the survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, the comparison methods that need emmeans or lme4 (`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()`, `as_kable_extra()` and `save_flex_docx()`.
+Not planned: `tbl_svysummary()`, `tbl_svycontinuous()` and the other survey functions, the ARD-based `tbl_ard_*()` builders and their `brdg_*()`/`pier_*()` infrastructure, `update_header_stats()`, which takes an ARD, the comparison methods that need emmeans or lme4 (`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4, mice or other packages to tidy, the `tidy_robust()`-style wrappers around broom.helpers, `as_flex_table()`, `as_hux_table()`, `as_kable()`, `as_kable_extra()` and `save_flex_docx()`.
 
 Beyond gtsummary: `tbl_rift()` and the `rift_*()` estimators build results tables of risks, rates, ratios and differences by exposure level from a design in the manner of the rifttable package. They have no gtsummary counterpart, their names collide with nothing in gtsummary or rifttable, and the [tbl_rift() tutorial](tbl_rift.html) describes them.
 
@@ -118,13 +118,15 @@ Beyond gtsummary: `tbl_rift()` and the `rift_*()` estimators build results table
 | `theme_gtsummary_compact()`, `theme_gtsummary_journal()`, `theme_gtsummary_language()`, `theme_gtsummary_continuous2()`, `theme_gtsummary_mean_sd()`, `theme_gtsummary_eda()` | `theme_ltsummary_compact()` and so on |
 | `theme_gtsummary_printer()` | not mirrored; use `options(ltsummary.print_engine =)` or the `pkgwide-str:print_engine` element |
 
-The element names inside a theme are gtsummary's (`"tbl_summary-arg:statistic"`, `"pkgwide-str:language"`, ...), so a theme list written for gtsummary passes to `set_ltsummary_theme()` element by element; elements for functions ltsummary does not have (the survey family, the print-engine `addl_cmds`) are rejected by name, and `"as_lt-lst:table_style"` styles the rendered table in their place. See [decisions/0015](https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md) for the accepted list.
+The element names inside a theme are gtsummary's (`"tbl_summary-arg:statistic"`, `"pkgwide-str:language"`, ...), so a theme list written for gtsummary passes to `set_ltsummary_theme()` element by element; elements for functions ltsummary does not have (the survey family, the print-engine `addl_cmds`) and elements gtsummary has deprecated are rejected by name, and `"as_lt-lst:table_style"` styles the rendered table in their place. See [decisions/0015](https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md) for the accepted list.
 
 A few defaults can also be set with options (`ltsummary.big.mark`, `ltsummary.decimal.mark`, `ltsummary.cat_threshold`, `ltsummary.default_con_type`, `ltsummary.print_engine`); the [tbl_summary() tutorial](tbl_summary.html#options) lists them. A theme outranks the options, and an argument passed explicitly outranks both.
 
 **Comparison methods.** The built-in tests come from the stats package, and three groups of gtsummary's methods are re-implemented in base R: `ancova` (an `lm()` fit, so `add_p(adj.vars =)` and `add_difference(adj.vars =)` work), `smd`, which reproduces `smd::smd()` including its standard error, and the effect sizes `cohens_d`, `hedges_g`, `paired_cohens_d` and `paired_hedges_g`, which reproduce the estimates and noncentral t intervals of effectsize. The standardized mean difference uses `conf.level`, where gtsummary always reports 95% limits. The methods that need emmeans or lme4 are not available; see `?tests` for the full list.
 
 **Survival tables.** `tbl_survfit()` is one function rather than a generic. The formula and data of each `survfit()` call are evaluated where `tbl_survfit()` is called, so a formula stored in a variable works and a data frame local to the calling function is found, where gtsummary evaluates them from its own namespace. `add_n()` counts `sum(x$n)` from the `survfit` object rather than the rows of `model.frame()`, which is the same number unless the call used `subset`.
+
+**Statistic labels.** In `add_stat_label(label =)`, a named vector for a `"continuous2"` variable updates the lines it names, by the label shown or by the statistic string, as in gtsummary. A name that matches neither is an error here. gtsummary 2.7.0 ignores the names of such a vector when it has one label per line, applies the labels by position and warns that this is deprecated, which can put the wrong label on a statistic.
 
 **Footnote symbols.** gtsummary 2.6.0 adds `modify_footnote_symbol()`, `remove_footnote_symbol()` and the `pkgwide-chr:footnote_symbol` theme element. lt numbers footnotes itself, so there is no equivalent, and the element is rejected by name.
 

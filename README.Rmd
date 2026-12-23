@@ -23,7 +23,7 @@ knitr::opts_chunk$set(
 
 ltsummary builds the summary tables that clinical and epidemiological papers open with: descriptive statistics by treatment arm, with p-values, overall columns and footnotes. It follows the interface of [gtsummary](https://www.danieldsjoberg.com/gtsummary/), so `tbl_summary(trial, by = trt) |> add_p() |> bold_labels()` works the way you expect, and it renders the result with [lt](https://github.com/yihui/lt), Yihui Xie's lightweight grammar of tables.
 
-The point is the footprint. Installing ltsummary pulls in two packages beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it renders through gt, which needs sass, V8 and htmlwidgets. In a validated computing environment every package in that tree is a risk assessment to write and an upgrade to keep under change control, so the difference outlasts install time. Every statistic in ltsummary is computed in base R and tested against the matching `stats::` call or hand arithmetic executed in the test suite, and parity with gtsummary 2.6.1 is verified cell for cell whenever gtsummary and broom are installed. The [validation article](https://tgerke.github.io/ltsummary/articles/validation.html) collects the evidence for a package risk assessment.
+The point is the footprint. Installing ltsummary pulls in two packages beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it renders through gt, which needs sass, V8 and htmlwidgets. In a validated computing environment every package in that tree is a risk assessment to write and an upgrade to keep under change control, so the difference outlasts install time. Every statistic in ltsummary is computed in base R and tested against the matching `stats::` call or hand arithmetic executed in the test suite, and parity with gtsummary 2.7.0 is verified cell for cell whenever gtsummary and broom are installed. The [validation article](https://tgerke.github.io/ltsummary/articles/validation.html) collects the evidence for a package risk assessment.
 
 ltsummary is an independent re-implementation of the interface designed by Daniel D. Sjoberg and the gtsummary authors. Function names, arguments, defaults and output strings follow gtsummary deliberately, and so do the wording of the reference pages and the structure of the articles, so that gtsummary's documentation applies here too. ltsummary is not affiliated with or endorsed by the gtsummary project. One family goes beyond gtsummary: `tbl_rift()` follows the design vocabulary of Konrad Stopsack's [rifttable](https://stopsack.github.io/rifttable/) package, again as an independent implementation that reproduces none of rifttable's code or documentation.
 
@@ -40,7 +40,7 @@ pak::pak("tgerke/ltsummary")
 remotes::install_github("tgerke/ltsummary")
 ```
 
-The package keeps the experimental badge until it reaches CRAN. Its functions mirror gtsummary 2.6.1, and their signatures are not expected to move.
+The package keeps the experimental badge until it reaches CRAN. Its functions mirror gtsummary 2.7.0, and their signatures are not expected to move.
 
 ## Example
 
@@ -125,11 +125,11 @@ The package covers descriptive, continuous, cross, survival, hierarchical and re
 - themes: `set_ltsummary_theme()`, `with_ltsummary_theme()` and `without_ltsummary_theme()`, and the `theme_ltsummary_*()` constructors (compact, journal conventions, mean and SD, exploratory statistics, and seventeen languages);
 - `as_lt()` with print, knitr and data frame methods.
 
-That is the whole gtsummary 2.6.1 surface except the survey and ARD families and a few functions that need packages outside base R; the [migration article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists them. `tbl_rift()` and the `rift_*()` estimators sit beyond that surface: they have no gtsummary counterpart and mask nothing when gtsummary or rifttable is attached.
+That is the whole gtsummary 2.7.0 surface except the survey and ARD families and a few functions that need packages outside base R; the [migration article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html) lists them. `tbl_rift()` and the `rift_*()` estimators sit beyond that surface: they have no gtsummary counterpart and mask nothing when gtsummary or rifttable is attached.
 
 ## Differences from gtsummary
 
-Function names, arguments, defaults and output strings follow gtsummary 2.6.1. Functions that gtsummary has deprecated (`modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()`) are not mirrored. Beyond that:
+Function names, arguments, defaults and output strings follow gtsummary 2.7.0. Functions that gtsummary has deprecated (`modify_footnote()`, `modify_column_indent()`, `tbl_split()`, `continuous_summary()`) are not mirrored. Beyond that:
 
 - `as_lt()` replaces `as_gt()`, and there are no converters for flextable, huxtable or kable.
 - Header and footnote text supports a markdown subset (`**bold**`, `_italic_`, line breaks) instead of full markdown. Pass HTML with `text_interpret = "html"` for anything else.

@@ -1,7 +1,23 @@
-# chained splits flatten into a single list
+# a list of tables splits again by row number and by level
 
     Code
-      tbl_split_by_rows(tbl_split_by_rows(tbl, variables = age), row_numbers = 1)
+      tbl_split_by_rows(s, row_numbers = 6)
+    Condition
+      Error:
+      ! The `row_numbers` argument is out of bounds. Must be between 1 and 5.
+
+---
+
+    Code
+      tbl_split_by_rows(s)
+    Condition
+      Error:
+      ! One and only one of the following arguments may be specified: `variables`, `row_numbers`, and `variable_level`.
+
+---
+
+    Code
+      tbl_split_by_rows(s, variables = grade, row_numbers = 1)
     Condition
       Error:
       ! One and only one of the following arguments may be specified: `variables`, `row_numbers`, and `variable_level`.

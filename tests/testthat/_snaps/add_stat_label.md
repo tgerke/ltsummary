@@ -13,6 +13,22 @@
        response dichotomous Tumor Response label    Tumor Response n (%)           22 (24%)    24 (24%)   
        response dichotomous Tumor Response missing  Unknown        <NA>            2           5          
 
+# a named label updates single lines of a continuous2 variable
+
+    Code
+      add_stat_label(cont2, label = age ~ c(Range = "Min - Max"))
+    Condition
+      Error:
+      ! The names of the `label` argument for variable "age" must be labels shown in the table ("Median (Q1, Q3)", "Min - Max", "Mean (SD)") or statistic strings ("{median} ({p25}, {p75})", "{min} - {max}", "{mean} ({sd})"), not "Range". Pass an unnamed vector to replace the labels in order.
+
+---
+
+    Code
+      add_stat_label(cont2, label = age ~ c(a = "IQR", b = "Range", c = "Mean"))
+    Condition
+      Error:
+      ! The names of the `label` argument for variable "age" must be labels shown in the table ("Median (Q1, Q3)", "Min - Max", "Mean (SD)") or statistic strings ("{median} ({p25}, {p75})", "{min} - {max}", "{mean} ({sd})"), not "a", "b", "c". Pass an unnamed vector to replace the labels in order.
+
 # add_stat_label() is applied once and validates labels
 
     Code

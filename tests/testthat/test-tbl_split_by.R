@@ -71,11 +71,26 @@ test_that("chained splits flatten into a single list", {
     tbl_split_by_columns(groups = list("stat_1", "stat_2"))
   expect_s3_class(s, c("ltsummary_split", "tbl_split", "list"), exact = TRUE)
   expect_length(s, 4)
-  # a chained row split forwards only `variables`
-  expect_snapshot(
-    tbl_split_by_rows(tbl_split_by_rows(tbl, variables = age), row_numbers = 1),
-    error = TRUE
-  )
+})
+
+test_that("a list of tables splits again by row number and by level", {
+  labels <- function(s) lapply(s, function(t) t$table_body$label)
+  levels <- function(s) vapply(s, function(t) attr(t, "variable_level") %||% NA_character_, character(1))
+  s <- tbl_split_by_rows(tbl, variables = grade)
+  # the row numbers count within each table
+  expect_equal(labels(tbl_split_by_rows(s, row_numbers = 2)),
+               list(c("Age", "Grade"), c("I", "II", "III"), c("T Stage", "T1"), c("T2", "T3", "T4")))
+  by_level <- tbl_split_by_rows(s, variable_level = var_label)
+  expect_equal(labels(by_level), list("Age", c("Grade", "I", "II", "III"), c("T Stage", "T1", "T2", "T3", "T4")))
+  expect_equal(levels(by_level), c("Age", "Grade", "T Stage"))
+  # a later split keeps the level, unless it splits by a level itself
+  v <- tbl_split_by_rows(tbl, variable_level = var_label)
+  expect_equal(levels(tbl_split_by_rows(v, row_numbers = 1)), c("Age", "Grade", "Grade", "T Stage", "T Stage"))
+  expect_equal(levels(tbl_split_by_rows(v, variables = everything())), c("Age", "Grade", "T Stage"))
+  expect_equal(levels(tbl_split_by_rows(v, variable_level = row_type)), c("label", "label", "level", "label", "level"))
+  expect_snapshot(tbl_split_by_rows(s, row_numbers = 6), error = TRUE)
+  expect_snapshot(tbl_split_by_rows(s), error = TRUE)
+  expect_snapshot(tbl_split_by_rows(s, variables = grade, row_numbers = 1), error = TRUE)
 })
 
 test_that("the split object prints each table under its header", {

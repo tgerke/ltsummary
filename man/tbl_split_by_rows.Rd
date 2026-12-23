@@ -36,9 +36,9 @@ tbl_split_by_columns(
 }
 \arguments{
 \item{x}{(\code{ltsummary} or \code{list})\cr An ltsummary object, or the list of
-tables another split returned. When a chained split receives a list, only
-the \code{variables} argument (rows) or the \code{keys} and \code{groups} arguments
-(columns) carry over to the pieces.}
+tables another split returned. Every table of a list is split the same
+way, so \code{row_numbers} count within each table, and \code{footnotes} and
+\code{caption} have no effect.}
 
 \item{variables}{(\link[=select_helpers]{selector})\cr The table is separated
 after each of the selected variables. \code{x$table_body} must contain a
@@ -50,7 +50,8 @@ it. Use one of \code{variables}, \code{row_numbers} and \code{variable_level}.}
 
 \item{variable_level}{(\link[=select_helpers]{selector})\cr A single column of
 \code{x$table_body}; the table is split at each of its unique values, and
-each returned table carries its value as the \code{variable_level} attribute.}
+each returned table carries its value as the \code{variable_level} attribute,
+which a later split keeps.}
 
 \item{footnotes, caption}{(\code{string})\cr \code{"all"} (the default), \code{"first"} or
 \code{"last"}: which tables keep the abbreviations and source notes

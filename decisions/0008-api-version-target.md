@@ -28,3 +28,8 @@ The reference pages and articles follow gtsummary's wording and structure on pur
 gtsummary 2.6.0 and 2.6.1 were surveyed and adopted in ltsummary 0.8.0; see
 `0021` for what changed and what stays unmirrored. The rules above are
 unchanged.
+
+## Addendum (2026-12-23): target moved to 2.7.0
+
+gtsummary 2.7.0 was surveyed and adopted in ltsummary 0.10.0; see `0024` for
+what changed and what stays unmirrored. The rules above are unchanged.

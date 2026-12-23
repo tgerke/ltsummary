@@ -3,7 +3,7 @@
 # coef()/confint()/vcov() on the refit, and the strings are assembled with the
 # style_*() formatters that test-style.R anchors to their documented rules
 # (decisions/0016, decisions/0010).
-skip_if_not_installed("gtsummary", "2.6.1")
+skip_if_not_installed("gtsummary", "2.7.0")
 skip_if_not_installed("survival")
 gtrial <- gtsummary::trial
 df_tbl <- function(x, ...) as.data.frame(x, ...)

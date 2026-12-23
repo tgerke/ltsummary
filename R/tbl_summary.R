@@ -83,7 +83,7 @@
 #' formatting function, for each statistic.
 #'
 #' The value for a variable can be a single integer, a vector of integers, a
-#' function, or a list of functions. A single integer or function is recycled
+#' function, or a list of integers and functions. A single integer or function is recycled
 #' over the statistics in the order they appear. For the statistic
 #' `"{mean} ({sd})"`, the values `1`, `c(1, 1)`, `label_style_number(digits = 1)`
 #' and `list(label_style_number(digits = 1), label_style_number(digits = 1))`
@@ -91,10 +91,16 @@
 #'
 #' A named list changes the formatting of single statistics and leaves the
 #' defaults of the others in place, e.g. `list(sd = label_style_number(digits = 1))`.
+#' In a list that mixes unnamed and named values, the unnamed ones go to the
+#' statistics in order and each named one then replaces the value of its
+#' statistic: `list(1, sd = 2)` shows every statistic with one decimal place
+#' and the standard deviation with two. The statistics of the missing row can
+#' be named too, e.g. `list(p_miss = 1)`.
 #'
-#' Integers passed for percentages (`p`, `p_miss`, `p_nonmiss`) are applied
-#' after scaling to 0-100, so `digits = list(grade ~ c(0, 1))` shows whole
-#' counts with percentages to one decimal place, such as `"83 (41.5%)"`.
+#' Percentages (`p`, `p_miss`, `p_nonmiss`) default to [label_style_percent()].
+#' Integers passed for them are applied after scaling to 0-100, so
+#' `digits = list(grade ~ c(0, 1))` shows whole counts with percentages to one
+#' decimal place, such as `"83 (41.5%)"`.
 #'
 #' @section type and value arguments:
 #' There are four summary types. Use the `type` argument to change the

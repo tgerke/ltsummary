@@ -26,7 +26,7 @@ test_that("trial has the documented schema", {
 })
 
 test_that("trial matches the schema of gtsummary::trial", {
-  skip_if_not_installed("gtsummary", "2.6.1")
+  skip_if_not_installed("gtsummary", "2.7.0")
   gtrial <- gtsummary::trial
   expect_equal(names(trial), names(gtrial))
   expect_equal(lapply(trial, class), lapply(gtrial, class))

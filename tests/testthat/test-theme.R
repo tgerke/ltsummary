@@ -37,6 +37,12 @@ test_that("set_ltsummary_theme() validates its input", {
   reset_ltsummary_theme()
 })
 
+test_that("an element gtsummary has deprecated is rejected by name", {
+  # gtsummary 2.7.0 replaces it with pkgwide-fn:pvalue_fun
+  expect_error(set_ltsummary_theme(list("add_q-arg:pvalue_fun" = style_pvalue)), "\"add_q-arg:pvalue_fun\"")
+  expect_length(get_ltsummary_theme(), 0L)
+})
+
 test_that("check_ltsummary_theme() reports without setting", {
   expect_message(check_ltsummary_theme(theme_ltsummary_eda(set_theme = FALSE)), "Looks good!")
   expect_warning(check_ltsummary_theme(list("bad_name" = 1)), "not accepted theme elements")

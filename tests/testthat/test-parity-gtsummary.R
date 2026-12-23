@@ -1,9 +1,9 @@
-# Oracle tests: the formatted cells must match gtsummary 2.6.1 on its own
+# Oracle tests: the formatted cells must match gtsummary 2.7.0 on its own
 # trial data. See decisions/0004-testing-policy.md for what is and is not
 # compared. gtsummary's selectors are namespaced because ltsummary's mask
 # them while the package is attached.
 
-skip_if_not_installed("gtsummary", "2.6.1")
+skip_if_not_installed("gtsummary", "2.7.0")
 # gtsummary's add_p() computes through cardx, which needs broom
 skip_if_not_installed("broom", "1.0.8")
 gtrial <- gtsummary::trial
@@ -35,6 +35,12 @@ test_that("statistic, digits, label, type, value, and sort options match gtsumma
   expect_parity(
     l_summary(gtrial, include = c(age, grade), digits = list(age ~ label_style_sigfig(), grade ~ list(p = label_style_percent(digits = 1)))),
     g_summary(gtrial, include = c(age, grade), digits = list(age ~ gtsummary::label_style_sigfig(), grade ~ list(p = gtsummary::label_style_percent(digits = 1))))
+  )
+  # unnamed and named values in one list (gtsummary 2.7.0)
+  mixed <- list(age ~ list(2, p75 = 3, p_miss = 1), grade ~ list(1, p = 2))
+  expect_parity(
+    l_summary(gtrial, by = trt, include = c(age, grade), digits = mixed, missing_stat = "{N_miss} ({p_miss}%)"),
+    g_summary(gtrial, by = trt, include = c(age, grade), digits = mixed, missing_stat = "{N_miss} ({p_miss}%)")
   )
   expect_parity(
     l_summary(gtrial, include = c(age, marker), statistic = all_continuous() ~ "{half} | {p10} | {p90} | {N_miss} | {sum}"),
@@ -117,6 +123,18 @@ test_that("add_overall(), add_n(), and add_stat_label() match gtsummary", {
   expect_parity(
     add_stat_label(lt_tbl, label = list(grade ~ NA_character_)),
     gtsummary::add_stat_label(gt_tbl, label = list(grade ~ NA_character_))
+  )
+  # a name picks one line of a continuous2 variable, and the missing row's
+  # label has a single percent sign (gtsummary 2.7.0)
+  lines <- c("{median} ({p25}, {p75})", "{min} - {max}")
+  lt_lines <- l_summary(gtrial, by = trt, include = c(age, marker), type = all_continuous() ~ "continuous2", statistic = all_continuous() ~ lines)
+  gt_lines <- g_summary(gtrial, by = trt, include = c(age, marker), type = gtsummary::all_continuous() ~ "continuous2", statistic = gtsummary::all_continuous() ~ lines)
+  for (new in list(c("Min - Max" = "Range"), c("{min} - {max}" = "Range"), c("Min - Max" = "Range", "Median (Q1, Q3)" = "IQR"))) {
+    expect_parity(add_stat_label(lt_lines, label = age ~ new), gtsummary::add_stat_label(gt_lines, label = age ~ new))
+  }
+  expect_parity(
+    l_summary(gtrial, include = c(age, response), missing_stat = "{N_miss} ({p_miss}%)") |> add_stat_label(location = "column"),
+    g_summary(gtrial, include = c(age, response), missing_stat = "{N_miss} ({p_miss}%)") |> gtsummary::add_stat_label(location = "column")
   )
   sorted_lt <- l_summary(gtrial, by = trt, include = c(grade, stage), sort = all_categorical() ~ "frequency")
   sorted_gt <- g_summary(gtrial, by = trt, include = c(grade, stage), sort = gtsummary::all_categorical() ~ "frequency")
@@ -1732,6 +1750,18 @@ test_that("tbl_split_by_rows() and tbl_split_by_columns() match gtsummary", {
     gtsummary::tbl_split_by_rows(gt_tbl, variables = age) |>
       gtsummary::tbl_split_by_columns(groups = list("stat_1", "stat_2"))
   )
+  # a list splits again by row number and by level (gtsummary 2.7.0)
+  lt_grade <- tbl_split_by_rows(lt_tbl, variables = grade)
+  gt_grade <- gtsummary::tbl_split_by_rows(gt_tbl, variables = grade)
+  expect_split_parity(tbl_split_by_rows(lt_grade, row_numbers = 2), gtsummary::tbl_split_by_rows(gt_grade, row_numbers = 2))
+  again <- list(
+    list(tbl_split_by_rows(lt_grade, variable_level = var_label), gtsummary::tbl_split_by_rows(gt_grade, variable_level = var_label)),
+    list(tbl_split_by_rows(lt_lvl, row_numbers = 1), gtsummary::tbl_split_by_rows(gt_lvl, row_numbers = 1))
+  )
+  for (pair in again) {
+    expect_split_parity(pair[[1]], pair[[2]])
+    expect_equal(vapply(pair[[1]], attr, character(1), "variable_level"), vapply(pair[[2]], attr, character(1), "variable_level"))
+  }
 })
 
 test_that("add_significance_stars() matches gtsummary", {

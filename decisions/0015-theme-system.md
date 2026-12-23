@@ -35,3 +35,9 @@ gtsummary 2.6.0 released `modify_abbreviation()` with the theme elements
 `modify_abbreviation-arg:sep2`, and the registry gains them (50 elements).
 The `save_flex_docx-*` elements and `pkgwide-chr:footnote_symbol` of the same
 release are not mirrored: their functions are absent (`0021`).
+
+## Addendum (2026-12-23): one element deprecated upstream
+
+gtsummary 2.7.0 deprecated `add_q-arg:pvalue_fun` in favour of
+`pkgwide-fn:pvalue_fun`, so the registry drops it (`0024`). The four elements
+listed above as having no consumer are gone from gtsummary's own registry.

@@ -98,6 +98,28 @@ test_that("assign_summary_digits() builds formatting functions per statistic", {
   expect_snapshot(assign_summary_digits(trial, statistic["age"], type["age"], digits = list(age = 1.5)), error = TRUE)
 })
 
+test_that("assign_summary_digits() combines unnamed and named values", {
+  statistic <- list(age = "{median} ({p25}, {p75})")
+  digits_of <- function(digits) {
+    assign_summary_digits(trial, statistic, list(age = "continuous"), digits = list(age = digits))$age
+  }
+  # the unnamed value covers every statistic, the named one replaces its own
+  fmt <- digits_of(list(2, p75 = 3))
+  expect_equal(c(fmt$median(1), fmt$p25(1), fmt$p75(1)), c("1.00", "1.00", "1.000"))
+  fmt <- digits_of(c(2, p75 = 3))
+  expect_equal(c(fmt$median(1), fmt$p25(1), fmt$p75(1)), c("1.00", "1.00", "1.000"))
+  # unnamed values keep their order wherever the named one stands
+  fmt <- digits_of(list(p25 = 0, 1, 2))
+  expect_equal(c(fmt$median(1), fmt$p25(1), fmt$p75(1)), c("1.0", "1", "1.0"))
+  # functions mix with integers, and a missing-row statistic can be named
+  fmt <- digits_of(list(as.character, p25 = 1, p_miss = 2))
+  expect_equal(c(fmt$median(1.25), fmt$p25(1.25), fmt$p75(1.25)), c("1.25", "1.3", "1.25"))
+  expect_equal(fmt$p_miss(0.055), "5.50")
+  # named values alone leave the other statistics at their defaults
+  fmt <- digits_of(list(p75 = 1))
+  expect_equal(c(fmt$median(47), fmt$p75(57)), c("47", "57.0"))
+})
+
 test_that("default_stat_labels() covers percentiles", {
   labels <- default_stat_labels()
   expect_equal(labels$median, "Median")

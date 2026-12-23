@@ -4,7 +4,7 @@
 # test-style.R anchors to their documented rules (decisions/0016). Interval
 # types per class are recorded in decisions/0010: lm uses confint(), glm the
 # profile likelihood, coxph Wald limits from vcov().
-skip_if_not_installed("gtsummary", "2.6.1")
+skip_if_not_installed("gtsummary", "2.7.0")
 skip_if_not_installed("survival")
 gtrial <- gtsummary::trial
 mod_logistic <- glm(response ~ age + stage, gtrial, family = binomial)
