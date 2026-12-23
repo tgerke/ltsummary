@@ -36,8 +36,7 @@ version to pin.
 ## The dependency footprint
 
 ltsummary imports `lt`, `stats`, and `utils`. The recursive
-hard-dependency closure beyond base R is two packages, and none of it is
-compiled:
+hard-dependency closure beyond base R is two packages:
 
 ``` r
 
@@ -47,18 +46,24 @@ tools::package_dependencies(c("ltsummary", "gtsummary"), db = db,
                             recursive = TRUE)
 ```
 
-Run against a library holding ltsummary 0.8.0 and gtsummary 2.6.1, the
-closure for ltsummary is `lt` and `xfun`, both pure R. The closure for
-gtsummary is 62 packages, including C and C++ toolchain dependencies
+Run against a library holding ltsummary 0.10.0, lt 1.0 and gtsummary
+2.7.0, the closure for ltsummary is `lt` and `xfun`. lt is R and
+JavaScript, and the only compiled code in the tree is a little C in
+xfun, for base64 encoding and random numbers. The closure for gtsummary
+is 68 packages beyond base R, including C and C++ toolchain dependencies
 (cpp11, Rcpp, stringi, V8, curl). Both trees produce the same tables;
 the difference is the surface a qualification has to cover and keep
 covering at every upgrade.
 
 Every statistic ltsummary reports is computed in base R, almost entirely
-through `stats`. The two survival features are the exception:
-[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
-requires the survival package (a recommended package, inside the Hub’s
-trusted set), and nothing else reaches outside base R at run time.
+through `stats`, with two exceptions at run time. The survival package
+(a recommended package, inside the Hub’s trusted set) fits the survival
+curves and Cox models behind
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
+the event-time rows of
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+and the `rift_survival_*()` estimators. And broom, when it is installed,
+tidies regression models of classes other than `lm`, `glm` and `coxph`.
 
 ## How the statistics are tested
 
@@ -94,9 +99,9 @@ hand-derived in decimal arithmetic and annotated in the test.
 
 Two further layers back this up. Snapshot tests pin the full numeric
 body of each table type as a regression net, and a live parity suite
-compares ltsummary’s output cell for cell against gtsummary 2.6.1 across
+compares ltsummary’s output cell for cell against gtsummary 2.7.0 across
 a configuration matrix whenever gtsummary is installed, and a second one
-against rifttable 0.7 whenever rifttable is. The parity suite is
+against rifttable 0.7.3 whenever rifttable is. The parity suite is
 compatibility evidence, not accuracy evidence: it shows the two packages
 agree on the displayed convention, while the oracle tests carry the
 claim that the numbers are right.
@@ -120,13 +125,13 @@ Inputs an assessor will want:
 - **Maintenance**: development happens in the open at
   [github.com/tgerke/ltsummary](https://github.com/tgerke/ltsummary),
   with design decisions recorded as numbered entries in `decisions/` and
-  behavior pinned to gtsummary 2.6.1
+  behavior pinned to gtsummary 2.7.0
   ([`decisions/0008`](https://github.com/tgerke/ltsummary/blob/main/decisions/0008-api-version-target.md)
   and
-  [`decisions/0021`](https://github.com/tgerke/ltsummary/blob/main/decisions/0021-gtsummary-2-6-1-retarget.md)).
+  [`decisions/0024`](https://github.com/tgerke/ltsummary/blob/main/decisions/0024-gtsummary-2-7-0-retarget.md)).
 - **Community usage**: low. The package is new, and on this Hub
   criterion it scores below gtsummary, which is widely used. A sponsor
-  weighing the two is trading assessment surface (2 packages against 62)
+  weighing the two is trading assessment surface (2 packages against 68)
   against usage history, and should say so explicitly in the assessment.
 
 For the submission record itself, document the package version with
@@ -177,9 +182,10 @@ Against the PDF specification:
   stylesheet sets the margins (the article shows one).
 - Fonts: non-standard fonts fully embedded, with Times New Roman, Arial
   and Courier New recommended. Every route embeds a subset of each font,
-  as Word and LaTeX generally do. lt names no font, so a browser export
-  uses the system font unless a stylesheet sets one; a Quarto document
-  uses its own.
+  as Word and LaTeX generally do. lt 1.0 sets an exported page in a
+  serif stack (Cambria, Georgia, Noto Serif), so name one of the
+  recommended fonts in a stylesheet, as the article shows; a Quarto
+  document uses its own.
 - Sizes: 9 to 12 point, 9 to 10 for tables, 10 for footnotes, with Times
   New Roman 12 recommended for narrative (ICH M4 General Principles say
   the same). lt’s sizes are relative to the browser default of 16

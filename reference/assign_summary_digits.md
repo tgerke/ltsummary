@@ -42,7 +42,8 @@ assign_summary_digits(data, statistic, type, digits = NULL)
 
   (named `list`)  
   User-specified digits keyed by variable: an integer, a vector of
-  integers, a function, or a named list of either.
+  integers, a function, or a list of either. Named elements apply to the
+  statistic they name, unnamed ones to the statistics in order.
 
 ## Value
 

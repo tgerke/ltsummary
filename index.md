@@ -10,13 +10,13 @@ you expect, and it renders the result with
 tables.
 
 The point is the footprint. Installing ltsummary pulls in two packages
-beyond base R: lt and xfun. Installing gtsummary pulls in 62, because it
+beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it
 renders through gt, which needs sass, V8 and htmlwidgets. In a validated
 computing environment every package in that tree is a risk assessment to
 write and an upgrade to keep under change control, so the difference
 outlasts install time. Every statistic in ltsummary is computed in base
 R and tested against the matching `stats::` call or hand arithmetic
-executed in the test suite, and parity with gtsummary 2.6.1 is verified
+executed in the test suite, and parity with gtsummary 2.7.0 is verified
 cell for cell whenever gtsummary and broom are installed. The
 [validation
 article](https://tgerke.github.io/ltsummary/articles/validation.html)
@@ -52,7 +52,7 @@ remotes::install_github("tgerke/ltsummary")
 ```
 
 The package keeps the experimental badge until it reaches CRAN. Its
-functions mirror gtsummary 2.6.1, and their signatures are not expected
+functions mirror gtsummary 2.7.0, and their signatures are not expected
 to move.
 
 ## Example
@@ -250,7 +250,7 @@ hierarchical and regression tables, and the functions that combine them:
 - [`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md)
   with print, knitr and data frame methods.
 
-That is the whole gtsummary 2.6.1 surface except the survey and ARD
+That is the whole gtsummary 2.7.0 surface except the survey and ARD
 families and a few functions that need packages outside base R; the
 [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
@@ -263,7 +263,7 @@ attached.
 ## Differences from gtsummary
 
 Function names, arguments, defaults and output strings follow gtsummary
-2.6.1. Functions that gtsummary has deprecated (`modify_footnote()`,
+2.7.0. Functions that gtsummary has deprecated (`modify_footnote()`,
 `modify_column_indent()`, `tbl_split()`, `continuous_summary()`) are not
 mirrored. Beyond that:
 

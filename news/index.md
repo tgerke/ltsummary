@@ -12,7 +12,7 @@
   reference, a per-unit trend column, an overall column, `nmin`
   suppression and rifttable’s rounding rules. A design written for
   [`rifttable::rifttable()`](https://stopsack.github.io/rifttable/reference/rifttable.html)
-  builds the same table, computed in base R plus survival; see
+  (0.7.3) builds the same table, computed in base R plus survival; see
   [`?tbl_rift_design`](https://tgerke.github.io/ltsummary/reference/tbl_rift_design.md)
   for the vocabulary and
   [decisions/0022](https://github.com/tgerke/ltsummary/blob/main/decisions/0022-rift-tables.md)
@@ -38,21 +38,6 @@
   gains a method for `tbl_rift` tables, and
   [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
   reads their cells and the statistics behind them.
-- [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
-  no longer fails when a `stat_fns` function returns a text column and
-  `digits` is a single value.
-- The [Quarto and R Markdown
-  article](https://tgerke.github.io/ltsummary/articles/quarto.html) now
-  covers typst output, the two shapes of PDF that
-  [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes
-  and the browser flags for a paginated one, and the [validation
-  article](https://tgerke.github.io/ltsummary/articles/validation.html)
-  gains a section on tables in a submission document, measured against
-  FDA’s PDF specifications. The output-format stance is recorded in
-  [decisions/0023](https://github.com/tgerke/ltsummary/blob/main/decisions/0023-output-formats.md).
-
-## ltsummary 0.9.0
-
 - [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
   gains the `"cohens_d"`, `"hedges_g"`, `"paired_cohens_d"` and
   `"paired_hedges_g"` methods, the standardized mean differences
@@ -69,9 +54,53 @@
   to within 1e-6 and the formatted cells match. effectsize joins
   Suggests as the test oracle, as car does for
   [`add_vif()`](https://tgerke.github.io/ltsummary/reference/add_vif.md).
+- The mirrored interface moves from gtsummary 2.6.1 to gtsummary 2.7.0,
+  the CRAN release of 2026-11-28
+  ([decisions/0024](https://github.com/tgerke/ltsummary/blob/main/decisions/0024-gtsummary-2-7-0-retarget.md)).
+  No table default changed between the two. The next five bullets list
+  what did.
+- [`add_stat_label()`](https://tgerke.github.io/ltsummary/reference/add_stat_label.md)
+  takes a named vector for a `"continuous2"` variable and updates the
+  lines it names, by the label shown or by the statistic string:
+  `label = age ~ c("Min - Max" = "Range")` or
+  `label = age ~ c("{min} - {max}" = "Range")`. Names were ignored
+  before. A name that matches neither is an error, where gtsummary 2.7.0
+  falls back to the order of the labels with a deprecation warning.
+- `add_stat_label(location = "column")` labels the missing row `"n (%)"`
+  for `missing_stat = "{N_miss} ({p_miss}%)"`, where it showed
+  `"n (p%)"`.
+- A `digits` list can combine unnamed and named values, as in
+  `digits = age ~ list(2, p_miss = 1)`: the unnamed values go to the
+  statistics in order, then each named one replaces the value of its
+  statistic. The names were ignored before. This holds for
+  [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
+  and every function that shares its `digits` argument.
+- [`tbl_split_by_rows()`](https://tgerke.github.io/ltsummary/reference/tbl_split_by_rows.md)
+  splits a list of tables by `row_numbers` or `variable_level`, not only
+  by `variables`.
+- The theme element `"add_q-arg:pvalue_fun"`, deprecated in gtsummary
+  2.7.0, is no longer accepted. Set `"pkgwide-fn:pvalue_fun"`, which
+  [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md)
+  also reads.
 - [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
   reports a warning raised inside a `stat_fns` function, as it already
   did an error; the warning was muffled without a report before.
+- [`tbl_custom_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_custom_summary.md)
+  no longer fails when a `stat_fns` function returns a text column and
+  `digits` is a single value.
+- The [Quarto and R Markdown
+  article](https://tgerke.github.io/ltsummary/articles/quarto.html) now
+  covers typst output and the two shapes of PDF that
+  [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes,
+  and the [validation
+  article](https://tgerke.github.io/ltsummary/articles/validation.html)
+  gains a section on tables in a submission document, measured against
+  FDA’s PDF specifications. The output-format stance is recorded in
+  [decisions/0023](https://github.com/tgerke/ltsummary/blob/main/decisions/0023-output-formats.md).
+- lt 0.5 or later is required. Its `lt_export()` keeps a cropped PDF on
+  one page and finds a stylesheet given to `as_lt(css =)` by a relative
+  path. With lt 1.0 an exported table is set in a serif font unless a
+  stylesheet names another; the Quarto article shows how.
 
 ## ltsummary 0.8.0
 

@@ -67,6 +67,10 @@ Without it the chunk emits lt’s JavaScript specification, Pandoc drops
 that from Word, PDF and typst output, and the table is missing from the
 document with no warning from Quarto or knitr. A `format: typst`
 document renders with the same option and needs no LaTeX installation.
+On a Mac without XQuartz it stops with an error from R’s
+[`svg()`](https://rdrr.io/r/grDevices/cairo.html) device, with or
+without a figure; `fig-format: png` in the document’s header avoids
+that.
 
 The same option makes the table render in GitHub Flavored Markdown, for
 example in a README built from an R Markdown file, because GitHub
@@ -97,9 +101,9 @@ gives a real table that Word users can edit.
 
 [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes a
 table to disk. The file extension chooses the format: `.html` for a
-standalone web page, `.pdf` for a vector PDF, and anything else for a
-PNG. PDF and PNG are rendered by a headless Chromium-based browser,
-which lt finds on its own.
+standalone web page, `.pdf` for a vector PDF and `.png` for an image.
+PDF and PNG are rendered by a headless Chromium-based browser, which lt
+finds on its own.
 
 ``` r
 
@@ -112,37 +116,19 @@ lt::lt_export(as_lt(tbl), "table1.png", width = 500)
 
 A PDF comes in two shapes. The default, `crop = TRUE`, is a single page
 sized to the table, for placing the table into another document as a
-figure. lt 0.4 measures that page a fraction of a pixel too short when
-the table has two rows of footnotes, as a summary table with
-[`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) does,
-and the browser then adds a second page holding a repeated header and
-the footnotes. lt’s development version fixes this
-([yihui/lt#6](https://github.com/yihui/lt/pull/6), for lt 0.5); with lt
-0.4 from CRAN, check the page count of a cropped export.
-
-With `crop = FALSE` the table is printed on letter-size pages, and the
-column header and the footnotes repeat on every page. With xfun 0.60
-from CRAN the browser also prints its own header and footer (the date,
-the page title and the path of a temporary file); the flag below turns
-that off, and xfun’s development version passes it by default
-([yihui/xfun#130](https://github.com/yihui/xfun/pull/130), for xfun
-0.61). Keep `"default"` in `args`: it stands for the headless flags, and
-without it the browser opens the file in a window and writes no PDF.
+figure. With `crop = FALSE` the table is printed on letter-size pages,
+and the column header and the footnotes repeat on every page:
 
 ``` r
 
-lt::lt_export(as_lt(tbl), "table1.pdf", crop = FALSE,
-              args = c("default", "--no-pdf-header-footer"))
+lt::lt_export(as_lt(tbl), "table1.pdf", crop = FALSE)
 ```
 
-The exported page uses the system font. A stylesheet changes it, and for
-`crop = FALSE` an `@page` rule in the same stylesheet sets the page size
-and margins. With lt 0.4, give
-[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) an
-absolute path: a relative one is written into the page as a link that
-does not resolve from the temporary directory the browser renders in.
-lt’s development version resolves relative paths at export time
-([yihui/lt#8](https://github.com/yihui/lt/pull/8)).
+lt picks the font of an exported page, and the pick has changed between
+releases: the system font in lt 0.5, a serif stack (Cambria, Georgia,
+Noto Serif) in lt 1.0. Name the font you want in a stylesheet. For
+`crop = FALSE`, an `@page` rule in the same stylesheet sets the page
+size and margins.
 
 ``` r
 
@@ -150,9 +136,15 @@ lt’s development version resolves relative paths at export time
 # @page { size: letter; margin: 0.375in 0.375in 0.375in 0.75in; }
 # body { font-family: "Times New Roman", Times, serif; }
 # td, th { font-size: 10pt; }
-lt::lt_export(as_lt(tbl, css = normalizePath("submission.css")), "table1.pdf",
-              crop = FALSE, args = c("default", "--no-pdf-header-footer"))
+lt::lt_export(as_lt(tbl, css = "submission.css"), "table1.pdf", crop = FALSE)
 ```
+
+lt 1.0 also writes `.rtf` and `.csv` files. Check one before you rely on
+it: the RTF file has no numbered footnotes and loses the bold of
+[`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md),
+the CSV file has no title or notes at all, and in both the two lines of
+a column header run together, as in `Drug AN = 95`. For a table that
+Word users will edit, the Quarto route keeps the footnotes.
 
 The README of the package is built this way: the table is exported to
 PNG and the image is included, which is why it shows on GitHub.

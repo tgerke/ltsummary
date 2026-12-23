@@ -1,6 +1,6 @@
 # Migrating from gtsummary
 
-ltsummary mirrors gtsummary 2.6.1 on purpose: the same function names,
+ltsummary mirrors gtsummary 2.7.0 on purpose: the same function names,
 the same argument names and defaults, the same output strings. Most
 gtsummary code runs after changing the
 [`library()`](https://rdrr.io/r/base/library.html) call, and
@@ -117,16 +117,19 @@ mirrored.
 | [`modify_table_body()`](https://tgerke.github.io/ltsummary/reference/modify_table_body.md), [`modify_table_styling()`](https://tgerke.github.io/ltsummary/reference/modify_table_styling.md), [`as_gtsummary()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html) | same; [`as_gtsummary()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html) is [`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md) |
 | [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`continuous_summary()`](https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-With 0.8.0 the mirrored surface follows gtsummary 2.6.1: every function
+With 0.10.0 the mirrored surface follows gtsummary 2.7.0: every function
 outside the deprecated rows above and the list below exists here with
 the same arguments.
 
 Not planned:
-[`tbl_svysummary()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html)
-and the survey functions, the ARD-based `tbl_ard_*()` builders and their
-`brdg_*()`/`pier_*()` infrastructure, the comparison methods that need
-emmeans or lme4 (`emmeans`, `lme4`, `ancova_lme4`), regression models
-that need lme4, mice or other packages to tidy, the
+[`tbl_svysummary()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html),
+[`tbl_svycontinuous()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svycontinuous.html)
+and the other survey functions, the ARD-based `tbl_ard_*()` builders and
+their `brdg_*()`/`pier_*()` infrastructure,
+[`update_header_stats()`](https://www.danieldsjoberg.com/gtsummary/reference/update_header_stats.html),
+which takes an ARD, the comparison methods that need emmeans or lme4
+(`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4,
+mice or other packages to tidy, the
 [`tidy_robust()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html)-style
 wrappers around broom.helpers,
 [`as_flex_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html),
@@ -150,7 +153,7 @@ describes them.
 **Rendering.** lt builds the HTML table in the browser from a JSON
 specification with a 10 KB JavaScript file. The table reflows and styles
 with CSS, and hovering a formatted cell shows the unrounded value. There
-is no LaTeX or RTF output;
+is no LaTeX output, and lt 1.0’s RTF files leave out the footnotes;
 [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes
 static HTML, PDF or PNG files through a headless browser, and Quarto can
 turn lt’s static HTML into Word and PDF tables. The [Quarto and R
@@ -235,8 +238,9 @@ The element names inside a theme are gtsummary’s
 list written for gtsummary passes to
 [`set_ltsummary_theme()`](https://tgerke.github.io/ltsummary/reference/set_ltsummary_theme.md)
 element by element; elements for functions ltsummary does not have (the
-survey family, the print-engine `addl_cmds`) are rejected by name, and
-`"as_lt-lst:table_style"` styles the rendered table in their place. See
+survey family, the print-engine `addl_cmds`) and elements gtsummary has
+deprecated are rejected by name, and `"as_lt-lst:table_style"` styles
+the rendered table in their place. See
 [decisions/0015](https://github.com/tgerke/ltsummary/blob/main/decisions/0015-theme-system.md)
 for the accepted list.
 
@@ -275,6 +279,13 @@ from its own namespace.
 counts `sum(x$n)` from the `survfit` object rather than the rows of
 [`model.frame()`](https://rdrr.io/r/stats/model.frame.html), which is
 the same number unless the call used `subset`.
+
+**Statistic labels.** In `add_stat_label(label =)`, a named vector for a
+`"continuous2"` variable updates the lines it names, by the label shown
+or by the statistic string, as in gtsummary. A name that matches neither
+is an error here. gtsummary 2.7.0 ignores the names of such a vector
+when it has one label per line, applies the labels by position and warns
+that this is deprecated, which can put the wrong label on a statistic.
 
 **Footnote symbols.** gtsummary 2.6.0 adds
 [`modify_footnote_symbol()`](https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html),
