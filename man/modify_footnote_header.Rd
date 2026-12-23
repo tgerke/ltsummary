@@ -49,8 +49,8 @@ column, \code{{N}}, \code{{n}}, \code{{p}} and \code{{level}}, can be used as in
 \code{\link[=modify_header]{modify_header()}}.}
 
 \item{columns}{(\link[=select_helpers]{selector})\cr Columns to attach the
-footnote to. For \code{modify_footnote_spanning_header()}, the spanning header
-covering the first selected column is used.}
+footnote to. \code{modify_footnote_spanning_header()} attaches it to one
+spanning header, the first above the selected columns.}
 
 \item{replace}{(\verb{scalar logical})\cr Whether the footnote replaces existing
 footnotes at the same location (\code{TRUE}, the default) or is added to them.}
@@ -79,20 +79,12 @@ table body, including the variable labels
 \code{remove_footnote_spanning_header()} work on spanning headers
 }
 
-Footnotes are numbered from top left to bottom right, the column headers
-before the table body, and a footnote that appears in several places is
-listed once. By default a new footnote replaces any footnote already
-attached to the same location; pass \code{replace = FALSE} to keep the existing
-ones.
+Footnotes are numbered from top left to bottom right: the spanning headers
+first, then the column headers, then the table body. A footnote that appears
+in several places is listed once. By default a new footnote replaces any
+footnote already attached to the same location; pass \code{replace = FALSE} to
+keep the existing ones.
 }
-\section{Footnotes on spanning headers}{
-
-A footnote on a spanning header is listed after the footnotes of the column
-headers and the table body, and the spanning header itself is printed
-without the footnote's number. Word the footnote so that it names the
-columns it describes, or attach it to the column headers instead.
-}
-
 \section{rows argument}{
 
 The \code{rows} argument is a predicate expression that selects the rows the
@@ -142,6 +134,16 @@ trial |>
     "{n} of {N} patients received {level}",
     columns = all_stat_cols(),
     replace = FALSE
+  )
+
+# Example 4 ----------------------------------
+# a footnote on a spanning header, with the total N filled in
+trial |>
+  tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+  modify_spanning_header(all_stat_cols() ~ "**Treatment Received**") |>
+  modify_footnote_spanning_header(
+    "Randomized 1:1, N = {N}",
+    columns = all_stat_cols()
   )
 }
 \seealso{

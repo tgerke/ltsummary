@@ -166,12 +166,20 @@ x |>
 - `modify_footnote_header()` and `remove_footnote_header()`: footnotes on column headers
 - `modify_footnote_spanning_header()` and `remove_footnote_spanning_header()`: footnotes on spanning headers
 
-Each function handles the footnotes of one part of the table. Footnotes are numbered from top left to bottom right, the column headers before the table body, and a footnote that appears in several places is listed once.
+Each function handles the footnotes of one part of the table. Footnotes are numbered from top left to bottom right: the spanning headers first, then the column headers, then the table body. A footnote that appears in several places is listed once.
 
 By default a new footnote replaces any footnote already attached to the same location. Pass `replace = FALSE` to keep the existing footnotes alongside the new one. The `remove_*()` functions remove all footnotes of the corresponding part by default; see their documentation for narrower removals.
 
 ```{r foot}
 x |>
+  modify_spanning_header(
+    all_stat_cols() ~ "**Treatment Received (N = {N})**"
+  ) |>
+  # a footnote on the spanning header
+  modify_footnote_spanning_header(
+    footnote = "Randomized Treatment",
+    columns = all_stat_cols()
+  ) |>
   # a footnote on the grade label
   modify_footnote_body(
     footnote = "Tumor grade was assessed _before_ treatment began",
@@ -191,8 +199,6 @@ x |>
     replace = FALSE
   )
 ```
-
-A footnote on a spanning header has a limitation: it is listed after the other footnotes, and the spanning header is printed without its number. Word the footnote so that it names the columns it describes, or attach it to the column headers instead.
 
 ## Source note, abbreviation and caption modifiers
 

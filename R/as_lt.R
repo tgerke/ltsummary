@@ -73,7 +73,7 @@ as_lt <- function(x, include = everything(), return_calls = FALSE, css = NULL, .
   calls <- table_styling_to_lt_calls(body, styling, css, groups)
   include <- eval_select(substitute(include), names(calls), env = parent.frame(), arg = "include")
   include <- union("lt", include)
-  calls <- calls[names(calls) %in% include]
+  calls <- mark_spanners(calls[names(calls) %in% include])
   if (return_calls) {
     return(calls)
   }
@@ -142,12 +142,26 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) 
     )
   }
 
+  # lt numbers footnotes in call order and gt by position, so the calls go from
+  # the spanning headers to the column headers to the body, left to right
+  sh <- sh[order(match(sh$column, columns)), , drop = FALSE]
+  sh$label <- vapply(seq_len(nrow(sh)), function(i) {
+    as.character(text(sh$spanning_header[i], sh$text_interpret[i]))
+  }, character(1))
+  fs <- styling$footnote_spanning_header
+  fs$label <- sh$label[match(paste(fs$column, fs$level), paste(sh$column, sh$level))]
+  # na.last = NA drops a footnote whose spanning header is not shown
+  fs <- fs[order(match(fs$label, sh$label), na.last = NA), , drop = FALSE]
+  fs_key <- paste(fs$footnote, fs$text_interpret, sep = "\r")
   fh <- styling$footnote_header
   fh <- fh[order(match(fh$column, columns)), , drop = FALSE]
   fb <- styling$footnote_body
-  fs <- styling$footnote_spanning_header
   fh_key <- paste(fh$footnote, fh$text_interpret, sep = "\r")
   footnotes <- c(
+    lapply(unique(fs_key), function(k) {
+      sub <- fs[fs_key == k, , drop = FALSE]
+      lt_call("lt_footnote", text(sub$footnote[1], sub$text_interpret[1]), "spanner", columns = unique(sub$label))
+    }),
     lapply(unique(fh_key), function(k) {
       sub <- fh[fh_key == k, , drop = FALSE]
       lt_call("lt_footnote", text(sub$footnote[1], sub$text_interpret[1]), "column", columns = sub$column)
@@ -161,15 +175,8 @@ table_styling_to_lt_calls <- function(body, styling, css = NULL, groups = NULL) 
           columns = sub$column[1], rows = sort(unique(sub$row_numbers))
         )
       })
-    },
-    lapply(seq_len(nrow(fs)), function(i) {
-      spanner <- sh$spanning_header[sh$column == fs$column[i] & sh$level == fs$level[i]]
-      if (!length(spanner)) return(NULL)
-      label <- as.character(text(spanner[1], sh$text_interpret[sh$column == fs$column[i] & sh$level == fs$level[i]][1]))
-      lt_call("lt_footnote", text(fs$footnote[i], fs$text_interpret[i]), "spanner", columns = label)
-    })
+    }
   )
-  footnotes <- footnotes[!vapply(footnotes, is.null, logical(1))]
   if (length(footnotes)) calls[["lt_footnote"]] <- footnotes
 
   notes <- list()
@@ -247,6 +254,32 @@ spanner_runs <- function(sub, columns, text) {
     }
   }
   out
+}
+
+# lt adds the number of a footnote to a spanner only when the label is plain
+# text. An HTML label is an array in lt.js and never equals the label the
+# footnote names (lt 0.5 to 1.0), so the number is written into the label here
+# (decisions/0009). It is counted as lt counts: in call order, once per text.
+# The footnote still names the label without the number, so an lt that finds
+# HTML labels will not number them twice. lt.css draws the brackets around a
+# number; the hidden ones are for RTF, where lt strips the tags and
+# "N = 200" would otherwise become "N = 2001".
+mark_spanners <- function(calls) {
+  fn <- vapply(calls, function(cl) as.character(cl[[1]][[3]]), character(1))
+  notes <- calls[fn == "lt_footnote"]
+  texts <- vapply(notes, function(cl) as.character(cl[[3]]), character(1))
+  number <- match(texts, unique(texts))
+  for (i in which(fn == "lt_spanner")) {
+    label <- calls[[i]]$label
+    here <- vapply(notes, function(cl) cl[[4]] == "spanner" && as.character(label) %in% cl$columns, logical(1))
+    if (inherits(label, "AsIs") && any(here)) {
+      calls[[i]]$label <- I(paste0(
+        label, "<span hidden> [</span><sup class=\"lt-fnref\">",
+        paste(sort(unique(number[here])), collapse = ","), "</sup><span hidden>]</span>"
+      ))
+    }
+  }
+  calls
 }
 
 # Elements holding several calls are flattened to `name`, `name_2`, ... so

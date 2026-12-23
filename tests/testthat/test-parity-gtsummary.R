@@ -1338,6 +1338,19 @@ test_that("tbl_butcher() matches gtsummary", {
   )
 })
 
+test_that("modify_footnote_spanning_header() matches gtsummary", {
+  lt_tbl <- l_summary(trial, by = trt, include = age) |> add_overall()
+  gt_tbl <- g_summary(trial, by = trt, include = age) |> gtsummary::add_overall()
+  expect_equal(
+    modify_footnote_spanning_header(lt_tbl, "N = {N}, {level}", columns = c(stat_1, stat_2)) |>
+      modify_footnote_spanning_header("All", columns = all_stat_cols(), level = 2) |>
+      with(table_styling$footnote_spanning_header[c("column", "footnote", "level")]),
+    gtsummary::modify_footnote_spanning_header(gt_tbl, "N = {N}, {level}", columns = c(stat_1, stat_2)) |>
+      gtsummary::modify_footnote_spanning_header("All", columns = gtsummary::all_stat_cols(), level = 2) |>
+      with(as.data.frame(table_styling$footnote_spanning_header)[c("column", "footnote", "level")])
+  )
+})
+
 test_that("separate_p_footnotes() matches gtsummary", {
   lt <- suppressMessages(l_summary(gtrial, by = trt, include = c(age, grade)) |> add_p()) |>
     separate_p_footnotes()

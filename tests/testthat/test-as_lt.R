@@ -54,6 +54,65 @@ test_that("each styling feature reaches the lt spec", {
   ))
 })
 
+# The label of each spanning header as an RTF file shows it, without its tags,
+# and the footnotes in the order of their numbers
+spanner_texts <- function(x, ...) {
+  calls <- as_lt(x, return_calls = TRUE, ...)
+  labels <- vapply(calls[grepl("^lt_spanner", names(calls))], function(cl) as.character(cl$label), character(1))
+  unname(gsub("<[^>]+>", "", labels))
+}
+footnote_texts <- function(x) {
+  calls <- as_lt(x, return_calls = TRUE)
+  unique(vapply(calls[grepl("^lt_footnote", names(calls))], function(cl) as.character(cl[[3]]), "", USE.NAMES = FALSE))
+}
+
+test_that("footnotes on spanning headers are numbered first, from left to right", {
+  x <- tbl_summary(trial, by = trt, include = age, missing = "no") |>
+    add_overall() |>
+    modify_spanning_header(stat_0 ~ "**All**", c(stat_1, stat_2) ~ "**Arm**, N = {N}")
+  # numbers and order as gtsummary 2.7.0 shows them with gt 1.3.0
+  both <- x |>
+    modify_footnote_spanning_header("Randomized", columns = stat_1) |>
+    modify_footnote_spanning_header("Everybody", columns = stat_0)
+  expect_equal(spanner_texts(both), c("All [1]", "Arm, N = 200 [2]"))
+  expect_equal(footnote_texts(both), c("Everybody", "Randomized", "Median (Q1, Q3)"))
+  second <- modify_footnote_spanning_header(both, "Blinded", columns = stat_1, replace = FALSE)
+  expect_equal(spanner_texts(second), c("All [1]", "Arm, N = 200 [2,3]"))
+  shared <- modify_footnote_spanning_header(x, "Median (Q1, Q3)", columns = stat_1)
+  expect_equal(spanner_texts(shared), c("All", "Arm, N = 200 [1]"))
+  expect_equal(footnote_texts(shared), "Median (Q1, Q3)")
+  split <- modify_spanning_header(x, c(stat_0, stat_2) ~ "**Odd**", stat_1 ~ "**Even**") |>
+    modify_footnote_spanning_header("Even", columns = stat_1) |>
+    modify_footnote_spanning_header("Odd", columns = stat_0)
+  expect_equal(spanner_texts(split), c("Odd [1]", "Odd [1]", "Even [2]"))
+  expect_equal(footnote_texts(split), c("Odd", "Even", "Median (Q1, Q3)"))
+  # no number without its footnote
+  expect_equal(spanner_texts(both, include = -starts_with("lt_footnote")), c("All", "Arm, N = 200"))
+  gone <- modify_column_hide(both, stat_0)
+  expect_equal(spanner_texts(gone), "Arm, N = 200 [1]")
+  expect_equal(footnote_texts(gone), c("Randomized", "Median (Q1, Q3)"))
+  # lt numbers a plain-text label itself
+  plain <- modify_spanning_header(both, stat_0 ~ "All", text_interpret = "none")
+  expect_equal(spanner_texts(plain), c("Arm, N = 200 [2]", "All"))
+})
+
+test_that("the numbers in the rendered header are those of the footnote list", {
+  skip_on_cran()
+  skip_if(!nzchar(Sys.which("node")), "Node.js is not available")
+  x <- tbl_summary(trial, by = trt, include = age, missing = "no") |>
+    add_overall() |>
+    modify_spanning_header(stat_0 ~ "All", text_interpret = "none") |>
+    modify_spanning_header(c(stat_1, stat_2) ~ "**Arm**") |>
+    modify_footnote_spanning_header("Randomized", columns = stat_1) |>
+    modify_footnote_spanning_header("Everybody", columns = stat_0)
+  html <- lt::lt_export(as_lt(x), NA, method = "node", fragment = TRUE, css = FALSE)
+  numbers <- function(part) {
+    regmatches(part, gregexpr("(?<=<sup class=\"lt-fnref\">)[0-9,]+", part, perl = TRUE))[[1]]
+  }
+  expect_equal(numbers(sub("<tbody.*", "", html)), c("1", "2", "3", "3", "3"))
+  expect_match(html, "1</sup>\\s*Everybody.*2</sup>\\s*Randomized.*3</sup>\\s*Median")
+})
+
 test_that("labels with HTML characters are escaped once", {
   d <- data.frame(`x&y` = c("p<q", "p<q", "r"), check.names = FALSE)
   attr(d$`x&y`, "label") <- "Less < more & co"

@@ -99,23 +99,23 @@
         "auto_label": false,
         "spanners": [
           {
-            "label": ["<strong>Arm</strong>"],
+            "label": ["<strong>Arm</strong><span hidden> [</span><sup class=\"lt-fnref\">1</sup><span hidden>]</span>"],
             "columns": ["stat_1"]
           }
         ],
         "footnotes": [
           {
-            "text": ["Median (Q1, Q3); n (%)"],
-            "location": {
-              "type": "column_labels",
-              "columns": ["stat_1"]
-            }
-          },
-          {
             "text": ["Randomized"],
             "location": {
               "type": "column_spanners",
               "spanners": ["<strong>Arm</strong>"]
+            }
+          },
+          {
+            "text": ["Median (Q1, Q3); n (%)"],
+            "location": {
+              "type": "column_labels",
+              "columns": ["stat_1"]
             }
           }
         ]

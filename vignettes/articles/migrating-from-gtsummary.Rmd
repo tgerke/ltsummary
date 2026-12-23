@@ -109,7 +109,7 @@ Beyond gtsummary: `tbl_rift()` and the `rift_*()` estimators build results table
 
 **Rendering.** lt builds the HTML table in the browser from a JSON specification, with a 16 KB JavaScript file. CSS styles the table. There is no LaTeX output, and lt 1.0's RTF files leave out the footnotes; `lt::lt_export()` writes static HTML, PDF or PNG files through a headless browser, and Quarto can turn lt's static HTML into Word and PDF tables. The [Quarto and R Markdown article](quarto.html) covers each output format.
 
-**Spanning headers.** The current lt release renders a single row of spanning headers. `modify_spanning_header(level = 2)` is accepted and stored, with a message, but only level 1 is shown. A footnote added with `modify_footnote_spanning_header()` is listed after the other footnotes, and the spanning header shows no number for it; gtsummary numbers it first and marks the header.
+**Spanning headers.** The current lt release renders a single row of spanning headers. `modify_spanning_header(level = 2)` is accepted and stored, with a message, but only level 1 and its footnotes are shown.
 
 **Combined tables.** `tbl_stack()`'s group headers render as full-width lt separator rows, the counterpart of gt's row groups, and `bold_labels()` on such a table puts the bold on the label column (in gtsummary it targets the hidden group column and nothing visible changes). `tbl_merge()` writes its spanning headers at level 1, replacing any level-1 spanner the inputs carried, so they render within lt's single spanner row. `tbl_strata()` accepts data frames, not survey designs.
 

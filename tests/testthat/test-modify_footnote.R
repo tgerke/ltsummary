@@ -57,6 +57,19 @@ test_that("spanning header footnotes follow the spanner", {
   spanner_fn <- calls[vapply(calls, function(cl) identical(cl[[4]], "spanner"), logical(1))]
   expect_length(spanner_fn, 1L)
   expect_equal(as.character(spanner_fn[[1]]$columns), "<strong>Treatment</strong>")
+  # of several columns the first under a spanning header is used
+  column <- function(x, ...) {
+    x <- modify_footnote_spanning_header(x, "First", columns = all_stat_cols(), ...)
+    x$table_styling$footnote_spanning_header$column
+  }
+  overall <- add_overall(tbl)
+  expect_equal(column(overall), "stat_0")
+  arm <- modify_spanning_header(overall, c(stat_1, stat_2) ~ "**Arm**")
+  expect_equal(column(arm), "stat_1")
+  expect_equal(column(arm, level = 2), "stat_0")
+  expect_equal(column(modify_column_hide(arm, stat_1)), "stat_2")
+  expect_equal(column(remove_spanning_header(arm, columns = stat_1)), "stat_2")
+  expect_equal(column(modify_spanning_header(arm, stat_0 ~ "**All**")), "stat_0")
   y <- remove_footnote_spanning_header(x, columns = stat_1)
   expect_equal(nrow(finalize_styling(y)$footnote_spanning_header), 0L)
   z <- modify_footnote_spanning_header(tbl, "Orphan", columns = stat_1)
