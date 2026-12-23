@@ -1,3 +1,7 @@
+# ltsummary (development version)
+
+* `show_header_names()` prints a line break in a header as `\n`, the way it is typed in `modify_header()`. It printed `\\n`.
+
 # ltsummary 0.10.0
 
 * `tbl_rift()` builds a results table from a `design` data frame in the manner of the rifttable package: one row per estimand (counts, risks, rates, means, survival and cumulative incidence at a time point, median follow-up, and model-based risk ratios, risk differences, odds, rate and hazard ratios, mean differences and fold changes), one column per exposure level, with effect-modifier strata, joint models with a single reference, a per-unit trend column, an overall column, `nmin` suppression and rifttable's rounding rules. A design written for `rifttable::rifttable()` (0.7.3) builds the same table, computed in base R plus survival; see `?tbl_rift_design` for the vocabulary and [decisions/0022](https://github.com/tgerke/ltsummary/blob/main/decisions/0022-rift-tables.md) for what differs. This is the first family of functions in ltsummary without a gtsummary counterpart; the names collide with nothing in gtsummary or rifttable.

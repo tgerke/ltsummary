@@ -61,4 +61,6 @@ test_that("show_header_names() lists columns and their stats", {
   out <- capture.output(res <- withVisible(show_header_names(tbl)))
   expect_false(res$visible)
   expect_match(out[1], "^ Column Name Header")
+  # a line break is listed the way it is typed, so a header can be copied back
+  expect_match(out[3], "\"**Drug A**  \\nN = 95\"", fixed = TRUE)
 })

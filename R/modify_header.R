@@ -179,9 +179,10 @@ show_header_names <- function(x, show_hidden = FALSE) {
     header <- header[!header$hide, , drop = FALSE]
   }
   fmt_stat <- function(v, fun) ifelse(is.na(v), "", fun(v))
+  # print() writes a line break as \n, the way it is typed in modify_header()
   df <- data.frame(
     `Column Name` = ifelse(header$hide, paste0(header$column, "\u2020"), header$column),
-    Header = paste0("\"", gsub("\n", "\\n", header$label, fixed = TRUE), "\""),
+    Header = paste0("\"", header$label, "\""),
     check.names = FALSE, stringsAsFactors = FALSE
   )
   stats <- character()

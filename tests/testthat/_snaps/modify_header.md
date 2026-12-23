@@ -51,10 +51,10 @@
     Code
       show_header_names(tbl)
     Output
-       Column Name Header                   level* N*  n*  p*   
-       label       "**Characteristic**"            200          
-       stat_1      "**Drug A**  \\nN = 95"  Drug A 200 95  0.475
-       stat_2      "**Drug B**  \\nN = 105" Drug B 200 105 0.525
+       Column Name Header                  level* N*  n*  p*   
+       label       "**Characteristic**"           200          
+       stat_1      "**Drug A**  \nN = 95"  Drug A 200 95  0.475
+       stat_2      "**Drug B**  \nN = 105" Drug B 200 105 0.525
       
       * These values may be placed into headers with `modify_header()`, e.g. "**{level}**, N = {n}".
 
@@ -63,14 +63,14 @@
     Code
       show_header_names(tbl, show_hidden = TRUE)
     Output
-       Column Name Header                   level* N*  n*  p*   
-       variable†   "variable"                      200          
-       var_type†   "var_type"                      200          
-       var_label†  "var_label"                     200          
-       row_type†   "row_type"                      200          
-       label       "**Characteristic**"            200          
-       stat_1      "**Drug A**  \\nN = 95"  Drug A 200 95  0.475
-       stat_2      "**Drug B**  \\nN = 105" Drug B 200 105 0.525
+       Column Name Header                  level* N*  n*  p*   
+       variable†   "variable"                     200          
+       var_type†   "var_type"                     200          
+       var_label†  "var_label"                    200          
+       row_type†   "row_type"                     200          
+       label       "**Characteristic**"           200          
+       stat_1      "**Drug A**  \nN = 95"  Drug A 200 95  0.475
+       stat_2      "**Drug B**  \nN = 105" Drug B 200 105 0.525
       
       * These values may be placed into headers with `modify_header()`, e.g. "**{level}**, N = {n}".
       † Hidden columns
