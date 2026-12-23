@@ -1,10 +1,8 @@
 # Oracle tests: the cells of tbl_rift() must match rifttable's on the designs
-# of its own articles, with the two documented exceptions (rounding ties, and
-# the cumulative-incidence contrasts when the installed rifttable predates the
-# fix of stopsack/rifttable#14). Numbers are printed without a big mark because
-# rifttable prints none.
+# of its own articles, with one documented exception (rounding ties). Numbers
+# are printed without a big mark because rifttable prints none.
 
-skip_if_not_installed("rifttable", "0.7.1")
+skip_if_not_installed("rifttable", "0.7.3")
 skip_if_not_installed("risks", "0.4.3")
 skip_if_not_installed("survival")
 
@@ -77,12 +75,24 @@ test_that("every survival estimator matches rifttable", {
   design$event <- "status"
   design$exposure <- "sex"
   design$arguments <- rep(list(list(timepoint = 1)), nrow(design))
-  # rifttable before 0.7.2-9001 (stopsack/rifttable#14) pairs the limits of
-  # 1 - S(t) the other way round, which mirrors its interval about the
-  # estimate; ltsummary follows Zou and Donner (2008)
-  cuminc_fixed <- utils::packageVersion("rifttable") >= "0.7.2.9001"
-  expect_rift_parity(design, cancer, overall = TRUE,
-                     skip_rows = if (cuminc_fixed) character() else c("Cuminc difference", "Cuminc ratio"))
+  expect_rift_parity(design, cancer, overall = TRUE)
+})
+
+test_that("the timepoint column and the strata spelling match rifttable", {
+  design <- data.frame(
+    label = c("Survival at 1", "Survival at 2, from arguments", "Survival at the end", "Survival difference"),
+    type = c("surv (ci)", "surv (ci)", "surv (ci)", "survdiff"),
+    timepoint = c(1, NA, NA, 1),
+    time = "time", event = "status", exposure = "sex", stringsAsFactors = FALSE
+  )
+  design$arguments <- list(list(timepoint = 2), list(timepoint = 2), NULL, NULL)
+  expect_rift_parity(design, cancer)
+  design2 <- data.frame(label = c("Events", "HR"), type = c("events", "hr"), time = "time", event = "status",
+                        exposure = "sex", effect_modifier = "ph.ecog", stringsAsFactors = FALSE)
+  design2$strata <- list(1, NULL)
+  expect_rift_parity(design2, cancer[!is.na(cancer$ph.ecog), ])
+  design2$stratum <- list(2, 1)
+  expect_rift_parity(design2, cancer[!is.na(cancer$ph.ecog), ])
 })
 
 test_that("continuous outcomes with a trend match rifttable", {

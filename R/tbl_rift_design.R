@@ -17,7 +17,8 @@
 #' | `outcome` | The outcome of the binary and continuous types: `0`/`1` or `TRUE`/`FALSE` for the binary types, numeric for the continuous ones. |
 #' | `time`, `event` | The follow-up time and the event indicator (`0`/`1` or logical) of the event-time types. With competing events, `event = "variable@level"` names a factor whose first level is the censoring code and the level whose cumulative incidence is shown. |
 #' | `time2` | With late entry, the exit time; `time` is then the entry time, as in `survival::Surv(time, time2, event)`. |
-#' | `effect_modifier`, `stratum` | The rows are restricted to the observations whose `effect_modifier` equals `stratum`. `stratum` may hold several levels, `NA` for the observations with a missing modifier, and `NULL` or `""` for no restriction. |
+#' | `effect_modifier`, `stratum` | The rows are restricted to the observations whose `effect_modifier` equals `stratum`. `stratum` may hold several levels, `NA` for the observations with a missing modifier, and `NULL` or `""` for no restriction. `strata` is read when there is no `stratum`. |
+#' | `timepoint` | The time of the survival and cumulative-incidence types, in the units of `time`. |
 #' | `confounders` | Covariates added to a model, as the tail of a formula: `"+ age + sex"`. `strata()`, `cluster()` and `offset()` are available. |
 #' | `trend` | A numeric variable whose per-unit estimate is shown in a `Trend` column, for the comparative types. |
 #' | `digits` | Decimal places of the row, overriding the table's `risk_digits`, `diff_digits`, `ratio_digits` and `rate_digits`. |
@@ -25,7 +26,7 @@
 #' | `na_rm` | Whether observations with a missing outcome, time or event are dropped before the row is computed. Default is `FALSE`, and a missing value then makes the cell missing. |
 #' | `ci` | The confidence level of the row, overriding the table's `conf.level`. |
 #' | `to` | The separator of the row's confidence limits, overriding the table's `to`. |
-#' | `arguments` | A list column of named lists: `timepoint` for the survival types, `approach` for `rr`, `rd` and the survival contrasts, `robust` for `hr`. |
+#' | `arguments` | A list column of named lists: `timepoint` for the rows where the `timepoint` column is missing, `approach` for `rr`, `rd` and the survival contrasts, `robust` for `hr`. |
 #'
 #' Designs written for rifttable may carry `weights` and `type2` columns; this
 #' version of ltsummary stops with a message when they are filled.

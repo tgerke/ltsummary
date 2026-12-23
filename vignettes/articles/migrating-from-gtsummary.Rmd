@@ -98,7 +98,7 @@ Beyond gtsummary: `tbl_rift()` and the `rift_*()` estimators build results table
 
 ## Where behavior differs
 
-**Rendering.** lt builds the HTML table in the browser from a JSON specification with a 10 KB JavaScript file. The table reflows and styles with CSS, and hovering a formatted cell shows the unrounded value. There is no LaTeX or RTF output; `lt::lt_export()` writes static HTML, PDF or PNG files through a headless browser, and Quarto can turn lt's static HTML into Word and PDF tables. The [Quarto and R Markdown article](quarto.html) covers each output format.
+**Rendering.** lt builds the HTML table in the browser from a JSON specification with a 10 KB JavaScript file. The table reflows and styles with CSS, and hovering a formatted cell shows the unrounded value. There is no LaTeX output, and lt 1.0's RTF files leave out the footnotes; `lt::lt_export()` writes static HTML, PDF or PNG files through a headless browser, and Quarto can turn lt's static HTML into Word and PDF tables. The [Quarto and R Markdown article](quarto.html) covers each output format.
 
 **Spanning headers.** The current lt release renders a single row of spanning headers. `modify_spanning_header(level = 2)` is accepted and stored, with a message, but only level 1 is shown.
 

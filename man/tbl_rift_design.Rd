@@ -19,7 +19,8 @@ required; every other column has a default.
    \code{outcome} \tab The outcome of the binary and continuous types: \code{0}/\code{1} or \code{TRUE}/\code{FALSE} for the binary types, numeric for the continuous ones. \cr
    \code{time}, \code{event} \tab The follow-up time and the event indicator (\code{0}/\code{1} or logical) of the event-time types. With competing events, \code{event = "variable@level"} names a factor whose first level is the censoring code and the level whose cumulative incidence is shown. \cr
    \code{time2} \tab With late entry, the exit time; \code{time} is then the entry time, as in \code{survival::Surv(time, time2, event)}. \cr
-   \code{effect_modifier}, \code{stratum} \tab The rows are restricted to the observations whose \code{effect_modifier} equals \code{stratum}. \code{stratum} may hold several levels, \code{NA} for the observations with a missing modifier, and \code{NULL} or \code{""} for no restriction. \cr
+   \code{effect_modifier}, \code{stratum} \tab The rows are restricted to the observations whose \code{effect_modifier} equals \code{stratum}. \code{stratum} may hold several levels, \code{NA} for the observations with a missing modifier, and \code{NULL} or \code{""} for no restriction. \code{strata} is read when there is no \code{stratum}. \cr
+   \code{timepoint} \tab The time of the survival and cumulative-incidence types, in the units of \code{time}. \cr
    \code{confounders} \tab Covariates added to a model, as the tail of a formula: \code{"+ age + sex"}. \code{strata()}, \code{cluster()} and \code{offset()} are available. \cr
    \code{trend} \tab A numeric variable whose per-unit estimate is shown in a \code{Trend} column, for the comparative types. \cr
    \code{digits} \tab Decimal places of the row, overriding the table's \code{risk_digits}, \code{diff_digits}, \code{ratio_digits} and \code{rate_digits}. \cr
@@ -27,7 +28,7 @@ required; every other column has a default.
    \code{na_rm} \tab Whether observations with a missing outcome, time or event are dropped before the row is computed. Default is \code{FALSE}, and a missing value then makes the cell missing. \cr
    \code{ci} \tab The confidence level of the row, overriding the table's \code{conf.level}. \cr
    \code{to} \tab The separator of the row's confidence limits, overriding the table's \code{to}. \cr
-   \code{arguments} \tab A list column of named lists: \code{timepoint} for the survival types, \code{approach} for \code{rr}, \code{rd} and the survival contrasts, \code{robust} for \code{hr}. \cr
+   \code{arguments} \tab A list column of named lists: \code{timepoint} for the rows where the \code{timepoint} column is missing, \code{approach} for \code{rr}, \code{rd} and the survival contrasts, \code{robust} for \code{hr}. \cr
 }
 
 

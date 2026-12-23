@@ -41,6 +41,21 @@ test_that("the stratum and arguments columns are normalised", {
   n2 <- rift_design(d2, trial)
   expect_equal(n2$stratum, list(NULL, "I", NA_character_))
   expect_equal(n2$arguments, rep(list(list()), 3))
+  # rifttable 0.7.3: the timepoint column wins, its missing values fall back
+  # to `arguments`, and `strata` is read only when there is no `stratum`
+  d5 <- d[1:4, ]
+  d5$timepoint <- c(2, NA, NA, 3)
+  d5$arguments <- list(list(timepoint = 1), list(timepoint = 1), NULL, list(approach = "glm"))
+  n5 <- rift_design(d5, trial)
+  expect_equal(n5$arguments, list(list(timepoint = 2), list(timepoint = 1), list(), list(approach = "glm", timepoint = 3)))
+  d5$timepoint <- "one"
+  expect_error(rift_design(d5, trial), "`timepoint` column of `design` must be numeric")
+  d6 <- d[1:3, ]
+  d6$strata <- c("II", "III", NA)
+  d6$stratum <- NULL
+  expect_equal(rift_design(d6, trial)$stratum, list("II", "III", NA_character_))
+  d6$stratum <- "I"
+  expect_equal(rift_design(d6, trial)$stratum, list("I", "I", "I"))
   d3 <- d[1:2, ]
   d3$arguments <- list(list(1), list(a = 1))
   expect_error(rift_design(d3, trial), "named list")

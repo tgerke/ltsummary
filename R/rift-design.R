@@ -116,6 +116,10 @@ rift_design <- function(design, data) {
   d$na_rm[is.na(d$na_rm)] <- FALSE
   d$stratum <- rift_stratum_column(design, n)
   d$arguments <- rift_arguments_column(design, n)
+  # as in rifttable 0.7.3, a `timepoint` column wins over `arguments`, which
+  # fills its missing values
+  timepoint <- num_column("timepoint")
+  for (i in which(!is.na(timepoint))) d$arguments[[i]]$timepoint <- timepoint[i]
 
   if (any(!is.na(d$weights))) {
     abort("The `weights` column of `design` is not supported in ltsummary 0.10.0.")
@@ -154,12 +158,14 @@ rift_label_parts <- function(label) {
 }
 
 # `stratum`: NULL or "" is no subsetting, NA the rows with a missing effect
-# modifier, anything else the levels to keep (several allowed).
+# modifier, anything else the levels to keep (several allowed). rifttable 0.7.3
+# also reads `strata`, when there is no `stratum`.
 rift_stratum_column <- function(design, n) {
-  if (!"stratum" %in% names(design)) {
+  col <- intersect(c("stratum", "strata"), names(design))
+  if (!length(col)) {
     return(rep(list(NULL), n))
   }
-  x <- design$stratum
+  x <- design[[col[1]]]
   if (!is.list(x)) x <- as.list(x)
   lapply(x, function(s) {
     if (is.null(s)) return(NULL)
@@ -257,8 +263,8 @@ rift_check_variables <- function(d, data) {
     }
     if (family == "survdiff" && is.null(d$arguments[[i]]$timepoint)) {
       abort(
-        "Row ", i, " of `design` (type \"", d$type[i], "\") needs a time point in the `arguments` ",
-        "column, e.g. `arguments = list(list(timepoint = 12))`."
+        "Row ", i, " of `design` (type \"", d$type[i], "\") needs a time point in the `timepoint` ",
+        "column, e.g. `timepoint = 12`."
       )
     }
     if (!is.na(d$time2[i]) && !is.null(rift_parse_at(d$event[i])$level)) {

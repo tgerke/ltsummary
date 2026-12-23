@@ -90,7 +90,7 @@ rift_fit <- function(base_type, df, confounders, ci, arguments, fenv, time2 = FA
 rift_fit_survdiff <- function(base_type, df, ci, arguments, event_type, time2, fenv) {
   timepoint <- rift_argument(arguments, "timepoint", numeric = TRUE)
   if (is.null(timepoint)) {
-    abort("type \"", base_type, "\" needs a `timepoint` in the `arguments` column of `design`.")
+    abort("type \"", base_type, "\" needs a `timepoint` in `design`.")
   }
   estimand <- if (startsWith(base_type, "surv")) "survival" else "cuminc"
   type <- if (endsWith(base_type, "diff")) "diff" else "ratio"

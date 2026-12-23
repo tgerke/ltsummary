@@ -46,12 +46,12 @@ Each level of the exposure is a column, and the comparative rows show every leve
 
 Beyond `label`, `type`, `exposure` and `outcome`, a design may carry:
 
-* `time` and `event` for the event-time types, and `time2` for late entry;
+* `time` and `event` for the event-time types, `time2` for late entry, and `timepoint` for the survival types;
 * `effect_modifier` and `stratum` to restrict a row to one stratum of another variable;
 * `confounders`, the tail of a model formula such as `"+ age + grade"`;
 * `trend`, a numeric version of the exposure whose per-unit estimate goes in a `Trend` column;
 * `digits`, `nmin`, `na_rm`, `ci` and `to`, per-row overrides of the table's formatting;
-* `arguments`, a list column of named lists: `timepoint` for the survival types, `approach` for the risk models and the survival contrasts, `robust` for the Cox model.
+* `arguments`, a list column of named lists: `approach` for the risk models and the survival contrasts, `robust` for the Cox model.
 
 Labels carry the layout. A label that starts with two spaces is indented, a label in double asterisks is bold, and an empty `type` gives a spacer row or a section header:
 
@@ -71,7 +71,7 @@ tbl_rift(design, trial, risk_percent = TRUE, diff_digits = 1)
 
 ## Survival rows
 
-The event-time types take `time` and `event`. A `timepoint` in `arguments` fixes the time of the survival estimates and contrasts.
+The event-time types take `time` and `event`. The `timepoint` column fixes the time of the survival estimates and contrasts; rifttable's older notation, a `timepoint` in `arguments`, works too.
 
 ```{r}
 design <- data.frame(
@@ -80,11 +80,11 @@ design <- data.frame(
             "Age-adjusted hazard ratio (95% CI)"),
   type = c("events/total", "rate (ci)", "surv (ci)", "survdiff", "hr", "hr"),
   confounders = c("", "", "", "", "", "+ age"),
+  timepoint = c(NA, NA, 12, 12, NA, NA),
   time = "ttdeath",
   event = "death",
   exposure = "trt"
 )
-design$arguments <- list(NULL, NULL, list(timepoint = 12), list(timepoint = 12), NULL, NULL)
 tbl_rift(design, trial, factor = 100, risk_percent = TRUE)
 ```
 
@@ -197,7 +197,6 @@ trial |>
 A design moves over unchanged: the column names, the `type` strings, the `arguments` list column and the arguments of `tbl_rift()` are those of rifttable 0.7. `rt_gt()` has no counterpart because the result is already a table; print it, or convert it with `as_lt()`. The cells match rifttable's on its own examples, with these differences:
 
 * Numbers are rounded half away from zero and carry the theme's decimal and big marks, where rifttable rounds to even and prints no big mark.
-* The cumulative-incidence contrasts (`cumincdiff`, `cumincratio`) pair each arm's lower limit with its lower limit, as Zou and Donner describe. rifttable 0.7.2 from CRAN pairs them the other way round, which mirrors its interval about the estimate; rifttable's development version corrects this ([stopsack/rifttable#14](https://github.com/stopsack/rifttable/pull/14), for rifttable 0.7.3), and these rows then agree. The survival contrasts agree in every version.
 * A model that cannot be fit, or does not converge, shows `--` and the message is reported once after the table is built; a continuous exposure is an error rather than a warning.
 * `type2`, `layout = "cols"`, `weights`, `id`, custom `estimate_*()` functions and the `quantreg` type are not available in this version.
 

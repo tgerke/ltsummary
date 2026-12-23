@@ -66,13 +66,10 @@
 #' Numbers are rounded half away from zero with the theme's decimal and big
 #' marks. A continuous exposure is an error rather than a warning. The
 #' reference level's mean interval is the normal interval, as in rifttable,
-#' where [add_ci()] uses the t interval. Cumulative-incidence contrasts pair
-#' each level's own limits as Zou and Donner (2008) describe; rifttable does
-#' the same from version 0.7.3, and versions up to 0.7.2 mirror the interval
-#' about the estimate. Models that do not converge, or cannot be fit, show
-#' `"--"` and the message is reported once after the table is built. Custom
-#' `estimate_*()` functions, `type2`, `layout = "cols"`, `weights` and `id`
-#' are not available in this version.
+#' where [add_ci()] uses the t interval. Models that do not converge, or
+#' cannot be fit, show `"--"` and the message is reported once after the
+#' table is built. Custom `estimate_*()` functions, `type2`,
+#' `layout = "cols"`, `weights` and `id` are not available in this version.
 #'
 #' @references
 #' Rothman KJ. The growing rift between epidemiologists and their data.
@@ -129,10 +126,10 @@
 #'   outcome = c("age", "age", NA, NA),
 #'   time = c(NA, NA, "ttdeath", "ttdeath"),
 #'   event = c(NA, NA, "death", "death"),
+#'   timepoint = c(NA, NA, 12, 12),
 #'   exposure = "grade",
 #'   digits = c(1, 1, 2, 2)
 #' )
-#' design3$arguments <- list(NULL, NULL, list(timepoint = 12), list(timepoint = 12))
 #' if (requireNamespace("survival", quietly = TRUE)) {
 #'   tbl_rift(design3, trial)
 #' }
