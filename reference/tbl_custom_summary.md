@@ -154,7 +154,7 @@ arguments, so the function should accept `...`:
 
 The function must return a one-row data frame; each column becomes a
 statistic available to `statistic` under the column's name. (gtsummary
-2.5.1 documents `type` and `stat_display` arguments, but does not pass
+2.7.0 documents `type` and `stat_display` arguments, but does not pass
 them; ltsummary matches what is passed.)
 
 ## Caution
@@ -199,7 +199,8 @@ trial |>
     digits = ~1,
     overall_row = TRUE
   ) |>
-  add_overall(last = TRUE)
+  add_overall(last = TRUE) |>
+  modify_footnote_header("Mean age, years", columns = all_stat_cols())
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -242,7 +243,7 @@ trial |>
   "auto_label": false,
   "footnotes": [
     {
-      "text": ["mean_age"],
+      "text": ["Mean age, years"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_1", "stat_2", "stat_0"]
@@ -264,6 +265,10 @@ trial |>
     stat_fns = ~proportion_summary("response", value = 1),
     statistic = ~"{prop}% ({conf.low}, {conf.high})",
     digits = ~label_style_percent(digits = 1)
+  ) |>
+  modify_footnote_header(
+    "Response rate (95% CI)",
+    columns = all_stat_cols()
   )
 
 
@@ -305,7 +310,7 @@ trial |>
   "auto_label": false,
   "footnotes": [
     {
-      "text": ["prop% (conf.low, conf.high)"],
+      "text": ["Response rate (95% CI)"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_1", "stat_2"]

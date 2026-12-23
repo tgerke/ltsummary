@@ -49,9 +49,10 @@ available tests; the swapped tests cannot be used when the table has a
 
 - `group`
   ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
-  Column identifying the pairs or groups of correlated observations.
-  There is no default test with `group`; the tests that use it are not
-  mirrored (see `decisions/0012` of the ltsummary repository).
+  Column identifying the pairs or groups of correlated observations, for
+  a custom test function. There is no default test with `group`:
+  gtsummary's `"lme4"` and `"ancova_lme4"` need the lme4 package and are
+  not available in ltsummary.
 
 - `...` Not used.
 

@@ -80,11 +80,12 @@ assign_summary_type(
 #> 
 
 # a numeric variable with few distinct values is categorical by default
-assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL)
+df <- data.frame(x = rep(1:3, 10))
+assign_summary_type(df, "x", value = NULL)
 #> $x
 #> [1] "categorical"
 #> 
-assign_summary_type(data.frame(x = rep(1:3, 10)), "x", value = NULL, cat_threshold = 3L)
+assign_summary_type(df, "x", value = NULL, cat_threshold = 3L)
 #> $x
 #> [1] "continuous"
 #> 

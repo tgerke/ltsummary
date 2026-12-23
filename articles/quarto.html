@@ -70,7 +70,7 @@
       <h1>Quarto and R Markdown</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/quarto.Rmd" class="external-link"><code>vignettes/articles/quarto.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/quarto.Rmd" class="external-link"><code>vignettes/articles/quarto.Rmd</code></a></small>
       <div class="d-none name"><code>quarto.Rmd</code></div>
     </div>
 
@@ -87,8 +87,8 @@ the table to a file. This article says what works where, and how.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
-<col width="30%">
-<col width="44%">
+<col width="29%">
+<col width="45%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Format</th>
@@ -102,26 +102,33 @@ the table to a file. This article says what works where, and how.</p>
 <td align="left">full output</td>
 </tr>
 <tr class="even">
-<td align="left">GitHub Flavored Markdown</td>
+<td align="left">Word, and PDF through LaTeX (Quarto)</td>
 <td align="left">print the table with the static option set</td>
-<td align="left">full output</td>
+<td align="left">native table, without the indentation and the bold or
+italic cells</td>
 </tr>
 <tr class="odd">
-<td align="left">Word, PDF and typst (Quarto)</td>
+<td align="left">PDF through typst (Quarto)</td>
 <td align="left">print the table with the static option set</td>
-<td align="left">native table; indentation and bold cells are lost</td>
+<td align="left">native table, without the indentation</td>
 </tr>
 <tr class="even">
+<td align="left">GitHub Flavored Markdown</td>
+<td align="left">print the table with the static option set</td>
+<td align="left">HTML table, without the indentation and the bold or
+italic cells</td>
+</tr>
+<tr class="odd">
 <td align="left">Word and PDF (R Markdown)</td>
 <td align="left">export to PNG and include the image</td>
 <td align="left">image of the full table</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">PNG, PDF and HTML files</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code></td>
 <td align="left">full output, one page sized to the table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Paginated PDF file</td>
 <td align="left">
 <code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> with
@@ -219,14 +226,23 @@ the HTML table into a native Word, LaTeX or typst table.</p>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="in">tbl_summary(trial, by = trt, include = c(age, grade)) |&gt; add_p() |&gt; bold_labels()</span></span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="in">tbl_summary(trial, by = trt, include = c(age, grade)) |&gt;</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="in">  add_p() |&gt;</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="in">  bold_labels()</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <p>Baking the table needs Node.js or a Chromium-based browser on the
-machine that renders the document; lt finds either on its own. The
-conversion keeps the headers, the values and the footnotes, and drops
-the inline styles, so the indentation of the levels and bold or italic
-cells do not survive. This is the same limitation that gtsummary
-documents for its <code>kable</code> output.</p>
+machine that renders the document; lt finds either on its own.</p>
+<p>The conversion keeps the headers, the values and the footnotes. It
+loses the indentation of the levels, and the statistics are left-aligned
+instead of centered. Word and LaTeX also lose the bold of
+<code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code> and any italics, which typst keeps. This is
+the table above in Word:</p>
+<!-- Both pictures show the example above, rendered with Quarto 1.10 and lt 1.0:
+quarto render table.qmd --to docx (then soffice --headless --convert-to pdf) or --to typst,
+and pdftoppm -r 200 -png with a crop around the table. -->
+<p><img src="images/quarto-word.png" class="r-plt" alt="A Word table with the columns Characteristic, Drug A, Drug B and p-value. The column headers are bold. Age and Grade are in plain text, and the grades I, II and III are not indented. The two footnotes follow the table." width="620px"></p>
+<p>And in a PDF made with <code>format: typst</code>:</p>
+<p><img src="images/quarto-typst.png" class="r-plt" alt="The same table in a PDF. Age and Grade are bold, and the grades I, II and III are not indented. The two footnotes follow the table." width="620px"></p>
 <p>The option is what makes the table appear at all in these formats.
 Without it the chunk emits lt’s JavaScript specification, Pandoc drops
 that from Word, PDF and typst output, and the table is missing from the
@@ -237,7 +253,9 @@ error from R’s <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="e
 <code>fig-format: png</code> in the document’s header avoids that.</p>
 <p>The same option makes the table render in GitHub Flavored Markdown,
 for example in a README built from an R Markdown file, because GitHub
-displays raw HTML tables.</p>
+displays raw HTML tables. GitHub removes the styles from that HTML, so
+the indentation, the bold or italic cells and the alignment are lost
+there too. An exported image keeps them.</p>
 </div>
 <div class="section level2">
 <h2 id="word-and-pdf-with-r-markdown">Word and PDF with R Markdown<a class="anchor" aria-label="anchor" href="#word-and-pdf-with-r-markdown"></a>
@@ -251,8 +269,13 @@ include it:</p>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="in">knitr::include_graphics("table1.png")</span></span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <p>The image is cropped to the table and keeps every formatting feature.
-<code>lt_export()</code> renders through a headless Chromium browser;
-cropping PNG output also needs the magick package.</p>
+<code>lt_export()</code> renders through a headless Chromium-based
+browser, and cropping a PNG also needs the magick package. Without
+magick, lt warns and exports the whole browser window;
+<code>crop = FALSE</code> with a <code>width</code> a little larger than
+the table, in pixels, gives a tight image too:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.png"</span>, crop <span class="op">=</span> <span class="cn">FALSE</span>, width <span class="op">=</span> <span class="fl">600</span><span class="op">)</span></span></code></pre></div>
 <p>Alternatively, switch to Quarto for the document: the Quarto route
 above gives a real table that Word users can edit.</p>
 </div>
@@ -264,7 +287,7 @@ extension chooses the format: <code>.html</code> for a standalone web
 page, <code>.pdf</code> for a vector PDF and <code>.png</code> for an
 image. PDF and PNG are rendered by a headless Chromium-based browser,
 which lt finds on its own.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span><span class="va">trial</span>, by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.html"</span><span class="op">)</span></span>
@@ -275,14 +298,14 @@ a single page sized to the table, for placing the table into another
 document as a figure. With <code>crop = FALSE</code> the table is
 printed on letter-size pages, and the column header and the footnotes
 repeat on every page:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span>, <span class="st">"table1.pdf"</span>, crop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>lt picks the font of an exported page, and the pick has changed
 between releases: the system font in lt 0.5, a serif stack (Cambria,
 Georgia, Noto Serif) in lt 1.0. Name the font you want in a stylesheet.
 For <code>crop = FALSE</code>, an <code>@page</code> rule in the same
 stylesheet sets the page size and margins.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># submission.css:</span></span>
 <span><span class="co"># @page { size: letter; margin: 0.375in 0.375in 0.375in 0.75in; }</span></span>
 <span><span class="co"># body { font-family: "Times New Roman", Times, serif; }</span></span>
@@ -305,7 +328,7 @@ frame, with the header labels as column names. Print it, or pass it to
 <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code>, when a plain table is all that is needed.
 The <code>data.frame</code> print engine does the same at the
 console.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span><span class="va">trial</span>, by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   **Characteristic** **Drug A**  \nN = 95 **Drug B**  \nN = 105 **p-value**</span></span>
@@ -318,7 +341,7 @@ console.</p>
 <p>The header labels carry markdown (<code>**Drug A**</code>) and line
 breaks, which <code>kable()</code> does not interpret, and empty cells
 are <code>NA</code>. Tidy both before passing the data frame on:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"  \n"</span>, <span class="st">", "</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"**"</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">df</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">""</span></span>
@@ -375,15 +398,12 @@ are <code>NA</code>. Tidy both before passing the data frame on:</p>
 </h2>
 <p>When printing tables in a loop, use <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> in a chunk
 with <code>results = "asis"</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="in">```{r loop_print, results = "asis"}</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="in">for (v in c("age", "grade")) {</span></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="in">  tbl &lt;- tbl_summary(trial, by = trt, include = all_of(v))</span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="in">  print(tbl)</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="in">}</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<p>If <code>print(tbl)</code> does not render, try
-<code>knitr::knit_print(tbl)</code> or
-<code>cat(knitr::knit_print(tbl))</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="in">```{r loop_print, results = "asis"}</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="in">for (v in c("age", "grade")) {</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="in">  tbl &lt;- tbl_summary(trial, by = trt, include = all_of(v))</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="in">  print(tbl)</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <p><code><a href="../reference/inline_text.html">inline_text()</a></code> quotes the table in the text; the <a href="inline_text.html">inline_text() tutorial</a> shows how.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

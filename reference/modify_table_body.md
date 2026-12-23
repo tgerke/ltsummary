@@ -51,7 +51,8 @@ medians <- tapply(trial$age, trial$trt, median, na.rm = TRUE)
 trial |>
   tbl_summary(by = trt, include = c(age, marker), missing = "no") |>
   modify_table_body(function(body) {
-    body$diff <- ifelse(body$variable == "age", medians[["Drug B"]] - medians[["Drug A"]], NA)
+    body$diff <- NA_real_
+    body$diff[body$variable == "age"] <- diff(medians)
     body
   }) |>
   modify_header(diff = "**Difference in medians**") |>

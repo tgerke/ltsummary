@@ -509,8 +509,16 @@ df <- data.frame(
 )
 
 as_ltsummary(df) |>
-  modify_header(label = "**Characteristic**", estimate = "**Beta**", p.value = "**p-value**") |>
-  modify_fmt_fun(estimate = label_style_sigfig(), p.value = label_style_pvalue()) |>
+  modify_column_hide(columns = c(variable, row_type)) |>
+  modify_header(
+    label = "**Characteristic**",
+    estimate = "**Beta**",
+    p.value = "**p-value**"
+  ) |>
+  modify_fmt_fun(
+    estimate = label_style_sigfig(),
+    p.value = label_style_pvalue()
+  ) |>
   modify_indent(columns = label, rows = row_type == "level") |>
   bold_labels()
 ```

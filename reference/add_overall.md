@@ -27,8 +27,8 @@ add_overall(
 - x:
 
   (`tbl_summary`, `tbl_continuous`, `tbl_custom_summary`,
-  `tbl_hierarchical`, `tbl_hierarchical_count`)  
-  A table with a `by` variable.
+  `tbl_hierarchical`, `tbl_hierarchical_count`, `tbl_rift`)  
+  A table with a `by` variable, or a results table with an `exposure`.
 
 - last:
 
@@ -63,6 +63,14 @@ add_overall(
 ## Value
 
 A table of class `c("tbl_summary", "ltsummary")` with a `stat_0` column.
+
+## Details
+
+On a
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+table the column shows the descriptive rows of the design over every
+level of the exposure, and the comparative rows stay empty. The default
+header is `"**Overall**"`, and `statistic` and `digits` do not apply.
 
 ## See also
 

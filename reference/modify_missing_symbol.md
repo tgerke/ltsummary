@@ -30,10 +30,8 @@ modify_missing_symbol(x, symbol, columns, rows)
 
   (predicate `expression`)  
   Expression selecting rows of `x$table_body`, e.g.
-  `row_type == "label"`. Used for footnotes, formatting functions,
-  missing symbols, indentation and text formatting. Default is `NULL`,
-  which selects every row (or, for a footnote, places it in the column
-  header). See the section below.
+  `row_type == "label"`. Required; use `rows = TRUE` for every row. See
+  the section below.
 
 ## Value
 

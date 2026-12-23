@@ -21,9 +21,9 @@ add_nevent(x, location = "label", ...)
 - location:
 
   (`character`)  
-  `"label"`, `"level"` or both. `"label"` puts the model's N on the
-  label rows, `"level"` puts each level's N on the level rows. Default
-  is `"label"`.
+  `"label"`, `"level"` or both. `"label"` puts the number of events in
+  the model on the label rows, `"level"` puts each level's number of
+  events on the level rows. Default is `"label"`.
 
 - ...:
 

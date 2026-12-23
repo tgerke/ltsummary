@@ -120,7 +120,10 @@ x |>
   modify_column_unhide(columns = statistic) |>
   modify_fmt_fun(statistic = label_style_sigfig(digits = 3)) |>
   # merge the test statistic and p-value in the rows that have a p-value
-  modify_column_merge(pattern = "{statistic} ({p.value})", rows = !is.na(p.value)) |>
+  modify_column_merge(
+    pattern = "{statistic} ({p.value})",
+    rows = !is.na(p.value)
+  ) |>
   modify_header(statistic = "**Statistic (p-value)**")
 ```
 
@@ -207,7 +210,11 @@ can be called several times to format different rows differently.
 
 x |>
   # show "n/a" instead of a blank in the p-value column of the level rows
-  modify_missing_symbol(symbol = "n/a", columns = p.value, rows = row_type == "level") |>
+  modify_missing_symbol(
+    symbol = "n/a",
+    columns = p.value,
+    rows = row_type == "level"
+  ) |>
   # three decimal places for the p-value of the response variable
   modify_fmt_fun(
     p.value = label_style_pvalue(digits = 3),
@@ -263,8 +270,9 @@ x |>
   footnotes on spanning headers
 
 Each function handles the footnotes of one part of the table. Footnotes
-are numbered in the order they appear, from top left to bottom right,
-and a footnote that appears in several places is listed once.
+are numbered from top left to bottom right, the column headers before
+the table body, and a footnote that appears in several places is listed
+once.
 
 By default a new footnote replaces any footnote already attached to the
 same location. Pass `replace = FALSE` to keep the existing footnotes
@@ -275,7 +283,6 @@ narrower removals.
 ``` r
 
 x |>
-  modify_spanning_header(all_stat_cols() ~ "**Treatment Received (N = {N})**") |>
   # a footnote on the grade label
   modify_footnote_body(
     footnote = "Tumor grade was assessed _before_ treatment began",
@@ -293,13 +300,13 @@ x |>
     footnote = "All subjects received treatment",
     columns = everything(),
     replace = FALSE
-  ) |>
-  # a footnote on the spanning header
-  modify_footnote_spanning_header(
-    "Randomized Treatment",
-    columns = all_stat_cols()
   )
 ```
+
+A footnote on a spanning header has a limitation: it is listed after the
+other footnotes, and the spanning header is printed without its number.
+Word the footnote so that it names the columns it describes, or attach
+it to the column headers instead.
 
 ## Source note, abbreviation and caption modifiers
 
@@ -352,7 +359,42 @@ Three kinds of notes appear under a table, each with its own functions.
 - [`modify_post_fmt_fun()`](https://tgerke.github.io/ltsummary/reference/modify_post_fmt_fun.md):
   apply a second formatting function after the primary ones
 
-The other modifiers are friendlier ways of doing what these three do.
-Their reference pages describe them, and the [object definition
+The other modifiers are friendlier ways of doing what these three do. In
+this example the first function adds a column of its own to the table,
+the second aligns that column and gives it a footnote in one call, and
+the third edits text that is already formatted.
+
+``` r
+
+forms <- c(
+  age = "Demographics",
+  grade = "Pathology",
+  response = "Tumor assessment",
+  death = "Follow-up"
+)
+
+x |>
+  # a new column, filled in on the label rows
+  modify_table_body(function(body) {
+    body$form <- ifelse(body$row_type == "label", forms[body$variable], NA)
+    body
+  }) |>
+  # a header makes the new column visible
+  modify_header(form = "**Form**") |>
+  modify_table_styling(
+    columns = form,
+    align = "left",
+    footnote = "Case report form the variable was recorded on"
+  ) |>
+  # "59 (51 to 66)" in place of "59 (51, 66)"
+  modify_post_fmt_fun(
+    fmt_fun = function(x) sub(", ", " to ", x, fixed = TRUE),
+    columns = all_stat_cols(),
+    rows = variable == "age"
+  )
+```
+
+The reference pages of the three functions describe their arguments, and
+the [object definition
 article](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.md)
 describes the structures they work on.

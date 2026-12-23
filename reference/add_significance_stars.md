@@ -88,10 +88,11 @@ Other regression tables:
 ## Examples
 
 ``` r
-tbl <- lm(marker ~ age + grade, trial) |>
-  tbl_regression(label = list(age = "Age", grade = "Grade"))
+tbl <- glm(death ~ age + stage, trial, family = binomial) |>
+  tbl_regression(exponentiate = TRUE)
 
 # Example 1 ----------------------------------
+# stars on the estimates, with the interval and the p-value kept
 tbl |>
   add_significance_stars(hide_ci = FALSE, hide_p = FALSE)
 
@@ -101,18 +102,18 @@ tbl |>
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "Grade", "I", "II", "III"],
-    "estimate": ["0.00", "", "—", "0.06", "0.17"],
-    "std.error": ["0.006", "", "—", "0.176", "0.199"],
-    "conf.low": ["-0.01, 0.01", "", "—", "-0.29, 0.40", "-0.22, 0.56"],
-    "p.value": ["0.9", "", "", "0.7", "0.4"]
+    "label": ["Age", "T Stage", "T1", "T2", "T3", "T4"],
+    "estimate": ["0.99", "", "—", "1.15", "3.70**", "3.75**"],
+    "std.error": ["0.013", "", "—", "0.434", "0.444", "0.431"],
+    "conf.low": ["0.96, 1.01", "", "—", "0.49, 2.72", "1.57, 9.04", "1.64, 8.92"],
+    "p.value": ["0.4", "", "", "0.7", "0.003", "0.002"]
   },
   "ops": [
     {
       "type": "label",
       "labels": {
         "label": ["<strong>Characteristic</strong>"],
-        "estimate": ["<strong>Beta</strong>"],
+        "estimate": ["<strong>OR</strong>"],
         "std.error": ["<strong>SE</strong>"],
         "conf.low": ["<strong>95% CI</strong>"],
         "p.value": ["<strong>p-value</strong>"]
@@ -130,7 +131,7 @@ tbl |>
     },
     {
       "type": "indent",
-      "rows": [3, 4, 5],
+      "rows": [3, 4, 5, 6],
       "level": 1
     }
   ],
@@ -146,7 +147,7 @@ tbl |>
     }
   ],
   "notes": [
-    ["Abbreviations: CI = Confidence Interval, SE = Standard Error"]
+    ["Abbreviations: CI = Confidence Interval, OR = Odds Ratio, SE = Standard Error"]
   ]
 }
 })
@@ -155,12 +156,13 @@ tbl |>
 
 
 # Example 2 ----------------------------------
+# the estimate, its interval and the stars in one column
 tbl |>
   add_significance_stars(
     pattern = "{estimate} ({conf.low}, {conf.high}){stars}",
     hide_ci = TRUE, hide_se = TRUE
   ) |>
-  modify_header(estimate = "**Beta (95% CI)**") |>
+  modify_header(estimate = "**OR (95% CI)**") |>
   modify_abbreviation("CI = Confidence Interval")
 
 
@@ -169,15 +171,15 @@ tbl |>
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "Grade", "I", "II", "III"],
-    "estimate": ["0.00 (-0.01, 0.01)", "", "—", "0.06 (-0.29, 0.40)", "0.17 (-0.22, 0.56)"]
+    "label": ["Age", "T Stage", "T1", "T2", "T3", "T4"],
+    "estimate": ["0.99 (0.96, 1.01)", "", "—", "1.15 (0.49, 2.72)", "3.70 (1.57, 9.04)**", "3.75 (1.64, 8.92)**"]
   },
   "ops": [
     {
       "type": "label",
       "labels": {
         "label": ["<strong>Characteristic</strong>"],
-        "estimate": ["<strong>Beta (95% CI)</strong>"]
+        "estimate": ["<strong>OR (95% CI)</strong>"]
       }
     },
     {
@@ -192,7 +194,7 @@ tbl |>
     },
     {
       "type": "indent",
-      "rows": [3, 4, 5],
+      "rows": [3, 4, 5, 6],
       "level": 1
     }
   ],
@@ -208,7 +210,7 @@ tbl |>
     }
   ],
   "notes": [
-    ["Abbreviation: CI = Confidence Interval"]
+    ["Abbreviations: CI = Confidence Interval, OR = Odds Ratio"]
   ]
 }
 })
@@ -219,7 +221,7 @@ tbl |>
 # Example 3 ----------------------------------
 # stars on the p-values of a summary table
 trial |>
-  tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
+  tbl_summary(by = stage, include = c(age, death), missing = "no") |>
   add_p() |>
   add_significance_stars()
 
@@ -229,18 +231,22 @@ trial |>
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "Grade", "I", "II", "III"],
-    "stat_1": ["59 (51, 66)", "", "25 (26%)", "40 (42%)", "30 (32%)"],
-    "stat_2": ["62 (54, 71)", "", "37 (35%)", "43 (41%)", "25 (24%)"],
-    "p.value": ["0.043*", "0.3", "", "", ""]
+    "label": ["Age", "Patient Died"],
+    "stat_1": ["61 (55, 68)", "16 (31%)"],
+    "stat_2": ["59 (50, 68)", "18 (33%)"],
+    "stat_3": ["62 (53, 66)", "28 (62%)"],
+    "stat_4": ["58 (53, 71)", "31 (62%)"],
+    "p.value": ["0.9", "<0.001***"]
   },
   "ops": [
     {
       "type": "label",
       "labels": {
         "label": ["<strong>Characteristic</strong>"],
-        "stat_1": ["<strong>Drug A</strong><br>N = 95"],
-        "stat_2": ["<strong>Drug B</strong><br>N = 105"],
+        "stat_1": ["<strong>T1</strong><br>N = 51"],
+        "stat_2": ["<strong>T2</strong><br>N = 54"],
+        "stat_3": ["<strong>T3</strong><br>N = 45"],
+        "stat_4": ["<strong>T4</strong><br>N = 50"],
         "p.value": ["<strong>p-value</strong>"]
       }
     },
@@ -251,13 +257,8 @@ trial |>
     },
     {
       "type": "align",
-      "columns": ["stat_1", "stat_2", "p.value"],
+      "columns": ["stat_1", "stat_2", "stat_3", "stat_4", "p.value"],
       "align": "center"
-    },
-    {
-      "type": "indent",
-      "rows": [3, 4, 5],
-      "level": 1
     }
   ],
   "auto_format": false,
@@ -267,11 +268,11 @@ trial |>
       "text": ["Median (Q1, Q3); n (%)"],
       "location": {
         "type": "column_labels",
-        "columns": ["stat_1", "stat_2"]
+        "columns": ["stat_1", "stat_2", "stat_3", "stat_4"]
       }
     },
     {
-      "text": ["Wilcoxon rank sum test; Pearson's Chi-squared test"],
+      "text": ["Kruskal-Wallis rank sum test; Pearson's Chi-squared test"],
       "location": {
         "type": "column_labels",
         "columns": ["p.value"]

@@ -50,7 +50,7 @@ add_p(x, test = NULL, pvalue_fun = label_style_pvalue(digits = 1), include = eve
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Add p-value to a continuous summary table</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/tbl_continuous.R" class="external-link"><code>R/tbl_continuous.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/tbl_continuous.R" class="external-link"><code>R/tbl_continuous.R</code></a></small>
       <div class="d-none name"><code>add_p_continuous.Rd</code></div>
     </div>
 
@@ -90,9 +90,9 @@ p-value for. Default is <code>everything()</code>.</p></li>
 <li><p><code>test.args</code> (<a href="syntax.html">formula-list</a>)<br> Additional arguments passed
 to the tests, as a named list per variable.</p></li>
 <li><p><code>group</code> (<a href="select_helpers.html">selector</a>)<br> Column identifying the pairs
-or groups of correlated observations. There is no default test with
-<code>group</code>; the tests that use it are not mirrored (see
-<code>decisions/0012</code> of the ltsummary repository).</p></li>
+or groups of correlated observations, for a custom test function. There is
+no default test with <code>group</code>: gtsummary's <code>"lme4"</code> and <code>"ancova_lme4"</code>
+need the lme4 package and are not available in ltsummary.</p></li>
 <li><p><code>...</code> Not used.</p></li>
 </ul></div>
     <div class="section level2">

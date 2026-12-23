@@ -183,7 +183,10 @@ rift_risk_difference(trial, variable = "response", by = "trt")
 
 # Example 2 ----------------------------------
 # adjusted for grade, with a Poisson model and robust variance
-rift_risk_ratio(trial, "response", "trt", adj.vars = "grade", approach = "robpoisson")
+rift_risk_ratio(
+  trial, "response", "trt",
+  adj.vars = "grade", approach = "robpoisson"
+)
 #>    level reference estimate std.error statistic   p.value  conf.low conf.high
 #> 1 Drug B    Drug A 1.078426 0.2542111 0.2970079 0.7664605 0.6552478  1.774906
 #>                                        method
@@ -193,7 +196,10 @@ rift_risk_ratio(trial, "response", "trt", adj.vars = "grade", approach = "robpoi
 # as a custom method of add_difference()
 trial |>
   tbl_summary(by = trt, include = response, missing = "no") |>
-  add_difference(test = ~ "rift_risk_ratio", estimate_fun = ~ label_style_ratio()) |>
+  add_difference(
+    test = ~ "rift_risk_ratio",
+    estimate_fun = ~ label_style_ratio()
+  ) |>
   modify_header(estimate = "**Risk Ratio**")
 
 

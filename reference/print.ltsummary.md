@@ -14,8 +14,9 @@ are registered when those packages are loaded.
 For Word, PDF or typst output from Quarto, set
 `options(lt.lt_static = list(fragment = TRUE, css = FALSE))` before the
 first table; lt then emits a static HTML table that Quarto converts to a
-native one, at the cost of indentation and bold cells. The article
-linked below says what each format keeps.
+native one. The indentation is lost on the way, and in Word and LaTeX
+the bold and italic cells are too. The article linked below shows what
+each format keeps.
 
 The `"data.frame"` print engine prints the formatted data frame from
 [`as.data.frame.ltsummary()`](https://tgerke.github.io/ltsummary/reference/as.data.frame.ltsummary.md)

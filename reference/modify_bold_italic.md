@@ -32,10 +32,10 @@ remove_italic(x, columns = everything(), rows = TRUE)
 
   (predicate `expression`)  
   Expression selecting rows of `x$table_body`, e.g.
-  `row_type == "label"`. Used for footnotes, formatting functions,
-  missing symbols, indentation and text formatting. Default is `NULL`,
-  which selects every row (or, for a footnote, places it in the column
-  header). See the section below.
+  `row_type == "label"`. Required in `modify_bold()` and
+  `modify_italic()`; use `rows = TRUE` for every row, which is the
+  default of `remove_bold()` and `remove_italic()`. See the section
+  below.
 
 ## Value
 

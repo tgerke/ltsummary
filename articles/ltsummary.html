@@ -70,18 +70,20 @@
       <h1>Getting started with ltsummary</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/ltsummary.Rmd" class="external-link"><code>vignettes/ltsummary.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/ltsummary.Rmd" class="external-link"><code>vignettes/ltsummary.Rmd</code></a></small>
       <div class="d-none name"><code>ltsummary.Rmd</code></div>
     </div>
 
     
     
-<p>ltsummary makes the descriptive tables that clinical reports start
-with, using the same function names and arguments as gtsummary, and
-renders them with the lt package. If you have used gtsummary, the only
-new function you need is <code><a href="../reference/as_lt.html">as_lt()</a></code>, and you rarely need to
-call it yourself. This vignette walks through a typical table from the
-first draft to the sentence in the results section that quotes it.</p>
+<p>ltsummary makes the tables of a clinical report, from baseline
+characteristics to regression results, with the function names and
+arguments of gtsummary, and renders them with the lt package. If you
+have used gtsummary, you know most of it already: <code><a href="../reference/as_lt.html">as_lt()</a></code>
+takes the place of <code>as_gt()</code>, and the theme functions have
+<code>ltsummary</code> in their names. This vignette walks through a
+typical table from the first draft to the sentence in the results
+section that quotes it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tgerke/ltsummary" class="external-link">ltsummary</a></span><span class="op">)</span></span></code></pre></div>
 <p>The package ships <code>trial</code>, a simulated data set of 200
@@ -103,7 +105,7 @@ time.</p>
 <p><code><a href="../reference/tbl_summary.html">tbl_summary()</a></code> summarizes every column it is given.
 Continuous variables get the median and quartiles, categorical variables
 get counts and percentages, and variables coded 0/1, TRUE/FALSE or
-yes/no are shown on one line. Column labels come from the
+yes/no are shown on one line. Variable labels come from the
 <code>label</code> attribute of the data when there is one.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span><span class="va">trial</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span>, <span class="va">response</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -343,7 +345,11 @@ statistic:</p>
 <span>  <span class="va">trial</span>,</span>
 <span>  include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">marker</span><span class="op">)</span>,</span>
 <span>  type <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_continuous</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"continuous2"</span>,</span>
-<span>  statistic <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_continuous</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"{median} ({p25}, {p75})"</span>, <span class="st">"{mean} ({sd})"</span>, <span class="st">"{min}, {max}"</span><span class="op">)</span></span>
+<span>  statistic <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_continuous</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"{median} ({p25}, {p75})"</span>,</span>
+<span>    <span class="st">"{mean} ({sd})"</span>,</span>
+<span>    <span class="st">"{min}, {max}"</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
@@ -532,7 +538,10 @@ label. Text supports a small markdown subset, <code>**bold**</code>,
 <code>_italic_</code> and line breaks.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"**Variable**"</span>, <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**{level}**  \nn = {n} ({style_percent(p)}%)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span></span>
+<span>    label <span class="op">=</span> <span class="st">"**Variable**"</span>,</span>
+<span>    <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**{level}**  \nn = {n} ({style_percent(p)}%)"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_header.html">modify_spanning_header</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">stat_1</span>, <span class="va">stat_2</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**Treatment arm**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_caption.html">modify_caption</a></span><span class="op">(</span><span class="st">"**Table 1. Baseline characteristics (N = {N})**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_header</a></span><span class="op">(</span><span class="st">"Randomized 1:1"</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">stat_1</span>, <span class="va">stat_2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -710,7 +719,12 @@ level.</p>
 <p>A <code>pattern</code> combines the statistics behind a cell in any
 arrangement:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl</span>, variable <span class="op">=</span> <span class="va">age</span>, column <span class="op">=</span> <span class="st">"Drug A"</span>, pattern <span class="op">=</span> <span class="st">"median {median} (IQR {p25} to {p75})"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tbl</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">age</span>,</span>
+<span>  column <span class="op">=</span> <span class="st">"Drug A"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"median {median} (IQR {p25} to {p75})"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "median 59 (IQR 51 to 66)"</span></span></code></pre></div>
 <p>Without <code>column</code>, the pattern works on the columns of the
 row instead, which is how to quote two arms and their p-value in one go.
@@ -724,9 +738,18 @@ no p-value.</p>
 <span>  <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl_arms</span>, variable <span class="op">=</span> <span class="va">age</span>, pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2} ({p.value})"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tbl_arms</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">age</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2} ({p.value})"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "59 (51, 66) vs. 62 (54, 71) (p=0.043)"</span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl_arms</span>, variable <span class="op">=</span> <span class="va">grade</span>, level <span class="op">=</span> <span class="st">"III"</span>, pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2}"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tbl_arms</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">grade</span>,</span>
+<span>  level <span class="op">=</span> <span class="st">"III"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2}"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "30 (32%) vs. 25 (24%)"</span></span></code></pre></div>
 <p>In a Quarto or R Markdown document these calls go in inline code, so
 the sentence “Median age was
@@ -773,26 +796,33 @@ code that works with <code>x$table_body</code> carries over.</p>
 </h2>
 <ul>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html">tbl_summary()
-tutorial</a> goes through every argument with an example.</li>
+tutorial</a> covers the arguments, the selectors and the default options
+in more detail.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/tbl_regression.html">tbl_regression()
-tutorial</a> does the same for regression models, with
+tutorial</a> covers tables of regression models, with
 <code><a href="../reference/tbl_regression.html">tbl_regression()</a></code> and <code><a href="../reference/tbl_uvregression.html">tbl_uvregression()</a></code>.</li>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/tbl_rift.html">tbl_rift()
+tutorial</a> builds tables of risks, rates, ratios and differences by
+exposure level.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/inline_text.html">inline_text()
-tutorial</a> covers quoting cells and patterns in report text, for every
-kind of table.</li>
+tutorial</a> covers quoting cells and patterns in report text, for
+summary, regression, cross, survival and combined tables.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/modify-functions.html">modifier
 functions article</a> covers the formatting functions one by one.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/gallery.html">FAQ and
-gallery</a> collects recipes, including cross tables with
-<code><a href="../reference/tbl_cross.html">tbl_cross()</a></code>, survival curves with
-<code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code>, and tables combined with
-<code><a href="../reference/tbl_merge.html">tbl_merge()</a></code> and <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code>.</li>
+gallery</a> collects recipes, including effect sizes, cross tables,
+survival curves, adverse events, survey answers and stratified
+tables.</li>
 <li>The <a href="https://tgerke.github.io/ltsummary/articles/quarto.html">Quarto
 and R Markdown article</a> explains the output formats.</li>
 <li>
 <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">Migrating
-from gtsummary</a> lists what carries over, what is not planned and
+from gtsummary</a> lists what carries over, what is not available and
 where behavior differs.</li>
+<li>
+<a href="https://tgerke.github.io/ltsummary/articles/validation.html">Validation
+and regulatory use</a> collects the evidence for a package risk
+assessment.</li>
 <li>
 <a href="https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html">Definition
 of an ltsummary object</a> documents the object for people who build on

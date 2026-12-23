@@ -44,13 +44,18 @@ Other custom summaries:
 
 ``` r
 # Example 1 ----------------------------------
-# responses per year of follow-up
+# deaths per patient-year of follow-up; `ttdeath` is in months
+trial$years <- trial$ttdeath / 12
 trial |>
   tbl_custom_summary(
     include = grade,
-    stat_fns = ~ratio_summary("response", "ttdeath"),
-    statistic = ~"{ratio} [{conf.low}; {conf.high}] ({num}/{denom})",
-    digits = ~c(3, 2, 2, 0, 0)
+    stat_fns = ~ratio_summary("death", "years"),
+    statistic = ~"{num}/{denom} = {ratio} ({conf.low}, {conf.high})",
+    digits = ~c(0, 0, 2, 2, 2)
+  ) |>
+  modify_footnote_header(
+    "Deaths/patient-years = rate (95% CI)",
+    columns = all_stat_cols()
   )
 
 
@@ -60,7 +65,7 @@ trial |>
 {
   "data": {
     "label": ["Grade", "I", "II", "III"],
-    "stat_0": ["", "0.007 [0.00; 0.01] (9/1,236)", "0.011 [0.01; 0.02] (19/1,689)", "0.018 [0.01; 0.03] (18/1,017)"]
+    "stat_0": ["", "23/103 = 0.22 (0.14, 0.34)", "39/141 = 0.28 (0.20, 0.38)", "31/85 = 0.37 (0.25, 0.52)"]
   },
   "ops": [
     {
@@ -90,7 +95,7 @@ trial |>
   "auto_label": false,
   "footnotes": [
     {
-      "text": ["ratio [conf.low; conf.high] (num/denom)"],
+      "text": ["Deaths/patient-years = rate (95% CI)"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_0"]

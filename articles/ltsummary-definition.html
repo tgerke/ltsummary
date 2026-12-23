@@ -70,7 +70,7 @@
       <h1>Definition of an ltsummary object</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/ltsummary-definition.Rmd" class="external-link"><code>vignettes/articles/ltsummary-definition.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/ltsummary-definition.Rmd" class="external-link"><code>vignettes/articles/ltsummary-definition.Rmd</code></a></small>
       <div class="d-none name"><code>ltsummary-definition.Rmd</code></div>
     </div>
 
@@ -764,8 +764,16 @@ afterwards, so the styling stays valid.</p></li>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/as_ltsummary.html">as_ltsummary</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"**Characteristic**"</span>, estimate <span class="op">=</span> <span class="st">"**Beta**"</span>, p.value <span class="op">=</span> <span class="st">"**p-value**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_fmt_fun.html">modify_fmt_fun</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_sigfig</a></span><span class="op">(</span><span class="op">)</span>, p.value <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_column_hide.html">modify_column_hide</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">variable</span>, <span class="va">row_type</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span></span>
+<span>    label <span class="op">=</span> <span class="st">"**Characteristic**"</span>,</span>
+<span>    estimate <span class="op">=</span> <span class="st">"**Beta**"</span>,</span>
+<span>    p.value <span class="op">=</span> <span class="st">"**p-value**"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_fmt_fun.html">modify_fmt_fun</a></span><span class="op">(</span></span>
+<span>    estimate <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_sigfig</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    p.value <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_indent.html">modify_indent</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="va">label</span>, rows <span class="op">=</span> <span class="va">row_type</span> <span class="op">==</span> <span class="st">"level"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <style>
@@ -774,9 +782,7 @@ afterwards, so the styling stays valid.</p></li>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "variable": ["age", "grade", "grade", "grade"],
-    "row_type": ["label", "label", "level", "level"],
-    "label": ["Age", "Grade", "    II", "    III"],
+    "label": ["Age", "Grade", "II", "III"],
     "estimate": ["0.12", "", "1.4", "2.1"],
     "p.value": ["0.030", "", "0.2", "0.001"]
   },
@@ -784,8 +790,6 @@ afterwards, so the styling stays valid.</p></li>
     {
       "type": "label",
       "labels": {
-        "variable": ["variable"],
-        "row_type": ["row_type"],
         "label": ["<strong>Characteristic</strong>"],
         "estimate": ["<strong>Beta</strong>"],
         "p.value": ["<strong>p-value</strong>"]
@@ -793,17 +797,22 @@ afterwards, so the styling stays valid.</p></li>
     },
     {
       "type": "align",
-      "columns": ["variable", "row_type", "estimate", "p.value"],
-      "align": "center"
-    },
-    {
-      "type": "align",
       "columns": ["label"],
       "align": "left"
     },
     {
+      "type": "align",
+      "columns": ["estimate", "p.value"],
+      "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [3, 4],
+      "level": 1
+    },
+    {
       "type": "style",
-      "columns": ["variable"],
+      "columns": ["label"],
       "rows": [1, 2],
       "css": "font-weight:bold"
     }

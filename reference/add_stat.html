@@ -56,7 +56,7 @@ named p.value or q.value is formatted as a p-value."><!-- dependencies from exam
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Add a custom statistic column</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/add_stat.R" class="external-link"><code>R/add_stat.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/add_stat.R" class="external-link"><code>R/add_stat.R</code></a></small>
       <div class="d-none name"><code>add_stat.Rd</code></div>
     </div>
 
@@ -182,12 +182,19 @@ change its formatting.</p>
 <span class="r-in"><span><span class="co"># a data frame of statistics, placed on the level rows</span></span></span>
 <span class="r-in"><span><span class="va">level_counts</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">variable</span>, <span class="va">by</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">data</span><span class="op">[[</span><span class="va">variable</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>n_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>, p_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">prop.table</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    n_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    p_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">prop.table</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">trial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="va">grade</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">add_stat</span><span class="op">(</span>fns <span class="op">=</span> <span class="va">grade</span> <span class="op">~</span> <span class="va">level_counts</span>, location <span class="op">=</span> <span class="va">grade</span> <span class="op">~</span> <span class="st">"level"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="modify_header.html">modify_header</a></span><span class="op">(</span>n_level <span class="op">=</span> <span class="st">"**N**"</span>, p_level <span class="op">=</span> <span class="st">"**Fraction**"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="modify_header.html">modify_header</a></span><span class="op">(</span>n_level <span class="op">=</span> <span class="st">"**N**"</span>, p_level <span class="op">=</span> <span class="st">"**Percent**"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="modify_fmt_fun.html">modify_fmt_fun</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    n_level <span class="op">=</span> <span class="fu"><a href="label_style.html">label_style_number</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    p_level <span class="op">=</span> <span class="fu"><a href="label_style.html">label_style_percent</a></span><span class="op">(</span>suffix <span class="op">=</span> <span class="st">"%"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <div style="font-family: var(--bs-body-font-family, sans-serif); white-space: normal; line-height: normal;"><style>
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
 </style><script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
@@ -196,8 +203,8 @@ change its formatting.</p>
     "label": ["Grade", "I", "II", "III"],
     "stat_1": ["", "25 (26%)", "40 (42%)", "30 (32%)"],
     "stat_2": ["", "37 (35%)", "43 (41%)", "25 (24%)"],
-    "n_level": ["", "62.0", "83.0", "55.0"],
-    "p_level": ["", "0.310", "0.415", "0.275"]
+    "n_level": ["", "62", "83", "55"],
+    "p_level": ["", "31%", "42%", "28%"]
   },
   "ops": [
     {
@@ -207,7 +214,7 @@ change its formatting.</p>
         "stat_1": ["<strong>Drug A</strong><br>N = 95"],
         "stat_2": ["<strong>Drug B</strong><br>N = 105"],
         "n_level": ["<strong>N</strong>"],
-        "p_level": ["<strong>Fraction</strong>"]
+        "p_level": ["<strong>Percent</strong>"]
       }
     },
     {

@@ -70,7 +70,7 @@
       <h1>tbl_regression() tutorial</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/tbl_regression.Rmd" class="external-link"><code>vignettes/articles/tbl_regression.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/tbl_regression.Rmd" class="external-link"><code>vignettes/articles/tbl_regression.Rmd</code></a></small>
       <div class="d-none name"><code>tbl_regression.Rmd</code></div>
     </div>
 
@@ -317,7 +317,7 @@ reference rows</td>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">marker</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">trt</span> <span class="op">+</span> <span class="va">grade</span>, <span class="va">trial</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span></span>
-<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>grade <span class="op">=</span> <span class="st">"Tumor grade"</span>, marker <span class="op">=</span> <span class="st">"Marker"</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>trt <span class="op">=</span> <span class="st">"Drug B vs. Drug A"</span>, grade <span class="op">=</span> <span class="st">"Tumor grade"</span><span class="op">)</span>,</span>
 <span>    show_single_row <span class="op">=</span> <span class="va">trt</span>,</span>
 <span>    conf.level <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>    estimate_fun <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_sigfig</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -325,7 +325,7 @@ reference rows</td>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "Chemotherapy Treatment", "Tumor grade", "I", "II", "III"],
+    "label": ["Age", "Drug B vs. Drug A", "Tumor grade", "I", "II", "III"],
     "estimate": ["0.000", "-0.091", "", "—", "0.049", "0.154"],
     "conf.low": ["-0.011, 0.011", "-0.346, 0.164", "", "—", "-0.243, 0.341", "-0.179, 0.486"],
     "p.value": [">0.9", "0.6", "", "", "0.8", "0.4"]
@@ -404,6 +404,21 @@ as rows at the bottom</td>
 <tr class="even">
 <td align="left"><code><a href="../reference/add_q.html">add_q()</a></code></td>
 <td align="left">q-values adjusted for multiple comparisons</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/add_significance_stars.html">add_significance_stars()</a></code></td>
+<td align="left">stars next to the estimates in place of the
+p-values</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/add_vif.html">add_vif()</a></code></td>
+<td align="left">variance inflation factors, a check for
+collinearity</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/combine_terms.html">combine_terms()</a></code></td>
+<td align="left">one row and one p-value for a set of terms, such as the
+terms of a spline</td>
 </tr>
 </tbody>
 </table>
@@ -587,10 +602,17 @@ converts it, and the lt functions apply from there.</p>
 <div class="section level3">
 <h3 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h3>
-<p>A table with odds ratios, global p-values, p-values rounded to two
-decimal places and bold below 0.10, bold labels and italic levels:</p>
+<p>A model for death, shown with odds ratios, global p-values that are
+rounded to two decimal places and bold below 0.10, bold labels and
+italic levels:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span><span class="va">m1</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, pvalue_fun <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">death</span> <span class="op">~</span> <span class="va">trt</span> <span class="op">+</span> <span class="va">grade</span>, <span class="va">trial</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span></span>
+<span>  <span class="va">m2</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  pvalue_fun <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_global_p.html">add_global_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/bold_p.html">bold_p</a></span><span class="op">(</span>t <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -598,10 +620,10 @@ decimal places and bold below 0.10, bold labels and italic levels:</p>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "T Stage", "T1", "T2", "T3", "T4"],
-    "estimate": ["1.00", "", "—", "1.03", "0.77", "0.36"],
-    "conf.low": ["0.97, 1.03", "", "—", "0.41, 2.57", "0.29, 1.99", "0.12, 1.02"],
-    "p.value": ["0.92", "0.18", "", "", "", ""]
+    "label": ["Chemotherapy Treatment", "Drug A", "Drug B", "Grade", "I", "II", "III"],
+    "estimate": ["", "—", "0.47", "", "—", "1.43", "2.02"],
+    "conf.low": ["", "—", "0.26, 0.83", "", "—", "0.73, 2.86", "0.95, 4.33"],
+    "p.value": ["0.009", "", "", "0.19", "", "", ""]
   },
   "ops": [
     {
@@ -625,19 +647,25 @@ decimal places and bold below 0.10, bold labels and italic levels:</p>
     },
     {
       "type": "indent",
-      "rows": [3, 4, 5, 6],
+      "rows": [2, 3, 5, 6, 7],
       "level": 1
     },
     {
       "type": "style",
-      "columns": ["label"],
-      "rows": [1, 2],
+      "columns": ["p.value"],
+      "rows": [1],
       "css": "font-weight:bold"
     },
     {
       "type": "style",
       "columns": ["label"],
-      "rows": [3, 4, 5, 6],
+      "rows": [1, 4],
+      "css": "font-weight:bold"
+    },
+    {
+      "type": "style",
+      "columns": ["label"],
+      "rows": [2, 3, 5, 6, 7],
       "css": "font-style:italic"
     }
   ],
@@ -658,13 +686,16 @@ stacks the results. It is a wrapper around
 <code><a href="../reference/tbl_regression.html">tbl_regression()</a></code>, so it takes nearly the same arguments,
 and its result can be modified in the same ways. With <code>y</code>,
 every variable in <code>include</code> is the predictor of its own
-model; with <code>x</code>, every variable is the outcome.</p>
+model; with <code>x</code>, every variable is the outcome of its own
+model.</p>
+<p>The first form suits a screen of several predictors of one
+outcome:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/tbl_uvregression.html">tbl_uvregression</a></span><span class="op">(</span></span>
 <span>    method <span class="op">=</span> <span class="va">glm</span>,</span>
-<span>    y <span class="op">=</span> <span class="va">response</span>,</span>
-<span>    include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span>,</span>
+<span>    y <span class="op">=</span> <span class="va">death</span>,</span>
+<span>    include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">trt</span>, <span class="va">grade</span><span class="op">)</span>,</span>
 <span>    method.args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span>,</span>
 <span>    exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    pvalue_fun <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -678,13 +709,13 @@ model; with <code>x</code>, every variable is the outcome.</p>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "Grade", "I", "II", "III"],
-    "stat_n": ["182", "193", "", "", ""],
-    "stat_nevent": ["42", "46", "", "", ""],
-    "estimate": ["1.00", "", "—", "1.76", "2.70"],
-    "conf.low": ["0.97, 1.03", "", "—", "0.75, 4.40", "1.12, 6.94"],
-    "p.value": ["0.98", "0.088", "", "", ""],
-    "q.value": ["0.98", "0.18", "", "", ""]
+    "label": ["Age", "Chemotherapy Treatment", "Drug A", "Drug B", "Grade", "I", "II", "III"],
+    "stat_n": ["189", "200", "", "", "200", "", "", ""],
+    "stat_nevent": ["90", "93", "", "", "93", "", "", ""],
+    "estimate": ["0.99", "", "—", "0.45", "", "—", "1.50", "2.19"],
+    "conf.low": ["0.96, 1.01", "", "—", "0.25, 0.79", "", "—", "0.77, 2.97", "1.05, 4.65"],
+    "p.value": ["0.34", "0.005", "", "", "0.11", "", "", ""],
+    "q.value": ["0.34", "0.015", "", "", "0.17", "", "", ""]
   },
   "ops": [
     {
@@ -711,13 +742,30 @@ model; with <code>x</code>, every variable is the outcome.</p>
     },
     {
       "type": "indent",
-      "rows": [3, 4, 5],
+      "rows": [6, 7, 8],
+      "level": 1
+    },
+    {
+      "type": "indent",
+      "rows": [3, 4],
       "level": 1
     },
     {
       "type": "style",
+      "columns": ["p.value"],
+      "rows": [2],
+      "css": "font-weight:bold"
+    },
+    {
+      "type": "style",
+      "columns": ["q.value"],
+      "rows": [2],
+      "css": "font-weight:bold"
+    },
+    {
+      "type": "style",
       "columns": ["label"],
-      "rows": [1, 2],
+      "rows": [1, 2, 5],
       "css": "font-weight:bold"
     }
   ],
@@ -736,6 +784,55 @@ model; with <code>x</code>, every variable is the outcome.</p>
     ["Abbreviations: CI = Confidence Interval, OR = Odds Ratio"]
   ]
 }
+})</script><p>The second form compares the treatment arms on several outcomes.
+<code>show_single_row = trt</code> puts each model on one row, and the
+header says which way the difference goes:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tbl_uvregression.html">tbl_uvregression</a></span><span class="op">(</span></span>
+<span>    method <span class="op">=</span> <span class="va">lm</span>,</span>
+<span>    x <span class="op">=</span> <span class="va">trt</span>,</span>
+<span>    include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">marker</span><span class="op">)</span>,</span>
+<span>    show_single_row <span class="op">=</span> <span class="va">trt</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="st">"**Drug B minus Drug A**"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Age", "Marker Level (ng/mL)"],
+    "stat_n": ["189", "190"],
+    "estimate": ["3.4", "-0.10"],
+    "conf.low": ["0.12, 6.8", "-0.38, 0.19"],
+    "p.value": ["0.042", "0.5"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Outcome</strong>"],
+        "stat_n": ["<strong>N</strong>"],
+        "estimate": ["<strong>Drug B minus Drug A</strong>"],
+        "conf.low": ["<strong>95% CI</strong>"],
+        "p.value": ["<strong>p-value</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_n", "estimate", "conf.low", "p.value"],
+      "align": "center"
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "notes": [
+    ["Abbreviation: CI = Confidence Interval"]
+  ]
+}
 })</script><p>The <code>formula</code> argument adjusts every model for the same
 covariates, e.g. <code>formula = "{y} ~ {x} + age"</code>.</p>
 </div>
@@ -747,11 +844,16 @@ p-value as a string, so a sentence in a Quarto or R Markdown document
 updates with the data. The default pattern is
 <code>"{estimate} ({conf.level*100}% CI {conf.low}, {conf.high}; {p.value})"</code>;
 the columns of the row are available for other patterns.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span><span class="va">m1</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl</span>, variable <span class="op">=</span> <span class="va">age</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "1.00 (95% CI 0.97, 1.03; p&gt;0.9)"</span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl</span>, variable <span class="op">=</span> <span class="va">stage</span>, level <span class="op">=</span> <span class="st">"T4"</span>, pattern <span class="op">=</span> <span class="st">"OR {estimate}, {p.value}"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tbl</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">stage</span>,</span>
+<span>  level <span class="op">=</span> <span class="st">"T4"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"OR {estimate}, {p.value}"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "OR 0.36, p=0.063"</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -779,7 +881,7 @@ gets a label row and one row per column.</li>
 <li>The N on label rows is the number of observations in the model; on
 level rows it is the number of observations at that level.</li>
 </ul>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">marker</span> <span class="op">~</span> <span class="va">age</span> <span class="op">*</span> <span class="va">trt</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ttdeath</span><span class="op">)</span>, <span class="va">trial</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_n.html">add_n</a></span><span class="op">(</span>location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"level"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>

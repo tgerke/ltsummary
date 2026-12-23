@@ -40,15 +40,15 @@ tab1
 To report the median (Q1, Q3) of the marker level in each group, write
 the following inline:
 
-> The median (IQR) marker level in the Drug A and Drug B groups are
+> The median (IQR) marker levels in the Drug A and Drug B groups are
 > `` `r inline_text(tab1, variable = marker, column = "Drug A")` `` and
 > `` `r inline_text(tab1, variable = marker, column = "Drug B")` ``,
 > respectively.
 
 Here is how the line appears in the report:
 
-> The median (IQR) marker level in the Drug A and Drug B groups are 0.72
-> (0.39, 1.19) and 0.68 (0.29, 1.25), respectively.
+> The median (IQR) marker levels in the Drug A and Drug B groups are
+> 0.72 (0.39, 1.19) and 0.68 (0.29, 1.25), respectively.
 
 The `column` argument takes a level of the `by` variable, as above, or
 the name of a column of the table body such as `stat_1`. When the table
@@ -74,13 +74,19 @@ tab2 <- tab1 |> add_p()
 
 inline_text(tab2, variable = marker, column = "p.value")
 #> [1] "p=0.5"
-inline_text(tab2, variable = stage, column = "p.value", pvalue_fun = label_style_pvalue(digits = 2))
+inline_text(
+  tab2,
+  variable = stage,
+  column = "p.value",
+  pvalue_fun = label_style_pvalue(digits = 2)
+)
 #> [1] "0.22"
 ```
 
-> The marker levels did not differ between arms
+> There was no evidence of a difference in marker level between the arms
 > (`` `r inline_text(tab2, variable = marker, column = "p.value")` ``)
-> resolves to “The marker levels did not differ between arms (p=0.5)”.
+> resolves to “There was no evidence of a difference in marker level
+> between the arms (p=0.5)”.
 
 ## Patterns
 
@@ -92,9 +98,20 @@ draws on the statistics behind that cell: those named in
 
 ``` r
 
-inline_text(tab1, variable = marker, column = "Drug A", pattern = "{median} ng/mL (IQR {p25} to {p75}), {N_miss} missing")
+inline_text(
+  tab1,
+  variable = marker,
+  column = "Drug A",
+  pattern = "{median} ng/mL (IQR {p25} to {p75}), {N_miss} missing"
+)
 #> [1] "0.72 ng/mL (IQR 0.39 to 1.19), 8 missing"
-inline_text(tab1, variable = stage, level = "T1", column = "Drug B", pattern = "{n} of {N} patients ({p}%)")
+inline_text(
+  tab1,
+  variable = stage,
+  level = "T1",
+  column = "Drug B",
+  pattern = "{n} of {N} patients ({p}%)"
+)
 #> [1] "24 of 105 patients (23%)"
 ```
 
@@ -112,9 +129,18 @@ phrase. The p-value sits on the variable’s label row, so pair it with
 
 ``` r
 
-inline_text(tab2, variable = marker, pattern = "{stat_1} vs. {stat_2} ({p.value})")
+inline_text(
+  tab2,
+  variable = marker,
+  pattern = "{stat_1} vs. {stat_2} ({p.value})"
+)
 #> [1] "0.72 (0.39, 1.19) vs. 0.68 (0.29, 1.25) (p=0.5)"
-inline_text(tab2, variable = stage, level = "T4", pattern = "{stat_1} and {stat_2}")
+inline_text(
+  tab2,
+  variable = stage,
+  level = "T4",
+  pattern = "{stat_1} and {stat_2}"
+)
 #> [1] "18 (19%) and 32 (30%)"
 inline_text(tab2, variable = stage, pattern = "{p.value} across stages")
 #> [1] "p=0.2 across stages"
@@ -140,7 +166,11 @@ inline_text(tab3, variable = age)
 #> [1] "1.00 (95% CI 0.97, 1.03; p=0.9)"
 inline_text(tab3, variable = grade, level = "III")
 #> [1] "2.45 (95% CI 0.99, 6.41; p=0.058)"
-inline_text(tab3, variable = age, pattern = "OR {estimate} (95% CI {conf.low} to {conf.high})")
+inline_text(
+  tab3,
+  variable = age,
+  pattern = "OR {estimate} (95% CI {conf.low} to {conf.high})"
+)
 #> [1] "OR 1.00 (95% CI 0.97 to 1.03)"
 ```
 
@@ -186,7 +216,12 @@ tab5 <- survfit(Surv(ttdeath, death) ~ trt, trial) |>
 
 inline_text(tab5, time = 24, level = "Drug B")
 #> [1] "63% (54%, 73%)"
-inline_text(tab5, time = 24, level = "Drug B", pattern = "{estimate} (95% CI {conf.low}, {conf.high})")
+inline_text(
+  tab5,
+  time = 24,
+  level = "Drug B",
+  pattern = "{estimate} (95% CI {conf.low}, {conf.high})"
+)
 #> [1] "63% (95% CI 54%, 73%)"
 inline_text(tab5, column = p.value)
 #> [1] "p=0.007"
@@ -208,6 +243,38 @@ inline_text(tab6, prob = 0.5, level = "Drug B")
 #> [1] "— (—, —)"
 ```
 
+## Tables of risks, rates and ratios
+
+For a
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+table, `variable` is the label of the row and `column` is a level of the
+exposure. Without a pattern the cell comes back as the table shows it. A
+pattern draws on the numbers behind the cell: `events` and `N` for a
+count, or `estimate`, `conf.low`, `conf.high` and `p.value` for a
+comparison.
+
+``` r
+
+design <- data.frame(
+  label = c("Deaths/N", "Hazard ratio (95% CI)"),
+  type = c("events/total", "hr"),
+  time = "ttdeath",
+  event = "death",
+  exposure = "trt"
+)
+tab_rift <- tbl_rift(design, trial)
+
+inline_text(tab_rift, variable = "Hazard ratio (95% CI)", column = "Drug B")
+#> [1] "0.57 (0.38, 0.86)"
+inline_text(
+  tab_rift,
+  variable = "Deaths/N",
+  column = "Drug A",
+  pattern = "{events} of {N} patients"
+)
+#> [1] "54 of 95 patients"
+```
+
 ## Stacked and merged tables
 
 A table built with
@@ -224,7 +291,9 @@ from, so the statistic column of the second table is `stat_0_2`.
 tab7 <- tbl_merge(
   list(
     trial |> tbl_summary(include = c(age, grade), missing = "no"),
-    trial |> tbl_summary(include = c(age, grade), by = trt, missing = "no") |> add_p()
+    trial |>
+      tbl_summary(include = c(age, grade), by = trt, missing = "no") |>
+      add_p()
   ),
   tab_spanner = c("**Overall**", "**By treatment**")
 )

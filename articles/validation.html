@@ -70,7 +70,7 @@
       <h1>Validation and regulatory use</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/validation.Rmd" class="external-link"><code>vignettes/articles/validation.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/validation.Rmd" class="external-link"><code>vignettes/articles/validation.Rmd</code></a></small>
       <div class="d-none name"><code>validation.Rmd</code></div>
     </div>
 
@@ -99,33 +99,44 @@ package Accuracy within a Validated Infrastructure</em>, 2020). Base R
 and the recommended packages are treated as low risk on the strength of
 the R Foundation’s documented development process; qualify the
 installation rather than re-validate the code. Every contributed package
-intended for use needs a documented risk assessment covering its
-purpose, maintenance practice, community usage, and testing, and the
-whole dependency tree has to be pinned and reproducible.</p>
-<p>That model is why the size of a dependency tree is a regulatory
-quantity. Each contributed package in the tree is one more assessment to
-write, one more upgrade to put through change control, and one more
-version to pin.</p>
+that users load themselves needs a documented risk assessment covering
+its purpose, maintenance practice, community usage, and testing. The
+packages it imports do not need assessments of their own, because the
+paper counts their accuracy as verified through the package that uses
+them.</p>
+<p>The imports still have to be managed. The paper warns that installing
+one package can bring in more than a hundred others, and that a single
+incompatible version among them stops the package you want from
+installing. A larger dependency tree therefore costs maintenance: more
+packages to install, to keep compatible with each other, to pin, and to
+put through change control when one of them is upgraded.</p>
 </div>
 <div class="section level2">
 <h2 id="the-dependency-footprint">The dependency footprint<a class="anchor" aria-label="anchor" href="#the-dependency-footprint"></a>
 </h2>
 <p>ltsummary imports <code>lt</code>, <code>stats</code>, and
-<code>utils</code>. The recursive hard-dependency closure beyond base R
-is two packages:</p>
+<code>utils</code>. Two packages beyond the ones that come with R are
+enough to install it: <code>lt</code>, and <code>xfun</code>, which lt
+imports. The package index on CRAN gives the count. ltsummary is not on
+CRAN itself, so the code starts from lt:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/installed.packages.html" class="external-link">installed.packages</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/package_dependencies.html" class="external-link">package_dependencies</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ltsummary"</span>, <span class="st">"gtsummary"</span><span class="op">)</span>, db <span class="op">=</span> <span class="va">db</span>,</span>
-<span>                            which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Depends"</span>, <span class="st">"Imports"</span>, <span class="st">"LinkingTo"</span><span class="op">)</span>,</span>
-<span>                            recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>Run against a library holding ltsummary 0.10.0, lt 1.0 and gtsummary
-2.7.0, the closure for ltsummary is <code>lt</code> and
-<code>xfun</code>. lt is R and JavaScript, and the only compiled code in
-the tree is a little C in xfun, for base64 encoding and random numbers.
-The closure for gtsummary is 68 packages beyond base R, including C and
-C++ toolchain dependencies (cpp11, Rcpp, stringi, V8, curl). Both trees
-produce the same tables; the difference is the surface a qualification
-has to cover and keep covering at every upgrade.</p>
+<code class="sourceCode R"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/available.packages.html" class="external-link">available.packages</a></span><span class="op">(</span>repos <span class="op">=</span> <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
+<span><span class="va">deps</span> <span class="op">&lt;-</span> <span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/package_dependencies.html" class="external-link">package_dependencies</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lt"</span>, <span class="st">"gtsummary"</span><span class="op">)</span>, db <span class="op">=</span> <span class="va">db</span>,</span>
+<span>  which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Depends"</span>, <span class="st">"Imports"</span>, <span class="st">"LinkingTo"</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/installed.packages.html" class="external-link">installed.packages</a></span><span class="op">(</span>priority <span class="op">=</span> <span class="st">"base"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">deps</span>, <span class="va">setdiff</span>, <span class="va">base</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        lt gtsummary</span></span>
+<span><span class="co">#&gt;         1        68</span></span></code></pre></div>
+<p>That was the result on 23 December 2026, with lt 1.0 and gtsummary
+2.7.0. lt is R and JavaScript, and the only compiled code below
+ltsummary is a little C in xfun, for base64 encoding and random numbers.
+The 68 packages below gtsummary include several that carry C and C++
+code (cpp11, Rcpp, stringi, V8, curl). For the functions they share, the
+two packages build the same tables; what differs is how many packages
+the environment has to install, pin and keep compatible through every
+upgrade.</p>
 <p>Every statistic ltsummary reports is computed in base R, almost
 entirely through <code>stats</code>, with two exceptions at run time.
 The survival package (a recommended package, inside the Hub’s trusted
@@ -169,11 +180,12 @@ against rifttable 0.7.3 whenever rifttable is. The parity suite is
 compatibility evidence, not accuracy evidence: it shows the two packages
 agree on the displayed convention, while the oracle tests carry the
 claim that the numbers are right.</p>
-<p>The suite runs on every push across macOS, Windows, and three Ubuntu
-R versions through GitHub Actions, and <code>R CMD check</code> must
-pass with no errors, warnings, or notes. Coverage is checked before each
-release against a 90% target, with 100% required for the formatting and
-summary-statistic engines.</p>
+<p>GitHub Actions runs <code>R CMD check</code>, and with it the suite,
+on every push to the main branch and every pull request, on macOS,
+Windows, and three R versions on Ubuntu; an error or a warning fails the
+run. The local check before each commit is stricter and fails on a note
+as well. Coverage is checked before each release against a 90% target,
+with 100% required for the formatting and summary-statistic engines.</p>
 </div>
 <div class="section level2">
 <h2 id="for-a-package-risk-assessment">For a package risk assessment<a class="anchor" aria-label="anchor" href="#for-a-package-risk-assessment"></a>
@@ -185,9 +197,12 @@ summary-statistic engines.</p>
 computes statistics, so under the Hub model it warrants assessment by a
 statistician.</li>
 <li>
-<strong>Testing</strong>: the oracle policy above; the test suite
-ships in the package (<code>tests/testthat/</code>) and runs at install
-time via <code>R CMD check</code>.</li>
+<strong>Testing</strong>: the oracle policy above. The test suite is
+part of the source package (<code>tests/testthat/</code>). Installing
+the package does not run it, and <code>R CMD check</code> on the source
+package does, so it can be rerun in the environment being qualified.
+Comparisons with packages listed in Suggests are skipped where those are
+not installed.</li>
 <li>
 <strong>Maintenance</strong>: development happens in the open at <a href="https://github.com/tgerke/ltsummary" class="external-link">github.com/tgerke/ltsummary</a>,
 with design decisions recorded as numbered entries in
@@ -196,9 +211,9 @@ and <a href="https://github.com/tgerke/ltsummary/blob/main/decisions/0024-gtsumm
 <li>
 <strong>Community usage</strong>: low. The package is new, and on
 this Hub criterion it scores below gtsummary, which is widely used. A
-sponsor weighing the two is trading assessment surface (2 packages
-against 68) against usage history, and should say so explicitly in the
-assessment.</li>
+sponsor choosing between the two is weighing a smaller tree to maintain
+(2 packages against 68) against a longer history of use, and the
+assessment should say so.</li>
 </ul>
 <p>For the submission record itself, document the package version with
 <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> output as usual, and pin the environment
@@ -220,20 +235,20 @@ before the first table, and render to PDF, either through LaTeX or with
 <code>format: typst</code>, which needs no LaTeX installation. Quarto
 converts each baked HTML table into a native table (a
 <code>longtable</code> in LaTeX, so a long table paginates with its
-header repeated). The conversion drops the inline styling: the
-indentation of the levels under a variable, and the bold or italics that
-<code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code> and its relatives add. Column headers keep
-their bold. Check a rendered table for that before it goes into a
-submission. Without the option the table is absent from the PDF, with no
-warning.</p>
+header repeated). The conversion drops the indentation of the levels
+under a variable and, through LaTeX, the bold or italics that
+<code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code> and its relatives add; typst keeps those.
+Column headers are bold in both. Check a rendered table for that before
+it goes into a submission. Without the option the table is absent from
+the PDF, with no warning.</p>
 <p>For a table as a file of its own,
 <code>lt::lt_export(as_lt(tbl), "table.pdf")</code> writes a vector PDF
 through a headless Chromium-based browser, cropped to the table by
 default or on letter-size pages with <code>crop = FALSE</code>.</p>
 <p>Against the PDF specification:</p>
 <ul>
-<li>Version: 1.4 through 1.7 is acceptable. LaTeX writes 1.5, typst 1.7,
-the browser 1.4.</li>
+<li>Version: 1.4 through 1.7 is acceptable. LaTeX writes 1.5 or 1.7
+depending on the installation, typst 1.7, the browser 1.4.</li>
 <li>Text searchable, no JavaScript: all routes. The static table carries
 none of lt’s JavaScript.</li>
 <li>Page size 8.5 by 11 inches, left margin at least 3/4 inch, other
@@ -243,16 +258,19 @@ placed into a document, not submitted as one; with
 <code>crop = FALSE</code> the browser prints letter-size pages, and an
 <code>@page</code> rule in a stylesheet sets the margins (the article
 shows one).</li>
-<li>Fonts: non-standard fonts fully embedded, with Times New Roman,
-Arial and Courier New recommended. Every route embeds a subset of each
-font, as Word and LaTeX generally do. lt 1.0 sets an exported page in a
-serif stack (Cambria, Georgia, Noto Serif), so name one of the
-recommended fonts in a stylesheet, as the article shows; a Quarto
-document uses its own.</li>
-<li>Sizes: 9 to 12 point, 9 to 10 for tables, 10 for footnotes, with
-Times New Roman 12 recommended for narrative (ICH M4 General Principles
-say the same). lt’s sizes are relative to the browser default of 16
-pixels, so cells are 12 point and footnotes about 10; a stylesheet
+<li>Fonts: any font outside a short list of standard ones (Times New
+Roman, Arial, Courier New, Symbol and Zapf Dingbats) has to be embedded
+in full, with all of its characters. Every route here embeds only the
+characters the document uses, so set the document in a standard font and
+the question does not come up. For an exported file, name the font in a
+stylesheet, as the article shows; lt 1.0 otherwise uses a serif stack
+(Cambria, Georgia, Noto Serif). In a Quarto document, set
+<code>mainfont: "Times New Roman"</code>, and for LaTeX also
+<code>sansfont: "Arial"</code>, which the headings use.</li>
+<li>Sizes: 9 to 12 point, with 9 to 10 for tables, 10 for footnotes, and
+12-point Times New Roman for narrative text, which the ICH M4 General
+Principles recommend too. lt’s sizes are relative to the browser default
+of 16 pixels, so cells are 12 point and footnotes about 10; a stylesheet
 brings cells to 10.</li>
 <li>Navigation: documents of five pages or more need a table of contents
 and bookmarks. Quarto’s PDF and typst formats provide both with
@@ -273,7 +291,9 @@ needs the browser. Record the version next to the
 <code><a href="../reference/tbl_likert.html">tbl_likert()</a></code>, <code><a href="../reference/tbl_wide_summary.html">tbl_wide_summary()</a></code>,
 <code><a href="../reference/tbl_custom_summary.html">tbl_custom_summary()</a></code>, the regression tables for
 <code>lm</code>, <code>glm</code>, and <code>coxph</code>,
-<code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code>, and their add-on functions. Survey designs,
+<code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code>, and their add-on functions.
+<code><a href="../reference/tbl_rift.html">tbl_rift()</a></code> and the <code>rift_*()</code> estimators come on
+top of that and follow the rifttable package. Survey designs,
 multiply-imputed models, and mixed models are out of scope, and the <a href="migrating-from-gtsummary.html">migration article</a> lists every
 function that is deliberately not mirrored. Where ltsummary’s behavior
 departs from gtsummary on purpose (upstream bugs it fixes rather than

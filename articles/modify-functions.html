@@ -70,7 +70,7 @@
       <h1>Modifier functions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/modify-functions.Rmd" class="external-link"><code>vignettes/articles/modify-functions.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/modify-functions.Rmd" class="external-link"><code>vignettes/articles/modify-functions.Rmd</code></a></small>
       <div class="d-none name"><code>modify-functions.Rmd</code></div>
     </div>
 
@@ -297,7 +297,10 @@ the columns in a pattern keep their own formatting.
 <span>  <span class="fu"><a href="../reference/modify_column_hide.html">modify_column_unhide</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="va">statistic</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_fmt_fun.html">modify_fmt_fun</a></span><span class="op">(</span>statistic <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_sigfig</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># merge the test statistic and p-value in the rows that have a p-value</span></span>
-<span>  <span class="fu"><a href="../reference/modify_column_merge.html">modify_column_merge</a></span><span class="op">(</span>pattern <span class="op">=</span> <span class="st">"{statistic} ({p.value})"</span>, rows <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">p.value</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_column_merge.html">modify_column_merge</a></span><span class="op">(</span></span>
+<span>    pattern <span class="op">=</span> <span class="st">"{statistic} ({p.value})"</span>,</span>
+<span>    rows <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">p.value</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>statistic <span class="op">=</span> <span class="st">"**Statistic (p-value)**"</span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
@@ -544,7 +547,11 @@ different rows differently.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># show "n/a" instead of a blank in the p-value column of the level rows</span></span>
-<span>  <span class="fu"><a href="../reference/modify_missing_symbol.html">modify_missing_symbol</a></span><span class="op">(</span>symbol <span class="op">=</span> <span class="st">"n/a"</span>, columns <span class="op">=</span> <span class="va">p.value</span>, rows <span class="op">=</span> <span class="va">row_type</span> <span class="op">==</span> <span class="st">"level"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_missing_symbol.html">modify_missing_symbol</a></span><span class="op">(</span></span>
+<span>    symbol <span class="op">=</span> <span class="st">"n/a"</span>,</span>
+<span>    columns <span class="op">=</span> <span class="va">p.value</span>,</span>
+<span>    rows <span class="op">=</span> <span class="va">row_type</span> <span class="op">==</span> <span class="st">"level"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># three decimal places for the p-value of the response variable</span></span>
 <span>  <span class="fu"><a href="../reference/modify_fmt_fun.html">modify_fmt_fun</a></span><span class="op">(</span></span>
 <span>    p.value <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
@@ -713,8 +720,9 @@ body</li>
 headers</li>
 </ul>
 <p>Each function handles the footnotes of one part of the table.
-Footnotes are numbered in the order they appear, from top left to bottom
-right, and a footnote that appears in several places is listed once.</p>
+Footnotes are numbered from top left to bottom right, the column headers
+before the table body, and a footnote that appears in several places is
+listed once.</p>
 <p>By default a new footnote replaces any footnote already attached to
 the same location. Pass <code>replace = FALSE</code> to keep the
 existing footnotes alongside the new one. The <code>remove_*()</code>
@@ -722,7 +730,6 @@ functions remove all footnotes of the corresponding part by default; see
 their documentation for narrower removals.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_header.html">modify_spanning_header</a></span><span class="op">(</span><span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**Treatment Received (N = {N})**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># a footnote on the grade label</span></span>
 <span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_body</a></span><span class="op">(</span></span>
 <span>    footnote <span class="op">=</span> <span class="st">"Tumor grade was assessed _before_ treatment began"</span>,</span>
@@ -740,11 +747,6 @@ their documentation for narrower removals.</p>
 <span>    footnote <span class="op">=</span> <span class="st">"All subjects received treatment"</span>,</span>
 <span>    columns <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    replace <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># a footnote on the spanning header</span></span>
-<span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_spanning_header</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Randomized Treatment"</span>,</span>
-<span>    columns <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
@@ -782,12 +784,6 @@ their documentation for narrower removals.</p>
   ],
   "auto_format": false,
   "auto_label": false,
-  "spanners": [
-    {
-      "label": ["<strong>Treatment Received (N = 200)</strong>"],
-      "columns": ["stat_1", "stat_2"]
-    }
-  ],
   "footnotes": [
     {
       "text": ["All subjects received treatment"],
@@ -825,24 +821,13 @@ their documentation for narrower removals.</p>
         "columns": ["p.value"],
         "rows": [7]
       }
-    },
-    {
-      "text": ["Randomized Treatment"],
-      "location": {
-        "type": "column_spanners",
-        "spanners": ["<strong>Treatment Received (N = 200)</strong>"]
-      }
-    },
-    {
-      "text": ["Randomized Treatment"],
-      "location": {
-        "type": "column_spanners",
-        "spanners": ["<strong>Treatment Received (N = 200)</strong>"]
-      }
     }
   ]
 }
-})</script>
+})</script><p>A footnote on a spanning header has a limitation: it is listed after
+the other footnotes, and the spanning header is printed without its
+number. Word the footnote so that it names the columns it describes, or
+attach it to the column headers instead.</p>
 </div>
 <div class="section level2">
 <h2 id="source-note-abbreviation-and-caption-modifiers">Source note, abbreviation and caption modifiers<a class="anchor" aria-label="anchor" href="#source-note-abbreviation-and-caption-modifiers"></a>
@@ -964,8 +949,101 @@ directly</li>
 function after the primary ones</li>
 </ul>
 <p>The other modifiers are friendlier ways of doing what these three do.
-Their reference pages describe them, and the <a href="ltsummary-definition.html">object definition article</a> describes
-the structures they work on.</p>
+In this example the first function adds a column of its own to the
+table, the second aligns that column and gives it a footnote in one
+call, and the third edits text that is already formatted.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">forms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  age <span class="op">=</span> <span class="st">"Demographics"</span>,</span>
+<span>  grade <span class="op">=</span> <span class="st">"Pathology"</span>,</span>
+<span>  response <span class="op">=</span> <span class="st">"Tumor assessment"</span>,</span>
+<span>  death <span class="op">=</span> <span class="st">"Follow-up"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">x</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># a new column, filled in on the label rows</span></span>
+<span>  <span class="fu"><a href="../reference/modify_table_body.html">modify_table_body</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">body</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">body</span><span class="op">$</span><span class="va">form</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">body</span><span class="op">$</span><span class="va">row_type</span> <span class="op">==</span> <span class="st">"label"</span>, <span class="va">forms</span><span class="op">[</span><span class="va">body</span><span class="op">$</span><span class="va">variable</span><span class="op">]</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span>    <span class="va">body</span></span>
+<span>  <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># a header makes the new column visible</span></span>
+<span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span>form <span class="op">=</span> <span class="st">"**Form**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_table_styling.html">modify_table_styling</a></span><span class="op">(</span></span>
+<span>    columns <span class="op">=</span> <span class="va">form</span>,</span>
+<span>    align <span class="op">=</span> <span class="st">"left"</span>,</span>
+<span>    footnote <span class="op">=</span> <span class="st">"Case report form the variable was recorded on"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># "59 (51 to 66)" in place of "59 (51, 66)"</span></span>
+<span>  <span class="fu"><a href="../reference/modify_post_fmt_fun.html">modify_post_fmt_fun</a></span><span class="op">(</span></span>
+<span>    fmt_fun <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">", "</span>, <span class="st">" to "</span>, <span class="va">x</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    columns <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    rows <span class="op">=</span> <span class="va">variable</span> <span class="op">==</span> <span class="st">"age"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "label": ["Age", "Unknown", "Grade", "I", "II", "III", "Tumor Response", "Unknown", "Patient Died"],
+    "stat_1": ["59 (51 to 66)", "4", "", "25 (26%)", "40 (42%)", "30 (32%)", "22 (24%)", "2", "54 (57%)"],
+    "stat_2": ["62 (54 to 71)", "7", "", "37 (35%)", "43 (41%)", "25 (24%)", "24 (24%)", "5", "39 (37%)"],
+    "p.value": ["0.043", "", "0.3", "", "", "", ">0.9", "", "0.005"],
+    "form": ["Demographics", "", "Pathology", "", "", "", "Tumor assessment", "", "Follow-up"]
+  },
+  "ops": [
+    {
+      "type": "label",
+      "labels": {
+        "label": ["<strong>Characteristic</strong>"],
+        "stat_1": ["<strong>Drug A</strong><br>N = 95"],
+        "stat_2": ["<strong>Drug B</strong><br>N = 105"],
+        "p.value": ["<strong>p-value</strong>"],
+        "form": ["<strong>Form</strong>"]
+      }
+    },
+    {
+      "type": "align",
+      "columns": ["label", "form"],
+      "align": "left"
+    },
+    {
+      "type": "align",
+      "columns": ["stat_1", "stat_2", "p.value"],
+      "align": "center"
+    },
+    {
+      "type": "indent",
+      "rows": [2, 4, 5, 6, 8],
+      "level": 1
+    }
+  ],
+  "auto_format": false,
+  "auto_label": false,
+  "footnotes": [
+    {
+      "text": ["Median (Q1, Q3); n (%)"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["stat_1", "stat_2"]
+      }
+    },
+    {
+      "text": ["Wilcoxon rank sum test; Pearson's Chi-squared test"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["p.value"]
+      }
+    },
+    {
+      "text": ["Case report form the variable was recorded on"],
+      "location": {
+        "type": "column_labels",
+        "columns": ["form"]
+      }
+    }
+  ]
+}
+})</script><p>The reference pages of the three functions describe their arguments,
+and the <a href="ltsummary-definition.html">object definition
+article</a> describes the structures they work on.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

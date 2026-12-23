@@ -111,8 +111,10 @@ There are four ways to customize a summary table:
 
 | Argument | Description |
 |:---|:---|
+| `by` | variable whose levels become the columns |
 | `label` | variable labels printed in the table |
 | `type` | variable type (continuous, categorical, …) |
+| `value` | level shown for a dichotomous variable |
 | `statistic` | summary statistics presented |
 | `digits` | number of digits the statistics are rounded to |
 | `missing` | whether to show a row with the number of missing observations |
@@ -158,7 +160,9 @@ the details.
 | Function | Description |
 |:---|:---|
 | [`add_p()`](https://tgerke.github.io/ltsummary/reference/add_p.md) | add p-values comparing the groups |
+| [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md) | add q-values, which are p-values adjusted for multiple comparisons |
 | [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md) | add the difference between two groups, with a confidence interval |
+| [`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md) | add the difference from a reference group in rows under each variable, for two or more groups |
 | [`add_ci()`](https://tgerke.github.io/ltsummary/reference/add_ci.md) | add a confidence interval around each statistic |
 | [`add_overall()`](https://tgerke.github.io/ltsummary/reference/add_overall.md) | add a column with the overall statistics |
 | [`add_n()`](https://tgerke.github.io/ltsummary/reference/add_n.md) | add a column with the number of observations (or missing) for each variable |
@@ -179,6 +183,7 @@ the details.
 | [`italicize_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md) | italicize variable labels |
 | [`italicize_levels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md) | italicize variable levels |
 | [`bold_p()`](https://tgerke.github.io/ltsummary/reference/bold_p.md) | bold significant p-values |
+| [`separate_p_footnotes()`](https://tgerke.github.io/ltsummary/reference/separate_p_footnotes.md) | give each test its own footnote instead of one that lists them all |
 
 An example that combines the `add_*()` and `modify_*()` functions:
 
@@ -191,7 +196,10 @@ trial |>
   add_n() |>
   modify_header(label ~ "**Variable**") |>
   modify_spanning_header(c("stat_1", "stat_2") ~ "**Treatment Received**") |>
-  modify_footnote_header("Median (Q1, Q3) or Frequency (%)", columns = all_stat_cols()) |>
+  modify_footnote_header(
+    "Median (Q1, Q3) or Frequency (%)",
+    columns = all_stat_cols()
+  ) |>
   modify_caption("**Table 1. Patient Characteristics**") |>
   bold_labels()
 ```
@@ -325,14 +333,17 @@ tbl_summary(trial) |>
 The lt functions are called in the order they appear, beginning with
 [`lt::lt()`](https://rdrr.io/pkg/lt/man/lt.html). To skip one of them,
 exclude it in
-[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md). In
-the example below the alignment call is dropped, so lt’s default
-alignment applies, and then an lt function adds a note.
+[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) by
+its name in that list. A function that is called several times has a
+numbered name for each further call (`lt_align`, `lt_align_2`), and
+[`starts_with()`](https://tidyselect.r-lib.org/reference/starts_with.html)
+selects them all. In the example below the alignment calls are dropped,
+so lt’s default alignment applies, and then an lt function adds a note.
 
 ``` r
 
 tbl_summary(trial, by = trt, include = c(age, grade)) |>
-  as_lt(include = -lt_align) |>
+  as_lt(include = -starts_with("lt_align")) |>
   lt::lt_note("Data are simulated")
 ```
 
@@ -403,11 +414,6 @@ functions
 article](https://tgerke.github.io/ltsummary/articles/modify-functions.md)
 goes through the formatting functions one by one, and the [FAQ and
 gallery](https://tgerke.github.io/ltsummary/articles/gallery.md)
-collects recipes for common requests, including cross tables with
-[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
-survival curves with
-[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
-and tables combined with
-[`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
-and
-[`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md).
+collects recipes for common requests, including effect sizes, cross
+tables, survival curves, adverse events, survey answers and stratified
+tables.

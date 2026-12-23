@@ -36,10 +36,8 @@ modify_fmt_fun(x, ..., rows = NULL)
 
   (predicate `expression`)  
   Expression selecting rows of `x$table_body`, e.g.
-  `row_type == "label"`. Used for footnotes, formatting functions,
-  missing symbols, indentation and text formatting. Default is `NULL`,
-  which selects every row (or, for a footnote, places it in the column
-  header). See the section below.
+  `row_type == "label"`. Default is `NULL`, which selects every row. See
+  the section below.
 
 ## Value
 
@@ -150,8 +148,14 @@ trial |>
 trial |>
   tbl_summary(by = trt, include = c(age, marker, grade), missing = "no") |>
   add_p() |>
-  modify_fmt_fun(p.value = label_style_pvalue(digits = 2), rows = variable == "grade") |>
-  modify_fmt_fun(p.value = label_style_pvalue(digits = 3), rows = variable != "grade")
+  modify_fmt_fun(
+    p.value = label_style_pvalue(digits = 2),
+    rows = variable == "grade"
+  ) |>
+  modify_fmt_fun(
+    p.value = label_style_pvalue(digits = 3),
+    rows = variable != "grade"
+  )
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}

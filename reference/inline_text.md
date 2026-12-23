@@ -180,9 +180,15 @@ inline_text(t1, variable = grade, column = "p.value")
 
 # Example 2 ----------------------------------
 # a pattern of the statistics behind a cell
-inline_text(t1, variable = grade, level = "I", column = "Drug A", pattern = "{n}/{N} ({p}%)")
+inline_text(
+  t1, variable = grade, level = "I", column = "Drug A",
+  pattern = "{n}/{N} ({p}%)"
+)
 #> [1] "25/95 (26%)"
-inline_text(t1, variable = age, column = "Drug B", pattern = "median {median} (IQR {p25} to {p75})")
+inline_text(
+  t1, variable = age, column = "Drug B",
+  pattern = "median {median} (IQR {p25} to {p75})"
+)
 #> [1] "median 62 (IQR 54 to 71)"
 
 # Example 3 ----------------------------------
@@ -196,7 +202,10 @@ t2 <- glm(response ~ age + grade, trial, family = binomial) |>
   tbl_regression(exponentiate = TRUE)
 inline_text(t2, variable = age)
 #> [1] "1.00 (95% CI 0.97, 1.03; p=0.9)"
-inline_text(t2, variable = grade, level = "III", pattern = "OR {estimate}; {p.value}")
+inline_text(
+  t2, variable = grade, level = "III",
+  pattern = "OR {estimate}; {p.value}"
+)
 #> [1] "OR 2.45; p=0.058"
 
 # Example 5 ----------------------------------
@@ -213,13 +222,17 @@ inline_text(t3, col_level = "p.value")
 
 # Example 6 ----------------------------------
 # a survival table: the estimate at a time, and the p-value
-if (requireNamespace("survival", quietly = TRUE)) {
-  t4 <- survival::survfit(survival::Surv(ttdeath, death) ~ trt, trial) |>
-    tbl_survfit(times = c(12, 24)) |>
-    add_p()
-  inline_text(t4, time = 24, level = "Drug B")
-  inline_text(t4, time = 24, level = "Drug B", pattern = "{estimate} [{conf.low}, {conf.high}]")
-  inline_text(t4, column = p.value)
-}
+library(survival)
+t4 <- survfit(Surv(ttdeath, death) ~ trt, trial) |>
+  tbl_survfit(times = c(12, 24)) |>
+  add_p()
+inline_text(t4, time = 24, level = "Drug B")
+#> [1] "63% (54%, 73%)"
+inline_text(
+  t4, time = 24, level = "Drug B",
+  pattern = "{estimate} [{conf.low}, {conf.high}]"
+)
+#> [1] "63% [54%, 73%]"
+inline_text(t4, column = p.value)
 #> [1] "p=0.007"
 ```

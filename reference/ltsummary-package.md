@@ -14,6 +14,14 @@ or summarize a model with
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
 and
 [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
+[`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md)
+builds cross tables,
+[`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md)
+survival tables,
+[`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+tables of nested counts such as adverse events, and
+[`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
+results tables that show counts, rates and model estimates together.
 Change the appearance with
 [`modify_header()`](https://tgerke.github.io/ltsummary/reference/modify_header.md),
 [`modify_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md),
@@ -29,7 +37,7 @@ and the [tbl_regression()
 tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html)
 walk through a complete table each, and the [FAQ and
 gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
-collects recipes. Users of gtsummary will find the [migration
+collects recipes. For users of gtsummary, the [migration
 article](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
 lists what carries over unchanged.
 

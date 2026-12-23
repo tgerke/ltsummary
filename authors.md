@@ -10,7 +10,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/tgerke/ltsummary/blob/v0.10.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/tgerke/ltsummary/blob/main/DESCRIPTION)
 
 Gerke T (2026). *ltsummary: Presentation-Ready Summary Tables Rendered
 with 'lt'*. R package version 0.10.0,

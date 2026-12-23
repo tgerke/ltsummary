@@ -52,7 +52,7 @@ header with modify_header() or call modify_column_unhide()."><!-- dependencies f
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Modify table body</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/ltsummary-object.R" class="external-link"><code>R/ltsummary-object.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/ltsummary-object.R" class="external-link"><code>R/ltsummary-object.R</code></a></small>
       <div class="d-none name"><code>modify_table_body.Rd</code></div>
     </div>
 
@@ -105,7 +105,8 @@ header with <code><a href="modify_header.html">modify_header()</a></code> or cal
 <span class="r-in"><span><span class="va">trial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">marker</span><span class="op">)</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">modify_table_body</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">body</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="va">body</span><span class="op">$</span><span class="va">diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">body</span><span class="op">$</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"age"</span>, <span class="va">medians</span><span class="op">[[</span><span class="st">"Drug B"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">medians</span><span class="op">[[</span><span class="st">"Drug A"</span><span class="op">]</span><span class="op">]</span>, <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">body</span><span class="op">$</span><span class="va">diff</span> <span class="op">&lt;-</span> <span class="cn">NA_real_</span></span></span>
+<span class="r-in"><span>    <span class="va">body</span><span class="op">$</span><span class="va">diff</span><span class="op">[</span><span class="va">body</span><span class="op">$</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"age"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">medians</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="va">body</span></span></span>
 <span class="r-in"><span>  <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="modify_header.html">modify_header</a></span><span class="op">(</span>diff <span class="op">=</span> <span class="st">"**Difference in medians**"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>

@@ -89,13 +89,19 @@ Other table builders:
 set.seed(11235)
 levels <- c("Strongly Disagree", "Disagree", "Agree", "Strongly Agree")
 df_likert <- data.frame(
-  recommend_friend = sample(levels, size = 20, replace = TRUE) |> factor(levels = levels),
-  regret_purchase = sample(levels, size = 20, replace = TRUE) |> factor(levels = levels)
+  recommend_friend = factor(sample(levels, 20, replace = TRUE), levels),
+  regret_purchase = factor(sample(levels, 20, replace = TRUE), levels)
 )
 
 # Example 1 ----------------------------------
 df_likert |>
-  tbl_likert(include = c(recommend_friend, regret_purchase)) |>
+  tbl_likert(
+    include = c(recommend_friend, regret_purchase),
+    label = list(
+      recommend_friend = "I would recommend it to a friend",
+      regret_purchase = "I regret the purchase"
+    )
+  ) |>
   add_n()
 
 
@@ -104,7 +110,7 @@ df_likert |>
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["recommend_friend", "regret_purchase"],
+    "label": ["I would recommend it to a friend", "I regret the purchase"],
     "n": ["20", "20"],
     "stat_1": ["7 (35%)", "7 (35%)"],
     "stat_2": ["3 (15%)", "1 (5.0%)"],

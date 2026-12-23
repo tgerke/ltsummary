@@ -70,7 +70,7 @@
       <h1>tbl_summary() tutorial</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/tbl_summary.Rmd" class="external-link"><code>vignettes/articles/tbl_summary.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/tbl_summary.Rmd" class="external-link"><code>vignettes/articles/tbl_summary.Rmd</code></a></small>
       <div class="d-none name"><code>tbl_summary.Rmd</code></div>
     </div>
 
@@ -327,12 +327,20 @@ table.</li>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left"><code>by</code></td>
+<td align="left">variable whose levels become the columns</td>
+</tr>
+<tr class="even">
 <td align="left"><code>label</code></td>
 <td align="left">variable labels printed in the table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>type</code></td>
 <td align="left">variable type (continuous, categorical, …)</td>
+</tr>
+<tr class="even">
+<td align="left"><code>value</code></td>
+<td align="left">level shown for a dichotomous variable</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>statistic</code></td>
@@ -469,7 +477,7 @@ reference</a> has the details.</p>
 </h3>
 <table class="table">
 <colgroup>
-<col width="20%">
+<col width="19%">
 <col width="80%">
 </colgroup>
 <thead><tr class="header">
@@ -482,9 +490,19 @@ reference</a> has the details.</p>
 <td align="left">add p-values comparing the groups</td>
 </tr>
 <tr class="even">
+<td align="left"><code><a href="../reference/add_q.html">add_q()</a></code></td>
+<td align="left">add q-values, which are p-values adjusted for multiple
+comparisons</td>
+</tr>
+<tr class="odd">
 <td align="left"><code><a href="../reference/add_difference.html">add_difference()</a></code></td>
 <td align="left">add the difference between two groups, with a
 confidence interval</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/add_difference_row.html">add_difference_row()</a></code></td>
+<td align="left">add the difference from a reference group in rows under
+each variable, for two or more groups</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/add_ci.html">add_ci()</a></code></td>
@@ -515,6 +533,10 @@ row</td>
 <h3 id="functions-that-format-the-table">Functions that format the table<a class="anchor" aria-label="anchor" href="#functions-that-format-the-table"></a>
 </h3>
 <table class="table">
+<colgroup>
+<col width="28%">
+<col width="71%">
+</colgroup>
 <thead><tr class="header">
 <th align="left">Function</th>
 <th align="left">Description</th>
@@ -560,6 +582,11 @@ row</td>
 <td align="left"><code><a href="../reference/bold_p.html">bold_p()</a></code></td>
 <td align="left">bold significant p-values</td>
 </tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/separate_p_footnotes.html">separate_p_footnotes()</a></code></td>
+<td align="left">give each test its own footnote instead of one that
+lists them all</td>
+</tr>
 </tbody>
 </table>
 <p>An example that combines the <code>add_*()</code> and
@@ -572,7 +599,10 @@ row</td>
 <span>  <span class="fu"><a href="../reference/add_n.html">add_n</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_header.html">modify_header</a></span><span class="op">(</span><span class="va">label</span> <span class="op">~</span> <span class="st">"**Variable**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_header.html">modify_spanning_header</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stat_1"</span>, <span class="st">"stat_2"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"**Treatment Received**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_header</a></span><span class="op">(</span><span class="st">"Median (Q1, Q3) or Frequency (%)"</span>, columns <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/modify_footnote_header.html">modify_footnote_header</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Median (Q1, Q3) or Frequency (%)"</span>,</span>
+<span>    columns <span class="op">=</span> <span class="fu"><a href="../reference/select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/modify_caption.html">modify_caption</a></span><span class="op">(</span><span class="st">"**Table 1. Patient Characteristics**"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
@@ -875,12 +905,15 @@ on <code>.$table_body</code>. Here are the first few calls saved with
 <span><span class="co">#&gt; lt::lt_align(tbl, columns = "stat_0", align = "center")</span></span></code></pre></div>
 <p>The lt functions are called in the order they appear, beginning with
 <code><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt::lt()</a></code>. To skip one of them, exclude it in
-<code><a href="../reference/as_lt.html">as_lt()</a></code>. In the example below the alignment call is
-dropped, so lt’s default alignment applies, and then an lt function adds
-a note.</p>
+<code><a href="../reference/as_lt.html">as_lt()</a></code> by its name in that list. A function that is called
+several times has a numbered name for each further call
+(<code>lt_align</code>, <code>lt_align_2</code>), and
+<code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with()</a></code> selects them all. In the example below the
+alignment calls are dropped, so lt’s default alignment applies, and then
+an lt function adds a note.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span><span class="va">trial</span>, by <span class="op">=</span> <span class="va">trt</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span>include <span class="op">=</span> <span class="op">-</span><span class="va">lt_align</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/as_lt.html">as_lt</a></span><span class="op">(</span>include <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"lt_align"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_note.html" class="external-link">lt_note</a></span><span class="op">(</span><span class="st">"Data are simulated"</span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
@@ -897,11 +930,6 @@ a note.</p>
         "stat_1": ["<strong>Drug A</strong><br>N = 95"],
         "stat_2": ["<strong>Drug B</strong><br>N = 105"]
       }
-    },
-    {
-      "type": "align",
-      "columns": ["stat_1", "stat_2"],
-      "align": "center"
     },
     {
       "type": "indent",
@@ -1125,10 +1153,9 @@ each <code>theme_gtsummary_*()</code> function to its counterpart.</p>
 <p>The <a href="inline_text.html">inline_text() tutorial</a> shows how
 to quote the table in the text of a report, the <a href="modify-functions.html">modifier functions article</a> goes through
 the formatting functions one by one, and the <a href="gallery.html">FAQ
-and gallery</a> collects recipes for common requests, including cross
-tables with <code><a href="../reference/tbl_cross.html">tbl_cross()</a></code>, survival curves with
-<code><a href="../reference/tbl_survfit.html">tbl_survfit()</a></code>, and tables combined with
-<code><a href="../reference/tbl_merge.html">tbl_merge()</a></code> and <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code>.</p>
+and gallery</a> collects recipes for common requests, including effect
+sizes, cross tables, survival curves, adverse events, survey answers and
+stratified tables.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

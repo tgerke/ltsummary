@@ -45,7 +45,11 @@ estimand; `label` is the text of the first column; `exposure` and
 ``` r
 
 design <- data.frame(
-  label = c("Responders/N (%)", "Risk ratio (95% CI)", "Risk difference (95% CI)"),
+  label = c(
+    "Responders/N (%)",
+    "Risk ratio (95% CI)",
+    "Risk difference (95% CI)"
+  ),
   type = c("outcomes/total (risk)", "rr", "rd"),
   outcome = "response",
   exposure = "trt",
@@ -91,9 +95,16 @@ a spacer row or a section header:
 ``` r
 
 design <- data.frame(
-  label = c("**Tumor response**", "  Responders/N (%)", "  Risk ratio (95% CI)", "",
-            "**Age**", "  Mean (SD)", "  Difference (95% CI)"),
-  type = c("", "outcomes/total (risk)", "rr", "", "", "mean (sd)", "diff"),
+  label = c(
+    "**Tumor response**", "  Responders/N (%)", "  Risk ratio (95% CI)",
+    "",
+    "**Age**", "  Mean (SD)", "  Difference (95% CI)"
+  ),
+  type = c(
+    "", "outcomes/total (risk)", "rr",
+    "",
+    "", "mean (sd)", "diff"
+  ),
   outcome = c(NA, "response", "response", NA, NA, "age", "age"),
   exposure = "trt",
   na_rm = TRUE
@@ -119,9 +130,14 @@ older notation, a `timepoint` in `arguments`, works too.
 ``` r
 
 design <- data.frame(
-  label = c("Deaths/N", "Deaths per 100 person-months (95% CI)", "12-month survival (95% CI)",
-            "Difference in 12-month survival (95% CI)", "Hazard ratio (95% CI)",
-            "Age-adjusted hazard ratio (95% CI)"),
+  label = c(
+    "Deaths/N",
+    "Deaths per 100 person-months (95% CI)",
+    "12-month survival (95% CI)",
+    "Difference in 12-month survival (95% CI)",
+    "Hazard ratio (95% CI)",
+    "Age-adjusted hazard ratio (95% CI)"
+  ),
   type = c("events/total", "rate (ci)", "surv (ci)", "survdiff", "hr", "hr"),
   confounders = c("", "", "", "", "", "+ age"),
   timepoint = c(NA, NA, 12, 12, NA, NA),
@@ -159,13 +175,25 @@ other.
 ``` r
 
 design <- data.frame(
-  label = c("**Grade I**", "  Deaths/N", "  Hazard ratio (95% CI)",
-            "**Grade II**", "  Deaths/N", "  Hazard ratio (95% CI)",
-            "**Grade III**", "  Deaths/N", "  Hazard ratio (95% CI)",
-            "**Joint model**", "  Grade I", "  Grade II", "  Grade III"),
-  type = c("", "events/total", "hr", "", "events/total", "hr", "", "events/total", "hr",
-           "", "hr_joint", "hr_joint", "hr_joint"),
-  stratum = c(NA, "I", "I", NA, "II", "II", NA, "III", "III", NA, "I", "II", "III"),
+  label = c(
+    "**Grade I**", "  Deaths/N", "  Hazard ratio (95% CI)",
+    "**Grade II**", "  Deaths/N", "  Hazard ratio (95% CI)",
+    "**Grade III**", "  Deaths/N", "  Hazard ratio (95% CI)",
+    "**Joint model, hazard ratio (95% CI)**",
+    "  Grade I", "  Grade II", "  Grade III"
+  ),
+  type = c(
+    "", "events/total", "hr",
+    "", "events/total", "hr",
+    "", "events/total", "hr",
+    "", "hr_joint", "hr_joint", "hr_joint"
+  ),
+  stratum = c(
+    NA, "I", "I",
+    NA, "II", "II",
+    NA, "III", "III",
+    NA, "I", "II", "III"
+  ),
   effect_modifier = "grade",
   time = "ttdeath",
   event = "death",
@@ -175,12 +203,21 @@ tbl_rift(design, trial)
 ```
 
 A `trend` variable adds a column with the estimate per unit of a numeric
-exposure, next to the categorical contrasts:
+exposure, next to the categorical contrasts. Here the exposure is age in
+three groups, and `right = FALSE` puts a patient aged 45 in the 45-54
+group:
 
 ``` r
 
 trial$age_decade <- trial$age / 10
-trial$age_group <- cut(trial$age, c(0, 45, 55, 100), labels = c("<45", "45-54", "55+"))
+trial$age_group <- cut(
+  trial$age,
+  breaks = c(0, 45, 55, 100),
+  labels = c("<45", "45-54", "55+"),
+  right = FALSE
+)
+attr(trial$age_group, "label") <- "Age group"
+
 design <- data.frame(
   label = c("Deaths/N", "Hazard ratio (95% CI)"),
   type = c("events/total", "hr"),
@@ -192,6 +229,9 @@ design <- data.frame(
 tbl_rift(design, trial) |>
   modify_header(trend = "**Per decade**")
 ```
+
+The `NA` column holds the 11 patients whose age is missing.
+`exposure_levels = "nona"` leaves it out.
 
 ## Formatting
 
@@ -239,11 +279,21 @@ tbl
 ``` r
 
 inline_text(tbl, variable = "Hazard ratio (95% CI)", column = "55+")
-#> [1] "1.04 (0.50, 2.18)"
-inline_text(tbl, variable = "Hazard ratio (95% CI)", column = "55+", pattern = "HR {estimate}, p {p.value}")
-#> [1] "HR 1.04, p >0.9"
-inline_text(tbl, variable = "Deaths/N", column = "<45", pattern = "{events} of {N}")
-#> [1] "8 of 17"
+#> [1] "0.98 (0.47, 2.04)"
+inline_text(
+  tbl,
+  variable = "Hazard ratio (95% CI)",
+  column = "55+",
+  pattern = "HR {estimate}, p {p.value}"
+)
+#> [1] "HR 0.98, p >0.9"
+inline_text(
+  tbl,
+  variable = "Deaths/N",
+  column = "<45",
+  pattern = "{events} of {N}"
+)
+#> [1] "8 of 16"
 ```
 
 Two tables with the same exposure stack, and a table merges with another
@@ -284,14 +334,17 @@ rift_rate(trial, event = "death", time = "ttdeath", factor = 100)
 
 The risk functions follow the calling convention of a custom
 [`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md)
-method, so a summary table can carry a risk ratio where gtsummary offers
-only a difference in proportions:
+method, so a summary table can carry a risk ratio, which the built-in
+methods do not offer:
 
 ``` r
 
 trial |>
   tbl_summary(by = trt, include = response, missing = "no") |>
-  add_difference(test = ~ "rift_risk_ratio", estimate_fun = ~ label_style_ratio()) |>
+  add_difference(
+    test = ~ "rift_risk_ratio",
+    estimate_fun = ~ label_style_ratio()
+  ) |>
   modify_header(estimate = "**Risk Ratio**")
 ```
 
@@ -303,12 +356,19 @@ And any of them fits a `stat_fns` function of
 trial |>
   tbl_custom_summary(
     include = grade,
-    stat_fns = ~ function(data, ...) rift_rate(data, "death", "ttdeath", factor = 100),
+    stat_fns = ~ function(data, ...) {
+      rift_rate(data, event = "death", time = "ttdeath", factor = 100)
+    },
     statistic = ~ "{estimate} ({conf.low}, {conf.high})",
     digits = ~ 1
   ) |>
-  modify_header(stat_0 = "**Deaths per 100 person-months (95% CI)**")
+  modify_header(stat_0 = "**Deaths per 100 person-months (95% CI)**") |>
+  remove_footnote_header(columns = stat_0)
 ```
+
+[`remove_footnote_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+drops the default footnote, which would only repeat the names in
+`statistic`.
 
 ## Migrating from rifttable
 

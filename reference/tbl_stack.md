@@ -107,9 +107,16 @@ Other table builders:
 # Example 1 ----------------------------------
 # an unadjusted and an adjusted model of the same term
 t1 <- glm(response ~ trt, trial, family = binomial) |>
-  tbl_regression(exponentiate = TRUE, label = list(trt = "Treatment (unadjusted)"))
+  tbl_regression(
+    exponentiate = TRUE,
+    label = list(trt = "Treatment (unadjusted)")
+  )
 t2 <- glm(response ~ trt + grade + stage + marker, trial, family = binomial) |>
-  tbl_regression(include = trt, exponentiate = TRUE, label = list(trt = "Treatment (adjusted)"))
+  tbl_regression(
+    include = trt,
+    exponentiate = TRUE,
+    label = list(trt = "Treatment (adjusted)")
+  )
 tbl_stack(list(t1, t2))
 
 

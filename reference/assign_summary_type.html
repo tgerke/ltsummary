@@ -60,7 +60,7 @@ the type &quot;continuous&quot; unless options(ltsummary.default_con_type = &quo
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Assign default summary types</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/stats-summary.R" class="external-link"><code>R/stats-summary.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/stats-summary.R" class="external-link"><code>R/stats-summary.R</code></a></small>
       <div class="d-none name"><code>assign_summary_type.Rd</code></div>
     </div>
 
@@ -142,11 +142,12 @@ can be set with <code>options(ltsummary.cat_threshold = )</code>.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># a numeric variable with few distinct values is categorical by default</span></span></span>
-<span class="r-in"><span><span class="fu">assign_summary_type</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>, <span class="st">"x"</span>, value <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">assign_summary_type</span><span class="op">(</span><span class="va">df</span>, <span class="st">"x"</span>, value <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $x</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "categorical"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-in"><span><span class="fu">assign_summary_type</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>, <span class="st">"x"</span>, value <span class="op">=</span> <span class="cn">NULL</span>, cat_threshold <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">assign_summary_type</span><span class="op">(</span><span class="va">df</span>, <span class="st">"x"</span>, value <span class="op">=</span> <span class="cn">NULL</span>, cat_threshold <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $x</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "continuous"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

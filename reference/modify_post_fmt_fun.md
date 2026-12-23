@@ -33,10 +33,8 @@ modify_post_fmt_fun(x, fmt_fun, columns, rows = TRUE)
 
   (predicate `expression`)  
   Expression selecting rows of `x$table_body`, e.g.
-  `row_type == "label"`. Used for footnotes, formatting functions,
-  missing symbols, indentation and text formatting. Default is `NULL`,
-  which selects every row (or, for a footnote, places it in the column
-  header). See the section below.
+  `row_type == "label"`. Default is `TRUE`, which selects every row. See
+  the section below.
 
 ## Value
 

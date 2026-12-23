@@ -117,27 +117,55 @@ mirrored.
 | [`modify_table_body()`](https://tgerke.github.io/ltsummary/reference/modify_table_body.md), [`modify_table_styling()`](https://tgerke.github.io/ltsummary/reference/modify_table_styling.md), [`as_gtsummary()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html) | same; [`as_gtsummary()`](https://www.danieldsjoberg.com/gtsummary/reference/as_gtsummary.html) is [`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md) |
 | [`modify_footnote()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated_modify_footnote.html), [`modify_column_indent()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`tbl_split()`](https://www.danieldsjoberg.com/gtsummary/reference/deprecated.html), [`continuous_summary()`](https://www.danieldsjoberg.com/gtsummary/reference/continuous_summary.html) (deprecated in gtsummary) | not mirrored; use the replacements gtsummary recommends |
 
-With 0.10.0 the mirrored surface follows gtsummary 2.7.0: every function
-outside the deprecated rows above and the list below exists here with
-the same arguments.
+Every other function of gtsummary 2.7.0 exists here with the same
+arguments, apart from the ones listed next and one argument:
+[`assign_summary_type()`](https://tgerke.github.io/ltsummary/reference/assign_summary_type.md)
+does not have `dichotomous_values`.
 
-Not planned:
-[`tbl_svysummary()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html),
-[`tbl_svycontinuous()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svycontinuous.html)
-and the other survey functions, the ARD-based `tbl_ard_*()` builders and
-their `brdg_*()`/`pier_*()` infrastructure,
-[`update_header_stats()`](https://www.danieldsjoberg.com/gtsummary/reference/update_header_stats.html),
-which takes an ARD, the comparison methods that need emmeans or lme4
-(`emmeans`, `lme4`, `ancova_lme4`), regression models that need lme4,
-mice or other packages to tidy, the
-[`tidy_robust()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html)-style
-wrappers around broom.helpers,
-[`as_flex_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html),
-[`as_hux_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html),
-[`as_kable()`](https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html),
-[`as_kable_extra()`](https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html)
-and
-[`save_flex_docx()`](https://www.danieldsjoberg.com/gtsummary/reference/save_flex_docx.html).
+Not available:
+
+- Survey data:
+  [`tbl_svysummary()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html),
+  [`tbl_svycontinuous()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_svycontinuous.html)
+  and the survey methods of the other functions.
+- Tables built from an ARD: the `tbl_ard_*()` functions,
+  [`gather_ard()`](https://www.danieldsjoberg.com/gtsummary/reference/gather_ard.html),
+  [`update_header_stats()`](https://www.danieldsjoberg.com/gtsummary/reference/update_header_stats.html),
+  and the `brdg_*()` and `pier_*()` functions behind them.
+- Comparison methods that need emmeans or lme4: `emmeans`, `lme4` and
+  `ancova_lme4`.
+- Regression models that need lme4, mice or other packages to tidy, and
+  the functions that prepare them:
+  [`pool_and_tidy_mice()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html),
+  [`tidy_robust()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html),
+  [`tidy_bootstrap()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html),
+  [`tidy_gam()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html),
+  [`tidy_standardize()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html)
+  and
+  [`tidy_wald_test()`](https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html).
+- Conversion to other table packages:
+  [`as_flex_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html),
+  [`save_flex_docx()`](https://www.danieldsjoberg.com/gtsummary/reference/save_flex_docx.html),
+  [`as_hux_table()`](https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html),
+  [`as_hux_xlsx()`](https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html),
+  [`as_kable()`](https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html)
+  and
+  [`as_kable_extra()`](https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html).
+- Footnote symbols:
+  [`modify_footnote_symbol()`](https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html)
+  and
+  [`remove_footnote_symbol()`](https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html).
+- Helpers for writing extensions:
+  [`assign_tests()`](https://www.danieldsjoberg.com/gtsummary/reference/assign_tests.html),
+  [`scope_header()`](https://www.danieldsjoberg.com/gtsummary/reference/scoping_gtsummary.html)
+  and
+  [`scope_table_body()`](https://www.danieldsjoberg.com/gtsummary/reference/scoping_gtsummary.html).
+- The dplyr functions that gtsummary makes available: `%>%`,
+  [`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html),
+  [`select()`](https://dplyr.tidyverse.org/reference/select.html),
+  [`vars()`](https://dplyr.tidyverse.org/reference/vars.html) and
+  [`as_tibble()`](https://tibble.tidyverse.org/reference/as_tibble.html).
+  Load dplyr if your code uses them.
 
 Beyond gtsummary:
 [`tbl_rift()`](https://tgerke.github.io/ltsummary/reference/tbl_rift.md)
@@ -151,8 +179,7 @@ describes them.
 ## Where behavior differs
 
 **Rendering.** lt builds the HTML table in the browser from a JSON
-specification with a 10 KB JavaScript file. The table reflows and styles
-with CSS, and hovering a formatted cell shows the unrounded value. There
+specification, with a 16 KB JavaScript file. CSS styles the table. There
 is no LaTeX output, and lt 1.0’s RTF files leave out the footnotes;
 [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) writes
 static HTML, PDF or PNG files through a headless browser, and Quarto can
@@ -162,7 +189,10 @@ covers each output format.
 
 **Spanning headers.** The current lt release renders a single row of
 spanning headers. `modify_spanning_header(level = 2)` is accepted and
-stored, with a message, but only level 1 is shown.
+stored, with a message, but only level 1 is shown. A footnote added with
+[`modify_footnote_spanning_header()`](https://tgerke.github.io/ltsummary/reference/modify_footnote_header.md)
+is listed after the other footnotes, and the spanning header shows no
+number for it; gtsummary numbers it first and marks the header.
 
 **Combined tables.**
 [`tbl_stack()`](https://tgerke.github.io/ltsummary/reference/tbl_stack.md)’s
@@ -222,10 +252,16 @@ held in a variable, the `all_*()` selectors and
 [`matches()`](https://tidyselect.r-lib.org/reference/starts_with.html),
 [`where()`](https://tidyselect.r-lib.org/reference/where.html) and
 [`last_col()`](https://tidyselect.r-lib.org/reference/everything.html).
-Boolean operators (`!`, `&`, `|`) are not supported.
+Boolean operators (`!`, `&`, `|`),
+[`num_range()`](https://tidyselect.r-lib.org/reference/starts_with.html)
+and [`one_of()`](https://tidyselect.r-lib.org/reference/one_of.html) are
+not supported.
 
-**Themes and languages.** The theme functions exist with the ltsummary
-name, the one place a function name differs between the packages:
+**Themes and languages.** The theme functions exist with `ltsummary` in
+their names. Together with
+[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) and
+[`as_ltsummary()`](https://tgerke.github.io/ltsummary/reference/as_ltsummary.md)
+they are the only functions whose names differ between the packages:
 
 | gtsummary | ltsummary |
 |----|----|

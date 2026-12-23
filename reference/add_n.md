@@ -151,12 +151,12 @@ trial |>
 
 
 # Example 2 ----------------------------------
-# show the number missing as well, with a footnote, as the last column
+# show the percent missing as well, with a footnote, as the last column
 trial |>
   tbl_summary(include = c(age, marker, response), missing = "no") |>
   add_n(
-    statistic = "{N_nonmiss} / {N_obs} ({p_miss}% missing)",
-    col_label = "**N (missing)**",
+    statistic = "{N_nonmiss} ({p_miss})",
+    col_label = "**N (% missing)**",
     footnote = TRUE,
     last = TRUE
   )
@@ -169,7 +169,7 @@ trial |>
   "data": {
     "label": ["Age", "Marker Level (ng/mL)", "Tumor Response"],
     "stat_0": ["60 (53, 68)", "0.68 (0.36, 1.19)", "46 (24%)"],
-    "n": ["189 / 200 (5.5% missing)", "190 / 200 (5.0% missing)", "193 / 200 (3.5% missing)"]
+    "n": ["189 (5.5)", "190 (5.0)", "193 (3.5)"]
   },
   "ops": [
     {
@@ -177,7 +177,7 @@ trial |>
       "labels": {
         "label": ["<strong>Characteristic</strong>"],
         "stat_0": ["<strong>N = 200</strong>"],
-        "n": ["<strong>N (missing)</strong>"]
+        "n": ["<strong>N (% missing)</strong>"]
       }
     },
     {
@@ -202,7 +202,7 @@ trial |>
       }
     },
     {
-      "text": ["N Non-missing / No. obs. (% Missing% missing)"],
+      "text": ["N Non-missing (% Missing)"],
       "location": {
         "type": "column_labels",
         "columns": ["n"]

@@ -124,7 +124,7 @@ An example that uses several of them:
 
 lm(marker ~ age + trt + grade, trial) |>
   tbl_regression(
-    label = list(grade = "Tumor grade", marker = "Marker"),
+    label = list(trt = "Drug B vs. Drug A", grade = "Tumor grade"),
     show_single_row = trt,
     conf.level = 0.9,
     estimate_fun = label_style_sigfig(digits = 3)
@@ -141,6 +141,9 @@ lm(marker ~ age + trt + grade, trial) |>
 | [`add_glance_table()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md) | model statistics such as R², AIC and the log-likelihood as rows at the bottom |
 | [`add_glance_source_note()`](https://tgerke.github.io/ltsummary/reference/add_glance_table.md) | the same statistics as a source note |
 | [`add_q()`](https://tgerke.github.io/ltsummary/reference/add_q.md) | q-values adjusted for multiple comparisons |
+| [`add_significance_stars()`](https://tgerke.github.io/ltsummary/reference/add_significance_stars.md) | stars next to the estimates in place of the p-values |
+| [`add_vif()`](https://tgerke.github.io/ltsummary/reference/add_vif.md) | variance inflation factors, a check for collinearity |
+| [`combine_terms()`](https://tgerke.github.io/ltsummary/reference/combine_terms.md) | one row and one p-value for a set of terms, such as the terms of a spline |
 
 ``` r
 
@@ -195,12 +198,19 @@ tbl_regression(m1, exponentiate = TRUE) |>
 
 ### Example
 
-A table with odds ratios, global p-values, p-values rounded to two
-decimal places and bold below 0.10, bold labels and italic levels:
+A model for death, shown with odds ratios, global p-values that are
+rounded to two decimal places and bold below 0.10, bold labels and
+italic levels:
 
 ``` r
 
-tbl_regression(m1, exponentiate = TRUE, pvalue_fun = label_style_pvalue(digits = 2)) |>
+m2 <- glm(death ~ trt + grade, trial, family = binomial)
+
+tbl_regression(
+  m2,
+  exponentiate = TRUE,
+  pvalue_fun = label_style_pvalue(digits = 2)
+) |>
   add_global_p() |>
   bold_p(t = 0.10) |>
   bold_labels() |>
@@ -215,15 +225,17 @@ around
 [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md),
 so it takes nearly the same arguments, and its result can be modified in
 the same ways. With `y`, every variable in `include` is the predictor of
-its own model; with `x`, every variable is the outcome.
+its own model; with `x`, every variable is the outcome of its own model.
+
+The first form suits a screen of several predictors of one outcome:
 
 ``` r
 
 trial |>
   tbl_uvregression(
     method = glm,
-    y = response,
-    include = c(age, grade),
+    y = death,
+    include = c(age, trt, grade),
     method.args = list(family = binomial),
     exponentiate = TRUE,
     pvalue_fun = label_style_pvalue(digits = 2)
@@ -234,6 +246,22 @@ trial |>
   bold_p() |>
   bold_p(t = 0.10, q = TRUE) |>
   bold_labels()
+```
+
+The second form compares the treatment arms on several outcomes.
+`show_single_row = trt` puts each model on one row, and the header says
+which way the difference goes:
+
+``` r
+
+trial |>
+  tbl_uvregression(
+    method = lm,
+    x = trt,
+    include = c(age, marker),
+    show_single_row = trt
+  ) |>
+  modify_header(estimate = "**Drug B minus Drug A**")
 ```
 
 The `formula` argument adjusts every model for the same covariates,
@@ -253,7 +281,12 @@ the columns of the row are available for other patterns.
 tbl <- tbl_regression(m1, exponentiate = TRUE)
 inline_text(tbl, variable = age)
 #> [1] "1.00 (95% CI 0.97, 1.03; p>0.9)"
-inline_text(tbl, variable = stage, level = "T4", pattern = "OR {estimate}, {p.value}")
+inline_text(
+  tbl,
+  variable = stage,
+  level = "T4",
+  pattern = "OR {estimate}, {p.value}"
+)
 #> [1] "OR 0.36, p=0.063"
 ```
 

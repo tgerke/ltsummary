@@ -203,12 +203,15 @@ Other table builders:
 
 ``` r
 # Example 1 ----------------------------------
-# tumor response by treatment: the counts, the risk, and two contrasts
+# tumor response by treatment: the counts, the risk, and two contrasts;
+# `na_rm` leaves out the patients whose response is missing
 design <- data.frame(
-  label = c("Responders/N", "Risk (95% CI)", "Risk ratio (95% CI)", "Risk difference (95% CI)"),
+  label = c("Responders/N", "Risk (95% CI)",
+            "Risk ratio (95% CI)", "Risk difference (95% CI)"),
   type = c("outcomes/total", "risk (ci)", "rr", "rd"),
   exposure = "trt",
-  outcome = "response"
+  outcome = "response",
+  na_rm = TRUE
 )
 tbl_rift(design, trial, risk_percent = TRUE)
 
@@ -219,8 +222,8 @@ tbl_rift(design, trial, risk_percent = TRUE)
 {
   "data": {
     "label": ["Responders/N", "Risk (95% CI)", "Risk ratio (95% CI)", "Risk difference (95% CI)"],
-    "stat_1": ["--/95", "--", "1 (reference)", "0 (reference)"],
-    "stat_2": ["--/105", "--", "1.01 (0.61, 1.68)", "0% (-12, 12)"]
+    "stat_1": ["22/93", "24% (16, 33)", "1 (reference)", "0 (reference)"],
+    "stat_2": ["24/100", "24% (17, 33)", "1.01 (0.61, 1.68)", "0% (-12, 12)"]
   },
   "ops": [
     {
@@ -261,7 +264,8 @@ design2 <- data.frame(
   type = c("", "events/total", "rate (ci)", "hr", "hr", "",
            "", "events/total", "hr", "", "hr_joint", "hr_joint"),
   confounders = c("", "", "", "", "+ age", "", "", "", "", "", "", ""),
-  effect_modifier = c(NA, NA, NA, NA, NA, NA, "grade", "grade", "grade", NA, "grade", "grade"),
+  effect_modifier = c(NA, NA, NA, NA, NA, NA,
+                      "grade", "grade", "grade", NA, "grade", "grade"),
   stratum = c(NA, NA, NA, NA, NA, NA, "I", "I", "I", NA, "I", "II")
 )
 design2$exposure <- "trt"
@@ -325,19 +329,23 @@ if (requireNamespace("survival", quietly = TRUE)) {
 
 # Example 3 ----------------------------------
 # a continuous outcome with a per-unit trend and a time point for survival
+trial$grade_number <- as.integer(trial$grade)
 design3 <- data.frame(
-  label = c("Mean age (SD)", "Difference in age (95% CI)", "12-month survival (95% CI)",
-            "Difference in 12-month survival"),
+  label = c("Mean age (SD)", "Difference in age (95% CI)",
+            "12-month survival (95% CI)", "Difference in 12-month survival"),
   type = c("mean (sd)", "diff", "surv (ci)", "survdiff"),
   outcome = c("age", "age", NA, NA),
   time = c(NA, NA, "ttdeath", "ttdeath"),
   event = c(NA, NA, "death", "death"),
   timepoint = c(NA, NA, 12, 12),
+  trend = c(NA, "grade_number", NA, NA),
   exposure = "grade",
-  digits = c(1, 1, 2, 2)
+  digits = c(1, 1, 2, 2),
+  na_rm = TRUE
 )
 if (requireNamespace("survival", quietly = TRUE)) {
-  tbl_rift(design3, trial)
+  tbl_rift(design3, trial) |>
+    modify_header(trend = "**Per grade**")
 }
 
 
@@ -347,9 +355,10 @@ if (requireNamespace("survival", quietly = TRUE)) {
 {
   "data": {
     "label": ["Mean age (SD)", "Difference in age (95% CI)", "12-month survival (95% CI)", "Difference in 12-month survival"],
-    "stat_1": ["-- (--)", "0 (reference)", "0.81 (0.71, 0.91)", "0 (reference)"],
-    "stat_2": ["-- (--)", "-1.1 (-5.0, 2.9)", "0.89 (0.83, 0.96)", "0.09 (-0.04, 0.20)"],
-    "stat_3": ["-- (--)", "-1.8 (-6.2, 2.6)", "0.80 (0.70, 0.91)", "-0.01 (-0.15, 0.14)"]
+    "stat_1": ["61.7 (12.3)", "0 (reference)", "0.81 (0.71, 0.91)", "0 (reference)"],
+    "stat_2": ["60.6 (11.3)", "-1.1 (-5.0, 2.9)", "0.89 (0.83, 0.96)", "0.09 (-0.04, 0.20)"],
+    "stat_3": ["59.8 (11.6)", "-1.8 (-6.2, 2.6)", "0.80 (0.70, 0.91)", "-0.01 (-0.15, 0.14)"],
+    "trend": ["", "-0.9 (-3.1, 1.3)", "", ""]
   },
   "ops": [
     {
@@ -358,7 +367,8 @@ if (requireNamespace("survival", quietly = TRUE)) {
         "label": ["<strong>Grade</strong>"],
         "stat_1": ["<strong>I</strong>"],
         "stat_2": ["<strong>II</strong>"],
-        "stat_3": ["<strong>III</strong>"]
+        "stat_3": ["<strong>III</strong>"],
+        "trend": ["<strong>Per grade</strong>"]
       }
     },
     {
@@ -368,7 +378,7 @@ if (requireNamespace("survival", quietly = TRUE)) {
     },
     {
       "type": "align",
-      "columns": ["stat_1", "stat_2", "stat_3"],
+      "columns": ["stat_1", "stat_2", "stat_3", "trend"],
       "align": "center"
     }
   ],

@@ -50,7 +50,7 @@ add_p(pvalue_fun =), modify_fmt_fun() and inline_text(pvalue_fun =)."><!-- depen
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Style functions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/style.R" class="external-link"><code>R/style.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/style.R" class="external-link"><code>R/style.R</code></a></small>
       <div class="d-none name"><code>label_style.Rd</code></div>
     </div>
 
@@ -120,8 +120,10 @@ wherever an argument expects a formatting function: <code>tbl_summary(digits =)<
 
 
 <dl><dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
-<dd><p>(<code>integer</code>)<br> Number of decimal places. Recycled to the
-length of <code>x</code>.</p></dd>
+<dd><p>(<code>integer</code>)<br> Passed to the <code>style_*()</code> function of the same
+name: decimal places in <code>label_style_number()</code>, <code>label_style_percent()</code>
+and <code>label_style_pvalue()</code>, significant figures in
+<code>label_style_sigfig()</code> and <code>label_style_ratio()</code>.</p></dd>
 
 
 <dt id="arg-big-mark">big.mark<a class="anchor" aria-label="anchor" href="#arg-big-mark"></a></dt>
@@ -185,10 +187,16 @@ vector.</p>
 <span class="r-in"><span>    by <span class="op">=</span> <span class="va">trt</span>,</span></span>
 <span class="r-in"><span>    include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">marker</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    statistic <span class="op">=</span> <span class="fu"><a href="select_helpers.html">all_continuous</a></span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"{mean} ({sd})"</span>,</span></span>
-<span class="r-in"><span>    digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu">label_style_number</span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, marker <span class="op">=</span> <span class="fu">label_style_sigfig</span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>      age <span class="op">=</span> <span class="fu">label_style_number</span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>      marker <span class="op">=</span> <span class="fu">label_style_sigfig</span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span>,</span></span>
 <span class="r-in"><span>    missing <span class="op">=</span> <span class="st">"no"</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_p.html">add_p</a></span><span class="op">(</span>test <span class="op">=</span> <span class="fu">everything</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"t.test"</span>, pvalue_fun <span class="op">=</span> <span class="fu">label_style_pvalue</span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_p.html">add_p</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    test <span class="op">=</span> <span class="fu">everything</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"t.test"</span>,</span></span>
+<span class="r-in"><span>    pvalue_fun <span class="op">=</span> <span class="fu">label_style_pvalue</span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <div style="font-family: var(--bs-body-font-family, sans-serif); white-space: normal; line-height: normal;"><style>
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
 </style><script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:

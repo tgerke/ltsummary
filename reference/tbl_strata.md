@@ -133,7 +133,8 @@ Other table builders:
 trial |>
   tbl_strata(
     strata = grade,
-    .tbl_fun = ~ .x |> tbl_summary(by = trt, include = c(age, stage), missing = "no"),
+    .tbl_fun = ~ .x |>
+      tbl_summary(by = trt, include = c(age, stage), missing = "no"),
     .header = "**Grade {strata}**, N = {n}"
   )
 
@@ -212,24 +213,17 @@ trial |>
 
 
 # Example 2 ----------------------------------
-# stacked instead of merged, with the header as the group row
+# stacked instead of merged, with the header as the group row; the column
+# header is the first table's, so it should not carry that stratum's N
 trial |>
   tbl_strata(
     strata = grade,
-    .tbl_fun = ~ .x |> tbl_summary(include = c(age, response), missing = "no"),
-    .combine_with = "tbl_stack"
+    .tbl_fun = ~ .x |>
+      tbl_summary(include = c(age, response), missing = "no") |>
+      modify_header(all_stat_cols() ~ "**Summary statistic**"),
+    .combine_with = "tbl_stack",
+    .header = "Grade {strata}, N = {n}"
   )
-#> Column headers among stacked tables differ.
-#> ℹ Use `modify_header()` to update or `quiet = TRUE` to suppress this message.
-#> Table 1 Column Name   Header
-#> label                 "**Characteristic**"
-#> stat_0                "**N = 62**"
-#> Table 2 Column Name   Header
-#> label                 "**Characteristic**"
-#> stat_0                "**N = 83**"
-#> Table 3 Column Name   Header
-#> label                 "**Characteristic**"
-#> stat_0                "**N = 55**"
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -245,7 +239,7 @@ trial |>
       "type": "label",
       "labels": {
         "label": ["<strong>Characteristic</strong>"],
-        "stat_0": ["<strong>N = 62</strong>"]
+        "stat_0": ["<strong>Summary statistic</strong>"]
       }
     },
     {
@@ -260,17 +254,17 @@ trial |>
     },
     {
       "type": "row_group",
-      "label": "I",
+      "label": "Grade I, N = 62",
       "rows": [1, 2]
     },
     {
       "type": "row_group",
-      "label": "II",
+      "label": "Grade II, N = 83",
       "rows": [3, 4]
     },
     {
       "type": "row_group",
-      "label": "III",
+      "label": "Grade III, N = 55",
       "rows": [5, 6]
     }
   ],
@@ -297,7 +291,9 @@ trial |>
   tbl_strata2(
     strata = grade,
     .tbl_fun = ~ .x |>
-      tbl_summary(include = response, missing = "no", label = list(response = .y)) |>
+      tbl_summary(
+        include = response, missing = "no", label = list(response = .y)
+      ) |>
       modify_header(stat_0 = "**Rate**"),
     .combine_with = "tbl_stack",
     .combine_args = list(group_header = NULL)

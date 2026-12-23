@@ -65,19 +65,21 @@ Other hierarchical tables:
 
 ``` r
 ae <- data.frame(
-  id = c(1L, 1L, 1L, 2L, 2L, 3L, 5L, 5L, 6L),
-  trt = c("A", "A", "A", "A", "A", "A", "B", "B", "B"),
-  soc = c("Nervous", "Nervous", "Gastro", "Nervous", "Gastro",
-          "Gastro", "Nervous", "Gastro", "Gastro"),
-  term = c("Headache", "Headache", "Nausea", "Dizziness", "Nausea",
-           "Vomiting", "Headache", "Nausea", "Nausea")
+  id = c(1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6),
+  trt = rep(c("A", "B"), times = c(7, 4)),
+  soc = c("Nervous", "Gastro", "Nervous", "Gastro", "Nervous", "Nervous",
+          "Nervous", "Nervous", "Gastro", "Gastro", "Gastro"),
+  term = c("Headache", "Nausea", "Headache", "Nausea", "Headache",
+           "Dizziness", "Headache", "Headache", "Vomiting", "Vomiting",
+           "Nausea")
 )
 enrolled <- data.frame(id = 1:8, trt = rep(c("A", "B"), each = 4))
+tbl <- tbl_hierarchical(ae, variables = c(soc, term), by = trt,
+                        denominator = enrolled, id = id)
 
 # Example 1 ----------------------------------
-tbl_hierarchical(ae, variables = c(soc, term), by = trt,
-                 denominator = enrolled, id = id) |>
-  sort_hierarchical()
+# most frequent first, counting both arms
+sort_hierarchical(tbl)
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -85,9 +87,9 @@ tbl_hierarchical(ae, variables = c(soc, term), by = trt,
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Gastro", "Nausea", "Vomiting", "Nervous", "Headache", "Dizziness"],
-    "stat_1": ["3 (75%)", "2 (50%)", "1 (25%)", "2 (50%)", "1 (25%)", "1 (25%)"],
-    "stat_2": ["2 (50%)", "2 (50%)", "0 (0%)", "1 (25%)", "1 (25%)", "0 (0%)"]
+    "label": ["Nervous", "Headache", "Dizziness", "Gastro", "Nausea", "Vomiting"],
+    "stat_1": ["4 (100%)", "4 (100%)", "1 (25%)", "2 (50%)", "2 (50%)", "0 (0%)"],
+    "stat_2": ["1 (25%)", "1 (25%)", "0 (0%)", "2 (50%)", "1 (25%)", "2 (50%)"]
   },
   "ops": [
     {
@@ -132,10 +134,8 @@ tbl_hierarchical(ae, variables = c(soc, term), by = trt,
 
 
 # Example 2 ----------------------------------
-# order by the counts of one arm
-tbl_hierarchical(ae, variables = c(soc, term), by = trt,
-                 denominator = enrolled, id = id) |>
-  sort_hierarchical(by_level = "B")
+# order by the counts of one arm: Gastro and Vomiting move up
+sort_hierarchical(tbl, by_level = "B")
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -143,9 +143,9 @@ tbl_hierarchical(ae, variables = c(soc, term), by = trt,
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Gastro", "Nausea", "Vomiting", "Nervous", "Headache", "Dizziness"],
-    "stat_1": ["3 (75%)", "2 (50%)", "1 (25%)", "2 (50%)", "1 (25%)", "1 (25%)"],
-    "stat_2": ["2 (50%)", "2 (50%)", "0 (0%)", "1 (25%)", "1 (25%)", "0 (0%)"]
+    "label": ["Gastro", "Vomiting", "Nausea", "Nervous", "Headache", "Dizziness"],
+    "stat_1": ["2 (50%)", "0 (0%)", "2 (50%)", "4 (100%)", "4 (100%)", "1 (25%)"],
+    "stat_2": ["2 (50%)", "2 (50%)", "1 (25%)", "1 (25%)", "1 (25%)", "0 (0%)"]
   },
   "ops": [
     {

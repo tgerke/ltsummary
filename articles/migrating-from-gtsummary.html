@@ -70,7 +70,7 @@
       <h1>Migrating from gtsummary</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/migrating-from-gtsummary.Rmd" class="external-link"><code>vignettes/articles/migrating-from-gtsummary.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/migrating-from-gtsummary.Rmd" class="external-link"><code>vignettes/articles/migrating-from-gtsummary.Rmd</code></a></small>
       <div class="d-none name"><code>migrating-from-gtsummary.Rmd</code></div>
     </div>
 
@@ -977,21 +977,39 @@ in gtsummary)</td>
 </tr>
 </tbody>
 </table>
-<p>With 0.10.0 the mirrored surface follows gtsummary 2.7.0: every
-function outside the deprecated rows above and the list below exists
-here with the same arguments.</p>
-<p>Not planned: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svycontinuous.html" class="external-link">tbl_svycontinuous()</a></code> and the other survey functions, the
-ARD-based <code>tbl_ard_*()</code> builders and their
-<code>brdg_*()</code>/<code>pier_*()</code> infrastructure,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/update_header_stats.html" class="external-link">update_header_stats()</a></code>, which takes an ARD, the comparison
-methods that need emmeans or lme4 (<code>emmeans</code>,
-<code>lme4</code>, <code>ancova_lme4</code>), regression models that
-need lme4, mice or other packages to tidy, the
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_robust()</a></code>-style wrappers around broom.helpers,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_table()</a></code>,
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code> and
-<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/save_flex_docx.html" class="external-link">save_flex_docx()</a></code>.</p>
+<p>Every other function of gtsummary 2.7.0 exists here with the same
+arguments, apart from the ones listed next and one argument:
+<code><a href="../reference/assign_summary_type.html">assign_summary_type()</a></code> does not have
+<code>dichotomous_values</code>.</p>
+<p>Not available:</p>
+<ul>
+<li>Survey data: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svysummary.html" class="external-link">tbl_svysummary()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_svycontinuous.html" class="external-link">tbl_svycontinuous()</a></code> and the survey methods of the other
+functions.</li>
+<li>Tables built from an ARD: the <code>tbl_ard_*()</code> functions,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/gather_ard.html" class="external-link">gather_ard()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/update_header_stats.html" class="external-link">update_header_stats()</a></code>, and the
+<code>brdg_*()</code> and <code>pier_*()</code> functions behind
+them.</li>
+<li>Comparison methods that need emmeans or lme4: <code>emmeans</code>,
+<code>lme4</code> and <code>ancova_lme4</code>.</li>
+<li>Regression models that need lme4, mice or other packages to tidy,
+and the functions that prepare them: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">pool_and_tidy_mice()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_robust()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_bootstrap()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_gam()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_standardize()</a></code> and
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/custom_tidiers.html" class="external-link">tidy_wald_test()</a></code>.</li>
+<li>Conversion to other table packages: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_flex_table.html" class="external-link">as_flex_table()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/save_flex_docx.html" class="external-link">save_flex_docx()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_table()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_hux_table.html" class="external-link">as_hux_xlsx()</a></code>, <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable.html" class="external-link">as_kable()</a></code> and
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/as_kable_extra.html" class="external-link">as_kable_extra()</a></code>.</li>
+<li>Footnote symbols: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html" class="external-link">modify_footnote_symbol()</a></code> and
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/modify_footnote_symbol.html" class="external-link">remove_footnote_symbol()</a></code>.</li>
+<li>Helpers for writing extensions: <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/assign_tests.html" class="external-link">assign_tests()</a></code>,
+<code><a href="https://www.danieldsjoberg.com/gtsummary/reference/scoping_gtsummary.html" class="external-link">scope_header()</a></code> and <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/scoping_gtsummary.html" class="external-link">scope_table_body()</a></code>.</li>
+<li>The dplyr functions that gtsummary makes available:
+<code>%&gt;%</code>, <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code>, <code><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select()</a></code>,
+<code><a href="https://dplyr.tidyverse.org/reference/vars.html" class="external-link">vars()</a></code> and <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble()</a></code>. Load dplyr if your
+code uses them.</li>
+</ul>
 <p>Beyond gtsummary: <code><a href="../reference/tbl_rift.html">tbl_rift()</a></code> and the
 <code>rift_*()</code> estimators build results tables of risks, rates,
 ratios and differences by exposure level from a design in the manner of
@@ -1002,17 +1020,19 @@ collide with nothing in gtsummary or rifttable, and the <a href="tbl_rift.html">
 <h2 id="where-behavior-differs">Where behavior differs<a class="anchor" aria-label="anchor" href="#where-behavior-differs"></a>
 </h2>
 <p><strong>Rendering.</strong> lt builds the HTML table in the browser
-from a JSON specification with a 10 KB JavaScript file. The table
-reflows and styles with CSS, and hovering a formatted cell shows the
-unrounded value. There is no LaTeX output, and lt 1.0’s RTF files leave
-out the footnotes; <code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> writes static HTML, PDF
-or PNG files through a headless browser, and Quarto can turn lt’s static
-HTML into Word and PDF tables. The <a href="quarto.html">Quarto and R
+from a JSON specification, with a 16 KB JavaScript file. CSS styles the
+table. There is no LaTeX output, and lt 1.0’s RTF files leave out the
+footnotes; <code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> writes static HTML, PDF or PNG
+files through a headless browser, and Quarto can turn lt’s static HTML
+into Word and PDF tables. The <a href="quarto.html">Quarto and R
 Markdown article</a> covers each output format.</p>
 <p><strong>Spanning headers.</strong> The current lt release renders a
 single row of spanning headers.
 <code>modify_spanning_header(level = 2)</code> is accepted and stored,
-with a message, but only level 1 is shown.</p>
+with a message, but only level 1 is shown. A footnote added with
+<code><a href="../reference/modify_footnote_header.html">modify_footnote_spanning_header()</a></code> is listed after the other
+footnotes, and the spanning header shows no number for it; gtsummary
+numbers it first and marks the header.</p>
 <p><strong>Combined tables.</strong> <code><a href="../reference/tbl_stack.html">tbl_stack()</a></code>’s group
 headers render as full-width lt separator rows, the counterpart of gt’s
 row groups, and <code><a href="../reference/bold_italicize_labels_levels.html">bold_labels()</a></code> on such a table puts the bold
@@ -1055,10 +1075,12 @@ selectors and <code><a href="https://tidyselect.r-lib.org/reference/everything.h
 <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">ends_with()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">contains()</a></code>,
 <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">matches()</a></code>, <code><a href="https://tidyselect.r-lib.org/reference/where.html" class="external-link">where()</a></code> and
 <code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">last_col()</a></code>. Boolean operators (<code>!</code>,
-<code>&amp;</code>, <code>|</code>) are not supported.</p>
+<code>&amp;</code>, <code>|</code>), <code><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">num_range()</a></code> and
+<code><a href="https://tidyselect.r-lib.org/reference/one_of.html" class="external-link">one_of()</a></code> are not supported.</p>
 <p><strong>Themes and languages.</strong> The theme functions exist with
-the ltsummary name, the one place a function name differs between the
-packages:</p>
+<code>ltsummary</code> in their names. Together with
+<code><a href="../reference/as_lt.html">as_lt()</a></code> and <code><a href="../reference/as_ltsummary.html">as_ltsummary()</a></code> they are the only
+functions whose names differ between the packages:</p>
 <table class="table">
 <colgroup>
 <col width="50%">

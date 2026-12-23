@@ -3,7 +3,10 @@
 gtsummary, computed in base R and rendered with the lt package.
 Start with tbl_summary() and add to it with add_p(), add_overall(),
 add_n() and add_stat_label(), or summarize a model with
-tbl_regression() and tbl_uvregression(). Change the appearance with
+tbl_regression() and tbl_uvregression(). tbl_cross() builds cross
+tables, tbl_survfit() survival tables, tbl_hierarchical() tables of
+nested counts such as adverse events, and tbl_rift() results tables that
+show counts, rates and model estimates together. Change the appearance with
 modify_header(), modify_footnote_header(), bold_labels() and the
 other modify_*() functions, quote results in text with inline_text(),
 and hand the table to lt with as_lt().
@@ -12,13 +15,16 @@ and the
 tbl_regression() tutorial
 walk through a complete table each, and the
 FAQ and gallery
-collects recipes. Users of gtsummary will find the
+collects recipes. For users of gtsummary, the
 migration article
 lists what carries over unchanged."><meta property="og:description" content="ltsummary builds presentation-ready summary tables with the interface of
 gtsummary, computed in base R and rendered with the lt package.
 Start with tbl_summary() and add to it with add_p(), add_overall(),
 add_n() and add_stat_label(), or summarize a model with
-tbl_regression() and tbl_uvregression(). Change the appearance with
+tbl_regression() and tbl_uvregression(). tbl_cross() builds cross
+tables, tbl_survfit() survival tables, tbl_hierarchical() tables of
+nested counts such as adverse events, and tbl_rift() results tables that
+show counts, rates and model estimates together. Change the appearance with
 modify_header(), modify_footnote_header(), bold_labels() and the
 other modify_*() functions, quote results in text with inline_text(),
 and hand the table to lt with as_lt().
@@ -27,7 +33,7 @@ and the
 tbl_regression() tutorial
 walk through a complete table each, and the
 FAQ and gallery
-collects recipes. Users of gtsummary will find the
+collects recipes. For users of gtsummary, the
 migration article
 lists what carries over unchanged."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -74,7 +80,7 @@ lists what carries over unchanged."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>ltsummary: Presentation-Ready Summary Tables Rendered with 'lt'</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/ltsummary-package.R" class="external-link"><code>R/ltsummary-package.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/ltsummary-package.R" class="external-link"><code>R/ltsummary-package.R</code></a></small>
       <div class="d-none name"><code>ltsummary-package.Rd</code></div>
     </div>
 
@@ -83,7 +89,10 @@ lists what carries over unchanged."></head><body>
 gtsummary, computed in base R and rendered with the lt package.</p>
 <p>Start with <code><a href="tbl_summary.html">tbl_summary()</a></code> and add to it with <code><a href="add_p.html">add_p()</a></code>, <code><a href="add_overall.html">add_overall()</a></code>,
 <code><a href="add_n.html">add_n()</a></code> and <code><a href="add_stat_label.html">add_stat_label()</a></code>, or summarize a model with
-<code><a href="tbl_regression.html">tbl_regression()</a></code> and <code><a href="tbl_uvregression.html">tbl_uvregression()</a></code>. Change the appearance with
+<code><a href="tbl_regression.html">tbl_regression()</a></code> and <code><a href="tbl_uvregression.html">tbl_uvregression()</a></code>. <code><a href="tbl_cross.html">tbl_cross()</a></code> builds cross
+tables, <code><a href="tbl_survfit.html">tbl_survfit()</a></code> survival tables, <code><a href="tbl_hierarchical.html">tbl_hierarchical()</a></code> tables of
+nested counts such as adverse events, and <code><a href="tbl_rift.html">tbl_rift()</a></code> results tables that
+show counts, rates and model estimates together. Change the appearance with
 <code><a href="modify_header.html">modify_header()</a></code>, <code><a href="modify_footnote_header.html">modify_footnote_header()</a></code>, <code><a href="bold_italicize_labels_levels.html">bold_labels()</a></code> and the
 other <code>modify_*()</code> functions, quote results in text with <code><a href="inline_text.html">inline_text()</a></code>,
 and hand the table to lt with <code><a href="as_lt.html">as_lt()</a></code>.</p>
@@ -92,7 +101,7 @@ and the
 <a href="https://tgerke.github.io/ltsummary/articles/tbl_regression.html">tbl_regression() tutorial</a>
 walk through a complete table each, and the
 <a href="https://tgerke.github.io/ltsummary/articles/gallery.html">FAQ and gallery</a>
-collects recipes. Users of gtsummary will find the
+collects recipes. For users of gtsummary, the
 <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a>
 lists what carries over unchanged.</p>
     </div>

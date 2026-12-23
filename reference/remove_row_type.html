@@ -46,7 +46,7 @@ variables from a table."><!-- dependencies from examples --></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Remove rows</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/remove_row_type.R" class="external-link"><code>R/remove_row_type.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/remove_row_type.R" class="external-link"><code>R/remove_row_type.R</code></a></small>
       <div class="d-none name"><code>remove_row_type.Rd</code></div>
     </div>
 
@@ -113,7 +113,7 @@ value of the level to remove. When <code>NULL</code>, all levels are removed.</p
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example 1 ----------------------------------</span></span></span>
 <span class="r-in"><span><span class="co"># drop the label row of a categorical variable whose levels speak for themselves</span></span></span>
-<span class="r-in"><span><span class="va">trial</span><span class="op">$</span><span class="va">age60</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">age</span> <span class="op">&lt;</span> <span class="fl">60</span>, <span class="st">"&lt;60"</span>, <span class="st">"60+"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">trial</span><span class="op">$</span><span class="va">age60</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">age</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, <span class="cn">Inf</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"&lt;60"</span>, <span class="st">"60+"</span><span class="op">)</span>, right <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">trial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tbl_summary.html">tbl_summary</a></span><span class="op">(</span>by <span class="op">=</span> <span class="va">trt</span>, missing <span class="op">=</span> <span class="st">"no"</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">trt</span>, <span class="va">age</span>, <span class="va">age60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">remove_row_type</span><span class="op">(</span><span class="va">age60</span>, type <span class="op">=</span> <span class="st">"header"</span><span class="op">)</span></span></span>
@@ -122,9 +122,9 @@ value of the level to remove. When <code>NULL</code>, all levels are removed.</p
 </style><script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "60+", "<60"],
-    "stat_1": ["59 (51, 66)", "43 (47%)", "48 (53%)"],
-    "stat_2": ["62 (54, 71)", "56 (57%)", "42 (43%)"]
+    "label": ["Age", "<60", "60+"],
+    "stat_1": ["59 (51, 66)", "48 (53%)", "43 (47%)"],
+    "stat_2": ["62 (54, 71)", "42 (43%)", "56 (57%)"]
   },
   "ops": [
     {

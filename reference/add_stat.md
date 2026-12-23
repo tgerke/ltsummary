@@ -131,12 +131,19 @@ trial |>
 # a data frame of statistics, placed on the level rows
 level_counts <- function(data, variable, by, ...) {
   counts <- table(data[[variable]])
-  data.frame(n_level = as.vector(counts), p_level = as.vector(prop.table(counts)))
+  data.frame(
+    n_level = as.vector(counts),
+    p_level = as.vector(prop.table(counts))
+  )
 }
 trial |>
   tbl_summary(by = trt, include = grade, missing = "no") |>
   add_stat(fns = grade ~ level_counts, location = grade ~ "level") |>
-  modify_header(n_level = "**N**", p_level = "**Fraction**")
+  modify_header(n_level = "**N**", p_level = "**Percent**") |>
+  modify_fmt_fun(
+    n_level = label_style_number(),
+    p_level = label_style_percent(suffix = "%")
+  )
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -147,8 +154,8 @@ trial |>
     "label": ["Grade", "I", "II", "III"],
     "stat_1": ["", "25 (26%)", "40 (42%)", "30 (32%)"],
     "stat_2": ["", "37 (35%)", "43 (41%)", "25 (24%)"],
-    "n_level": ["", "62.0", "83.0", "55.0"],
-    "p_level": ["", "0.310", "0.415", "0.275"]
+    "n_level": ["", "62", "83", "55"],
+    "p_level": ["", "31%", "42%", "28%"]
   },
   "ops": [
     {
@@ -158,7 +165,7 @@ trial |>
         "stat_1": ["<strong>Drug A</strong><br>N = 95"],
         "stat_2": ["<strong>Drug B</strong><br>N = 105"],
         "n_level": ["<strong>N</strong>"],
-        "p_level": ["<strong>Fraction</strong>"]
+        "p_level": ["<strong>Percent</strong>"]
       }
     },
     {

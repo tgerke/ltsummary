@@ -69,7 +69,8 @@
 <!-- badges: start -->
 
 <p>ltsummary builds the summary tables that clinical and epidemiological papers open with: descriptive statistics by treatment arm, with p-values, overall columns and footnotes. It follows the interface of <a href="https://www.danieldsjoberg.com/gtsummary/" class="external-link">gtsummary</a>, so <code>tbl_summary(trial, by = trt) |&gt; add_p() |&gt; bold_labels()</code> works the way you expect, and it renders the result with <a href="https://github.com/yihui/lt" class="external-link">lt</a>, Yihui Xie’s lightweight grammar of tables.</p>
-<p>The point is the footprint. Installing ltsummary pulls in two packages beyond base R: lt and xfun. Installing gtsummary pulls in 68, because it renders through gt, which needs sass, V8 and htmlwidgets. In a validated computing environment every package in that tree is a risk assessment to write and an upgrade to keep under change control, so the difference outlasts install time. Every statistic in ltsummary is computed in base R and tested against the matching <code>stats::</code> call or hand arithmetic executed in the test suite, and parity with gtsummary 2.7.0 is verified cell for cell whenever gtsummary and broom are installed. The <a href="https://tgerke.github.io/ltsummary/articles/validation.html">validation article</a> collects the evidence for a package risk assessment.</p>
+<p>The point is the footprint. Installing ltsummary pulls in two packages beyond the ones that come with R: lt and xfun. Installing gtsummary pulls in 68, many of them through gt, which needs sass, V8 and htmlwidgets. In a validated computing environment every package in that tree has to be installed, pinned, kept compatible with the others and put through change control when it is upgraded, so the difference outlasts install time.</p>
+<p>The statistics are computed in base R, with the survival package (which comes with R) for survival curves and Cox models. They are tested against the matching <code>stats::</code> call or hand arithmetic executed in the test suite, and parity with gtsummary 2.7.0 is verified cell for cell whenever gtsummary and broom are installed. The <a href="https://tgerke.github.io/ltsummary/articles/validation.html">validation article</a> collects the evidence for a package risk assessment.</p>
 <p>ltsummary is an independent re-implementation of the interface designed by Daniel D. Sjoberg and the gtsummary authors. Function names, arguments, defaults and output strings follow gtsummary deliberately, and so do the wording of the reference pages and the structure of the articles, so that gtsummary’s documentation applies here too. ltsummary is not affiliated with or endorsed by the gtsummary project. One family goes beyond gtsummary: <code><a href="reference/tbl_rift.html">tbl_rift()</a></code> follows the design vocabulary of Konrad Stopsack’s <a href="https://stopsack.github.io/rifttable/" class="external-link">rifttable</a> package, again as an independent implementation that reproduces none of rifttable’s code or documentation.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -96,8 +97,8 @@
 <span>  <span class="fu"><a href="reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/modify_caption.html">modify_caption</a></span><span class="op">(</span><span class="st">"**Table 1. Patient characteristics**"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-table.png" alt="" width="100%"></p>
-<p>In a knitr, Quarto or litedown document the table is rendered directly; the image above is for GitHub, which does not run JavaScript. The object behind the table is a data frame of formatted cells plus a list of styling instructions, so any cell can be pulled into the text of a report:</p>
+<p><img src="reference/figures/README-table.png" alt="Table 1, patient characteristics: age, marker level, grade and tumor response for all 200 patients, for Drug A and for Drug B, with a p-value for each variable and footnotes that name the statistics and the tests." width="680px"></p>
+<p>In a knitr, Quarto or litedown document the table is rendered directly; the images on this page are for GitHub, which does not run JavaScript. The object behind the table is a data frame of formatted cells plus a list of styling instructions, so any cell can be pulled into the text of a report:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl</span>, variable <span class="op">=</span> <span class="va">age</span>, column <span class="op">=</span> <span class="st">"Drug A"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "59 (51, 66)"</span></span>
@@ -105,19 +106,48 @@
 <span><span class="co">#&gt; [1] "43 (41%)"</span></span>
 <span><span class="fu"><a href="reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tbl</span>, variable <span class="op">=</span> <span class="va">age</span>, column <span class="op">=</span> <span class="va">p.value</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "p=0.043"</span></span></code></pre></div>
-<p>Regression models get the same treatment: <code><a href="reference/tbl_regression.html">tbl_regression()</a></code> summarizes a fitted <code>lm</code>, <code>glm</code> or <code>coxph</code> model, and <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code> fits and stacks one model per variable.</p>
+<p><code><a href="reference/tbl_regression.html">tbl_regression()</a></code> makes a table of a fitted <code>lm</code>, <code>glm</code> or <code>coxph</code> model, and <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code> fits one model per variable and stacks the results.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">response</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">grade</span> <span class="op">+</span> <span class="va">trt</span>, <span class="va">trial</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span>exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/add_global_p.html">add_global_p</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/bold_italicize_labels_levels.html">bold_labels</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-regression.png" alt="" width="100%"></p>
+<p><img src="reference/figures/README-regression.png" alt="Regression table with the odds ratio and 95% confidence interval of age, grade and treatment, a reference row for the first grade and for Drug A, and one p-value per variable." width="500px"></p>
+<p><code><a href="reference/tbl_rift.html">tbl_rift()</a></code> puts counts, rates, survival and hazard ratios by treatment or exposure in one table. A data frame describes the rows:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Deaths/N"</span>,</span>
+<span>    <span class="st">"Deaths per 100 person-months (95% CI)"</span>,</span>
+<span>    <span class="st">"12-month survival (95% CI)"</span>,</span>
+<span>    <span class="st">"Hazard ratio (95% CI)"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"events/total"</span>, <span class="st">"rate (ci)"</span>, <span class="st">"surv (ci)"</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
+<span>  timepoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">12</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>  time <span class="op">=</span> <span class="st">"ttdeath"</span>,</span>
+<span>  event <span class="op">=</span> <span class="st">"death"</span>,</span>
+<span>  exposure <span class="op">=</span> <span class="st">"trt"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tbl3</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/tbl_rift.html">tbl_rift</a></span><span class="op">(</span><span class="va">design</span>, <span class="va">trial</span>, factor <span class="op">=</span> <span class="fl">100</span>, risk_percent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-rift.png" alt="Table with one column for Drug A and one for Drug B. The rows are deaths over patients, deaths per 100 person-months, 12-month survival and the hazard ratio, with Drug A as the reference." width="580px"></p>
+</div>
+<div class="section level2">
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
+</h2>
+<ul>
+<li>
+<a href="https://tgerke.github.io/ltsummary/articles/ltsummary.html">Getting started</a> takes one table from the first draft to the sentence that quotes it.</li>
+<li>Tutorials cover <a href="https://tgerke.github.io/ltsummary/articles/tbl_summary.html">tbl_summary()</a>, <a href="https://tgerke.github.io/ltsummary/articles/tbl_regression.html">tbl_regression()</a>, <a href="https://tgerke.github.io/ltsummary/articles/tbl_rift.html">tbl_rift()</a>, <a href="https://tgerke.github.io/ltsummary/articles/inline_text.html">inline_text()</a> and the <a href="https://tgerke.github.io/ltsummary/articles/modify-functions.html">modifier functions</a>.</li>
+<li>The <a href="https://tgerke.github.io/ltsummary/articles/gallery.html">FAQ and gallery</a> has a recipe with its output for each common request.</li>
+<li>
+<a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">Migrating from gtsummary</a> lists what carries over and what differs.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="output-formats">Output formats<a class="anchor" aria-label="anchor" href="#output-formats"></a>
 </h2>
-<p>HTML is the native format: in a knitr, Quarto or litedown document the table renders as is. For Word, PDF or typst output, set <code>options(lt.lt_static = list(fragment = TRUE, css = FALSE))</code> at the top of a Quarto document and Quarto converts the table to a native one (indentation and bold cells are lost in the conversion). <code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> writes a table to an HTML, PDF or PNG file, and <code><a href="reference/as_lt.html">as_lt()</a></code> returns the lt object itself, so the lt verbs keep working after the ltsummary ones:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>HTML is the native format: in a knitr, Quarto or litedown document the table renders as is. For Word, PDF or typst output, set <code>options(lt.lt_static = list(fragment = TRUE, css = FALSE))</code> at the top of a Quarto document and Quarto converts the table to a native one. The conversion loses the indentation and, in Word and LaTeX, the bold and italic cells. <code><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt::lt_export()</a></code> writes a table to an HTML, PDF or PNG file, and <code><a href="reference/as_lt.html">as_lt()</a></code> returns the lt object itself, so the lt verbs keep working after the ltsummary ones:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/as_lt.html">as_lt</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_width.html" class="external-link">lt_width</a></span><span class="op">(</span><span class="st">"70%"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_export.html" class="external-link">lt_export</a></span><span class="op">(</span><span class="st">"table1.pdf"</span><span class="op">)</span></span></code></pre></div>
@@ -126,39 +156,58 @@
 <div class="section level2">
 <h2 id="what-is-implemented">What is implemented<a class="anchor" aria-label="anchor" href="#what-is-implemented"></a>
 </h2>
-<p>The package covers descriptive, continuous, cross, survival, hierarchical and regression tables, and the functions that combine them:</p>
-<ul>
-<li>
-<code><a href="reference/tbl_summary.html">tbl_summary()</a></code> with the <code>by</code>, <code>label</code>, <code>statistic</code>, <code>digits</code>, <code>type</code>, <code>value</code>, <code>missing</code>, <code>missing_text</code>, <code>missing_stat</code>, <code>sort</code>, <code>percent</code> and <code>include</code> arguments;</li>
-<li>
-<code><a href="reference/add_overall.html">add_overall()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code>, <code><a href="reference/add_p.html">add_p()</a></code>, <code><a href="reference/add_difference.html">add_difference()</a></code>, <code><a href="reference/add_difference_row.html">add_difference_row()</a></code>, <code><a href="reference/add_ci.html">add_ci()</a></code>, <code><a href="reference/add_stat.html">add_stat()</a></code> and <code><a href="reference/add_stat_label.html">add_stat_label()</a></code>, and <code><a href="reference/separate_p_footnotes.html">separate_p_footnotes()</a></code>;</li>
-<li>
-<code><a href="reference/tbl_continuous.html">tbl_continuous()</a></code> with its <code><a href="reference/add_p.html">add_p()</a></code>, <code><a href="reference/add_overall.html">add_overall()</a></code> and <code><a href="reference/inline_text.html">inline_text()</a></code> methods;</li>
-<li>
-<code><a href="reference/tbl_cross.html">tbl_cross()</a></code> with its <code><a href="reference/add_p.html">add_p()</a></code> and <code><a href="reference/inline_text.html">inline_text()</a></code> methods;</li>
-<li>
-<code><a href="reference/tbl_hierarchical.html">tbl_hierarchical()</a></code> and <code><a href="reference/tbl_hierarchical.html">tbl_hierarchical_count()</a></code> for adverse-event-style nested tables, with <code><a href="reference/sort_hierarchical.html">sort_hierarchical()</a></code>, <code><a href="reference/filter_hierarchical.html">filter_hierarchical()</a></code>, <code><a href="reference/add_overall.html">add_overall()</a></code> and <code><a href="reference/add_difference.html">add_difference()</a></code>;</li>
-<li>
-<code><a href="reference/tbl_likert.html">tbl_likert()</a></code> (with <code><a href="reference/add_n.html">add_n()</a></code>), <code><a href="reference/tbl_wide_summary.html">tbl_wide_summary()</a></code>, and <code><a href="reference/tbl_custom_summary.html">tbl_custom_summary()</a></code> with the <code><a href="reference/ratio_summary.html">ratio_summary()</a></code> and <code><a href="reference/proportion_summary.html">proportion_summary()</a></code> helpers;</li>
-<li>
-<code><a href="reference/tbl_survfit.html">tbl_survfit()</a></code> for <code>survfit</code> objects, lists of them, or a data frame, with <code><a href="reference/add_p.html">add_p()</a></code>, <code><a href="reference/add_n.html">add_n()</a></code> and <code><a href="reference/add_nevent.html">add_nevent()</a></code>;</li>
-<li>
-<code><a href="reference/tbl_rift.html">tbl_rift()</a></code>, a results table built from a rifttable-style design (counts, risks, rates, survival, and risk ratios and differences, odds, rate and hazard ratios, mean differences and survival contrasts by exposure level, with strata, joint models and a trend column), with the <code>rift_*()</code> estimators behind it exported for use in <code><a href="reference/add_difference.html">add_difference()</a></code> and <code><a href="reference/tbl_custom_summary.html">tbl_custom_summary()</a></code>;</li>
-<li>
-<code><a href="reference/tbl_regression.html">tbl_regression()</a></code> for <code>lm</code>, <code>glm</code> and <code>coxph</code> models (and any model with a tidier) and <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code>, with <code><a href="reference/add_global_p.html">add_global_p()</a></code>, <code><a href="reference/add_nevent.html">add_nevent()</a></code>, <code><a href="reference/add_glance_table.html">add_glance_table()</a></code>, <code><a href="reference/add_glance_table.html">add_glance_source_note()</a></code>, <code><a href="reference/combine_terms.html">combine_terms()</a></code>, <code><a href="reference/add_significance_stars.html">add_significance_stars()</a></code> and <code><a href="reference/add_vif.html">add_vif()</a></code>;</li>
-<li>
-<code><a href="reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="reference/tbl_merge.html">tbl_merge()</a></code>, <code><a href="reference/tbl_strata.html">tbl_strata()</a></code>, <code><a href="reference/tbl_strata.html">tbl_strata2()</a></code> and <code><a href="reference/tbl_strata_nested_stack.html">tbl_strata_nested_stack()</a></code> to combine tables, and <code><a href="reference/tbl_split_by_rows.html">tbl_split_by_rows()</a></code> and <code><a href="reference/tbl_split_by_rows.html">tbl_split_by_columns()</a></code> to split them;</li>
-<li>
-<code><a href="reference/add_q.html">add_q()</a></code>, <code><a href="reference/sort_p.html">sort_p()</a></code> and <code><a href="reference/sort_p.html">filter_p()</a></code>;</li>
-<li>the <code>modify_*()</code> family for headers, spanning headers, footnotes, abbreviations, captions, source notes, column visibility, alignment, indentation, merging and formatting;</li>
-<li>
-<code><a href="reference/bold_italicize_labels_levels.html">bold_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">bold_levels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_labels()</a></code>, <code><a href="reference/bold_italicize_labels_levels.html">italicize_levels()</a></code> and <code><a href="reference/bold_p.html">bold_p()</a></code>, with <code><a href="reference/remove_row_type.html">remove_row_type()</a></code>, <code><a href="reference/add_variable_group_header.html">add_variable_group_header()</a></code> and <code><a href="reference/tbl_butcher.html">tbl_butcher()</a></code>;</li>
-<li>the <code>style_*()</code> formatters and <code><a href="reference/inline_text.html">inline_text()</a></code>;</li>
-<li>themes: <code><a href="reference/set_ltsummary_theme.html">set_ltsummary_theme()</a></code>, <code><a href="reference/set_ltsummary_theme.html">with_ltsummary_theme()</a></code> and <code><a href="reference/set_ltsummary_theme.html">without_ltsummary_theme()</a></code>, and the <code>theme_ltsummary_*()</code> constructors (compact, journal conventions, mean and SD, exploratory statistics, and seventeen languages);</li>
-<li>
-<code><a href="reference/as_lt.html">as_lt()</a></code> with print, knitr and data frame methods.</li>
-</ul>
-<p>That is the whole gtsummary 2.7.0 surface except the survey and ARD families and a few functions that need packages outside base R; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists them. <code><a href="reference/tbl_rift.html">tbl_rift()</a></code> and the <code>rift_*()</code> estimators sit beyond that surface: they have no gtsummary counterpart and mask nothing when gtsummary or rifttable is attached.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Table</th>
+<th>Functions</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Descriptive statistics</td>
+<td>
+<code><a href="reference/tbl_summary.html">tbl_summary()</a></code>, <code><a href="reference/tbl_continuous.html">tbl_continuous()</a></code>, <code><a href="reference/tbl_wide_summary.html">tbl_wide_summary()</a></code>, <code><a href="reference/tbl_custom_summary.html">tbl_custom_summary()</a></code>
+</td>
+</tr>
+<tr>
+<td>Cross tables and survey answers</td>
+<td>
+<code><a href="reference/tbl_cross.html">tbl_cross()</a></code>, <code><a href="reference/tbl_likert.html">tbl_likert()</a></code>
+</td>
+</tr>
+<tr>
+<td>Adverse events and other nested counts</td>
+<td>
+<code><a href="reference/tbl_hierarchical.html">tbl_hierarchical()</a></code>, <code><a href="reference/tbl_hierarchical.html">tbl_hierarchical_count()</a></code>
+</td>
+</tr>
+<tr>
+<td>Survival curves</td>
+<td><code><a href="reference/tbl_survfit.html">tbl_survfit()</a></code></td>
+</tr>
+<tr>
+<td>Regression models</td>
+<td>
+<code><a href="reference/tbl_regression.html">tbl_regression()</a></code>, <code><a href="reference/tbl_uvregression.html">tbl_uvregression()</a></code>
+</td>
+</tr>
+<tr>
+<td>Risks, rates and ratios by exposure</td>
+<td><code><a href="reference/tbl_rift.html">tbl_rift()</a></code></td>
+</tr>
+<tr>
+<td>Combined and split tables</td>
+<td>
+<code><a href="reference/tbl_merge.html">tbl_merge()</a></code>, <code><a href="reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="reference/tbl_strata.html">tbl_strata()</a></code>, <code><a href="reference/tbl_split_by_rows.html">tbl_split_by_rows()</a></code>, <code><a href="reference/tbl_split_by_rows.html">tbl_split_by_columns()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>add_*()</code> functions add p-values, differences, confidence intervals, overall columns and counts. The <code>modify_*()</code> functions change headers, footnotes, captions and formatting. <code><a href="reference/inline_text.html">inline_text()</a></code> quotes a cell in a sentence, and themes set journal conventions and one of seventeen languages. The <a href="https://tgerke.github.io/ltsummary/reference/">reference index</a> lists every function.</p>
+<p>This is the interface of gtsummary 2.7.0 without the survey functions, the functions that take an ARD, the converters to other table packages and a few helpers; the <a href="https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html">migration article</a> lists them. <code><a href="reference/tbl_rift.html">tbl_rift()</a></code> and the <code>rift_*()</code> estimators behind it have no gtsummary counterpart, and they mask nothing when gtsummary or rifttable is attached.</p>
 </div>
 <div class="section level2">
 <h2 id="differences-from-gtsummary">Differences from gtsummary<a class="anchor" aria-label="anchor" href="#differences-from-gtsummary"></a>

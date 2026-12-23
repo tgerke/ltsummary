@@ -49,9 +49,10 @@ A table of class `c("tbl_summary", "ltsummary")`.
 
 Each statistic of a `"continuous2"` variable has a row of its own, and
 its label is the text of that row. An unnamed vector with one label per
-statistic replaces them all, e.g. `label = age ~ c("IQR", "Range")`. A
-named vector updates only the labels it names, either as the table shows
-them or by the statistic string given to
+statistic replaces them all, e.g.
+`label = age ~ c("Median (IQR)", "Range")`. A named vector updates only
+the labels it names, either as the table shows them or by the statistic
+string given to
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md):
 `label = age ~ c("Min - Max" = "Range")` or
 `label = age ~ c("{min} - {max}" = "Range")`. A language theme
@@ -199,9 +200,10 @@ trial |>
     by = trt,
     include = c(age, grade),
     type = all_continuous() ~ "continuous2",
-    statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{min} - {max}")
+    statistic = all_continuous() ~
+      c("{median} ({p25}, {p75})", "{min} - {max}")
   ) |>
-  add_stat_label(label = age ~ c("IQR", "Range"))
+  add_stat_label(label = age ~ c("Median (IQR)", "Range"))
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -209,7 +211,7 @@ trial |>
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "IQR", "Range", "Unknown", "Grade, n (%)", "I", "II", "III"],
+    "label": ["Age", "Median (IQR)", "Range", "Unknown", "Grade, n (%)", "I", "II", "III"],
     "stat_1": ["", "59 (51, 66)", "31 - 81", "4", "", "25 (26%)", "40 (42%)", "30 (32%)"],
     "stat_2": ["", "62 (54, 71)", "33 - 90", "7", "", "37 (35%)", "43 (41%)", "25 (24%)"]
   },
@@ -253,7 +255,8 @@ trial |>
     by = trt,
     include = age,
     type = all_continuous() ~ "continuous2",
-    statistic = all_continuous() ~ c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min} - {max}")
+    statistic = all_continuous() ~
+      c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min} - {max}")
   ) |>
   add_stat_label(label = age ~ c("Min - Max" = "Range"))
 

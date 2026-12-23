@@ -56,7 +56,7 @@ proportion_summary() build ready-made stat_fns functions."><!-- dependencies fro
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Custom summary table</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/tbl_custom_summary.R" class="external-link"><code>R/tbl_custom_summary.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/tbl_custom_summary.R" class="external-link"><code>R/tbl_custom_summary.R</code></a></small>
       <div class="d-none name"><code>tbl_custom_summary.Rd</code></div>
     </div>
 
@@ -192,7 +192,7 @@ for continuous variables.</p></li>
 <li><p><code>strata</code>: <code>NULL</code>.</p></li>
 </ul><p>The function must return a one-row data frame; each column becomes a
 statistic available to <code>statistic</code> under the column's name. (gtsummary
-2.5.1 documents <code>type</code> and <code>stat_display</code> arguments, but does not pass
+2.7.0 documents <code>type</code> and <code>stat_display</code> arguments, but does not pass
 them; ltsummary matches what is passed.)</p>
     </div>
     <div class="section level2">
@@ -237,7 +237,8 @@ summarized values; make sure that test answers your question.
 <span class="r-in"><span>    digits <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span></span>
 <span class="r-in"><span>    overall_row <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_overall.html">add_overall</a></span><span class="op">(</span>last <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_overall.html">add_overall</a></span><span class="op">(</span>last <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="modify_footnote_header.html">modify_footnote_header</a></span><span class="op">(</span><span class="st">"Mean age, years"</span>, columns <span class="op">=</span> <span class="fu"><a href="select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <div style="font-family: var(--bs-body-font-family, sans-serif); white-space: normal; line-height: normal;"><style>
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
 </style><script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
@@ -278,7 +279,7 @@ summarized values; make sure that test answers your question.
   "auto_label": false,
   "footnotes": [
     {
-      "text": ["mean_age"],
+      "text": ["Mean age, years"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_1", "stat_2", "stat_0"]
@@ -298,6 +299,10 @@ summarized values; make sure that test answers your question.
 <span class="r-in"><span>    stat_fns <span class="op">=</span> <span class="op">~</span><span class="fu"><a href="proportion_summary.html">proportion_summary</a></span><span class="op">(</span><span class="st">"response"</span>, value <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    statistic <span class="op">=</span> <span class="op">~</span><span class="st">"{prop}% ({conf.low}, {conf.high})"</span>,</span></span>
 <span class="r-in"><span>    digits <span class="op">=</span> <span class="op">~</span><span class="fu"><a href="label_style.html">label_style_percent</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="modify_footnote_header.html">modify_footnote_header</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"Response rate (95% CI)"</span>,</span></span>
+<span class="r-in"><span>    columns <span class="op">=</span> <span class="fu"><a href="select_helpers.html">all_stat_cols</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <div style="font-family: var(--bs-body-font-family, sans-serif); white-space: normal; line-height: normal;"><style>
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -337,7 +342,7 @@ summarized values; make sure that test answers your question.
   "auto_label": false,
   "footnotes": [
     {
-      "text": ["prop% (conf.low, conf.high)"],
+      "text": ["Response rate (95% CI)"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_1", "stat_2"]

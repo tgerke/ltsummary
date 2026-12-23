@@ -70,7 +70,7 @@
       <h1>inline_text() tutorial</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/vignettes/articles/inline_text.Rmd" class="external-link"><code>vignettes/articles/inline_text.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/vignettes/articles/inline_text.Rmd" class="external-link"><code>vignettes/articles/inline_text.Rmd</code></a></small>
       <div class="d-none name"><code>inline_text.Rmd</code></div>
     </div>
 
@@ -156,7 +156,7 @@ in detail).</p>
 </script><p>To report the median (Q1, Q3) of the marker level in each group,
 write the following inline:</p>
 <blockquote>
-<p>The median (IQR) marker level in the Drug A and Drug B groups are
+<p>The median (IQR) marker levels in the Drug A and Drug B groups are
 <code>`r inline_text(tab1, variable = marker, column = "Drug A")`</code>
 and
 <code>`r inline_text(tab1, variable = marker, column = "Drug B")`</code>,
@@ -164,7 +164,7 @@ respectively.</p>
 </blockquote>
 <p>Here is how the line appears in the report:</p>
 <blockquote>
-<p>The median (IQR) marker level in the Drug A and Drug B groups are
+<p>The median (IQR) marker levels in the Drug A and Drug B groups are
 0.72 (0.39, 1.19) and 0.68 (0.29, 1.25), respectively.</p>
 </blockquote>
 <p>The <code>column</code> argument takes a level of the <code>by</code>
@@ -189,12 +189,19 @@ through <code>column = "p.value"</code>. It is formatted with
 <span></span>
 <span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab2</span>, variable <span class="op">=</span> <span class="va">marker</span>, column <span class="op">=</span> <span class="st">"p.value"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "p=0.5"</span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab2</span>, variable <span class="op">=</span> <span class="va">stage</span>, column <span class="op">=</span> <span class="st">"p.value"</span>, pvalue_fun <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab2</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">stage</span>,</span>
+<span>  column <span class="op">=</span> <span class="st">"p.value"</span>,</span>
+<span>  pvalue_fun <span class="op">=</span> <span class="fu"><a href="../reference/label_style.html">label_style_pvalue</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "0.22"</span></span></code></pre></div>
 <blockquote>
-<p>The marker levels did not differ between arms
+<p>There was no evidence of a difference in marker level between the
+arms
 (<code>`r inline_text(tab2, variable = marker, column = "p.value")`</code>)
-resolves to “The marker levels did not differ between arms (p=0.5)”.</p>
+resolves to “There was no evidence of a difference in marker level
+between the arms (p=0.5)”.</p>
 </blockquote>
 </div>
 <div class="section level2">
@@ -208,9 +215,20 @@ missing-value counts <code>N_obs</code>, <code>N_miss</code>,
 <code>N_nonmiss</code>, <code>p_miss</code> and
 <code>p_nonmiss</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab1</span>, variable <span class="op">=</span> <span class="va">marker</span>, column <span class="op">=</span> <span class="st">"Drug A"</span>, pattern <span class="op">=</span> <span class="st">"{median} ng/mL (IQR {p25} to {p75}), {N_miss} missing"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab1</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">marker</span>,</span>
+<span>  column <span class="op">=</span> <span class="st">"Drug A"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{median} ng/mL (IQR {p25} to {p75}), {N_miss} missing"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "0.72 ng/mL (IQR 0.39 to 1.19), 8 missing"</span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab1</span>, variable <span class="op">=</span> <span class="va">stage</span>, level <span class="op">=</span> <span class="st">"T1"</span>, column <span class="op">=</span> <span class="st">"Drug B"</span>, pattern <span class="op">=</span> <span class="st">"{n} of {N} patients ({p}%)"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab1</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">stage</span>,</span>
+<span>  level <span class="op">=</span> <span class="st">"T1"</span>,</span>
+<span>  column <span class="op">=</span> <span class="st">"Drug B"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{n} of {N} patients ({p}%)"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "24 of 105 patients (23%)"</span></span></code></pre></div>
 <p>The statistics are formatted with the same digits as the table. To
 quote a statistic that the table does not compute, such as the mean of a
@@ -223,9 +241,18 @@ table row instead, which is the way to quote both arms and the p-value
 in one phrase. The p-value sits on the variable’s label row, so pair it
 with <code>variable</code> rather than <code>level</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab2</span>, variable <span class="op">=</span> <span class="va">marker</span>, pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2} ({p.value})"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab2</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">marker</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{stat_1} vs. {stat_2} ({p.value})"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "0.72 (0.39, 1.19) vs. 0.68 (0.29, 1.25) (p=0.5)"</span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab2</span>, variable <span class="op">=</span> <span class="va">stage</span>, level <span class="op">=</span> <span class="st">"T4"</span>, pattern <span class="op">=</span> <span class="st">"{stat_1} and {stat_2}"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab2</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">stage</span>,</span>
+<span>  level <span class="op">=</span> <span class="st">"T4"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{stat_1} and {stat_2}"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "18 (19%) and 32 (30%)"</span></span>
 <span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab2</span>, variable <span class="op">=</span> <span class="va">stage</span>, pattern <span class="op">=</span> <span class="st">"{p.value} across stages"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "p=0.2 across stages"</span></span></code></pre></div>
@@ -246,7 +273,11 @@ estimate, its confidence interval and the p-value in one string.
 <span><span class="co">#&gt; [1] "1.00 (95% CI 0.97, 1.03; p=0.9)"</span></span>
 <span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab3</span>, variable <span class="op">=</span> <span class="va">grade</span>, level <span class="op">=</span> <span class="st">"III"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "2.45 (95% CI 0.99, 6.41; p=0.058)"</span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab3</span>, variable <span class="op">=</span> <span class="va">age</span>, pattern <span class="op">=</span> <span class="st">"OR {estimate} (95% CI {conf.low} to {conf.high})"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab3</span>,</span>
+<span>  variable <span class="op">=</span> <span class="va">age</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"OR {estimate} (95% CI {conf.low} to {conf.high})"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "OR 1.00 (95% CI 0.97 to 1.03)"</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -286,7 +317,12 @@ needs.</p>
 <span></span>
 <span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab5</span>, time <span class="op">=</span> <span class="fl">24</span>, level <span class="op">=</span> <span class="st">"Drug B"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "63% (54%, 73%)"</span></span>
-<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab5</span>, time <span class="op">=</span> <span class="fl">24</span>, level <span class="op">=</span> <span class="st">"Drug B"</span>, pattern <span class="op">=</span> <span class="st">"{estimate} (95% CI {conf.low}, {conf.high})"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab5</span>,</span>
+<span>  time <span class="op">=</span> <span class="fl">24</span>,</span>
+<span>  level <span class="op">=</span> <span class="st">"Drug B"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{estimate} (95% CI {conf.low}, {conf.high})"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "63% (95% CI 54%, 73%)"</span></span>
 <span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab5</span>, column <span class="op">=</span> <span class="va">p.value</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "p=0.007"</span></span></code></pre></div>
@@ -304,6 +340,36 @@ default, in the text just as in the table:</p>
 <span><span class="co">#&gt; [1] "— (—, —)"</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="tables-of-risks-rates-and-ratios">Tables of risks, rates and ratios<a class="anchor" aria-label="anchor" href="#tables-of-risks-rates-and-ratios"></a>
+</h2>
+<p>For a <code><a href="../reference/tbl_rift.html">tbl_rift()</a></code> table, <code>variable</code> is the
+label of the row and <code>column</code> is a level of the exposure.
+Without a pattern the cell comes back as the table shows it. A pattern
+draws on the numbers behind the cell: <code>events</code> and
+<code>N</code> for a count, or <code>estimate</code>,
+<code>conf.low</code>, <code>conf.high</code> and <code>p.value</code>
+for a comparison.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Deaths/N"</span>, <span class="st">"Hazard ratio (95% CI)"</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"events/total"</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
+<span>  time <span class="op">=</span> <span class="st">"ttdeath"</span>,</span>
+<span>  event <span class="op">=</span> <span class="st">"death"</span>,</span>
+<span>  exposure <span class="op">=</span> <span class="st">"trt"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tab_rift</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_rift.html">tbl_rift</a></span><span class="op">(</span><span class="va">design</span>, <span class="va">trial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span><span class="va">tab_rift</span>, variable <span class="op">=</span> <span class="st">"Hazard ratio (95% CI)"</span>, column <span class="op">=</span> <span class="st">"Drug B"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "0.57 (0.38, 0.86)"</span></span>
+<span><span class="fu"><a href="../reference/inline_text.html">inline_text</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab_rift</span>,</span>
+<span>  variable <span class="op">=</span> <span class="st">"Deaths/N"</span>,</span>
+<span>  column <span class="op">=</span> <span class="st">"Drug A"</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"{events} of {N} patients"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "54 of 95 patients"</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="stacked-and-merged-tables">Stacked and merged tables<a class="anchor" aria-label="anchor" href="#stacked-and-merged-tables"></a>
 </h2>
 <p>A table built with <code><a href="../reference/tbl_stack.html">tbl_stack()</a></code>, <code><a href="../reference/tbl_merge.html">tbl_merge()</a></code>
@@ -312,11 +378,13 @@ or the <code><a href="../reference/tbl_strata.html">tbl_strata()</a></code> fami
 <code>table_body</code>. Merging suffixes the columns with the position
 of the table they came from, so the statistic column of the second table
 is <code>stat_0_2</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab7</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_merge.html">tbl_merge</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="va">trial</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span>,</span>
-<span>    <span class="va">trial</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span>, by <span class="op">=</span> <span class="va">trt</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="va">trial</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">grade</span><span class="op">)</span>, by <span class="op">=</span> <span class="va">trt</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="../reference/add_p.html">add_p</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  tab_spanner <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"**Overall**"</span>, <span class="st">"**By treatment**"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -332,7 +400,7 @@ appears in more than one of the stacked tables is no longer unique.
 <code><a href="../reference/inline_text.html">inline_text()</a></code> then returns the first match and says so;
 give the tables distinct variables, or reach for the merged table
 instead, when the message appears.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbl_stack.html">tbl_stack</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="va">trial</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/tbl_summary.html">tbl_summary</a></span><span class="op">(</span>include <span class="op">=</span> <span class="va">age</span>, missing <span class="op">=</span> <span class="st">"no"</span><span class="op">)</span>,</span>

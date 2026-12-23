@@ -11,8 +11,9 @@ table to a file. This article says what works where, and how.
 | Format | How | Result |
 |:---|:---|:---|
 | HTML (Quarto, R Markdown, litedown) | print the table | full output |
-| GitHub Flavored Markdown | print the table with the static option set | full output |
-| Word, PDF and typst (Quarto) | print the table with the static option set | native table; indentation and bold cells are lost |
+| Word, and PDF through LaTeX (Quarto) | print the table with the static option set | native table, without the indentation and the bold or italic cells |
+| PDF through typst (Quarto) | print the table with the static option set | native table, without the indentation |
+| GitHub Flavored Markdown | print the table with the static option set | HTML table, without the indentation and the bold or italic cells |
 | Word and PDF (R Markdown) | export to PNG and include the image | image of the full table |
 | PNG, PDF and HTML files | [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) | full output, one page sized to the table |
 | Paginated PDF file | [`lt::lt_export()`](https://rdrr.io/pkg/lt/man/lt_export.html) with `crop = FALSE` | full output on letter-size pages, header and footnotes repeated |
@@ -51,16 +52,31 @@ library(ltsummary)
 ```
 
 ```{r}
-tbl_summary(trial, by = trt, include = c(age, grade)) |> add_p() |> bold_labels()
+tbl_summary(trial, by = trt, include = c(age, grade)) |>
+  add_p() |>
+  bold_labels()
 ```
 ````
 
 Baking the table needs Node.js or a Chromium-based browser on the
-machine that renders the document; lt finds either on its own. The
-conversion keeps the headers, the values and the footnotes, and drops
-the inline styles, so the indentation of the levels and bold or italic
-cells do not survive. This is the same limitation that gtsummary
-documents for its `kable` output.
+machine that renders the document; lt finds either on its own.
+
+The conversion keeps the headers, the values and the footnotes. It loses
+the indentation of the levels, and the statistics are left-aligned
+instead of centered. Word and LaTeX also lose the bold of
+[`bold_labels()`](https://tgerke.github.io/ltsummary/reference/bold_italicize_labels_levels.md)
+and any italics, which typst keeps. This is the table above in Word:
+
+![A Word table with the columns Characteristic, Drug A, Drug B and
+p-value. The column headers are bold. Age and Grade are in plain text,
+and the grades I, II and III are not indented. The two footnotes follow
+the table.](images/quarto-word.png)
+
+And in a PDF made with `format: typst`:
+
+![The same table in a PDF. Age and Grade are bold, and the grades I, II
+and III are not indented. The two footnotes follow the
+table.](images/quarto-typst.png)
 
 The option is what makes the table appear at all in these formats.
 Without it the chunk emits lt’s JavaScript specification, Pandoc drops
@@ -74,7 +90,9 @@ that.
 
 The same option makes the table render in GitHub Flavored Markdown, for
 example in a README built from an R Markdown file, because GitHub
-displays raw HTML tables.
+displays raw HTML tables. GitHub removes the styles from that HTML, so
+the indentation, the bold or italic cells and the alignment are lost
+there too. An exported image keeps them.
 
 ## Word and PDF with R Markdown
 
@@ -91,8 +109,15 @@ knitr::include_graphics("table1.png")
 ````
 
 The image is cropped to the table and keeps every formatting feature.
-`lt_export()` renders through a headless Chromium browser; cropping PNG
-output also needs the magick package.
+`lt_export()` renders through a headless Chromium-based browser, and
+cropping a PNG also needs the magick package. Without magick, lt warns
+and exports the whole browser window; `crop = FALSE` with a `width` a
+little larger than the table, in pixels, gives a tight image too:
+
+``` r
+
+lt::lt_export(as_lt(tbl), "table1.png", crop = FALSE, width = 600)
+```
 
 Alternatively, switch to Quarto for the document: the Quarto route above
 gives a real table that Word users can edit.
@@ -206,9 +231,6 @@ for (v in c("age", "grade")) {
 }
 ```
 ````
-
-If `print(tbl)` does not render, try `knitr::knit_print(tbl)` or
-`cat(knitr::knit_print(tbl))`.
 
 [`inline_text()`](https://tgerke.github.io/ltsummary/reference/inline_text.md)
 quotes the table in the text; the [inline_text()

@@ -2,7 +2,12 @@
 
 Answers to the questions that come up most, each with a table showing
 the result. This article follows gtsummary’s article of the same name,
-so the questions are gtsummary’s.
+so many of the questions are gtsummary’s. Tables of regression models
+have a [tutorial of their
+own](https://tgerke.github.io/ltsummary/articles/tbl_regression.md), and
+so do tables that put [risks, rates and ratios by
+exposure](https://tgerke.github.io/ltsummary/articles/tbl_rift.md) next
+to each other.
 
 ``` r
 
@@ -57,39 +62,50 @@ Adding and modifying statistics
 16. [How do I add a column for the difference between
     groups?](#add_difference)
 
-17. [How do I compare each group with a single reference
+17. [How do I report an effect size such as Cohen’s d?](#effect-size)
+
+18. [How do I compare each group with a single reference
     group?](#add_difference_row)
 
-18. [How do I change the p-value format?](#modify-pvalue)
+19. [How do I change the p-value format?](#modify-pvalue)
 
-19. [How do I summarize a numeric variable with few distinct values as
+20. [How do I summarize a numeric variable with few distinct values as
     continuous?](#type)
 
-20. [How do I show a chosen level of a categorical variable on one
+21. [How do I show a chosen level of a categorical variable on one
     row?](#dichotomous)
+
+22. [How do I put each statistic in a column of its
+    own?](#tbl_wide_summary)
 
 Statistical tests
 
-21. [How do I use a t-test, or Fisher’s exact test, instead of the
+23. [How do I use a t-test, or Fisher’s exact test, instead of the
     defaults?](#choose-test)
 
-22. [How do I do a paired t-test or McNemar’s test?](#paired-test)
+24. [How do I do a paired t-test or McNemar’s test?](#paired-test)
 
-23. [How do I run a test that is not built in?](#custom-test)
+25. [How do I run a test that is not built in?](#custom-test)
 
-Cross and survival tables
+Other kinds of tables
 
-24. [How do I cross-tabulate two variables with a p-value?](#tbl_cross)
+26. [How do I cross-tabulate two variables with a p-value?](#tbl_cross)
 
-25. [How do I report survival probabilities or the median survival
+27. [How do I report survival probabilities or the median survival
     time?](#tbl_survfit)
+
+28. [How do I tabulate adverse events by system organ class and
+    preferred term?](#tbl_hierarchical)
+
+29. [How do I summarize survey answers on an agreement
+    scale?](#tbl_likert)
 
 Combining tables
 
-26. [How do I stratify a summary table by a second
+30. [How do I stratify a summary table by a second
     variable?](#tbl_strata)
 
-27. [How do I summarize a continuous variable by two categorical
+31. [How do I summarize a continuous variable by two categorical
     variables?](#tbl_continuous)
 
 ------------------------------------------------------------------------
@@ -112,7 +128,9 @@ trial |>
     missing = "no",
     statistic = all_continuous() ~ "{median} ({p25}, {p75})"
   ) |>
-  modify_header(all_stat_cols() ~ "**{level}**  \nN = {n} ({style_percent(p)}%)") |>
+  modify_header(
+    all_stat_cols() ~ "**{level}**  \nN = {n} ({style_percent(p)}%)"
+  ) |>
   add_n() |>
   bold_labels() |>
   modify_spanning_header(all_stat_cols() ~ "**Chemotherapy Treatment**")
@@ -151,9 +169,13 @@ variable is recoded with descriptive levels first.
 
 ``` r
 
-trial$response <- factor(trial$response, labels = c("No Tumor Response", "Tumor Responded"))
+df_response <- trial
+df_response$response <- factor(
+  df_response$response,
+  labels = c("No Tumor Response", "Tumor Responded")
+)
 
-trial |>
+df_response |>
   tbl_summary(
     by = response,
     include = c(age, grade),
@@ -169,14 +191,20 @@ Include the patients with a missing tumor response as a column of their
 own.
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
 drops rows with a missing `by` value, so the missing values become a
-level first.
+level first; `exclude = NULL` is what makes
+[`factor()`](https://rdrr.io/r/base/factor.html) keep them.
 
 ``` r
 
-trial$response <- addNA(trial$response)
-levels(trial$response)[is.na(levels(trial$response))] <- "Missing Response Status"
+df_missing <- trial
+df_missing$response <- factor(
+  df_missing$response,
+  levels = c(0, 1, NA),
+  labels = c("No Response", "Responded", "Response Unknown"),
+  exclude = NULL
+)
 
-trial |>
+df_missing |>
   tbl_summary(
     by = response,
     include = c(age, grade),
@@ -202,6 +230,25 @@ trial |>
 trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
   add_stat_label(location = "column")
+```
+
+A multi-line summary shows its labels already. A named vector changes
+the lines it names and leaves the others alone.
+
+``` r
+
+trial |>
+  tbl_summary(
+    by = trt,
+    include = age,
+    type = age ~ "continuous2",
+    statistic = age ~
+      c("{mean} ({sd})", "{median} ({p25}, {p75})", "{min}, {max}"),
+    missing = "no"
+  ) |>
+  add_stat_label(
+    label = age ~ c("Median (Q1, Q3)" = "Median (IQR)", "Min, Max" = "Range")
+  )
 ```
 
 ------------------------------------------------------------------------
@@ -249,9 +296,9 @@ trial |>
 ------------------------------------------------------------------------
 
 Set the number of decimal places per variable, per statistic, or with a
-formatting function. A vector is matched to the statistics in order; a
-named list changes one statistic and leaves the others at their
-defaults.
+formatting function. A vector or a list is matched to the statistics in
+order, and a list can mix numbers with functions. A named list changes
+one statistic and leaves the others at their defaults.
 
 ``` r
 
@@ -262,7 +309,7 @@ trial |>
     statistic = all_continuous() ~ "{mean} ({sd})",
     digits = list(
       age ~ c(1, 2),
-      marker ~ label_style_sigfig(digits = 3),
+      marker ~ list(label_style_sigfig(digits = 3), 1),
       grade ~ list(p = 1)
     ),
     missing = "no"
@@ -297,20 +344,15 @@ reverse works as well.
 
 ``` r
 
-trial$grade_num <- as.integer(trial$grade)
+df_grade <- trial
+df_grade$grade_num <- as.integer(df_grade$grade)
 
-trial |>
+df_grade |>
   tbl_summary(
     include = c(grade_num, age),
-    type = list(grade_num ~ "continuous"),
-    label = list(grade_num ~ "Grade (numeric)")
+    type = grade_num ~ "continuous",
+    label = grade_num ~ "Grade (numeric)"
   )
-```
-
-``` r
-
-
-trial <- ltsummary::trial
 ```
 
 ------------------------------------------------------------------------
@@ -326,6 +368,22 @@ trial |>
     include = c(grade, stage),
     value = list(grade ~ "III", stage ~ "T4"),
     label = list(grade ~ "Grade III", stage ~ "Stage T4")
+  )
+```
+
+------------------------------------------------------------------------
+
+Put each statistic in a column of its own with
+[`tbl_wide_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_wide_summary.md).
+The variables have to be all continuous or all categorical, because they
+share the columns.
+
+``` r
+
+trial |>
+  tbl_wide_summary(
+    include = c(age, marker),
+    statistic = c("{N_nonmiss}", "{mean}", "{sd}", "{min}, {max}")
   )
 ```
 
@@ -384,17 +442,19 @@ one row per participant and treatment, with complete pairs only.
 
 # imagine that each patient received Drug A and Drug B: `id` links the two rows
 trial_paired <- trial[c("trt", "marker", "response")]
-trial_paired$id <- ave(seq_len(nrow(trial_paired)), trial_paired$trt, FUN = seq_along)
+trial_paired$id <- ave(seq_len(nrow(trial)), trial$trt, FUN = seq_along)
 
 # delete incomplete pairs first
 trial_paired <- trial_paired[complete.cases(trial_paired), ]
-trial_paired <- trial_paired[trial_paired$id %in% names(which(table(trial_paired$id) == 2)), ]
+pair_size <- ave(trial_paired$id, trial_paired$id, FUN = length)
+trial_paired <- trial_paired[pair_size == 2, ]
 
 trial_paired |>
   tbl_summary(
     by = trt,
     include = c(marker, response),
     label = list(marker ~ "Marker Level (ng/mL)", response ~ "Tumor Response"),
+    statistic = marker ~ "{mean} ({sd})",
     missing = "no"
   ) |>
   add_p(
@@ -468,21 +528,55 @@ trial |>
 
 ------------------------------------------------------------------------
 
-Compare each group with a single reference group with
-[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md):
-below each variable it adds one row per non-reference level, holding the
-difference against the reference, its confidence interval and a p-value.
+Report an effect size by naming it as the method of
+[`add_difference()`](https://tgerke.github.io/ltsummary/reference/add_difference.md).
+Cohen’s d is the difference in means divided by the pooled standard
+deviation, so the two variables below can be compared although their
+units differ. `"hedges_g"` and `"smd"` work the same way, and so do
+`"paired_cohens_d"` and `"paired_hedges_g"`, which also need `group` to
+link the pairs. None of these methods has a p-value.
 
 ``` r
 
 trial |>
-  tbl_summary(by = grade, include = c(age, response), missing = "no") |>
-  add_difference_row(reference = "I")
+  tbl_summary(
+    by = trt,
+    include = c(age, marker),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  add_difference(test = everything() ~ "cohens_d") |>
+  modify_header(estimate = "**Cohen's d**")
 ```
 
 ------------------------------------------------------------------------
 
-## Cross and survival tables
+Compare each group with a single reference group with
+[`add_difference_row()`](https://tgerke.github.io/ltsummary/reference/add_difference_row.md).
+It adds rows below each variable and fills them in the column of the
+group being compared. The default is one row with the difference;
+`statistic` asks for the confidence interval and the p-value as well.
+The difference is the reference group minus the other group.
+
+``` r
+
+trial |>
+  tbl_summary(
+    by = grade,
+    include = c(age, response),
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  add_difference_row(
+    reference = "I",
+    statistic = everything() ~
+      c("{estimate}", "{conf.low}, {conf.high}", "{p.value}")
+  )
+```
+
+------------------------------------------------------------------------
+
+## Other kinds of tables
 
 Cross-tabulate two variables with
 [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md).
@@ -533,7 +627,89 @@ trial |>
 
 
 trial |>
-  tbl_survfit(y = Surv(ttdeath, death), include = trt, probs = 0.5, label_header = "**Median Survival**")
+  tbl_survfit(
+    y = Surv(ttdeath, death),
+    include = trt,
+    probs = 0.5,
+    label_header = "**Median Survival**"
+  )
+```
+
+------------------------------------------------------------------------
+
+Tabulate adverse events by system organ class and preferred term with
+[`tbl_hierarchical()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md).
+The data have one row per event. `id` identifies the patient, so
+somebody with two headaches is counted once, and `denominator` is a data
+frame with one row per patient, which gives the percentages. The package
+has no adverse event data, so the first lines simulate 150 events for
+the patients in `trial`.
+
+``` r
+
+df_patients <- data.frame(id = seq_len(nrow(trial)), trt = trial$trt)
+df_terms <- data.frame(
+  soc = rep(
+    c("Gastrointestinal disorders", "Nervous system disorders"),
+    times = c(3, 2)
+  ),
+  term = c("Nausea", "Vomiting", "Constipation", "Headache", "Dizziness")
+)
+set.seed(2026)
+df_ae <- cbind(
+  df_patients[sample(nrow(df_patients), 150, replace = TRUE), ],
+  df_terms[sample(5, 150, replace = TRUE, prob = c(5, 2, 1, 4, 2)), ]
+)
+
+df_ae |>
+  tbl_hierarchical(
+    variables = c(soc, term),
+    by = trt,
+    id = id,
+    denominator = df_patients,
+    overall_row = TRUE,
+    label = list(
+      soc = "System organ class",
+      term = "Preferred term",
+      ..ard_hierarchical_overall.. = "Any adverse event"
+    )
+  ) |>
+  sort_hierarchical() |>
+  modify_bold(columns = label, rows = variable != "term")
+```
+
+[`sort_hierarchical()`](https://tgerke.github.io/ltsummary/reference/sort_hierarchical.md)
+puts the most frequent events first, and
+[`filter_hierarchical()`](https://tgerke.github.io/ltsummary/reference/filter_hierarchical.md)
+drops the rare ones.
+[`tbl_hierarchical_count()`](https://tgerke.github.io/ltsummary/reference/tbl_hierarchical.md)
+counts events instead of patients.
+
+------------------------------------------------------------------------
+
+Summarize survey answers with
+[`tbl_likert()`](https://tgerke.github.io/ltsummary/reference/tbl_likert.md),
+which has one row per question and one column per answer. The questions
+have to be factors with the same levels. The answers here are simulated
+too.
+
+``` r
+
+answers <- c("Strongly Disagree", "Disagree", "Agree", "Strongly Agree")
+set.seed(11235)
+df_survey <- data.frame(
+  informed = factor(sample(answers, 50, replace = TRUE), levels = answers),
+  again = factor(sample(answers, 50, replace = TRUE), levels = answers)
+)
+
+df_survey |>
+  tbl_likert(
+    label = list(
+      informed = "I felt well informed about the trial",
+      again = "I would take part in a trial again"
+    )
+  ) |>
+  add_n()
 ```
 
 ------------------------------------------------------------------------

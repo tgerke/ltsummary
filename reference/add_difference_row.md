@@ -81,9 +81,8 @@ add_difference_row(
 - adj.vars:
 
   ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
-  Variables to adjust for in an ANCOVA. With `adj.vars`, the default
-  method for continuous variables is `"ancova"` and the estimate is
-  headed "Adjusted Difference". Default is `NULL`.
+  Variables to adjust for in an ANCOVA, which becomes the default method
+  for continuous variables. Default is `NULL`.
 
 - test.args:
 
@@ -100,7 +99,7 @@ add_difference_row(
 - include:
 
   ([selector](https://tgerke.github.io/ltsummary/reference/select_helpers.md))  
-  Variables to compute a p-value for. Default is `everything()`.
+  Variables to add difference rows for. Default is `everything()`.
 
 - pvalue_fun:
 
@@ -161,6 +160,7 @@ Other add statistics:
 
 ``` r
 # Example 1 ----------------------------------
+# the difference, its interval and the p-value, each on a row of its own
 trial |>
   tbl_summary(
     by = grade,
@@ -170,7 +170,8 @@ trial |>
   ) |>
   add_difference_row(
     reference = "I",
-    statistic = everything() ~ c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"),
+    statistic = everything() ~
+      c("{estimate}", "{conf.low}, {conf.high}", "{p.value}"),
     header = "Difference vs. Grade I"
   )
 

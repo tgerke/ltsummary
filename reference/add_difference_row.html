@@ -56,7 +56,7 @@ level, shown in the compared level's column."><!-- dependencies from examples --
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Add difference rows</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/add_difference_row.R" class="external-link"><code>R/add_difference_row.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/add_difference_row.R" class="external-link"><code>R/add_difference_row.R</code></a></small>
       <div class="d-none name"><code>add_difference_row.Rd</code></div>
     </div>
 
@@ -133,10 +133,9 @@ each variable's difference rows. Default is <code>NULL</code>, no row.</p></dd>
 
 
 <dt id="arg-adj-vars">adj.vars<a class="anchor" aria-label="anchor" href="#arg-adj-vars"></a></dt>
-<dd><p>(<a href="select_helpers.html">selector</a>)<br> Variables to adjust for
-in an ANCOVA. With <code>adj.vars</code>, the default method for continuous
-variables is <code>"ancova"</code> and the estimate is headed "Adjusted
-Difference". Default is <code>NULL</code>.</p></dd>
+<dd><p>(<a href="select_helpers.html">selector</a>)<br> Variables to adjust for in
+an ANCOVA, which becomes the default method for continuous variables.
+Default is <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-test-args">test.args<a class="anchor" aria-label="anchor" href="#arg-test-args"></a></dt>
@@ -151,8 +150,8 @@ Default is <code>0.95</code>.</p></dd>
 
 
 <dt id="arg-include">include<a class="anchor" aria-label="anchor" href="#arg-include"></a></dt>
-<dd><p>(<a href="select_helpers.html">selector</a>)<br> Variables to compute a
-p-value for. Default is <code>everything()</code>.</p></dd>
+<dd><p>(<a href="select_helpers.html">selector</a>)<br> Variables to add difference
+rows for. Default is <code>everything()</code>.</p></dd>
 
 
 <dt id="arg-pvalue-fun">pvalue_fun<a class="anchor" aria-label="anchor" href="#arg-pvalue-fun"></a></dt>
@@ -209,6 +208,7 @@ See <a href="tests.html">?tests</a> for the methods and how to write your own.</
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example 1 ----------------------------------</span></span></span>
+<span class="r-in"><span><span class="co"># the difference, its interval and the p-value, each on a row of its own</span></span></span>
 <span class="r-in"><span><span class="va">trial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tbl_summary.html">tbl_summary</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    by <span class="op">=</span> <span class="va">grade</span>,</span></span>
@@ -218,7 +218,8 @@ See <a href="tests.html">?tests</a> for the methods and how to write your own.</
 <span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">add_difference_row</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    reference <span class="op">=</span> <span class="st">"I"</span>,</span></span>
-<span class="r-in"><span>    statistic <span class="op">=</span> <span class="fu">everything</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"{estimate}"</span>, <span class="st">"{conf.low}, {conf.high}"</span>, <span class="st">"{p.value}"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    statistic <span class="op">=</span> <span class="fu">everything</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span></span></span>
+<span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"{estimate}"</span>, <span class="st">"{conf.low}, {conf.high}"</span>, <span class="st">"{p.value}"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    header <span class="op">=</span> <span class="st">"Difference vs. Grade I"</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <div style="font-family: var(--bs-body-font-family, sans-serif); white-space: normal; line-height: normal;"><style>

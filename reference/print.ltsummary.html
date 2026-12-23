@@ -7,8 +7,9 @@ pkgdown::pkgdown_print() are registered when those packages are loaded.
 For Word, PDF or typst output from Quarto, set
 options(lt.lt_static = list(fragment = TRUE, css = FALSE)) before the
 first table; lt then emits a static HTML table that Quarto converts to a
-native one, at the cost of indentation and bold cells. The article linked
-below says what each format keeps.
+native one. The indentation is lost on the way, and in Word and LaTeX the
+bold and italic cells are too. The article linked below shows what each
+format keeps.
 The &quot;data.frame&quot; print engine prints the formatted data frame from
 as.data.frame.ltsummary() instead, which is useful in the console and in plain
 text output."><meta property="og:description" content="Printing an ltsummary object converts it with as_lt() and prints the lt
@@ -19,8 +20,9 @@ pkgdown::pkgdown_print() are registered when those packages are loaded.
 For Word, PDF or typst output from Quarto, set
 options(lt.lt_static = list(fragment = TRUE, css = FALSE)) before the
 first table; lt then emits a static HTML table that Quarto converts to a
-native one, at the cost of indentation and bold cells. The article linked
-below says what each format keeps.
+native one. The indentation is lost on the way, and in Word and LaTeX the
+bold and italic cells are too. The article linked below shows what each
+format keeps.
 The &quot;data.frame&quot; print engine prints the formatted data frame from
 as.data.frame.ltsummary() instead, which is useful in the console and in plain
 text output."><!-- dependencies from examples --></head><body>
@@ -68,7 +70,7 @@ text output."><!-- dependencies from examples --></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Print and render ltsummary tables</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/print.R" class="external-link"><code>R/print.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/print.R" class="external-link"><code>R/print.R</code></a></small>
       <div class="d-none name"><code>print.ltsummary.Rd</code></div>
     </div>
 
@@ -81,8 +83,9 @@ for <code><a href="https://rdrr.io/pkg/knitr/man/knit_print.html" class="externa
 <p>For Word, PDF or typst output from Quarto, set
 <code>options(lt.lt_static = list(fragment = TRUE, css = FALSE))</code> before the
 first table; lt then emits a static HTML table that Quarto converts to a
-native one, at the cost of indentation and bold cells. The article linked
-below says what each format keeps.</p>
+native one. The indentation is lost on the way, and in Word and LaTeX the
+bold and italic cells are too. The article linked below shows what each
+format keeps.</p>
 <p>The <code>"data.frame"</code> print engine prints the formatted data frame from
 <code><a href="as.data.frame.ltsummary.html">as.data.frame.ltsummary()</a></code> instead, which is useful in the console and in plain
 text output.</p>

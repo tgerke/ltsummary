@@ -1,13 +1,13 @@
 # Getting started with ltsummary
 
-ltsummary makes the descriptive tables that clinical reports start with,
-using the same function names and arguments as gtsummary, and renders
-them with the lt package. If you have used gtsummary, the only new
-function you need is
-[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md), and
-you rarely need to call it yourself. This vignette walks through a
-typical table from the first draft to the sentence in the results
-section that quotes it.
+ltsummary makes the tables of a clinical report, from baseline
+characteristics to regression results, with the function names and
+arguments of gtsummary, and renders them with the lt package. If you
+have used gtsummary, you know most of it already:
+[`as_lt()`](https://tgerke.github.io/ltsummary/reference/as_lt.md) takes
+the place of `as_gt()`, and the theme functions have `ltsummary` in
+their names. This vignette walks through a typical table from the first
+draft to the sentence in the results section that quotes it.
 
 ``` r
 
@@ -35,8 +35,9 @@ head(trial)
 [`tbl_summary()`](https://tgerke.github.io/ltsummary/reference/tbl_summary.md)
 summarizes every column it is given. Continuous variables get the median
 and quartiles, categorical variables get counts and percentages, and
-variables coded 0/1, TRUE/FALSE or yes/no are shown on one line. Column
-labels come from the `label` attribute of the data when there is one.
+variables coded 0/1, TRUE/FALSE or yes/no are shown on one line.
+Variable labels come from the `label` attribute of the data when there
+is one.
 
 ``` r
 
@@ -113,7 +114,11 @@ tbl_summary(
   trial,
   include = c(age, marker),
   type = all_continuous() ~ "continuous2",
-  statistic = all_continuous() ~ c("{median} ({p25}, {p75})", "{mean} ({sd})", "{min}, {max}")
+  statistic = all_continuous() ~ c(
+    "{median} ({p25}, {p75})",
+    "{mean} ({sd})",
+    "{min}, {max}"
+  )
 )
 ```
 
@@ -181,7 +186,10 @@ Header text can reference the column’s statistics: `{N}` is the total,
 ``` r
 
 tbl |>
-  modify_header(label = "**Variable**", all_stat_cols() ~ "**{level}**  \nn = {n} ({style_percent(p)}%)") |>
+  modify_header(
+    label = "**Variable**",
+    all_stat_cols() ~ "**{level}**  \nn = {n} ({style_percent(p)}%)"
+  ) |>
   modify_spanning_header(c(stat_1, stat_2) ~ "**Treatment arm**") |>
   modify_caption("**Table 1. Baseline characteristics (N = {N})**") |>
   modify_footnote_header("Randomized 1:1", columns = c(stat_1, stat_2)) |>
@@ -236,7 +244,12 @@ A `pattern` combines the statistics behind a cell in any arrangement:
 
 ``` r
 
-inline_text(tbl, variable = age, column = "Drug A", pattern = "median {median} (IQR {p25} to {p75})")
+inline_text(
+  tbl,
+  variable = age,
+  column = "Drug A",
+  pattern = "median {median} (IQR {p25} to {p75})"
+)
 #> [1] "median 59 (IQR 51 to 66)"
 ```
 
@@ -254,9 +267,18 @@ tbl_arms <- trial |>
   tbl_summary(by = trt, include = c(age, grade)) |>
   add_p()
 
-inline_text(tbl_arms, variable = age, pattern = "{stat_1} vs. {stat_2} ({p.value})")
+inline_text(
+  tbl_arms,
+  variable = age,
+  pattern = "{stat_1} vs. {stat_2} ({p.value})"
+)
 #> [1] "59 (51, 66) vs. 62 (54, 71) (p=0.043)"
-inline_text(tbl_arms, variable = grade, level = "III", pattern = "{stat_1} vs. {stat_2}")
+inline_text(
+  tbl_arms,
+  variable = grade,
+  level = "III",
+  pattern = "{stat_1} vs. {stat_2}"
+)
 #> [1] "30 (32%) vs. 25 (24%)"
 ```
 
@@ -312,37 +334,39 @@ as.data.frame(tbl)[1:4, 1:4]
 
 - The [tbl_summary()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_summary.html)
-  goes through every argument with an example.
+  covers the arguments, the selectors and the default options in more
+  detail.
 - The [tbl_regression()
   tutorial](https://tgerke.github.io/ltsummary/articles/tbl_regression.html)
-  does the same for regression models, with
+  covers tables of regression models, with
   [`tbl_regression()`](https://tgerke.github.io/ltsummary/reference/tbl_regression.md)
   and
   [`tbl_uvregression()`](https://tgerke.github.io/ltsummary/reference/tbl_uvregression.md).
+- The [tbl_rift()
+  tutorial](https://tgerke.github.io/ltsummary/articles/tbl_rift.html)
+  builds tables of risks, rates, ratios and differences by exposure
+  level.
 - The [inline_text()
   tutorial](https://tgerke.github.io/ltsummary/articles/inline_text.html)
-  covers quoting cells and patterns in report text, for every kind of
-  table.
+  covers quoting cells and patterns in report text, for summary,
+  regression, cross, survival and combined tables.
 - The [modifier functions
   article](https://tgerke.github.io/ltsummary/articles/modify-functions.html)
   covers the formatting functions one by one.
 - The [FAQ and
   gallery](https://tgerke.github.io/ltsummary/articles/gallery.html)
-  collects recipes, including cross tables with
-  [`tbl_cross()`](https://tgerke.github.io/ltsummary/reference/tbl_cross.md),
-  survival curves with
-  [`tbl_survfit()`](https://tgerke.github.io/ltsummary/reference/tbl_survfit.md),
-  and tables combined with
-  [`tbl_merge()`](https://tgerke.github.io/ltsummary/reference/tbl_merge.md)
-  and
-  [`tbl_strata()`](https://tgerke.github.io/ltsummary/reference/tbl_strata.md).
+  collects recipes, including effect sizes, cross tables, survival
+  curves, adverse events, survey answers and stratified tables.
 - The [Quarto and R Markdown
   article](https://tgerke.github.io/ltsummary/articles/quarto.html)
   explains the output formats.
 - [Migrating from
   gtsummary](https://tgerke.github.io/ltsummary/articles/migrating-from-gtsummary.html)
-  lists what carries over, what is not planned and where behavior
+  lists what carries over, what is not available and where behavior
   differs.
+- [Validation and regulatory
+  use](https://tgerke.github.io/ltsummary/articles/validation.html)
+  collects the evidence for a package risk assessment.
 - [Definition of an ltsummary
   object](https://tgerke.github.io/ltsummary/articles/ltsummary-definition.html)
   documents the object for people who build on it.

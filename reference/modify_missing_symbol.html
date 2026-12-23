@@ -46,7 +46,7 @@ blank cell is printed for every NA."><!-- dependencies from examples --></head><
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Modify missing substitution</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/modify_column.R" class="external-link"><code>R/modify_column.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/modify_column.R" class="external-link"><code>R/modify_column.R</code></a></small>
       <div class="d-none name"><code>modify_missing_symbol.Rd</code></div>
     </div>
 
@@ -78,10 +78,8 @@ blank cell is printed for every <code>NA</code>.</p>
 
 <dt id="arg-rows">rows<a class="anchor" aria-label="anchor" href="#arg-rows"></a></dt>
 <dd><p>(predicate <code>expression</code>)<br> Expression selecting rows of
-<code>x$table_body</code>, e.g. <code>row_type == "label"</code>. Used for footnotes,
-formatting functions, missing symbols, indentation and text formatting.
-Default is <code>NULL</code>, which selects every row (or, for a footnote, places
-it in the column header). See the section below.</p></dd>
+<code>x$table_body</code>, e.g. <code>row_type == "label"</code>. Required; use <code>rows = TRUE</code>
+for every row. See the section below.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -11,8 +11,8 @@ Add or remove the numbered footnotes of a table.
 - `modify_footnote_spanning_header()` and
   `remove_footnote_spanning_header()` work on spanning headers
 
-Footnotes are numbered in the order they appear in the table, from top
-left to bottom right, and a footnote that appears in several places is
+Footnotes are numbered from top left to bottom right, the column headers
+before the table body, and a footnote that appears in several places is
 listed once. By default a new footnote replaces any footnote already
 attached to the same location; pass `replace = FALSE` to keep the
 existing ones.
@@ -103,6 +103,14 @@ remove_footnote_spanning_header(x, columns = everything(), level = 1L)
 
 An ltsummary object.
 
+## Footnotes on spanning headers
+
+A footnote on a spanning header is listed after the footnotes of the
+column headers and the table body, and the spanning header itself is
+printed without the footnote's number. Word the footnote so that it
+names the columns it describes, or attach it to the column headers
+instead.
+
 ## rows argument
 
 The `rows` argument is a predicate expression that selects the rows the
@@ -148,7 +156,7 @@ Other modify and format:
 tbl <- trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
   modify_footnote_header(
-    footnote = "All but four subjects received both treatments in a crossover design",
+    footnote = "All but four subjects received both treatments",
     columns = all_stat_cols(),
     replace = FALSE
   ) |>
@@ -205,7 +213,7 @@ tbl
       }
     },
     {
-      "text": ["All but four subjects received both treatments in a crossover design"],
+      "text": ["All but four subjects received both treatments"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_1", "stat_2"]
@@ -230,7 +238,10 @@ tbl
 # remove the two footnotes again
 tbl |>
   remove_footnote_header(columns = all_stat_cols()) |>
-  remove_footnote_body(columns = label, rows = variable == "grade" & row_type == "label")
+  remove_footnote_body(
+    columns = label,
+    rows = variable == "grade" & row_type == "label"
+  )
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -276,11 +287,14 @@ tbl |>
 
 
 # Example 3 ----------------------------------
-# a footnote on a spanning header, with the total N filled in
+# the counts and the level of each column filled in
 trial |>
   tbl_summary(by = trt, include = c(age, grade), missing = "no") |>
-  modify_spanning_header(all_stat_cols() ~ "**Treatment Received**") |>
-  modify_footnote_spanning_header("Randomized 1:1, N = {N}", columns = all_stat_cols())
+  modify_footnote_header(
+    "{n} of {N} patients received {level}",
+    columns = all_stat_cols(),
+    replace = FALSE
+  )
 
 
 .lt-wrap{margin:1em auto;overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;& th,& td{padding:5px}border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}& tr:not(:has(~tr th.lt-row-group)) th.lt-row-group{border-bottom:none}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& thead{z-index:2;background:canvas;position:sticky;top:0}& .lt-type{opacity:.6;font-size:.8em}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-summary{font-weight:700}& .lt-footer{& .lt-summary :is(td,th){border-top:1px solid #888}& .lt-footnote:not(.lt-footnote+*) td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note{font-style:italic}}& .lt-footnote,& .lt-source-note,& .lti-pager-row{font-size:.85em}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
@@ -319,12 +333,6 @@ trial |>
   ],
   "auto_format": false,
   "auto_label": false,
-  "spanners": [
-    {
-      "label": ["<strong>Treatment Received</strong>"],
-      "columns": ["stat_1", "stat_2"]
-    }
-  ],
   "footnotes": [
     {
       "text": ["Median (Q1, Q3); n (%)"],
@@ -334,17 +342,17 @@ trial |>
       }
     },
     {
-      "text": ["Randomized 1:1, N = 200"],
+      "text": ["95 of 200 patients received Drug A"],
       "location": {
-        "type": "column_spanners",
-        "spanners": ["<strong>Treatment Received</strong>"]
+        "type": "column_labels",
+        "columns": ["stat_1"]
       }
     },
     {
-      "text": ["Randomized 1:1, N = 200"],
+      "text": ["105 of 200 patients received Drug B"],
       "location": {
-        "type": "column_spanners",
-        "spanners": ["<strong>Treatment Received</strong>"]
+        "type": "column_labels",
+        "columns": ["stat_2"]
       }
     }
   ]

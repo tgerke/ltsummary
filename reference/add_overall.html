@@ -56,7 +56,7 @@ denominator the default header is plain &quot;**Overall**&quot;."><!-- dependenc
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Add overall column</h1>
-      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/v0.10.0/R/add_overall.R" class="external-link"><code>R/add_overall.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/tgerke/ltsummary/blob/main/R/add_overall.R" class="external-link"><code>R/add_overall.R</code></a></small>
       <div class="d-none name"><code>add_overall.Rd</code></div>
     </div>
 
@@ -88,8 +88,8 @@ denominator the default header is plain <code>"**Overall**"</code>.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>(<code>tbl_summary</code>, <code>tbl_continuous</code>, <code>tbl_custom_summary</code>,
-<code>tbl_hierarchical</code>, <code>tbl_hierarchical_count</code>)<br> A table with a <code>by</code>
-variable.</p></dd>
+<code>tbl_hierarchical</code>, <code>tbl_hierarchical_count</code>, <code>tbl_rift</code>)<br> A table with
+a <code>by</code> variable, or a results table with an <code>exposure</code>.</p></dd>
 
 
 <dt id="arg-last">last<a class="anchor" aria-label="anchor" href="#arg-last"></a></dt>
@@ -123,6 +123,13 @@ is <code>NULL</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A table of class <code>c("tbl_summary", "ltsummary")</code> with a <code>stat_0</code>
 column.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>On a <code><a href="tbl_rift.html">tbl_rift()</a></code> table the column shows the descriptive rows of the
+design over every level of the exposure, and the comparative rows stay
+empty. The default header is <code>"**Overall**"</code>, and <code>statistic</code> and <code>digits</code>
+do not apply.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -63,7 +63,7 @@ Other modify and format:
 ``` r
 # Example 1 ----------------------------------
 # drop the label row of a categorical variable whose levels speak for themselves
-trial$age60 <- ifelse(trial$age < 60, "<60", "60+")
+trial$age60 <- cut(trial$age, c(0, 60, Inf), c("<60", "60+"), right = FALSE)
 trial |>
   tbl_summary(by = trt, missing = "no", include = c(trt, age, age60)) |>
   remove_row_type(age60, type = "header")
@@ -74,9 +74,9 @@ trial |>
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Age", "60+", "<60"],
-    "stat_1": ["59 (51, 66)", "43 (47%)", "48 (53%)"],
-    "stat_2": ["62 (54, 71)", "56 (57%)", "42 (43%)"]
+    "label": ["Age", "<60", "60+"],
+    "stat_1": ["59 (51, 66)", "48 (53%)", "43 (47%)"],
+    "stat_2": ["62 (54, 71)", "42 (43%)", "56 (57%)"]
   },
   "ops": [
     {

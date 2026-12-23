@@ -77,8 +77,16 @@ trial |>
     by = trt,
     include = grade,
     stat_fns = ~proportion_summary("response", value = 1),
-    statistic = ~"{n}/{N} = {prop}% ({conf.low}; {conf.high})",
-    digits = ~list(prop = label_style_percent(digits = 1))
+    statistic = ~"{n}/{N} = {prop}% ({conf.low}, {conf.high})",
+    digits = ~list(
+      prop = label_style_percent(),
+      conf.low = label_style_percent(),
+      conf.high = label_style_percent()
+    )
+  ) |>
+  modify_footnote_header(
+    "Responders/N = % (95% CI)",
+    columns = all_stat_cols()
   )
 
 
@@ -88,8 +96,8 @@ trial |>
 {
   "data": {
     "label": ["Grade", "I", "II", "III"],
-    "stat_1": ["", "3/24 = 12.5% (0; 0)", "9/39 = 23.1% (0; 0)", "10/30 = 33.3% (0; 1)"],
-    "stat_2": ["", "6/35 = 17.1% (0; 0)", "10/40 = 25.0% (0; 0)", "8/25 = 32.0% (0; 1)"]
+    "stat_1": ["", "3/24 = 13% (3.3, 33)", "9/39 = 23% (12, 40)", "10/30 = 33% (18, 53)"],
+    "stat_2": ["", "6/35 = 17% (7.2, 34)", "10/40 = 25% (13, 42)", "8/25 = 32% (16, 54)"]
   },
   "ops": [
     {
@@ -120,7 +128,7 @@ trial |>
   "auto_label": false,
   "footnotes": [
     {
-      "text": ["n/N = prop% (conf.low; conf.high)"],
+      "text": ["Responders/N = % (95% CI)"],
       "location": {
         "type": "column_labels",
         "columns": ["stat_1", "stat_2"]

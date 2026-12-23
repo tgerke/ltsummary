@@ -86,19 +86,20 @@ Other hierarchical tables:
 
 ``` r
 ae <- data.frame(
-  id = c(1L, 1L, 1L, 2L, 2L, 3L, 5L, 5L, 6L),
-  trt = c("A", "A", "A", "A", "A", "A", "B", "B", "B"),
-  soc = c("Nervous", "Nervous", "Gastro", "Nervous", "Gastro",
-          "Gastro", "Nervous", "Gastro", "Gastro"),
-  term = c("Headache", "Headache", "Nausea", "Dizziness", "Nausea",
-           "Vomiting", "Headache", "Nausea", "Nausea")
+  id = c(1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6),
+  trt = rep(c("A", "B"), times = c(7, 4)),
+  soc = c("Nervous", "Gastro", "Nervous", "Gastro", "Nervous", "Nervous",
+          "Nervous", "Nervous", "Gastro", "Gastro", "Gastro"),
+  term = c("Headache", "Nausea", "Headache", "Nausea", "Headache",
+           "Dizziness", "Headache", "Headache", "Vomiting", "Vomiting",
+           "Nausea")
 )
 enrolled <- data.frame(id = 1:8, trt = rep(c("A", "B"), each = 4))
 tbl <- tbl_hierarchical(ae, variables = c(soc, term), by = trt,
                         denominator = enrolled, id = id)
 
 # Example 1 ----------------------------------
-# keep the terms at least two subjects of a column report
+# keep the terms that two or more subjects of an arm report
 filter_hierarchical(tbl, n > 1)
 
 
@@ -107,9 +108,9 @@ filter_hierarchical(tbl, n > 1)
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Gastro", "Nausea"],
-    "stat_1": ["3 (75%)", "2 (50%)"],
-    "stat_2": ["2 (50%)", "2 (50%)"]
+    "label": ["Gastro", "Nausea", "Vomiting", "Nervous", "Headache"],
+    "stat_1": ["2 (50%)", "2 (50%)", "0 (0%)", "4 (100%)", "4 (100%)"],
+    "stat_2": ["2 (50%)", "1 (25%)", "2 (50%)", "1 (25%)", "1 (25%)"]
   },
   "ops": [
     {
@@ -132,7 +133,7 @@ filter_hierarchical(tbl, n > 1)
     },
     {
       "type": "indent",
-      "rows": [2],
+      "rows": [2, 3, 5],
       "level": 1
     }
   ],
@@ -154,7 +155,7 @@ filter_hierarchical(tbl, n > 1)
 
 
 # Example 2 ----------------------------------
-# keep the terms 40% of all subjects report
+# keep the terms that more than 40% of all subjects report
 filter_hierarchical(tbl, p_overall > 0.4)
 
 
@@ -163,9 +164,9 @@ filter_hierarchical(tbl, p_overall > 0.4)
 ((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
-    "label": ["Gastro", "Nausea"],
-    "stat_1": ["3 (75%)", "2 (50%)"],
-    "stat_2": ["2 (50%)", "2 (50%)"]
+    "label": ["Nervous", "Headache"],
+    "stat_1": ["4 (100%)", "4 (100%)"],
+    "stat_2": ["1 (25%)", "1 (25%)"]
   },
   "ops": [
     {
