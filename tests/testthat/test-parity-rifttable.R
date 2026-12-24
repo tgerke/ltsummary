@@ -2,6 +2,7 @@
 # of its own articles, with one documented exception (rounding ties). Numbers
 # are printed without a big mark because rifttable prints none.
 
+skip_on_cran()
 skip_if_not_installed("rifttable", "0.7.3")
 skip_if_not_installed("risks", "0.4.3")
 skip_if_not_installed("survival")

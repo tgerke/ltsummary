@@ -3,6 +3,9 @@
 # compared. gtsummary's selectors are namespaced because ltsummary's mask
 # them while the package is attached.
 
+# Not on CRAN: a gtsummary release that changes its output must not fail the
+# checks there.
+skip_on_cran()
 skip_if_not_installed("gtsummary", "2.7.0")
 # gtsummary's add_p() computes through cardx, which needs broom
 skip_if_not_installed("broom", "1.0.8")
