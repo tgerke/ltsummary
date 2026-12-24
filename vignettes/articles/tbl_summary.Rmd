@@ -20,10 +20,10 @@ This tutorial walks through `tbl_summary()` and the functions that add to and mo
 
 ## Setup
 
-Install ltsummary from GitHub and load it.
+Install ltsummary from CRAN and load it.
 
 ```{r, message = FALSE, warning = FALSE}
-# pak::pak("tgerke/ltsummary")
+# install.packages("ltsummary")
 library(ltsummary)
 ```
 

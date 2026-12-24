@@ -26,7 +26,7 @@ devtools::build_readme()             # README.md is generated; the pre-commit ho
 
 - `tests/testthat/test-<file>.R` mirrors `R/<file>.R`.
 - Known-answer tests first (tiny hand-computable data), then `expect_snapshot(snap_body(x))` on `table_body`, then a small number of lt-spec snapshots (`snap_lt(x)`). Body snapshots must never change on an lt upgrade; lt-spec snapshots may.
-- Parity tests against gtsummary live in `test-parity-gtsummary.R` and skip when gtsummary < 2.7.0 or broom is not installed (the regression block also needs broom.helpers).
+- Parity tests against gtsummary live in `test-parity-gtsummary.R` and skip on CRAN, and when gtsummary < 2.7.0 or broom is not installed (the regression block also needs broom.helpers).
 - Review `_snaps/` diffs before accepting them.
 
 ## Git

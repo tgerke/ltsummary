@@ -27,3 +27,9 @@ The oracle version is pinned in `Suggests` (`gtsummary (>= 2.5.1)`). When gtsumm
 ## Addendum (2026-08-24): superseded in part by 0016
 
 Pasted gtsummary values are no longer an accepted oracle. Quantities are computed live from `stats::`/`survival::` or hand arithmetic in the test; the `style_*()` reference vectors are hand-derived from the documented rules. See `0016-test-oracles.md`.
+
+## Addendum (2026-12-24): parity suites are skipped on CRAN
+
+`test-parity-gtsummary.R`, `test-parity-rifttable.R` and the comparison of `trial` with `gtsummary::trial` in `test-data.R` start with `skip_on_cran()`. They compare output with whatever release of the other package is installed, so a gtsummary release that rewords a footnote would fail ltsummary's checks on CRAN, and CRAN gives a deadline for the fix. `devtools::test()`, `devtools::check()` and GitHub Actions set `NOT_CRAN` and still run them, and a failure there is handled as described above.
+
+The oracle tests of `0016` stay on CRAN. They compare numbers within a tolerance, and a difference there would be a finding.

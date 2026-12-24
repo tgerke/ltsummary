@@ -50,7 +50,7 @@ gtsummary:
 gt_tbl
 ```
 
-The test suite checks this agreement over a matrix of `tbl_summary()` settings, the `add_*()` functions, the `style_*()` formatters and `inline_text()` whenever gtsummary and broom are installed, so differences are treated as bugs unless a change in gtsummary is deliberate.
+On GitHub Actions, the test suite checks this agreement over a matrix of `tbl_summary()` settings, the `add_*()` functions, the `style_*()` formatters and `inline_text()`, so differences are treated as bugs unless a change in gtsummary is deliberate.
 
 ## What carries over
 
