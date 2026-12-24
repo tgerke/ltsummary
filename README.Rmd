@@ -17,31 +17,33 @@ knitr::opts_chunk$set(
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/tgerke/ltsummary/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tgerke/ltsummary/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/tgerke/ltsummary/actions/workflows/pkgdown.yaml/badge.svg)](https://tgerke.github.io/ltsummary/)
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 <!-- badges: end -->
 
 ltsummary builds the summary tables that clinical and epidemiological papers open with: descriptive statistics by treatment arm, with p-values, overall columns and footnotes. It follows the interface of [gtsummary](https://www.danieldsjoberg.com/gtsummary/), so `tbl_summary(trial, by = trt) |> add_p() |> bold_labels()` works the way you expect, and it renders the result with [lt](https://github.com/yihui/lt), Yihui Xie's lightweight grammar of tables.
 
 The point is the footprint. Installing ltsummary pulls in two packages beyond the ones that come with R: lt and xfun. Installing gtsummary pulls in 68, many of them through gt, which needs sass, V8 and htmlwidgets. In a validated computing environment every package in that tree has to be installed, pinned, kept compatible with the others and put through change control when it is upgraded, so the difference outlasts install time.
 
-The statistics are computed in base R, with the survival package (which comes with R) for survival curves and Cox models. They are tested against the matching `stats::` call or hand arithmetic executed in the test suite, and parity with gtsummary 2.7.0 is verified cell for cell whenever gtsummary and broom are installed. The [validation article](https://tgerke.github.io/ltsummary/articles/validation.html) collects the evidence for a package risk assessment.
+The statistics are computed in base R, with the survival package (which comes with R) for survival curves and Cox models. They are tested against the matching `stats::` call or hand arithmetic executed in the test suite, and parity with gtsummary 2.7.0 is verified cell for cell on GitHub Actions with every change to the main branch. The [validation article](https://tgerke.github.io/ltsummary/articles/validation.html) collects the evidence for a package risk assessment.
 
 ltsummary is an independent re-implementation of the interface designed by Daniel D. Sjoberg and the gtsummary authors. Function names, arguments, defaults and output strings follow gtsummary deliberately, and so do the wording of the reference pages and the structure of the articles, so that gtsummary's documentation applies here too. ltsummary is not affiliated with or endorsed by the gtsummary project. One family goes beyond gtsummary: `tbl_rift()` follows the design vocabulary of Konrad Stopsack's [rifttable](https://stopsack.github.io/rifttable/) package, again as an independent implementation that reproduces none of rifttable's code or documentation.
 
 ## Installation
 
-ltsummary is not on CRAN yet. Install it from GitHub with pak or remotes; R 4.1 or later is required, because every example uses the native pipe.
+Install ltsummary from CRAN. R 4.1 or later is required, because every example uses the native pipe.
+
+```r
+install.packages("ltsummary")
+```
+
+The development version is on GitHub:
 
 ```r
 # install.packages("pak")
 pak::pak("tgerke/ltsummary")
-
-# or
-# install.packages("remotes")
-remotes::install_github("tgerke/ltsummary")
 ```
 
-The package keeps the experimental badge until it reaches CRAN. Its functions mirror gtsummary 2.7.0, and their signatures are not expected to move.
+The functions mirror gtsummary 2.7.0, and their signatures are not expected to move.
 
 ## Example
 

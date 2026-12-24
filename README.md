@@ -8,7 +8,7 @@
 [![R-CMD-check](https://github.com/tgerke/ltsummary/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tgerke/ltsummary/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/tgerke/ltsummary/actions/workflows/pkgdown.yaml/badge.svg)](https://tgerke.github.io/ltsummary/)
 [![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 <!-- badges: end -->
 
 ltsummary builds the summary tables that clinical and epidemiological
@@ -31,8 +31,8 @@ outlasts install time.
 The statistics are computed in base R, with the survival package (which
 comes with R) for survival curves and Cox models. They are tested
 against the matching `stats::` call or hand arithmetic executed in the
-test suite, and parity with gtsummary 2.7.0 is verified cell for cell
-whenever gtsummary and broom are installed. The [validation
+test suite, and parity with gtsummary 2.7.0 is verified cell for cell on
+GitHub Actions with every change to the main branch. The [validation
 article](https://tgerke.github.io/ltsummary/articles/validation.html)
 collects the evidence for a package risk assessment.
 
@@ -49,22 +49,22 @@ rifttable’s code or documentation.
 
 ## Installation
 
-ltsummary is not on CRAN yet. Install it from GitHub with pak or
-remotes; R 4.1 or later is required, because every example uses the
-native pipe.
+Install ltsummary from CRAN. R 4.1 or later is required, because every
+example uses the native pipe.
+
+``` r
+install.packages("ltsummary")
+```
+
+The development version is on GitHub:
 
 ``` r
 # install.packages("pak")
 pak::pak("tgerke/ltsummary")
-
-# or
-# install.packages("remotes")
-remotes::install_github("tgerke/ltsummary")
 ```
 
-The package keeps the experimental badge until it reaches CRAN. Its
-functions mirror gtsummary 2.7.0, and their signatures are not expected
-to move.
+The functions mirror gtsummary 2.7.0, and their signatures are not
+expected to move.
 
 ## Example
 

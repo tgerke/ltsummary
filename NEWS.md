@@ -1,5 +1,6 @@
-# ltsummary (development version)
+# ltsummary 0.10.1
 
+* First version on CRAN.
 * A footnote added with `modify_footnote_spanning_header()` is numbered before those of the column headers and the table body, and the spanning header shows its number, as in gtsummary. It was listed last, and the header had no number. When the columns selected are under several spanning headers, the footnote goes to the first of these, as in gtsummary; it went to all of them. See [decisions/0009](https://github.com/tgerke/ltsummary/blob/main/decisions/0009-single-spanner-row.md).
 * Footnotes in the table body are numbered row by row, from left to right, as in gtsummary. They were numbered in the order they were added.
 * `assign_summary_type()` gains the `dichotomous_values` argument of gtsummary 2.6.0: a named list of the levels to show, which takes the place of the rule for logical, `0/1` and yes/no variables.
